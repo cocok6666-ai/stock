@@ -3,7 +3,9 @@
 (function (root) {
   'use strict';
   var REPO = 'cocok6666-ai/stock', RAW = 'https://raw.githubusercontent.com/' + REPO + '/', API = 'https://api.github.com/repos/' + REPO + '/';
+  var IS_NODE = typeof window === 'undefined';
   var HDR = { Accept: 'application/vnd.github+json' };
+  if (IS_NODE && typeof process !== 'undefined' && process.env && process.env.GH_TOKEN) HDR.Authorization = 'Bearer ' + process.env.GH_TOKEN;
 
   /* ---------- 공통 ---------- */
   function kstNow() { return new Date(Date.now() + 9 * 3600e3); }            // UTC getter로 KST 값을 읽는다
@@ -53,6 +55,7 @@
   var _rj = null;
   function loadResearch() {
     if (root.SaPro) return Promise.resolve(root.SaPro);
+    if (IS_NODE) return Promise.resolve(require('./research.js'));
     if (_rj) return _rj;
     _rj = new Promise(function (res, rej) {
       var s = document.createElement('script'); s.src = 'research.js?_=' + Date.now(); s.onload = function () { res(root.SaPro); }; s.onerror = function () { rej(new Error('research.js 로드 실패')); };
@@ -60,7 +63,22 @@
     });
     return _rj;
   }
-  function own(path) { return J(path + (path.indexOf('?') > -1 ? '&' : '?') + '_=' + Date.now(), 15000); }
+  /* data 브랜치 파일: 브라우저는 raw 주소, Node(점검 작업)는 raw 실패 시 git 으로 대체 */
+  function dataFile(name) {
+    var p = J(RAW + 'data/' + name + '?_=' + Date.now(), 12000);
+    if (!IS_NODE) return p;
+    return p.catch(function () {
+      var cp = require('child_process'), tx;
+      try { cp.execSync('git fetch -q origin +refs/heads/data:refs/remotes/origin/data', { stdio: 'ignore', timeout: 60000 }); } catch (e) { }
+      tx = cp.execSync('git show origin/data:' + name, { encoding: 'utf8', maxBuffer: 1 << 26 });
+      var j = null; try { j = JSON.parse(tx); } catch (e) { }
+      return { j: j, text: tx, ms: 0 };
+    });
+  }
+  function own(path) {
+    if (IS_NODE) { var tx = require('fs').readFileSync(path, 'utf8'), j = null; try { j = JSON.parse(tx); } catch (e) { } return Promise.resolve({ j: j, text: tx, ms: 0 }); }
+    return J(path + (path.indexOf('?') > -1 ? '&' : '?') + '_=' + Date.now(), 15000);
+  }
 
   /* ---------- 합성 가격 이력 (셀프테스트용) ---------- */
   function synth(n, kind, us) {
@@ -239,7 +257,7 @@
     if (limited) F.push(fnd('warn', '예약', 'GitHub 조회 한도 초과(익명 시간당 60회)', '잠시 후 다시 점검하거나 아래에서 GitHub 토큰을 연결하면 한도가 늘어납니다.', '토큰 연결(선택) 후 재점검'));
     WF.forEach(function (w, i) {
       var r = runs[i];
-      if (r.status !== 'fulfilled') { wfRows.push({ w: w, err: r.reason && r.reason.message || '실패' }); return; }
+      if (r.status !== 'fulfilled') { wfRows.push({ w: w, err: r.reason && r.reason.message || '실패' }); if (!limited) F.push(fnd('warn', '예약', w.n + ': 실행 기록을 읽지 못함', (r.reason && r.reason.message) || '', 'GitHub 연결 상태를 확인하고 다시 점검하세요.')); return; }
       var rs = (r.value.j && r.value.j.workflow_runs) || [], last = rs[0], done = rs.filter(function (x) { return x.status === 'completed'; });
       var fails = done.filter(function (x) { return x.conclusion === 'failure' || x.conclusion === 'timed_out'; }).length;
       var times = rs.map(function (x) { return Date.parse(x.created_at); }).sort(function (a, b) { return b - a; }), gaps = [];
@@ -262,7 +280,7 @@
     });
 
     P('데이터 신선도 점검…');
-    var FR = await Promise.allSettled([J(RAW + 'data/quotes.json?_=' + now, 12000), J(RAW + 'data/rt.json?_=' + now, 12000), own('stocks.json'), own('stocks_us.json'), own('stats.json'), own('night.json'), own('ppi.json'), own('close.json'), own('brief.json'), own('live.json'), own('econ.json')]);
+    var FR = await Promise.allSettled([dataFile('quotes.json'), dataFile('rt.json'), own('stocks.json'), own('stocks_us.json'), own('stats.json'), own('night.json'), own('ppi.json'), own('close.json'), own('brief.json'), own('live.json'), own('econ.json')]);
     function fval(i) { return FR[i].status === 'fulfilled' ? FR[i].value.j : null; }
     function chk(name, i, getT, maxMin, note, wf) {
       var j = fval(i); if (!j) { files.push({ n: name, err: true }); F.push(fnd('bad', '자료', name + ': 읽기 실패', '', '배포·워크플로 상태를 확인하세요.', wf ? { k: 'dispatch', wf: wf, label: '관련 수집 다시 실행' } : null)); return; }
@@ -287,7 +305,8 @@
 
     P('수집 경로 점검…');
     var W = (ctx.worker || '').replace(/\/+$/, '');
-    if (!W) F.push(fnd('warn', '경로', '서버 주소가 없어 네이버 수집 경로를 점검하지 못함', '', '로그인 화면의 서버 주소를 입력하세요.'));
+    if (ctx.noProbe) { }
+    else if (!W) F.push(fnd('warn', '경로', '서버 주소가 없어 네이버 수집 경로를 점검하지 못함', '', '로그인 화면의 서버 주소를 입력하세요.'));
     else {
       var PR = [
         ['시세·기본(삼성전자)', 'https://m.stock.naver.com/api/stock/005930/basic', function (j) { return j && j.closePrice; }],
@@ -342,5 +361,6 @@
     return L.join('\n');
   }
 
+  if (typeof module !== 'undefined' && module.exports) module.exports.AdminAudit = undefined;
   root.AdminAudit = { auditAnalysis: auditAnalysis, auditOps: auditOps, dispatch: dispatch, report: report, fmtAge: fmtAge, fmtT: fmtT, _t: { expectedKrAsof: expectedKrAsof, expectedUsAsof: expectedUsAsof, selfTest: selfTest, synth: synth, score: score } };
 })(typeof window !== 'undefined' ? window : this);

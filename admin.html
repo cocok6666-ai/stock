@@ -174,6 +174,13 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
     <div id="opsRes"></div>
   </section>
 
+  <h2>수정 실행 현황</h2>
+  <div class="card" id="fxCard">
+    <div class="row"><div><b id="fxSt">불러오는 중…</b><div class="mut" id="fxSub"></div></div><button class="s" id="fxRef" type="button">새로고침</button></div>
+    <div id="fxBody" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:8px"><button class="s r" id="fxCan" type="button" style="display:none">대기 요청 취소</button></div>
+    <div class="note">“수정실행 요청”을 누르면 점검 결과가 저장되고, 클로드 예약 작업이 <b>매일 07~23시 매시 23분</b>에 요청을 확인해 문제를 고치고 배포합니다(요청이 없으면 아무것도 하지 않아요). 처리 결과는 여기에 표시됩니다.</div>
+  </div>
   <h2>자동 조치 연결 (선택)</h2>
   <div class="card" id="ghc">
     <div class="mut">점검 결과의 “다시 실행” 버튼을 쓰려면 GitHub 토큰이 필요해요. 이 폰에만 저장되고 다른 곳으로 보내지 않아요. (GitHub → Settings → Developer settings → Fine-grained token → 저장소 stock 선택 → Actions: Read and write)</div>
@@ -183,9 +190,9 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
   </div>
 </div>
 <div id="toast"></div>
-<script src="admin-audit.js?v=2026-11-29.1"></script>
+<script src="admin-audit.js?v=2026-11-29.2"></script>
 <script>
-var ADMIN_VER='2026-11-29.1',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-11-29.2',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -337,9 +344,9 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     return h
   }
   function actions(key,title){
-    return '<h2>보완 요청</h2><div class="card"><div class="mut">코드를 고쳐야 하는 문제는 이 화면에서 직접 고칠 수 없어요. 아래 버튼으로 <b>점검 결과와 요청문</b>을 복사해서 클로드에게 보내면, 원인 분석 → 수정 → 재점검까지 이어서 처리해 드려요.</div><div class="row" style="margin-top:10px"><button id="cp_'+key+'" type="button">📋 점검 결과 · 요청문 복사</button></div></div>'
+    return '<h2>보완 요청</h2><div class="card"><div class="mut">재실행으로 풀리지 않는 문제는 <b>수정실행 요청</b>으로 클로드에게 맡길 수 있어요. 직접 대화로 요청하려면 요청문을 복사해 붙여넣으세요.</div><div class="row" style="margin-top:10px"><button data-fx="'+key+'" type="button">🛠 수정실행 요청</button><button class="s" id="cp_'+key+'" type="button">📋 요청문 복사</button></div><div class="mut" style="margin-top:6px">수정실행: 클로드 예약 작업이 직접 점검 → 수정 → 배포 → 재점검까지 처리해요.</div></div>'
   }
-  var RES={ana:null,ops:null};
+  var RES=window.__RES={ana:null,ops:null};
   function bindFind(key){
     var root=$(key+'Res');
     root.onclick=function(e){
@@ -399,5 +406,37 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     try{var l=JSON.parse(localStorage.getItem('ad_last_'+key)||'null');if(l)pt.textContent='마지막 점검 '+AA.fmtT(l.at)+' · '+l.score+'점 (문제 '+l.sum.bad+' · 주의 '+l.sum.warn+')'}catch(e){}
   }
   runner('ana',AA.auditAnalysis);runner('ops',AA.auditOps);
+})();
+/* =================== 수정실행(예약 작업에 위임) =================== */
+(function(){
+  var AA=window.AdminAudit,REPO='cocok6666-ai/stock',API='https://api.github.com/repos/'+REPO+'/contents/';
+  var ST={none:['요청 없음','대기 중인 수정 요청이 없어요.'],pending:['⏳ 수정 대기 중','다음 정시(매시 23분)에 처리돼요.'],working:['🔧 수정 진행 중','클로드가 점검·수정·배포 중이에요.'],done:['✅ 최근 수정 완료',''],cancelled:['취소됨',''],failed:['⚠️ 수정 실패','']};
+  function tok(){return ls('ad_gh')||''}
+  function toast(t,ms){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},ms||3000)}
+  function rd(name){return fetch(API+name+'?ref=main&_='+Date.now(),{headers:{Accept:'application/vnd.github+json'},cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){var b=atob(String(j.content).replace(/\n/g,'')),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return JSON.parse(new TextDecoder().decode(u))})}
+  function ago(t){var d=Date.parse(t);return isFinite(d)?AA.fmtAge(Date.now()-d):''}
+  var LB={fixed:['✅ 수정 완료','ok'],partial:['🟠 일부 수정','warn'],nochange:['🔵 수정할 것 없음','info'],failed:['🔴 실패','bad']};
+  function load(){
+    $('fxSt').textContent='불러오는 중…';
+    return Promise.allSettled([rd('fixreq.json'),rd('fixlog.json')]).then(function(r){
+      var q=r[0].status==='fulfilled'?r[0].value:{status:'none'},lg=r[1].status==='fulfilled'?r[1].value:{runs:[]},runs=(lg.runs||[]).slice(-3).reverse();
+      var st=ST[q.status]||ST.none;$('fxSt').textContent=st[0];$('fxSub').textContent=(q.status==='pending'||q.status==='working')?(st[1]+(q.at?' · 요청 '+ago(q.at):'')):st[1];
+      $('fxCan').style.display=q.status==='pending'?'':'none';
+      $('fxBody').innerHTML=runs.length?runs.map(function(x){var l=LB[x.status]||['기록','info'];return '<div class="fd '+l[1]+'"><div class="h"><b>'+l[0]+'</b><span class="ar">'+esc(ago(x.done_at||x.req_at))+'</span></div>'+(x.summary?'<div class="d">'+esc(x.summary)+'</div>':'')+((x.changes&&x.changes.length)?'<div class="d" style="margin-top:4px">변경: '+x.changes.map(esc).join(' · ')+'</div>':'')+(x.verify?'<div class="f">'+esc(x.verify)+'</div>':'')+'</div>'}).join(''):'<div class="mut">아직 수정 실행 기록이 없어요.</div>'
+    })
+  }
+  $('fxRef').onclick=load;
+  $('fxCan').onclick=function(){if(!tok()){toast('GitHub 토큰을 먼저 저장해 주세요');return}if(!confirm('대기 중인 수정 요청을 취소할까요?'))return;AA.dispatch('fixreq.yml',tok(),{kind:'cancel',report:''}).then(function(r){toast(r.ok?'취소를 요청했어요. 잠시 뒤 새로고침하세요.':'실패: '+(r.msg||r.status));setTimeout(load,4000)})};
+  /* 점검 화면의 "수정실행 요청" 버튼 (결과 영역이 다시 그려져도 동작하도록 위임) */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button[data-fx]');if(!b)return;
+    var key=b.getAttribute('data-fx'),res=window.__RES&&window.__RES[key];if(!res){toast('먼저 점검을 실행해 주세요');return}
+    if(!tok()){toast('아래 “자동 조치 연결”에서 GitHub 토큰을 먼저 저장해 주세요',4200);return}
+    var n=res.findings.filter(function(f){return f.sev==='bad'||f.sev==='warn'}).length;
+    if(!confirm((n?'문제·주의 '+n+'건을':'성능 향상 제안 위주로')+' 클로드에게 맡겨 수정할까요?\n\n· 다음 정시(매시 23분, 07~23시)에 클로드가 직접 다시 점검하고 코드를 고쳐 배포합니다.\n· 확실하지 않은 변경은 하지 않고 기록만 남깁니다.\n· 결과는 “수정 실행 현황”에 표시됩니다.'))return;
+    b.disabled=true;var rep=AA.report(res,key==='ana'?'분석점검':'운영점검').slice(0,20000);
+    AA.dispatch('fixreq.yml',tok(),{kind:key,report:rep}).then(function(r){b.disabled=false;toast(r.ok?'수정 요청을 보냈어요. 1분 뒤 현황에서 확인하세요.':'실패: '+(r.status===401||r.status===403?'토큰 권한(Actions: write)을 확인하세요':(r.msg||r.status)),4200);if(r.ok)setTimeout(load,6000)}).catch(function(){b.disabled=false;toast('GitHub에 연결하지 못했어요')})
+  });
+  var t0=setInterval(function(){if($('main').style.display==='block'){clearInterval(t0);load()}},500);
 })();
 </script></body></html>

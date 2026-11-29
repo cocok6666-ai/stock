@@ -1,0 +1,60 @@
+name: fixreq
+# 관리 센터의 "수정실행 요청"을 fixreq.json 으로 기록한다. 실제 수정은 예약 작업(클로드)이 요청을 보고 수행한다.
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'ana | ops | all | cancel'
+        default: 'all'
+      report:
+        description: '점검 결과 요약(문제·주의 항목)'
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: fixreq
+  cancel-in-progress: false
+jobs:
+  req:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 요청 기록
+        env:
+          KIND: ${{ github.event.inputs.kind }}
+          REPORT: ${{ github.event.inputs.report }}
+        run: |
+          node - <<'JS'
+          const fs = require('fs');
+          const kind = ['ana', 'ops', 'all', 'cancel'].includes(process.env.KIND) ? process.env.KIND : 'all';
+          const report = String(process.env.REPORT || '').slice(0, 20000);
+          let cur = { status: 'none' };
+          try { cur = JSON.parse(fs.readFileSync('fixreq.json', 'utf8')); } catch (e) {}
+          const k = new Date(Date.now() + 9 * 3600e3);
+          const iso = k.toISOString().replace('Z', '+09:00'), id = 'fr-' + iso.slice(0, 16).replace(/[-:T]/g, '');
+          let out = null;
+          if (kind === 'cancel') {
+            if (cur.status === 'pending') out = Object.assign({}, cur, { status: 'cancelled', cancelled_at: iso });
+            else console.log('취소할 대기 요청 없음(' + cur.status + ')');
+          } else if (cur.status === 'working') {
+            console.log('현재 수정 작업이 진행 중이라 새 요청을 받지 않습니다.');
+          } else if (cur.status === 'pending') {
+            out = Object.assign({}, cur, { kind: cur.kind === kind ? kind : 'all', report: (cur.report + '\n\n--- 추가 요청 ' + iso + ' ---\n' + report).slice(0, 30000), updated_at: iso });
+          } else {
+            out = { status: 'pending', id, at: iso, kind, report };
+          }
+          if (out) fs.writeFileSync('fixreq.json', JSON.stringify(out, null, 1) + '\n');
+          JS
+      - name: 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fixreq.json
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -qm "수정실행 요청 기록(fixreq.json)"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
