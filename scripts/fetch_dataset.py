@@ -14,7 +14,7 @@ def sise(sym, start='20240101'):
     t = get(f'https://api.finance.naver.com/siseJson.naver?symbol={sym}&requestType=1&startTime={start}&endTime=20261231&timeframe=day')
     return ROW.findall(t) if t else []
 stocks = json.load(open('stocks.json'))['kr']
-uni = [x for x in stocks if x[2] in ('P', 'D') and x[4] >= 5 and not re.search('스팩|SPAC', x[1], re.I)]
+uni = [x for x in stocks if x[2] in ('P', 'D') and (x[4] or 0) >= 5 and not re.search('스팩|SPAC', x[1], re.I)]
 print('universe', len(uni))
 def one(x):
     r = sise(x[0])
