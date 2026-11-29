@@ -374,7 +374,7 @@ html[data-theme=light] .pgdn{background:rgba(255,255,255,.96);border:1.5px solid
 html[data-theme=light] .pgdn.show{opacity:.96}
 html[data-theme=light] .safab{background:linear-gradient(180deg,#14b38c,#0c8a69);color:#fff;box-shadow:0 5px 16px rgba(12,138,105,.38)}
 html[data-theme=light] #pk-kr{background:linear-gradient(180deg,rgba(64,160,130,.14),rgba(64,160,130,.02) 70%),#fff}
-.stld{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#d9480f;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle}.stlt{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}.stlt th,.stlt td{border-bottom:1px solid #eadfca;padding:4px 6px;text-align:right}.stlt th:first-child,.stlt td:first-child{text-align:left}.sab .sarl #saStat{height:auto!important;min-height:66px;padding:12px 14px!important;font-size:19px!important;font-weight:900!important;letter-spacing:-.3px}.sab .sarl #saStat .sd{font-size:11.5px;font-weight:600}.stpub{display:block;margin-top:4px;font-size:11.5px;color:#8a5a14}.stpub b{color:#c2410c}
+.stld{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#d9480f;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle}.stlt{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}.stlt th,.stlt td{border-bottom:1px solid #eadfca;padding:4px 6px;text-align:right}.stlt th:first-child,.stlt td:first-child{text-align:left}.sab .sarl #saStat{height:auto!important;min-height:66px;padding:12px 14px!important;font-size:19px!important;font-weight:900!important;letter-spacing:-.3px}.sab .sarl #saStat .sd{font-size:11.5px;font-weight:600}#sdm{z-index:95}.stpub{display:block;margin-top:4px;font-size:11.5px;color:#8a5a14}.stpub b{color:#c2410c}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -456,8 +456,13 @@ html[data-theme=light] #pk-kr{background:linear-gradient(180deg,rgba(64,160,130,
       <ul><li>규칙 기반 참고 자료이며 수익을 보장하지 않습니다. 매수·매도 판단과 책임은 본인에게 있습니다.</li>
       <li>미국 종목은 외국인·기관 수급이 제공되지 않습니다. 시세는 지연·오류가 있을 수 있습니다.</li></ul>
     </div>
-    <div class="sao" id="saO"></div>
     <div class="sarl" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim">🎮 주식 거래 시뮬레이터 <small>5거래일 종가매매 · 종목당 1천만원 모의투자<br>종가매수 → 다음날 시가매도 · 재미로 해보기</small></button></div>
+  </div>
+</div>
+<div class="sam" id="sdm" role="dialog" aria-modal="true" aria-labelledby="sdT">
+  <div class="sab">
+    <div class="sah"><h3 id="sdT">📊 종목 분석 자료</h3><button class="sax" id="sdX" type="button" aria-label="닫기">창닫기</button></div>
+    <div class="sao" id="saO"></div>
   </div>
 </div>
 <script>
@@ -982,7 +987,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-29.6',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-29.7',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1406,15 +1411,21 @@ function saOpen(){
 function saClose(){saEl('sam').classList.remove('on')}
 (function(){
   /* 분석 결과(또는 안내 메시지)가 표시되면 하단 '종목 선택 방법' 안내는 숨김 — 처음 화면에서만 보임 */
-  (function(){var o=saEl('saO'),hp=saEl('saHelp'),hp2=saEl('saHelp2');function sync(){var d=o.innerHTML.trim()?'none':'';hp.style.display=d;hp2.style.display=d}
+  (function(){var o=saEl('saO'),hp=saEl('saHelp'),hp2=saEl('saHelp2');function sync(){hp.style.display='';hp2.style.display=''}
     new MutationObserver(sync).observe(o,{childList:true,subtree:true,characterData:true});sync()})();
   (function(){
+    var o=saEl('saO'),d=saEl('sdm'),was=false;
+    new MutationObserver(function(){if(o.innerHTML.trim()&&!d.classList.contains('on'))d.classList.add('on')}).observe(o,{childList:true,subtree:true,characterData:true});
+    new MutationObserver(function(){var now=d.classList.contains('on');if(now===was)return;was=now;if(!now){saTok++;o.innerHTML='';o.scrollTop=0}}).observe(d,{attributes:true,attributeFilter:['class']});
+    saEl('sdX').addEventListener('click',function(){d.classList.remove('on')});
+  })();
+  (function(){
     var sab=document.querySelector('.sab'),o=saEl('saO');
-    function mode(){sab.classList.toggle('first',!o.innerHTML.trim())}
+    function mode(){sab.classList.add('first')}
     new MutationObserver(mode).observe(o,{childList:true,subtree:true,characterData:true});mode();
   })();
   (function(){
-    var b=saEl('pgDn'),ids=['sam','pkm','stm','sim','nfm','unm','exm'];
+    var b=saEl('pgDn'),ids=['sam','sdm','pkm','stm','sim','nfm','unm','exm'];
     function open(){return ids.some(function(i){var e=saEl(i);return e&&getComputedStyle(e).display!=='none'})}
     function chk(){var de=document.documentElement,left=de.scrollHeight-window.scrollY-window.innerHeight;b.classList.toggle('show',left>90&&!open())}
     window.addEventListener('scroll',chk,{passive:true});window.addEventListener('resize',chk);
@@ -1551,7 +1562,7 @@ function pkClose(){document.getElementById('pkm').classList.remove('on');PKC=nul
     var cb=PKC,it=null;
     if(r.getAttribute('data-direct')){var c=r.getAttribute('data-direct');it=PKMODE==='us'?{code:'',sym:c,name:c}:{code:c,name:c}}
     else if(r.hasAttribute('data-i'))it=PKR[+r.getAttribute('data-i')];
-    if(!it||!cb)return;pkClose();cb(it);
+    if(!it||!cb)return;cb(it);
   });
   document.getElementById('pkF').addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('button');if(!b)return;PKF=b.getAttribute('data-f');
     var bs=this.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i]===b);pkShow()});
@@ -1646,22 +1657,8 @@ function stRender(){
   L.innerHTML=h+stWarn();
   STX=g;L.scrollTop=0;
 }
-var ST_BACK=null;
-function stReopen(){
-  var b=ST_BACK;ST_BACK=null;if(!b)return;
-  saEl('sam').classList.add('on');saEl('stm').classList.add('on');
-  if(STD)stRender();
-  var L=saEl('stL');
-  (b.open||[]).forEach(function(l){var d=L.querySelector('details.stg[data-l="'+l+'"]');if(d)d.open=true});
-  L.scrollTop=b.sc||0;
-}
-(function(){
-  var s=document.getElementById('sam'),was=s.classList.contains('on');
-  new MutationObserver(function(){var now=s.classList.contains('on');if(now===was)return;was=now;if(!now&&ST_BACK)setTimeout(stReopen,0)}).observe(s,{attributes:true,attributeFilter:['class']});
-})();
 function stPick(id,name){
-  (function(){var L=saEl('stL'),o=[];L.querySelectorAll('details.stg').forEach(function(d){if(d.open)o.push(d.getAttribute('data-l'))});ST_BACK={sc:L.scrollTop,open:o}})();
-  stClose();
+
   var us=STM==='us';
   SA_TAB=STK;saOpen();saEl('saI').value=name;
   if(!saWorker()){SA_TAB=0;if(!us)saGo();else{saEl('saO').innerHTML='<div class="sas sae">분석 서버에 연결되어 있지 않습니다. 잠시 뒤 다시 시도해 주세요.</div>';saCfgRender()}return}
@@ -1967,7 +1964,7 @@ function simOpen(){
    기록 구조: [base, main, 팝업1, 팝업2 …]. 새로고침·복귀 등으로 기록이 어긋나도 ②가 깨지지 않도록
    첫 화면으로 돌아올 때마다 main 가드를 다시 쌓는다. */
 (function(){
-  var PS=[],ign=0,ignT=0,IDS=['sam','pkm','stm','sim','nfm','unm'];
+  var PS=[],ign=0,ignT=0,IDS=['sam','pkm','stm','sdm','sim','nfm','unm'];
   function el(i){return document.getElementById(i)}
   function st(){try{return history.state&&history.state.r}catch(e){return null}}
   function push(r){try{history.pushState({r:r},'')}catch(e){}}
