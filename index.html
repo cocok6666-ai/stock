@@ -389,7 +389,7 @@ html[data-theme=light] #pk-kr{background:linear-gradient(180deg,rgba(64,160,130,
 .sab .sarl #saStat .sd{color:#e8eeff}.sast .sd em{color:#e3eaff!important}.sast .sd em b,.sarl #saStat .sd b{color:#fff!important}.sarl #saStat .sd em{color:#e3eaff}
 .sab .sarl #saStat::after{content:"🌸  🌺    🌼 🌷   🌸 🌺  🌼\A 🌺 🌼  🌸   🌷 🌺  🌸  🌼 🌷";white-space:pre;position:absolute;left:-6px;top:-4px;right:-6px;bottom:-4px;font-size:15px;line-height:1;letter-spacing:6px;opacity:.42;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:space-between;transform:rotate(-4deg)}
 .sab .sarl #saStat:active{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 2px 0 #8f1f4f,0 5px 10px rgba(224,58,122,.45)!important}
-#sdm{z-index:95}#sdm .sah{align-items:center;margin-bottom:2px}#sdT small{margin-bottom:2px!important}#sdT{text-align:left;padding-left:0;min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.15}#sdT small{text-align:left;display:block;margin-bottom:5px!important;font-size:10.5px;font-weight:700;color:#8a7a55;letter-spacing:0}#sdT small{font-size:clamp(15px,4.7vw,19px)!important;font-weight:900!important;letter-spacing:-.6px;margin-bottom:1px;background:linear-gradient(90deg,#f97316,#ec4899 55%,#be185d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#0f766e!important}#sdT .sdN{font-size:19px;font-weight:900;color:#1d1a14}#sdT .saE{-webkit-text-fill-color:initial}#sdT em{font-style:normal;font-size:13px;font-weight:700;color:#8a7a55;margin-left:4px}.stpub{display:block;margin-top:4px;font-size:11.5px;color:#8a5a14}.stpub b{color:#c2410c}
+#sdm{z-index:95}#sdm .sah{align-items:center;margin-bottom:-4px}#sdT small{margin-bottom:15px!important}#sdT{text-align:left;padding-left:0;min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.15}#sdT small{text-align:left;display:block;margin-bottom:5px!important;font-size:10.5px;font-weight:700;color:#8a7a55;letter-spacing:0}#sdT small{font-size:clamp(15px,4.7vw,19px)!important;font-weight:900!important;letter-spacing:-.6px;margin-bottom:1px;background:linear-gradient(90deg,#f97316,#ec4899 55%,#be185d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#0f766e!important}#sdT .sdN{font-size:15px;font-weight:900;color:#1d1a14}#sdT .saE{-webkit-text-fill-color:initial}#sdT em{font-style:normal;font-size:11.5px;font-weight:700;color:#8a7a55;margin-left:4px}.stpub{display:block;margin-top:4px;font-size:11.5px;color:#8a5a14}.stpub b{color:#c2410c}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1002,7 +1002,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-29.16',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-29.17',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
