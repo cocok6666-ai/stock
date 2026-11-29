@@ -397,6 +397,7 @@ html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradi
 @keyframes sfrip{0%{transform:scale(1);opacity:.95}100%{transform:scale(3.4);opacity:0}}
 @keyframes sfdot{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){.safab::before,.safab::after,.safab i.sfr{animation:none}}
+.sarl #saSim{position:relative}.swv{position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#ffd98a 32% 100%);box-shadow:0 0 6px rgba(255,210,120,.9);pointer-events:none;animation:sfdot 1.8s ease-in-out infinite}.swv.l{left:22px}.swv.r{right:22px}.swv::before,.swv b{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,225,150,.95);box-sizing:border-box;animation:swrip 1.8s ease-out infinite}.swv b{animation-delay:.9s}.swv.r::before,.swv.r b{animation-delay:.45s}.swv.r b{animation-delay:1.35s}@keyframes swrip{0%{transform:scale(1);opacity:.95}100%{transform:scale(2.9);opacity:0}}@media (prefers-reduced-motion:reduce){.swv,.swv::before,.swv b{animation:none}}
 #sdm{z-index:95}#sdm .sah{align-items:center;margin-bottom:-4px}#sdT small{margin-bottom:15px!important}#sdT{text-align:left;padding-left:0;min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.15}#sdT small{text-align:left;display:block;margin-bottom:5px!important;font-size:10.5px;font-weight:700;color:#8a7a55;letter-spacing:0}#sdT small{font-size:clamp(15px,4.7vw,19px)!important;font-weight:900!important;letter-spacing:-.6px;margin-bottom:1px;background:linear-gradient(90deg,#f97316,#ec4899 55%,#be185d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#0f766e!important}#sdT .sdN{font-size:15px;font-weight:900;color:#1d1a14}#sdT .saE{-webkit-text-fill-color:initial}#sdT em{font-style:normal;font-size:11.5px;font-weight:700;color:#8a7a55;margin-left:4px}.stpub{display:block;margin-top:4px;font-size:11.5px;color:#8a5a14}.stpub b{color:#c2410c}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
@@ -479,7 +480,7 @@ html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradi
       <ul><li>규칙 기반 참고 자료이며 수익을 보장하지 않습니다. 매수·매도 판단과 책임은 본인에게 있습니다.</li>
       <li>미국 종목은 외국인·기관 수급이 제공되지 않습니다. 시세는 지연·오류가 있을 수 있습니다.</li></ul>
     </div>
-    <div class="sarl" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim">🎮 주식 거래 시뮬레이터 <small>5거래일 종가매매 · 종목당 1천만원 모의투자<br>종가매수 → 다음날 시가매도 · 재미로 해보기</small></button></div>
+    <div class="sarl" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><i class="swv l"><b></b></i><i class="swv r"><b></b></i>🎮 주식 거래 시뮬레이터 <small>5거래일 종가매매 · 종목당 1천만원 모의투자<br>종가매수 → 다음날 시가매도 · 재미로 해보기</small></button></div>
   </div>
 </div>
 <div class="sam" id="sdm" role="dialog" aria-modal="true" aria-labelledby="sdT">
@@ -1010,7 +1011,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-29.19',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-29.20',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
