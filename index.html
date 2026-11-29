@@ -59,8 +59,8 @@ text-shadow:0 1px 2px rgba(90,45,0,.35)}
 .evr em{font-style:normal;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--mut);white-space:nowrap}
 .evr.soon em{background:#dc2626;color:#fff}.evr.evf b{color:#fbbf24}.evr.evj b{color:#60a5fa}.evr.evc b{color:#f87171}.evr.evp b{color:#a78bfa}
 html[data-theme=light] .evr em{background:#eef1f7}html[data-theme=light] .evr.soon em{background:#dc2626}html[data-theme=light] .evr.evf b{color:#b45309}html[data-theme=light] .evr.evj b{color:#1d4ed8}html[data-theme=light] .evr.evc b{color:#b91c1c}html[data-theme=light] .evr.evp b{color:#6d28d9}
-.card.c1>h2{background:linear-gradient(90deg,#c2410c,#fb923c);color:#fff;border-bottom:0;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-#pk-kr>h2{background:linear-gradient(90deg,#047857,#10b981);color:#fff;border-bottom:0;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.card.c1>h2{background:linear-gradient(90deg,#047857,#10b981);color:#fff;border-bottom:0;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#pk-kr>h2{background:linear-gradient(90deg,#c2410c,#fb923c);color:#fff;border-bottom:0;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 #pk-us>h2{background:linear-gradient(90deg,#6d28d9,#a78bfa);color:#fff;border-bottom:0;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .card.c4>h2{background:linear-gradient(90deg,#b45309,#f59e0b);color:#fff;border-bottom:0;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .card.c1>h2 i,#pk-kr>h2 i,#pk-us>h2 i,.card.c4>h2 i{background:#fff !important;color:#0b1220 !important;text-shadow:none}
@@ -1010,7 +1010,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-29.18',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-29.19',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
