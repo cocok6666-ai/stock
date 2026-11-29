@@ -96,8 +96,9 @@
     return r >= 0.84 ? 5 : r >= 0.67 ? 4 : r >= 0.4 ? 3 : r >= 0.2 ? 2 : 1;
   }
   var _m = [];
-  function head(title, sub, pass, total) {
-    var lv = level(pass, total), L = LV[lv];
+  function head(title, sub, pass, total, cap) {
+    var lv = level(pass, total); if (cap && lv > cap) lv = cap;
+    var L = LV[lv];
     _m.push(total >= 3 ? { lv: lv, p: pass, t: total } : null);
     return '<div class="rnh"><div><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></div>' +
       '<div class="rnb l' + lv + '"><div style="display:flex;align-items:center;gap:6px"><span class="ico">' + L[0] + '</span><em>' + pass + '/' + total + '</em></div><span class="stars">' + '\u2605'.repeat(lv) + '<i>' + '\u2605'.repeat(5 - lv) + '</i></span></div></div>';
@@ -120,6 +121,28 @@
   function cmt(t) { return '<div class="rnm">' + t + '</div>'; }
   function warn(list) { return list.length ? '<div class="rnw"><b>리스크 체크</b><ul>' + list.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' : ''; }
   var DISC = '<div class="rnd">공개 데이터(네이버 금융)를 정해진 규칙으로 계산한 참고 자료입니다. 과거 통계는 미래 수익을 보장하지 않으며, 표본 수(n)가 작으면 신뢰도가 낮습니다. 투자자문이 아니며 투자 책임은 본인에게 있습니다.</div>';
+
+  /* ---------- 공시 분류 (종가매수 후 다음날 시가에 직접 영향) ---------- */
+  var D_SEV = /유상증자|전환사채|신주인수권부사채|교환사채|감자|횡령|배임|매매거래정지|거래정지|관리종목|상장폐지|상장적격성|불성실공시|투자경고|투자위험|감사의견|회생절차|파산|부도|영업정지|분식|공개매수|무상감자/;
+  var D_CAU = /소송|단기과열|최대주주.{0,6}변경|조회공시|풍문|투자주의|지정예고|대량매매|블록딜|주식매수선택권/;
+  var D_POS = /단일판매|공급계약|자기주식\s*취득|자기주식취득|무상증자|현금.{0,4}배당|잠정\)?실적|영업\(잠정\)|수주/;
+  function discClass(t) { t = String(t || ''); return D_SEV.test(t) ? 'sev' : D_CAU.test(t) ? 'cau' : D_POS.test(t) ? 'pos' : ''; }
+  /* 미국 지수 일간 수익률 맵 {YYYY-MM-DD: %} — 한국 종가일과 같은 달력일의 미국 세션(한국 다음날 새벽 마감) */
+  function usRets(arr) {
+    var a = (arr || []).map(function (x) { return { d: String(x.d || x.localTradedAt || '').slice(0, 10), c: num(x.c != null ? x.c : x.closePrice) }; }).filter(function (x) { return x.d && x.c > 0; });
+    a.sort(function (p, q) { return p.d < q.d ? -1 : 1; });
+    var m = {}; for (var i = 1; i < a.length; i++) m[a[i].d] = (a[i].c / a[i - 1].c - 1) * 100;
+    return m;
+  }
+  function beta(H, gapOf, rm) {
+    var xs = [], ys = [];
+    for (var i = 0; i < H.length - 1; i++) { var r = rm[H[i].d], g = gapOf(i); if (fin(r) && fin(g)) { xs.push(r); ys.push(g); } }
+    var n = xs.length; if (n < 40) return null;
+    var mx = mean(xs), my = mean(ys), sxx = 0, sxy = 0, syy = 0;
+    for (var k = 0; k < n; k++) { sxx += (xs[k] - mx) * (xs[k] - mx); sxy += (xs[k] - mx) * (ys[k] - my); syy += (ys[k] - my) * (ys[k] - my); }
+    if (!(sxx > 0) || !(syy > 0)) return null;
+    return { b: sxy / sxx, a: my - sxy / sxx * mx, r2: sxy * sxy / (sxx * syy), n: n };
+  }
 
   /* ---------- 재무 프레임 ---------- */
   function frame(j) {
@@ -153,10 +176,20 @@
     var us = !!o.us, ti = {};
     (o.totalInfos || []).forEach(function (x) { ti[x.code] = x.value; });
     var H = series(o.hist), N = H.length, last = N ? H[N - 1] : null;
+    /* 한국 시각 */
+    var nowK = o.now ? new Date(String(o.now).replace(' ', 'T') + 'Z') : new Date(Date.now() + 9 * 3600e3);
+    var kD = nowK.toISOString().slice(0, 10), kM = nowK.getUTCHours() * 60 + nowK.getUTCMinutes();
     var P = fin(o.price) && o.price > 0 ? o.price : (last ? last.c : NaN);
     function PR(n, d) { return fin(n) ? (us ? F(n, d == null ? 2 : d) + ' USD' : F(n, 0) + '원') : '—'; }
     var cons = o.cons || {}, tp = num(cons.priceTargetMean), up = fin(tp) && P > 0 ? (tp / P - 1) * 100 : NaN, rec = num(cons.recommMean);
-    var deal = (o.deal || []).slice(0, 5).map(function (x) { return { f: num(x.foreignerPureBuyQuant), i: num(x.organPureBuyQuant), p: num(x.individualPureBuyQuant), hr: num(x.foreignerHoldRatio) }; });
+    var deal = (o.deal || []).slice(0, 5).map(function (x) { var b = String(x.bizdate || ''); return { d: b.length === 8 ? b.slice(0, 4) + '-' + b.slice(4, 6) + '-' + b.slice(6, 8) : '', f: num(x.foreignerPureBuyQuant), i: num(x.organPureBuyQuant), p: num(x.individualPureBuyQuant), hr: num(x.foreignerHoldRatio), v: num(x.accumulatedTradingVolume) }; });
+    /* 데이터 보정: 네이버 일봉의 마지막 봉은 정규장+대체거래소(NXT) 합산이라 거래량이 과대(과거 봉은 정규장만) → 수급표의 정규장 거래량으로 교체 */
+    var volFix = false;
+    if (!us && last && deal.length && deal[0].d === last.d && deal[0].v > 0 && last.v !== deal[0].v) { last.v = deal[0].v; volFix = true; }
+    /* 15:00~15:35 실행분은 거래량이 아직 약 95%만 쌓인 상태 → 보정(2026-11 분봉 실측 중앙값 95.2%) */
+    var volAdj = 1, partial = false;
+    if (!us && last && last.d === kD) { if (kM >= 900 && kM < 935) volAdj = 1 / 0.95; else if (kM >= 540 && kM < 900) partial = true; }
+    var discs = (o.disc || []).map(function (x) { return { t: String(x.title || '').replace(/\s+/g, ' '), at: String(x.datetime || ''), c: discClass(x.title) }; });
     var A = fin(N) && N > 14 ? atr(H, 14) : NaN, atrp = fin(A) && P > 0 ? A / P * 100 : NaN;
     var r14 = rsi(H, 14), bl = boll(H, 20), mc = macd(H);
     var m5 = sma(H, 5), m20 = sma(H, 20), m60 = sma(H, 60), m120 = sma(H, 120);
@@ -166,63 +199,108 @@
     var out = ['', '', ''];
     var dataNote = N < 30 ? '<div class="rnw"><b>데이터 부족</b><ul><li>가격 이력 ' + N + '일 — 이력 기반 수치(갭 통계·이동평균 등)를 계산하지 못했습니다.</li></ul></div>' : '';
 
-    /* ======== ① 종가매수 → 익일 시가매도 ======== */
+    /* ======== ① 종가매수 → 익일 시가매도 (v2: 2024-08~2026-11 국내 약 21만 건 검증으로 항목 재구성) ======== */
     (function () {
       var rows = [], items = [], pass = 0, tot = 0, risks = [];
       function add(ok, t) { items.push({ ok: ok, t: t }); if (ok !== null) { tot++; if (ok) pass++; } }
       var strength = last && fin(last.h) && fin(last.l) && last.h > last.l ? (last.c - last.l) / (last.h - last.l) * 100 : NaN;
+      var uwick = last && fin(last.h) && fin(last.l) && fin(last.o) && last.h > last.l ? (last.h - Math.max(last.o, last.c)) / (last.h - last.l) * 100 : NaN;
       var chg = N > 1 ? (H[N - 1].c / H[N - 2].c - 1) * 100 : NaN;
-      var v20 = NaN, vx = NaN;
+      var v20 = NaN, vx = NaN, tv20 = NaN;
       if (N > 21 && fin(last.v)) {
         var vs = H.slice(-21, -1).map(function (x) { return x.v; }).filter(fin);
-        v20 = vs.length >= 10 ? mean(vs) : NaN; vx = fin(v20) && v20 > 0 ? last.v / v20 : NaN;
+        v20 = vs.length >= 10 ? mean(vs) : NaN; vx = fin(v20) && v20 > 0 ? last.v * volAdj / v20 : NaN;
+        var tvs = H.slice(-21, -1).filter(function (x) { return fin(x.v); }).map(function (x) { return x.v * x.c; });
+        tv20 = tvs.length >= 10 ? mean(tvs) : NaN;
       }
       var h20 = hiN(H, 20), fromH20 = fin(h20) ? (P / h20 - 1) * 100 : NaN;
-      /* 오버나이트 갭 = 다음날 시가 / 오늘 종가 */
-      var gaps = [], gStr = [], gUp = [];
+      var h60 = hiN(H, 60), fromH60 = fin(h60) ? (P / h60 - 1) * 100 : NaN;
+      /* 오버나이트 갭 = 다음날 시가 / 오늘 종가. 국내는 마지막 봉의 시가가 NXT 합산값이라 제외 */
+      var gaps = [], gStr = [], gUp = [], gapIdx = [];
       for (var i = Math.max(0, N - 61); i < N - 1; i++) {
+        if (!us && i + 1 === N - 1) continue;
         if (!fin(H[i + 1].o) || !(H[i + 1].o > 0)) continue;
         var g = (H[i + 1].o / H[i].c - 1) * 100;
+        if (Math.abs(g) > 31) continue;                       /* 액면분할·거래재개 등 기준가 변경 의심 구간 제외 */
         gaps.push(g);
         var s = fin(H[i].h) && fin(H[i].l) && H[i].h > H[i].l ? (H[i].c - H[i].l) / (H[i].h - H[i].l) * 100 : NaN;
         if (fin(s) && s >= 70) gStr.push(g);
         if (i > 0 && H[i].c > H[i - 1].c) gUp.push(g);
       }
       var sA = stats(gaps), sB = stats(gStr), sC = stats(gUp);
-      add(fin(strength) ? strength >= 70 : null, '종가강도 ' + (fin(strength) ? strength.toFixed(0) + '%' : '—') + ' (당일 고저폭 중 종가 위치, 기준 ≥70%)');
-      add(fin(vx) ? vx >= 1.2 : null, '거래량 ' + (fin(vx) ? vx.toFixed(2) + '배' : '—') + ' (20일 평균 대비, 기준 ≥1.2배)');
+      var wilson = sA.n >= 10 ? (function () { var p = sA.win / 100, z = 1.96, n = sA.n; return (p + z * z / (2 * n) - z * Math.sqrt((p * (1 - p) + z * z / (4 * n)) / n)) / (1 + z * z / n) * 100; })() : NaN;
+      /* ① 검증된 6개 항목(점수 반영) */
+      add(fin(vx) ? vx >= 1.2 : null, '거래량 ' + (fin(vx) ? vx.toFixed(2) + '배' : '—') + ' (20일 평균 대비, 기준 ≥1.2배' + (partial ? ' · 장중 값' : '') + ')');
       add(fin(m5) ? P >= m5 : null, '종가 ' + PR(P) + ' vs 5일선 ' + PR(m5) + ' (기준: 상회)');
       add(fin(fromH20) ? fromH20 >= -3 : null, '20일 고점 대비 ' + (fin(fromH20) ? S(fromH20, 1) + '%' : '—') + ' (기준 -3% 이내)');
-      if (!us && deal.length) { var fi = deal[0].f + deal[0].i; add(fin(fi) ? fi > 0 : null, '당일 외국인+기관 순매수 ' + (fin(fi) ? F(fi) + '주' : '—') + ' (기준: 순매수)'); }
+      add(fin(fromH60) ? fromH60 >= -0.5 : null, '60일 고점 대비 ' + (fin(fromH60) ? S(fromH60, 1) + '%' : '—') + ' (기준 -0.5% 이내·돌파 = 주도주 신호)');
       add(sA.n >= 20 ? sA.win >= 55 : null, '60일 오버나이트 승률 ' + (sA.n ? sA.win.toFixed(0) + '%' : '—') + ' (기준 ≥55%)');
+      add(sA.n >= 20 ? sA.mean >= 0.15 : null, '60일 평균 갭 ' + (sA.n ? S(sA.mean, 2) + '%' : '—') + ' (기준 ≥+0.15%)');
+      var scored = tot;
+      /* ② 참고 항목(점수 제외 — 검증에서 다음날 갭과 뚜렷한 관계 없음/검증 불가) */
+      items.push({ ok: null, t: '<small>참고(점수 제외)</small> 종가강도 ' + (fin(strength) ? strength.toFixed(0) + '%' : '—') + ' · 윗꼬리 ' + (fin(uwick) ? uwick.toFixed(0) + '%' : '—') });
+      var dflow = null;
+      if (!us && deal.length) {
+        var fi = deal[0].f + deal[0].i, st = 0; for (var q = 0; q < deal.length; q++) { if (deal[q].f + deal[q].i > 0) st++; else break; }
+        dflow = fi;
+        items.push({ ok: null, t: '<small>참고(점수 제외)</small> 당일 외국인+기관 ' + (fin(fi) ? F(fi) + '주 순' + (fi >= 0 ? '매수' : '매도') : '—') + ' · 연속 순매수 ' + st + '일' });
+      }
+      if (fin(tv20)) items.push({ ok: null, t: '<small>유동성</small> 20일 평균 거래대금 ' + (us ? F(tv20 / 1e6, 1) + 'M USD' : F(tv20 / 1e8, 0) + '억원') });
+      if (fin(vx) && fin(chg) && fin(P)) { /* 자리 유지 */ }
       if (fin(r14) && r14 >= 78) risks.push('RSI(14) ' + r14.toFixed(0) + ' — 단기 과열 구간, 갭 반납 가능성');
-      if (fin(chg) && chg >= 10) risks.push('당일 ' + S(chg, 1) + '% 급등 마감 — 익일 차익실현 매물 유의');
+      if (fin(chg) && chg >= 25) risks.push('당일 ' + S(chg, 1) + '% — 상한가권 마감. 다음날 시가 변동폭이 매우 큼(과거 평균은 상승이었으나 표본 적음)');
+      else if (fin(chg) && chg >= 10) risks.push('당일 ' + S(chg, 1) + '% 급등 마감 — 익일 차익실현 매물 유의');
       if (fin(chg) && chg <= -7) risks.push('당일 ' + S(chg, 1) + '% 급락 — 추세 훼손 구간, 반등 갭은 약할 수 있음');
       if (fin(sA.sd) && sA.sd >= 2.5) risks.push('갭 변동성 σ ' + sA.sd.toFixed(2) + '% — 변동성이 커서 포지션 크기 축소 필요');
       if (fin(sA.min) && sA.min <= -5) risks.push('최근 60일 최악 갭 ' + S(sA.min, 2) + '% — 하방 꼬리 리스크 존재');
+      if (fin(tv20) && !us && tv20 < 2e9) risks.push('20일 평균 거래대금 ' + F(tv20 / 1e8, 0) + '억원 — 거래가 적어 시가 체결가 괴리·슬리피지 위험(과거 갭 승률 약 39~44%)');
       if (!us && deal.length && deal[0].f < 0 && deal[0].i < 0) risks.push('외국인·기관 동반 순매도 — 수급 이탈');
+      /* 공시: 종가 이후·최근 공시는 다음날 시가에 직접 반영된다 */
+      var dWin = last ? discs.filter(function (x) { var d = x.at.slice(0, 10); if (!d || !last.d) return false; return (Date.parse(last.d) - Date.parse(d)) / 864e5 <= 4; }) : [];
+      var dSev = dWin.filter(function (x) { return x.c === 'sev'; }), dCau = dWin.filter(function (x) { return x.c === 'cau'; }), dPos = dWin.filter(function (x) { return x.c === 'pos'; });
+      if (dSev.length) risks.push('🔴 최근 중대 공시: ' + esc(dSev[0].t) + (dSev.length > 1 ? ' 외 ' + (dSev.length - 1) + '건' : '') + ' — 단계를 ⚠️주의 이하로 제한');
+      if (dCau.length) risks.push('🟠 확인 필요 공시: ' + esc(dCau[0].t));
+      var cap = dSev.length ? 2 : 0;
+      /* 미국장 민감도(갭 베타): 종가 후 밤사이 미국 지수가 움직이면 다음날 시가가 얼마나 따라 움직였는지 */
+      var usSec = '';
+      if (!us && o.usx && N > 60) {
+        var gp = function (i) { if (i + 1 === N - 1 || !fin(H[i + 1].o) || !(H[i + 1].o > 0)) return NaN; var g = (H[i + 1].o / H[i].c - 1) * 100; return Math.abs(g) > 31 ? NaN : g; };
+        var bx = [['필라델피아 반도체(SOX)', o.usx.sox], ['나스닥', o.usx.nq]].map(function (a) { var rm = usRets(a[1]); return { n: a[0], r: beta(H, gp, rm) }; }).filter(function (a) { return a.r; });
+        if (bx.length) {
+          usSec = sec('미국장 연동 (밤사이 미국 지수 ±% → 다음날 시가 갭 추정)', tbl(['지수', '민감도β', '설명력', '−2%', '−1%', '+1%', '+2%'], bx.map(function (a) {
+            return [a.n, a.r.b.toFixed(2), (a.r.r2 * 100).toFixed(0) + '%'].concat([-2, -1, 1, 2].map(function (z) { return PC(a.r.b * z, 2); }));
+          }), '최근 ' + bx[0].r.n + '거래일 회귀(β=지수 1%당 갭 %). 설명력이 낮으면 이 종목의 갭은 미국장보다 개별 요인이 큽니다. 오늘 밤 미국 지표·실적 발표는 시황 화면의 경제지표 일정을 확인하세요.'));
+          var b0 = bx[0].r; if (b0.b >= 0.5 && b0.r2 >= 0.1) risks.push('미국 반도체지수 연동이 큼(β ' + b0.b.toFixed(2) + ') — SOX가 밤사이 −2% 움직이면 다음날 시가 갭 약 ' + S(b0.b * -2, 1) + '% 예상');
+        }
+      }
 
-      var sub = '1거래일 · 오버나이트 · 기준일 ' + (last ? last.d : '—') + (o.live ? ' (장중 값 포함)' : '');
-      var h = head('단기 · 종가매수 → 익일 시가매도', sub, pass, tot);
+      var sub = '1거래일 · 오버나이트 · 기준일 ' + (last ? last.d : '—') + (o.live || partial ? ' (장중 값 포함)' : '') + (volAdj !== 1 ? ' · 15시대 거래량 보정' : '');
+      var h = head('단기 · 종가매수 → 익일 시가매도', sub, pass, tot, cap);
       h += kv([
-        ['종가', PR(P)], ['당일 등락', PC(chg, 2)], ['종가강도', fin(strength) ? strength.toFixed(0) + '%' : '—'],
-        ['거래량 배수', fin(vx) ? vx.toFixed(2) + '배' : '—'], ['20일 고점 대비', PC(fromH20, 1)], ['ATR(14)', fin(A) ? PR(A) + ' (' + atrp.toFixed(2) + '%)' : '—']
+        ['종가', PR(P)], ['당일 등락', PC(chg, 2)], ['거래량 배수', fin(vx) ? vx.toFixed(2) + '배' : '—'],
+        ['20일 고점 대비', PC(fromH20, 1)], ['60일 고점 대비', PC(fromH60, 1)], ['ATR(14)', fin(A) ? PR(A) + ' (' + atrp.toFixed(2) + '%)' : '—']
       ]);
       h += sec('오버나이트 갭 통계 (최근 ' + sA.n + '거래일, 다음날 시가÷오늘 종가)',
         tbl(['조건', '표본', '승률', '평균', '손익비'], [
           ['전체', sA.n, sA.n ? sA.win.toFixed(0) + '%' : '—', PC(sA.mean, 2), fin(sA.pf) ? (isFinite(sA.pf) ? sA.pf.toFixed(2) : '∞') : '—'],
           ['종가강도 ≥70% 마감', sB.n, sB.n ? sB.win.toFixed(0) + '%' : '—', PC(sB.mean, 2), fin(sB.pf) ? (isFinite(sB.pf) ? sB.pf.toFixed(2) : '∞') : '—'],
           ['당일 상승 마감', sC.n, sC.n ? sC.win.toFixed(0) + '%' : '—', PC(sC.mean, 2), fin(sC.pf) ? (isFinite(sC.pf) ? sC.pf.toFixed(2) : '∞') : '—']
-        ], '손익비 = 이익 갭 합 ÷ 손실 갭 합. 표본 20 미만 구간은 참고만 하세요.'));
+        ], '손익비 = 이익 갭 합 ÷ 손실 갭 합. 표본 20 미만 구간은 참고만 하세요.' + (fin(wilson) ? ' 전체 승률의 95% 신뢰구간 하한은 ' + wilson.toFixed(0) + '%.' : '')));
       if (sA.n >= 10) {
         var base = P, bu = base * (1 + (sA.mean + sA.sd) / 100), bm = base * (1 + sA.mean / 100), bd = base * (1 + (sA.mean - sA.sd) / 100);
         h += sec('익일 시가 시나리오 (평균 ± 1σ, 약 68% 구간)', tbl(['시나리오', '예상 시가', '변동'], [
           ['강세 (+1σ)', PR(bu), PC(sA.mean + sA.sd, 2)], ['기준 (평균)', PR(bm), PC(sA.mean, 2)], ['약세 (−1σ)', PR(bd), PC(sA.mean - sA.sd, 2)]
         ], '하방 5% 분위 갭 ' + S(sA.p5, 2) + '% · 최악 ' + S(sA.min, 2) + '% · 최고 ' + S(sA.max, 2) + '%'));
       }
-      h += sec('체크리스트', chk(items));
+      h += usSec;
+      if (discs.length) {
+        var show = discs.slice(0, 4).map(function (x) { return '<li>' + (x.c === 'sev' ? '🔴 ' : x.c === 'cau' ? '🟠 ' : x.c === 'pos' ? '🟢 ' : '') + esc(x.t) + ' <small>' + esc(x.at.slice(5, 16).replace('T', ' ')) + '</small></li>'; }).join('');
+        h += sec('최근 공시 (종가 후 공시는 다음날 시가에 반영)', '<div class="rnw" style="background:transparent;border:0;padding:0"><ul>' + show + '</ul></div>');
+      }
+      h += sec('체크리스트 (점수 ' + pass + '/' + scored + ')', chk(items));
       var cm = sA.n >= 10 ? '최근 ' + sA.n + '거래일 오버나이트 갭 평균 <b>' + S(sA.mean, 2) + '%</b>, 승률 <b>' + sA.win.toFixed(0) + '%</b>, 갭 σ ' + sA.sd.toFixed(2) + '%.' +
         (sB.n >= 5 ? ' 종가강도 70% 이상으로 마감한 날(n=' + sB.n + ')에는 평균 ' + S(sB.mean, 2) + '%, 승률 ' + sB.win.toFixed(0) + '%.' : '') : '이력이 부족해 갭 통계를 산출하지 못했습니다.';
+      if (volFix) cm += ' (당일 거래량은 정규장 기준으로 보정)';
       h += cmt(cm);
       h += warn(risks);
       out[0] = h + dataNote + DISC;
@@ -382,6 +460,8 @@
       h += warn(risks);
       out[2] = h + DISC;
     })();
+    var h60o = hiN(H, 60);
+    out.lead = { r60: ret(H, 60), b60: fin(h60o) && P >= h60o * 0.995, al: fin(m20) && fin(m60) && fin(m120) ? (m20 > m60 && m60 > m120) : null, tv: last && fin(last.v) ? last.v * last.c : NaN };
     out.meta = _m.slice(0, 3);
     return out;
   }

@@ -20,19 +20,30 @@ async function get(url, tries = 3) {
 const soft = u => get(u, 2).catch(() => null);
 const N = s => { if (s == null) return NaN; const m = String(s).replace(/[,\s%+]/g, '').replace('−', '-').match(/-?\d+(?:\.\d+)?/); return m ? parseFloat(m[0]) : NaN; };
 
-async function one(us, id) {
+async function usIdx(sym) {
+  let a = [];
+  for (let p = 1; p <= 4; p++) {
+    const j = await soft('https://api.stock.naver.com/index/' + sym + '/price?pageSize=60&page=' + p);
+    if (!Array.isArray(j) || !j.length) break;
+    a = a.concat(j.map(x => ({ d: String(x.localTradedAt || '').slice(0, 10), c: x.closePrice })));
+  }
+  return a;
+}
+async function one(us, id, usx) {
   const B = us ? 'https://api.stock.naver.com/stock/' + encodeURIComponent(id) : 'https://m.stock.naver.com/api/stock/' + encodeURIComponent(id);
-  const [bs, it, p1, p2, p3, fa, fq] = await Promise.all([
+  const [bs, it, p1, p2, p3, fa, fq, dc] = await Promise.all([
     soft(B + '/basic'), soft(B + '/integration'),
     soft(B + '/price?pageSize=60&page=1'), soft(B + '/price?pageSize=60&page=2'), soft(B + '/price?pageSize=60&page=3'),
-    soft(B + '/finance/annual'), soft(B + '/finance/quarter')]);
+    soft(B + '/finance/annual'), soft(B + '/finance/quarter'),
+    us ? null : soft(B + '/disclosure?pageSize=12')]);
   const pages = [p1, p2, p3].filter(Array.isArray);
   if (!bs || pages.length < 2) return null;
   const ig = us ? { totalInfos: bs.stockItemTotalInfos || [], consensusInfo: (it && it.consensusInfo) || {} } : (it || {});
   const out = SaPro.build({ us, price: N(bs.closePrice), totalInfos: ig.totalInfos || [], hist: pages, cons: ig.consensusInfo || {},
-    deal: us ? [] : (ig.dealTrendInfos || []), annual: fa, quarter: fq });
+    deal: us ? [] : (ig.dealTrendInfos || []), annual: fa, quarter: fq,
+    disc: Array.isArray(dc) ? dc : [], usx: us ? null : usx });
   const last = pages[0][0] && String(pages[0][0].localTradedAt || '').slice(0, 10);
-  return { meta: out.meta, last };
+  return { meta: out.meta, last, lead: out.lead };
 }
 async function pool(items, fn, n = 12) {
   const res = new Array(items.length); let i = 0, done = 0;
@@ -44,6 +55,46 @@ async function pool(items, fn, n = 12) {
     }
   }));
   return res;
+}
+/* 주도주 후보: 60일 수익률 상위 20% + 60일 고점 근접/돌파 + 이동평균 정배열 + 거래대금 상위 50% (과거 검증상 표본이 적고 기간별 편차가 커서 참고 표시) */
+function leaders(vals) {
+  const ok = vals.map((v, i) => [v, i]).filter(x => x[0] && x[0].lead && isFinite(x[0].lead.r60) && isFinite(x[0].lead.tv));
+  const rank = (key) => { const a = ok.slice().sort((p, q) => p[0].lead[key] - q[0].lead[key]), r = {}; a.forEach((x, k) => r[x[1]] = k / Math.max(1, a.length - 1)); return r; };
+  const r60 = rank('r60'), rtv = rank('tv'), res = {};
+  ok.forEach(x => { const l = x[0].lead; res[x[1]] = (r60[x[1]] >= 0.8 && l.b60 && l.al === true && rtv[x[1]] >= 0.5) ? 1 : 0; });
+  return res;
+}
+/* ---------- 실측 검증 장부: 단기(종가매수→익일 시가) 상위 단계 종목의 다음날 정규장 시가 갭을 자동 기록 ---------- */
+async function sise(sym, from) {
+  const t = await fetch('https://api.finance.naver.com/siseJson.naver?symbol=' + sym + '&requestType=1&startTime=' + from + '&endTime=' + new Date(Date.now() + 9 * 3600e3 + 864e5).toISOString().slice(0, 10).replace(/-/g, '') + '&timeframe=day',
+    { headers: H, signal: AbortSignal.timeout(25000) }).then(r => r.text());
+  return [...t.matchAll(/\["(\d{8})",\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*(\d+)/g)].map(m => ({ d: m[1], o: +m[2], c: +m[5] }));
+}
+async function ledger(krRows, asof) {
+  let L = { v: 1, days: [] };
+  try { L = JSON.parse(fs.readFileSync('ledger.json', 'utf8')); } catch (e) {}
+  const ds = asof.replace(/-/g, '');
+  const picks = krRows.filter(r => r[4] >= 4).map(r => [r[0], r[1], r[4], r[5], r[6], r[12] || 0]);
+  L.days = L.days.filter(x => x.d !== asof); L.days.push({ d: asof, picks });
+  for (const day of L.days) {
+    if (day.res || day.d >= asof) continue;
+    const from = day.d.replace(/-/g, '');
+    try {
+      const rows = [];
+      for (const p of day.picks) {
+        const a = await sise(p[0], from), i = a.findIndex(x => x.d === from);
+        if (i < 0 || !a[i + 1]) continue;
+        rows.push([p[0], a[i].c, a[i + 1].o, +((a[i + 1].o / a[i].c - 1) * 100).toFixed(3), a[i + 1].d]);
+      }
+      if (!rows.length && day.picks.length) continue;
+      const bm = {};
+      for (const s of ['KOSPI', 'KOSDAQ']) { const a = await sise(s, from), i = a.findIndex(x => x.d === from); if (i >= 0 && a[i + 1]) bm[s] = +((a[i + 1].o / a[i].c - 1) * 100).toFixed(3); }
+      day.res = { nd: rows[0] ? rows[0][4] : '', rows: rows.map(r => r.slice(0, 4)), bm };
+    } catch (e) { console.log('장부 정산 실패', day.d, e.message); }
+  }
+  L.days.sort((p, q) => p.d < q.d ? -1 : 1); L.days = L.days.slice(-120);
+  fs.writeFileSync('ledger.json', JSON.stringify(L));
+  console.log('장부', L.days.length, '일, 정산', L.days.filter(x => x.res).length);
 }
 const flat = m => m ? [m.lv, m.p, m.t] : [null, null, null];
 
@@ -57,21 +108,24 @@ const flat = m => m ? [m.lv, m.p, m.t] : [null, null, null];
     let u = JSON.parse(fs.readFileSync('stocks.json', 'utf8')).kr.filter(x => (x[2] === 'P' || x[2] === 'D') && x[4] >= 5 && !/스팩|SPAC/i.test(x[1]));
     if (LIMIT) u = u.slice(0, LIMIT);
     console.log('KR 대상', u.length);
-    const r = await pool(u, x => one(false, x[0]));
-    out.kr = []; let ok = 0;
+    const usx = { sox: await usIdx('.SOX'), nq: await usIdx('.IXIC') };
+    console.log('미국 지수', usx.sox.length, usx.nq.length);
+    const r = await pool(u, x => one(false, x[0], usx));
+    out.kr = []; let ok = 0; const ldk = leaders(r);
     u.forEach((x, i) => { const v = r[i]; if (!v) return; ok++; dates[v.last] = (dates[v.last] || 0) + 1;
-      out.kr.push([x[0], x[1], x[3]].concat(flat(v.meta[0]), flat(v.meta[1]), flat(v.meta[2]))); });
+      out.kr.push([x[0], x[1], x[3]].concat(flat(v.meta[0]), flat(v.meta[1]), flat(v.meta[2]), [ldk[i] || 0])); });
     out.meta.kr = { universe: u.length, ok, at: out.updated, asof: Object.keys(dates).sort().pop() || '' };
     console.log('KR 완료', ok, '/', u.length);
+    try { if (out.meta.kr.asof && ok > 100) await ledger(out.kr, out.meta.kr.asof); } catch (e) { console.log('장부 오류', e.message); }
   }
   if (MODE === 'us' || MODE === 'all') {
     let u = JSON.parse(fs.readFileSync('stocks_us.json', 'utf8')).us.filter(x => (x[4] === 'N' || x[4] === 'Y') && x[6] >= 5000);
     u.sort((a, b) => b[6] - a[6]); u = u.slice(0, LIMIT || 500);
     console.log('US 대상', u.length);
     const r = await pool(u, x => one(true, x[0]));
-    out.us = []; let ok = 0; const d2 = {};
+    out.us = []; let ok = 0; const d2 = {}; const ldu = leaders(r);
     u.forEach((x, i) => { const v = r[i]; if (!v) return; ok++; d2[v.last] = (d2[v.last] || 0) + 1;
-      out.us.push([x[0], x[2], x[1], x[5]].concat(flat(v.meta[0]), flat(v.meta[1]), flat(v.meta[2]))); });
+      out.us.push([x[0], x[2], x[1], x[5]].concat(flat(v.meta[0]), flat(v.meta[1]), flat(v.meta[2]), [ldu[i] || 0])); });
     out.meta.us = { universe: u.length, ok, at: out.updated, asof: Object.keys(d2).sort().pop() || '' };
     console.log('US 완료', ok, '/', u.length);
   }
