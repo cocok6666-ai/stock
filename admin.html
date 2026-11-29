@@ -2,67 +2,190 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>관리자</title>
+<meta name="theme-color" content="#0e1117">
+<title>주식딸랑이 관리 센터</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#14110d;color:#f4efe4;font:14px/1.5 -apple-system,"Noto Sans KR",sans-serif;padding:14px 14px 60px}
-h1{font-size:18px;margin:0 0 10px}h2{font-size:15px;margin:20px 0 8px}
-input,button,textarea{font:inherit}input,textarea{width:100%;background:#1f1a13;color:#f4efe4;border:1.5px solid #6b5d48;border-radius:10px;padding:10px}
-button{border:0;border-radius:10px;background:#ff9a3c;color:#4a2300;font-weight:800;padding:10px 14px}button.s{background:#3a3226;color:#f4efe4;padding:6px 10px;font-weight:700;font-size:12.5px}button.r{background:#5a2323;color:#ffd0d0}
-.card{background:#1f1a13;border:1px solid #3a3226;border-radius:12px;padding:10px 12px;margin:8px 0}
+:root{--bg:#0b0e14;--bg2:#121722;--card:#171d2a;--card2:#1d2536;--line:#2a3347;--tx:#e8ecf5;--mut:#98a2b8;--acc:#f5b13d;--acc2:#ffcf75;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--info:#7dd3fc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,#1b2438,var(--bg) 60%) fixed;color:var(--tx);font:14px/1.55 -apple-system,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;padding:0 0 70px}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+.top{position:sticky;top:0;z-index:30;background:rgba(11,14,20,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#ffd37a,#f08a24);color:#3a1f00;font-weight:900;display:grid;place-items:center;font-size:17px;box-shadow:0 2px 10px rgba(245,177,61,.35);flex:none}
+.brand b{display:block;font-size:15.5px;letter-spacing:-.3px}.brand small,#ver{font-size:11px;color:var(--mut);line-height:1.3}
+#ver b{color:#cdd6ea;display:inline!important;font-size:11px!important}
+.pill{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--card2);color:var(--mut);border:1px solid var(--line);white-space:nowrap}
+.pill.on{color:#06281b;background:var(--ok);border-color:var(--ok)}.pill.off{color:#fff;background:#8b3a3a;border-color:#a14b4b}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 14px 10px;max-width:720px;margin:0 auto}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:12px;font-size:12px;font-weight:700;letter-spacing:-.2px}
+.tabs button i{font-style:normal;font-size:17px;filter:grayscale(.5)}
+.tabs button.on{background:linear-gradient(180deg,#2a2412,#1d1a10);color:var(--acc2);border-color:#7a5b1e;box-shadow:0 0 0 1px rgba(245,177,61,.25),0 6px 16px rgba(0,0,0,.35)}
+.tabs button.on i{filter:none}
+.pane{display:none;animation:fi .18s ease}.pane.on{display:block}@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+h2{font-size:12px;letter-spacing:.6px;text-transform:none;color:var(--mut);font-weight:800;margin:20px 2px 8px;display:flex;align-items:center;gap:8px}
+h2:after{content:"";flex:1;height:1px;background:var(--line)}
+input,button,textarea{font:inherit}
+input,textarea{width:100%;background:#0f1420;color:var(--tx);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;outline:0}
+input:focus,textarea:focus{border-color:#7a5b1e;box-shadow:0 0 0 3px rgba(245,177,61,.15)}
+button{border:0;border-radius:10px;background:linear-gradient(180deg,#ffc45c,#f0a022);color:#3a2200;font-weight:800;padding:10px 14px;cursor:pointer}
+button:active{transform:translateY(1px)}button:disabled{opacity:.55}
+button.s{background:var(--card2);color:var(--tx);padding:7px 11px;font-weight:700;font-size:12.5px;border:1px solid var(--line)}
+button.r{background:#4a2326;color:#ffd0d0}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)}
+.card{background:linear-gradient(180deg,var(--card),#141a27);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>button{flex:none}
-.m{color:#9be39b;min-height:20px;font-size:13px}.m.e{color:#ff8a8a}.mut{color:#b9b0a0;font-size:12.5px}
-.tag{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11.5px;font-weight:700}.on{background:#27472a;color:#aaf0ad}.off{background:#5a2323;color:#ffc0c0}.new{background:#3a3226;color:#cfc6b4}
-.card.act{border:2px solid #4dff7a;background:linear-gradient(135deg,#1f8a3f,#14532d);box-shadow:0 0 0 2px rgba(77,255,122,.35),0 0 22px rgba(77,255,122,.55);color:#fff}
-.card.act b{color:#eaffef;font-size:16px}
-.card.act .mut{color:#d4f5dc}
-.card.act input{background:#0f3a20;border-color:#7dffa0;color:#fff}
-.card.act button.s{background:#0f3a20;color:#eaffef;border:1px solid #7dffa0}
-.card.act button.s.r{background:#7a1f1f;color:#fff;border-color:#ff8a8a}
-.card.idle{opacity:.5;border:1.5px dashed #5a5040;background:#1a1712}
-.card.blk{border:2px solid #ff4d4d;background:linear-gradient(135deg,#a01f1f,#5a1010);box-shadow:0 0 0 2px rgba(255,77,77,.35),0 0 20px rgba(255,77,77,.5);color:#fff}
-.card.blk b{color:#ffe0e0;font-size:16px}
-.card.blk .mut{color:#ffd0d0}
-.card.blk input{background:#3a0b0b;border-color:#ff9a9a;color:#fff}
-.card.blk button.s{background:#3a0b0b;color:#fff;border:1px solid #ff9a9a}
-.tag.on{background:#4dff7a;color:#06330f;box-shadow:0 0 10px rgba(77,255,122,.8)}
-.tag.off{background:#ff4d4d;color:#fff;box-shadow:0 0 10px rgba(255,77,77,.7)}
-.tag.new{background:#3a3226;color:#9c917d}
-#lw>summary{background:linear-gradient(90deg,#1f8a3f,#14532d);border-radius:12px;color:#fff}
-#lw>summary .mut{color:#d4f5dc}
-#lw[open]>summary{border-radius:12px 12px 0 0}
-#cnt b{color:#eaffef;background:#0f3a20;padding:1px 8px;border-radius:9px}
-.code{font:700 17px/1.6 ui-monospace,monospace;letter-spacing:1px}
+.m{color:var(--ok);min-height:20px;font-size:13px;margin:6px 2px 0}.m.e{color:var(--bad)}.mut{color:var(--mut);font-size:12.5px}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11.5px;font-weight:800}
+.tag.on{background:rgba(52,211,153,.18);color:var(--ok);border:1px solid rgba(52,211,153,.5)}
+.tag.off{background:rgba(248,113,113,.18);color:var(--bad);border:1px solid rgba(248,113,113,.5)}
+.tag.new{background:var(--card2);color:var(--mut);border:1px solid var(--line)}
+/* 코드 카드(목록) */
+.card.act{border:1px solid rgba(52,211,153,.55);background:linear-gradient(135deg,rgba(31,138,63,.28),rgba(20,83,45,.22))}
+.card.act b{color:#eafff3;font-size:15px}.card.act input{background:#0b2a1a;border-color:rgba(52,211,153,.5)}
+.card.idle{opacity:.62;border:1px dashed #3a4560;background:#121723}
+.card.blk{border:1px solid rgba(248,113,113,.65);background:linear-gradient(135deg,rgba(160,31,31,.35),rgba(90,16,16,.3))}
+.card.blk b{color:#ffe0e0;font-size:15px}.card.blk input{background:#2a0c0c;border-color:rgba(248,113,113,.5)}
+.card.act button.s,.card.blk button.s{background:rgba(0,0,0,.35);color:#fff}
+#cnt b{color:#eafff3;background:rgba(52,211,153,.2);padding:1px 8px;border-radius:99px}
+.code{font:700 16px/1.6 ui-monospace,Menlo,monospace;letter-spacing:1px}
+/* 승인 히어로 */
+.hero{display:flex;align-items:center;gap:14px;padding:16px}
+.hero .dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex:none;background:var(--card2);border:2px solid var(--line)}
+.hero.on .dot{background:rgba(52,211,153,.15);border-color:var(--ok);box-shadow:0 0 18px rgba(52,211,153,.4)}
+.hero.off .dot{background:rgba(248,113,113,.12);border-color:#a14b4b}
+.hero b{font-size:16px}.hero .mut{margin-top:2px}
+.sw{width:64px;height:34px;border-radius:99px;background:#3a4256;position:relative;flex:none;padding:0;border:0}
+.sw:after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--ok)}.sw.on:after{left:34px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.kp div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.kp b{display:block;font-size:20px;letter-spacing:-.5px}.kp span{font-size:11px;color:var(--mut)}
+.sub{display:flex;gap:6px;margin:10px 0 6px;background:var(--card);padding:4px;border:1px solid var(--line);border-radius:12px}
+.sub button{flex:1;background:transparent;color:var(--mut);padding:8px 4px;font-size:12.5px;border-radius:9px}
+.sub button.on{background:var(--card2);color:var(--acc2);box-shadow:inset 0 0 0 1px #5d4719}
+.sp{display:none}.sp.on{display:block}
+/* 점검 화면 */
+.chead{display:flex;gap:12px;align-items:center}
+.chead .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#2c2411,#1c1a12);border:1px solid #5d4719;flex:none}
+.chead b{font-size:15.5px}.chead .mut{display:block;margin-top:1px}
+.runb{width:100%;margin-top:12px;padding:13px;font-size:15px;letter-spacing:-.2px;display:flex;align-items:center;justify-content:center;gap:8px}
+.prog{height:3px;background:var(--line);border-radius:99px;margin-top:10px;overflow:hidden;display:none}.prog i{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--acc),transparent);animation:sl 1.1s linear infinite}
+@keyframes sl{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.sc{display:flex;align-items:center;gap:14px}
+.ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--c,#34d399) calc(var(--p)*1%),#252d40 0)}
+.ring span{width:66px;height:66px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:21px;font-weight:900;letter-spacing:-.5px}
+.ring small{font-size:11px;color:var(--mut);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card2)}
+.chip.bad{color:var(--bad);border-color:rgba(248,113,113,.5)}.chip.warn{color:var(--warn);border-color:rgba(251,191,36,.5)}.chip.ok{color:var(--ok);border-color:rgba(52,211,153,.5)}.chip.info{color:var(--info);border-color:rgba(125,211,252,.4)}
+.fd{border:1px solid var(--line);border-left:4px solid var(--mut);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.fd.bad{border-left-color:var(--bad);background:linear-gradient(90deg,rgba(248,113,113,.10),var(--card) 40%)}
+.fd.warn{border-left-color:var(--warn);background:linear-gradient(90deg,rgba(251,191,36,.08),var(--card) 40%)}
+.fd.ok{border-left-color:var(--ok)}.fd.info{border-left-color:var(--info)}
+.fd .h{display:flex;gap:8px;align-items:flex-start}.fd .h b{flex:1;font-size:13.5px;line-height:1.4}
+.fd .ar{font-size:10.5px;font-weight:800;color:var(--mut);background:var(--card2);padding:1px 7px;border-radius:99px;white-space:nowrap;margin-top:1px}
+.fd .d{color:#b8c1d6;font-size:12.5px;margin-top:4px;word-break:keep-all}
+.fd .f{color:var(--acc2);font-size:12.5px;margin-top:5px;word-break:keep-all}.fd .f:before{content:"▶ 조치  ";font-weight:800}
+.fd .ab{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.okgrp{margin:8px 0}.okgrp summary{cursor:pointer;color:var(--ok);font-weight:800;font-size:13px;padding:8px 2px;list-style:none}
+.tbl{width:100%;border-collapse:collapse;font-size:12.2px;margin-top:6px}
+.tbl th{color:var(--mut);font-weight:700;text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}
+.tbl td{padding:6px 4px;border-bottom:1px solid #202a3d;vertical-align:top}.tbl .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tbl td.st{white-space:nowrap}
+.st{font-weight:800}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}.st.warn{color:var(--warn)}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#222b3e;margin:3px 0 6px}.bar i{display:block;height:100%}
+.note{font-size:12px;color:var(--mut);margin:8px 2px;line-height:1.55}
+.last{font-size:11.5px;color:var(--mut);margin-top:8px;text-align:center}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#232c40;border:1px solid #3d4968;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:99;display:none;max-width:88%;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 </style></head><body>
-<h1>🔐 관리자</h1>
-<div id="ver" style="font-size:12px;margin:-6px 0 10px;color:#9aa3b5"></div>
-<div id="login" class="card">
-  <div class="mut">관리자 암호를 입력하세요.</div>
-  <input id="pw" type="password" autocomplete="current-password" placeholder="관리자 암호" style="margin:8px 0">
+<header class="top"><div class="wrap"><div class="brand"><div class="logo">M</div><div><b>주식딸랑이 관리 센터</b><div id="ver"></div></div></div><span class="pill" id="conn">로그인 전</span></div></header>
+<div class="wrap">
+<div id="login" class="card" style="margin-top:16px">
+  <div class="chead"><div class="ic">🔐</div><div><b>관리자 로그인</b><span class="mut">관리자 암호를 입력하세요.</span></div></div>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="관리자 암호" style="margin:12px 0 8px">
   <div class="row"><label class="mut" style="flex:1"><input id="sv" type="checkbox" style="width:auto"> 이 폰에 저장</label><button id="lg">들어가기</button></div>
   <details style="margin-top:8px"><summary class="mut">서버 주소 (처음 한 번)</summary><input id="gu" type="url" placeholder="https://kkaebi-naver.○○○.workers.dev" style="margin-top:6px"></details>
   <div class="m e" id="lm"></div>
 </div>
-<div id="main" style="display:none">
-  <div class="card"><div class="row"><div><b>승인 모드</b><div class="mut" id="enT"></div></div><button id="enB"></button></div>
-   <div class="mut" style="margin-top:6px">끄면 코드 없이 열려요(안내 문구만 표시). 모두 코드를 받은 뒤 켜세요.</div></div>
-  <details id="lw" class="card" style="padding:0">
-    <summary style="padding:12px;cursor:pointer;font-weight:800;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center"><span>📋 코드 목록 <span id="cnt" class="mut"></span></span><span class="mut" id="lwT">펼치기 ▼</span></summary>
-    <div style="padding:10px 10px 0"><div class="row"><input id="fc" type="text" autocomplete="off" autocapitalize="characters" maxlength="9" placeholder="코드로 번호 찾기 (XXXX-XXXX)"><button class="s" id="fcB" type="button">찾기</button></div><div class="mut" id="fcM" style="margin-top:4px"></div></div>
-    <div style="padding:0 10px 10px"><div class="mut">받은 사람 이름을 적어 두세요. 차단하면 즉시 사용이 막혀요.</div><div id="list"></div></div>
-  </details>
-  <h2>코드 추가</h2>
-  <div class="card"><div class="row"><input id="gn" type="number" min="1" max="100" value="10"><button id="gen">새로 생성</button></div>
-   <div class="mut" style="margin-top:6px">만든 코드는 이때 한 번만 보여요. 복사해 두세요.</div>
-   <textarea id="gout" rows="4" readonly style="display:none;margin-top:6px" class="code"></textarea></div>
-  <div class="card"><b>미리 만든 코드 붙여넣기 등록</b>
-   <textarea id="imp" rows="4" placeholder="코드를 줄마다 하나씩 붙여넣기" style="margin:6px 0"></textarea><div class="row"><button id="impB" style="flex:none">등록</button><div><b id="regCnt">현재 등록된 코드: -</b><div class="mut" id="regSub"></div></div></div></div>
-  <h2>관리자 암호 변경</h2>
-  <div class="card"><input id="np" type="password" autocomplete="new-password" placeholder="새 암호 (11자 이상, 영문·숫자·특수문자 모두)"><div class="row" style="margin-top:8px"><input id="np2" type="password" autocomplete="new-password" placeholder="새 암호 한 번 더"><button id="npB">변경</button></div></div>
-  <div class="m" id="mm"></div>
-  <div class="mut" style="margin-top:14px">서버 사용량(요청 수)은 Cloudflare 대시보드 → Workers & Pages → kkaebi-naver 에서 볼 수 있어요.</div>
 </div>
+<div id="main" style="display:none">
+  <nav class="tabs" id="tabs" style="padding-top:10px">
+    <button data-t="appr" class="on"><i>🛡️</i>승인관리</button>
+    <button data-t="code"><i>🔑</i>코드관리</button>
+    <button data-t="ana"><i>📈</i>분석점검</button>
+    <button data-t="ops"><i>🛠️</i>운영점검</button>
+  </nav>
+  <div class="wrap">
+  <div class="m" id="mm"></div>
+
+  <!-- ① 승인관리 -->
+  <section class="pane on" id="t-appr">
+    <div class="card hero" id="hero"><div class="dot" id="heroDot">🔓</div><div style="flex:1;min-width:0"><b>승인 모드</b><div class="mut" id="enT"></div></div><button id="enB" class="sw" type="button" aria-label="승인 모드 켜기/끄기"></button></div>
+    <div class="note">끄면 코드 없이 열려요(안내 문구만 표시). 모두 코드를 받은 뒤 켜세요. 켜면 코드가 없는 기기는 앱을 사용할 수 없습니다.</div>
+    <h2>코드 현황</h2>
+    <div class="kp"><div><b id="k1">-</b><span>등록 코드</span></div><div><b id="k2" style="color:var(--ok)">-</b><span>사용 중</span></div><div><b id="k3">-</b><span>미사용</span></div><div><b id="k4" style="color:var(--bad)">-</b><span>차단</span></div></div>
+    <div class="card"><div class="row"><div><b id="k5">-</b><div class="mut">연결된 기기 수 (코드당 최대 <span id="k6">-</span>대)</div></div><button class="s" type="button" id="goCode">코드관리 →</button></div></div>
+    <div class="mut" style="margin-top:14px">서버 사용량(요청 수)은 Cloudflare 대시보드 → Workers & Pages → kkaebi-naver 에서 볼 수 있어요.</div>
+  </section>
+
+  <!-- ② 코드관리 -->
+  <section class="pane" id="t-code">
+    <div class="sub" id="csub"><button type="button" data-s="list" class="on">📋 코드 목록</button><button type="button" data-s="add">➕ 코드 추가</button><button type="button" data-s="pw">🔒 관리자 암호</button></div>
+    <div class="sp on" id="s-list">
+      <details id="lw" class="card" style="padding:0" open>
+        <summary style="padding:12px 14px;cursor:pointer;font-weight:800;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center"><span>📋 코드 목록 <span id="cnt" class="mut"></span></span><span class="mut" id="lwT">접기 ▲</span></summary>
+        <div style="padding:6px 12px 0"><div class="row"><input id="fc" type="text" autocomplete="off" autocapitalize="characters" maxlength="9" placeholder="코드로 번호 찾기 (XXXX-XXXX)"><button class="s" id="fcB" type="button">찾기</button></div><div class="mut" id="fcM" style="margin-top:4px"></div></div>
+        <div style="padding:0 12px 12px"><div class="mut">받은 사람 이름을 적어 두세요. 차단하면 즉시 사용이 막혀요.</div><div id="list"></div></div>
+      </details>
+    </div>
+    <div class="sp" id="s-add">
+      <h2>새 코드 생성</h2>
+      <div class="card"><div class="row"><input id="gn" type="number" min="1" max="100" value="10"><button id="gen">새로 생성</button></div>
+       <div class="mut" style="margin-top:6px">만든 코드는 이때 한 번만 보여요. 복사해 두세요.</div>
+       <textarea id="gout" rows="4" readonly style="display:none;margin-top:6px" class="code"></textarea></div>
+      <h2>미리 만든 코드 붙여넣기</h2>
+      <div class="card">
+       <textarea id="imp" rows="4" placeholder="코드를 줄마다 하나씩 붙여넣기" style="margin:0 0 8px"></textarea><div class="row"><button id="impB" style="flex:none">등록</button><div><b id="regCnt">현재 등록된 코드: -</b><div class="mut" id="regSub"></div></div></div></div>
+    </div>
+    <div class="sp" id="s-pw">
+      <h2>관리자 암호 변경</h2>
+      <div class="card"><input id="np" type="password" autocomplete="new-password" placeholder="새 암호 (11자 이상, 영문·숫자·특수문자 모두)"><div class="row" style="margin-top:8px"><input id="np2" type="password" autocomplete="new-password" placeholder="새 암호 한 번 더"><button id="npB">변경</button></div></div>
+      <div class="note">암호를 바꾸면 이전 암호는 바로 쓸 수 없게 됩니다. 이 폰에 저장해 둔 경우 새 암호로 자동 갱신됩니다.</div>
+    </div>
+  </section>
+
+  <!-- ③ 분석점검 -->
+  <section class="pane" id="t-ana">
+    <div class="card">
+      <div class="chead"><div class="ic">📈</div><div><b>종목분석 시스템 점검</b><span class="mut">게시 상태 · 수집 성공률 · 별점 분포 · 엔진 셀프테스트 · 전진 검증(장부)을 한 번에 점검합니다.</span></div></div>
+      <button class="runb" id="anaRun" type="button">▶ 분석점검 실행</button>
+      <div class="prog" id="anaProg"><i></i></div><div class="mut" id="anaP" style="margin-top:6px;min-height:18px"></div>
+    </div>
+    <div id="anaRes"></div>
+  </section>
+
+  <!-- ④ 운영점검 -->
+  <section class="pane" id="t-ops">
+    <div class="card">
+      <div class="chead"><div class="ic">🛠️</div><div><b>자료 수집·예약 시스템 점검</b><span class="mut">예약 실행 기록 · 데이터 갱신 시각 · 네이버 수집 경로 · 배포 상태를 점검하고 대안을 안내합니다.</span></div></div>
+      <button class="runb" id="opsRun" type="button">▶ 운영점검 실행</button>
+      <div class="prog" id="opsProg"><i></i></div><div class="mut" id="opsP" style="margin-top:6px;min-height:18px"></div>
+    </div>
+    <div id="opsRes"></div>
+  </section>
+
+  <h2>자동 조치 연결 (선택)</h2>
+  <div class="card" id="ghc">
+    <div class="mut">점검 결과의 “다시 실행” 버튼을 쓰려면 GitHub 토큰이 필요해요. 이 폰에만 저장되고 다른 곳으로 보내지 않아요. (GitHub → Settings → Developer settings → Fine-grained token → 저장소 stock 선택 → Actions: Read and write)</div>
+    <div class="row" style="margin-top:8px"><input id="ghT" type="password" autocomplete="off" placeholder="GitHub 토큰 (github_pat_…)"><button class="s" id="ghS" type="button">저장</button><button class="s r" id="ghD" type="button">삭제</button></div>
+    <div class="mut" id="ghM" style="margin-top:4px"></div>
+  </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="admin-audit.js?v=2026-11-29.1"></script>
 <script>
-var ADMIN_VER='2026-11-28.4',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-11-29.1',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -160,4 +283,121 @@ function verShow(){
 $('lg').addEventListener('click',function(){setTimeout(verShow,1500)});
 if(G&&PW)setTimeout(verShow,1200);
 $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
+/* =================== 관리 센터 UI (탭 · 점검 화면) =================== */
+(function(){
+  var AA=window.AdminAudit;
+  function toast(t,ms){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},ms||2600)}
+  /* 탭 */
+  function tab(n){
+    [].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===n)});
+    [].forEach.call(document.querySelectorAll('.pane'),function(p){p.classList.toggle('on',p.id==='t-'+n)});
+    try{sessionStorage.setItem('ad_tab',n)}catch(e){}window.scrollTo(0,0)
+  }
+  $('tabs').onclick=function(e){var b=e.target.closest('button');if(b)tab(b.getAttribute('data-t'))};
+  $('goCode').onclick=function(){tab('code')};
+  $('csub').onclick=function(e){var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-s');
+    [].forEach.call($('csub').children,function(x){x.classList.toggle('on',x===b)});
+    [].forEach.call(document.querySelectorAll('.sp'),function(p){p.classList.toggle('on',p.id==='s-'+k)})};
+  /* 승인 현황 · KPI · 연결 상태 */
+  var _r0=render;
+  render=function(){_r0();try{
+    var d=DATA,items=d.items||[],used=items.filter(function(x){return x.devs.length}).length,blk=items.filter(function(x){return x.off}).length,dv=items.reduce(function(s,x){return s+x.devs.length},0);
+    $('k1').textContent=items.length;$('k2').textContent=used;$('k3').textContent=items.length-used-blk>0?items.length-used-blk:0;$('k4').textContent=blk;$('k5').textContent=dv;$('k6').textContent=d.max||'-';
+    $('hero').className='card hero '+(d.enforce?'on':'off');$('heroDot').textContent=d.enforce?'🔒':'🔓';
+    $('enB').className='sw'+(d.enforce?' on':'');$('enB').style.fontSize='0';
+    var c=$('conn');c.textContent=d.enforce?'승인 모드 ON':'승인 모드 OFF';c.className='pill '+(d.enforce?'on':'off');
+  }catch(e){}};
+  var _m0=msg;msg=function(t,e){_m0(t,e);if(t)toast(t)};
+  /* 처음 로그인했거나 자동 로그인된 뒤 화면 복원 */
+  setInterval(function(){if($('main').style.display==='block'&&!tab.init){tab.init=1;try{var t=sessionStorage.getItem('ad_tab');if(t)tab(t)}catch(e){}}},400);
+
+  /* GitHub 토큰 */
+  function tok(){return ls('ad_gh')||''}
+  function ghShow(){$('ghM').textContent=tok()?'✔ 토큰이 저장되어 있어요 (이 폰에만 보관)':'토큰이 없어요 — 점검은 되지만 “다시 실행” 버튼은 쓸 수 없어요.'}
+  $('ghS').onclick=function(){var v=$('ghT').value.trim();if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)){$('ghM').textContent='토큰 형식이 맞지 않아요.';return}ls('ad_gh',v);$('ghT').value='';ghShow();toast('토큰을 저장했어요')};
+  $('ghD').onclick=function(){ls('ad_gh',null);ghShow()};ghShow();
+
+  /* 점검 결과 그리기 */
+  var SEV={bad:['문제','🔴'],warn:['주의','🟠'],info:['참고','🔵'],ok:['정상','🟢']};
+  function colorOf(sc){return sc>=85?'#34d399':sc>=65?'#fbbf24':'#f87171'}
+  function findingHTML(f,i){
+    var a=f.act?'<div class="ab">'+(f.act.k==='dispatch'?'<button class="s" data-a="'+i+'">⚡ '+esc(f.act.label)+'</button>':'<a href="'+esc(f.act.url)+'" target="_blank" rel="noopener"><button class="s" type="button">'+esc(f.act.label)+'</button></a>')+(f.act.url&&f.act.k==='dispatch'?'<a href="'+esc(f.act.url)+'" target="_blank" rel="noopener"><button class="s" type="button">로그 보기</button></a>':'')+'</div>':'';
+    return '<div class="fd '+f.sev+'"><div class="h"><b>'+SEV[f.sev][1]+' '+esc(f.title)+'</b><span class="ar">'+esc(f.area)+'</span></div>'+(f.detail?'<div class="d">'+esc(f.detail)+'</div>':'')+(f.fix?'<div class="f">'+esc(f.fix)+'</div>':'')+a+'</div>'
+  }
+  function head(res,label){
+    var c=res.sum;
+    return '<div class="card"><div class="sc"><div class="ring" style="--p:'+res.score+';--c:'+colorOf(res.score)+'"><span>'+res.score+'<small>/100</small></span></div><div style="flex:1;min-width:0"><b style="font-size:15px">'+label+' 건강도</b><div class="chips"><span class="chip bad">문제 '+c.bad+'</span><span class="chip warn">주의 '+c.warn+'</span><span class="chip info">참고 '+c.info+'</span><span class="chip ok">정상 '+c.ok+'</span></div><div class="mut" style="margin-top:6px">'+(c.bad?'즉시 조치가 필요한 문제가 있어요.':c.warn?'확인이 필요한 항목이 있어요.':'큰 문제는 발견되지 않았어요.')+'</div></div></div></div>'
+  }
+  function list(res,key){
+    var bad=res.findings.filter(function(f){return f.sev==='bad'||f.sev==='warn'}),inf=res.findings.filter(function(f){return f.sev==='info'}),ok=res.findings.filter(function(f){return f.sev==='ok'});
+    var idx=function(f){return res.findings.indexOf(f)},h='';
+    if(bad.length)h+='<h2>조치가 필요한 항목 '+bad.length+'</h2>'+bad.map(function(f){return findingHTML(f,idx(f))}).join('');
+    if(inf.length)h+='<h2>참고 사항 '+inf.length+'</h2>'+inf.map(function(f){return findingHTML(f,idx(f))}).join('');
+    if(ok.length)h+='<details class="okgrp"><summary>🟢 정상 항목 '+ok.length+'개 보기 ▾</summary>'+ok.map(function(f){return findingHTML(f,idx(f))}).join('')+'</details>';
+    return h
+  }
+  function actions(key,title){
+    return '<h2>보완 요청</h2><div class="card"><div class="mut">코드를 고쳐야 하는 문제는 이 화면에서 직접 고칠 수 없어요. 아래 버튼으로 <b>점검 결과와 요청문</b>을 복사해서 클로드에게 보내면, 원인 분석 → 수정 → 재점검까지 이어서 처리해 드려요.</div><div class="row" style="margin-top:10px"><button id="cp_'+key+'" type="button">📋 점검 결과 · 요청문 복사</button></div></div>'
+  }
+  var RES={ana:null,ops:null};
+  function bindFind(key){
+    var root=$(key+'Res');
+    root.onclick=function(e){
+      var b=e.target.closest('button[data-a]');if(!b)return;var f=RES[key].findings[+b.getAttribute('data-a')],a=f&&f.act;if(!a)return;
+      if(!tok()){toast('운영점검 맨 아래에서 GitHub 토큰을 먼저 저장해 주세요',3600);return}
+      if(!confirm(a.label+' — 지금 실행할까요?'))return;b.disabled=true;
+      AA.dispatch(a.wf,tok(),a.inputs).then(function(r){b.disabled=false;toast(r.ok?'실행을 요청했어요. 1~2분 뒤 다시 점검해 보세요.':'실행 실패: '+(r.status===401||r.status===403?'토큰 권한(Actions: write)을 확인하세요':(r.msg||r.status)),4200)}).catch(function(){b.disabled=false;toast('GitHub에 연결하지 못했어요',3000)})
+    };
+    var c=$('cp_'+key);if(c)c.onclick=function(){
+      var t=AA.report(RES[key],key==='ana'?'분석점검':'운영점검');
+      (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('복사했어요. 클로드 대화창에 붙여넣어 주세요.',3200)}).catch(function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('복사했어요.')}catch(e){prompt('아래 내용을 복사하세요',t)}ta.remove()})
+    }
+  }
+  function dist(res){
+    if(!res.dist||(!res.dist.kr&&!res.dist.us))return '';
+    var col=['#ef4444','#f59e0b','#a3a3a3','#38bdf8','#34d399'],hn=['단기','중기','장기'],h='<h2>별점 분포 (★1→★5)</h2><div class="card">';
+    [['kr','국내'],['us','미국']].forEach(function(m){var D=res.dist[m[0]];if(!D)return;h+='<div class="mut" style="font-weight:800;margin-top:4px">'+m[1]+'</div>';D.forEach(function(d,i){var t=d.reduce(function(a,b){return a+b},0)||1;h+='<div class="mut" style="margin-top:4px">'+hn[i]+' <span style="float:right">'+d.join(' / ')+'</span></div><div class="bar">'+d.map(function(v,k){return '<i style="width:'+(v/t*100)+'%;background:'+col[k]+'"></i>'}).join('')+'</div>'})});
+    return h+'</div>'
+  }
+  function selftest(res){
+    if(!res.tests)return '';
+    return '<h2>엔진 셀프테스트 '+(res.tests.list.length-res.tests.bad)+'/'+res.tests.list.length+'</h2><div class="card"><table class="tbl">'+res.tests.list.map(function(t){return '<tr><td style="width:22px">'+(t.ok?'✅':'❌')+'</td><td>'+esc(t.name)+(t.ok?'':'<div class="mut" style="color:var(--bad)">'+esc(t.msg)+'</div>')+'</td></tr>'}).join('')+'</table></div>'
+  }
+  function wfTable(res){
+    if(!res.wf||!res.wf.length)return '';
+    var stc={success:'ok',failure:'bad',timed_out:'bad',in_progress:'warn',queued:'warn',cancelled:'warn'};
+    return '<h2>예약 실행 현황</h2><div class="card"><table class="tbl"><tr><th>작업</th><th>최근 실행</th><th>결과</th><th class="r">실패</th></tr>'+res.wf.map(function(r){return r.err?'<tr><td>'+esc(r.w.n)+'</td><td colspan="3" class="mut">읽기 실패 ('+esc(r.err)+')</td></tr>':'<tr><td><b>'+esc(r.w.n)+'</b><div class="mut">'+esc(r.w.exp)+'</div></td><td>'+AA.fmtAge(Date.now()-r.last)+'<div class="mut">'+AA.fmtT(r.last)+'</div></td><td class="st '+(stc[r.status]||'warn')+'">'+esc(r.status==='success'?'성공':r.status==='failure'?'실패':r.status)+'</td><td class="r">'+r.fails+'/'+r.total+'</td></tr>'}).join('')+'</table></div>'
+  }
+  function fileTable(res){
+    if(!res.files||!res.files.length)return '';
+    return '<h2>데이터 갱신 현황</h2><div class="card"><table class="tbl">'+res.files.map(function(f){return '<tr><td>'+esc(f.n)+'</td><td class="r">'+(f.err?'<span class="st bad">읽기 실패</span>':f.txt?esc(f.txt):isFinite(f.age)?AA.fmtAge(f.age*60000)+'<div class="mut">'+AA.fmtT(f.t)+'</div>':'—')+'</td></tr>'}).join('')+'</table></div>'
+  }
+  function probeTable(res){
+    if(!res.probes||!res.probes.length)return '';
+    return '<h2>네이버 수집 경로</h2><div class="card"><table class="tbl"><tr><th>경로</th><th>상태</th><th class="r">응답</th></tr>'+res.probes.map(function(r){return '<tr><td>'+esc(r.n)+'</td><td class="st '+(r.ok?'ok':'bad')+'">'+esc(r.st)+'</td><td class="r">'+(r.ms?r.ms+'ms':'—')+'</td></tr>'}).join('')+'</table></div>'
+  }
+  function ledgerBox(res){
+    if(!res.ledger)return '';
+    return '<h2>전진 검증(장부)</h2><div class="card"><div class="mut">기록 <b>'+res.ledger.days+'</b>일 · 정산 완료 <b>'+res.ledger.settled+'</b>일 — 매 영업일 15:10 선정 종목의 실제 다음날 시가 수익을 자동으로 채워 별점의 실효성을 검증합니다.</div></div>'
+  }
+  function ideasHTML(res){return res.ideas&&res.ideas.length?'<h2>성능 향상 제안 '+res.ideas.length+'</h2>'+res.ideas.map(function(x){return '<div class="fd info"><div class="h"><b>💡 '+esc(x.t)+'</b></div><div class="d">'+esc(x.d)+'</div></div>'}).join(''):''}
+  function show(key,res){
+    RES[key]=res;var label=key==='ana'?'분석 시스템':'운영 시스템',h=head(res,label)+list(res,key);
+    if(key==='ana')h+=dist(res)+selftest(res)+ledgerBox(res);else h+=wfTable(res)+fileTable(res)+probeTable(res);
+    h+=ideasHTML(res)+actions(key)+'<div class="last">점검 시각 '+AA.fmtT(res.at)+' (한국시간)</div>';
+    $(key+'Res').innerHTML=h;bindFind(key);
+    try{localStorage.setItem('ad_last_'+key,JSON.stringify({at:res.at,score:res.score,sum:res.sum}))}catch(e){}
+  }
+  function runner(key,fn){
+    var btn=$(key+'Run'),pg=$(key+'Prog'),pt=$(key+'P');
+    btn.onclick=function(){
+      if(btn.disabled)return;btn.disabled=true;btn.textContent='점검 중…';pg.style.display='block';$(key+'Res').innerHTML='';
+      fn({progress:function(m){pt.textContent=m},worker:G,pw:PW}).then(function(res){show(key,res);pt.textContent='점검이 끝났어요.';toast(key==='ana'?'분석점검 완료':'운영점검 완료')})
+       .catch(function(e){pt.textContent='점검 중 오류: '+(e&&e.message||e);$(key+'Res').innerHTML='<div class="fd bad"><div class="h"><b>🔴 점검을 끝내지 못했어요</b></div><div class="d">'+esc(e&&e.message||e)+'</div><div class="f">네트워크를 확인하고 다시 실행해 주세요.</div></div>'})
+       .finally(function(){btn.disabled=false;btn.textContent='▶ '+(key==='ana'?'분석점검':'운영점검')+' 다시 실행';pg.style.display='none'})
+    };
+    try{var l=JSON.parse(localStorage.getItem('ad_last_'+key)||'null');if(l)pt.textContent='마지막 점검 '+AA.fmtT(l.at)+' · '+l.score+'점 (문제 '+l.sum.bad+' · 주의 '+l.sum.warn+')'}catch(e){}
+  }
+  runner('ana',AA.auditAnalysis);runner('ops',AA.auditOps);
+})();
 </script></body></html>
