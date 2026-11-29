@@ -374,7 +374,7 @@ html[data-theme=light] .pgdn{background:rgba(255,255,255,.96);border:1.5px solid
 html[data-theme=light] .pgdn.show{opacity:.96}
 html[data-theme=light] .safab{background:linear-gradient(180deg,#14b38c,#0c8a69);color:#fff;box-shadow:0 5px 16px rgba(12,138,105,.38)}
 html[data-theme=light] #pk-kr{background:linear-gradient(180deg,rgba(64,160,130,.14),rgba(64,160,130,.02) 70%),#fff}
-.stld{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#d9480f;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle}.stlt{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}.stlt th,.stlt td{border-bottom:1px solid #eadfca;padding:4px 6px;text-align:right}.stlt th:first-child,.stlt td:first-child{text-align:left}.sab .sarl #saStat{height:auto!important;min-height:66px;padding:12px 14px!important;font-size:19px!important;font-weight:900!important;letter-spacing:-.3px}.sab .sarl #saStat .sd{font-size:11.5px;font-weight:600}.sarl #saStat .sttl{display:block;white-space:nowrap;text-align:center;font-weight:900;width:100%;line-height:1.25}.sarl #saStat .sttl .stgo{position:static}#sdm{z-index:95}.stpub{display:block;margin-top:4px;font-size:11.5px;color:#8a5a14}.stpub b{color:#c2410c}
+.stld{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#d9480f;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle}.stlt{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}.stlt th,.stlt td{border-bottom:1px solid #eadfca;padding:4px 6px;text-align:right}.stlt th:first-child,.stlt td:first-child{text-align:left}.sab .sarl #saStat{height:auto!important;min-height:66px;padding:12px 14px!important;font-size:19px!important;font-weight:900!important;letter-spacing:-.3px}.sab .sarl #saStat .sd{font-size:11.5px;font-weight:600}.sarl #saStat .sttl{display:block;white-space:nowrap;text-align:center;font-weight:900;width:100%;line-height:1.25}.sarl #saStat .sttl .stgo{position:static}#sdm{z-index:95}#sdm .sah{align-items:center}#sdT{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.15}#sdT small{display:block;font-size:10.5px;font-weight:700;color:#8a7a55;letter-spacing:0}#sdT em{font-style:normal;font-size:12px;font-weight:700;color:#8a7a55;margin-left:4px}.stpub{display:block;margin-top:4px;font-size:11.5px;color:#8a5a14}.stpub b{color:#c2410c}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -987,7 +987,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-29.8',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-29.9',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1333,6 +1333,7 @@ function saPro(us,bs,ig,pages,fa,fq,deal,ex){
 function root_SaPro(){return typeof window!=='undefined'&&window.SaPro}
 async function saRun(code,name,my,us){
   var o=saEl('saO'),errs=[];
+  saEl('sdT').innerHTML='<small>종목 분석</small>'+esc(name||code)+' <em>'+esc(String(code).replace(/\.[A-Z]$/,''))+'</em>';
   o.innerHTML='<div class="sas">⏳ '+esc(name||code)+' 정보를 불러오는 중… (가격 이력·재무 포함)</div>';
   function safe(p,l){return p.catch(function(){errs.push(l);return null})}
   var c=encodeURIComponent(code);
@@ -1416,7 +1417,7 @@ function saClose(){saEl('sam').classList.remove('on')}
   (function(){
     var o=saEl('saO'),d=saEl('sdm'),was=false;
     new MutationObserver(function(){if(o.innerHTML.trim()&&!d.classList.contains('on'))d.classList.add('on')}).observe(o,{childList:true,subtree:true,characterData:true});
-    new MutationObserver(function(){var now=d.classList.contains('on');if(now===was)return;was=now;if(!now){saTok++;o.innerHTML='';o.scrollTop=0}}).observe(d,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(function(){var now=d.classList.contains('on');if(now===was)return;was=now;if(!now){saTok++;o.innerHTML='';o.scrollTop=0;saEl('sdT').textContent='📊 종목 분석 자료'}}).observe(d,{attributes:true,attributeFilter:['class']});
     saEl('sdX').addEventListener('click',function(){d.classList.remove('on')});
   })();
   (function(){
