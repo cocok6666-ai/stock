@@ -389,6 +389,14 @@ html[data-theme=light] #pk-kr{background:linear-gradient(180deg,rgba(64,160,130,
 .sab .sarl #saStat .sd{color:#e8eeff}.sast .sd em{color:#e3eaff!important}.sast .sd em b,.sarl #saStat .sd b{color:#fff!important}.sarl #saStat .sd em{color:#e3eaff}
 .sab .sarl #saStat::after{content:"🌸  🌺    🌼 🌷   🌸 🌺  🌼\A 🌺 🌼  🌸   🌷 🌺  🌸  🌼 🌷";white-space:pre;position:absolute;left:-6px;top:-4px;right:-6px;bottom:-4px;font-size:15px;line-height:1;letter-spacing:6px;opacity:.42;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:space-between;transform:rotate(-4deg)}
 .sab .sarl #saStat:active{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 2px 0 #8f1f4f,0 5px 10px rgba(224,58,122,.45)!important}
+html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradient(180deg,#ff7a1a,#d9480f 60%,#b83a08)!important;color:#fff!important;border:2.5px solid #e8b84a!important;box-shadow:0 0 0 1.5px #8a5a00,0 6px 18px rgba(217,72,15,.5),inset 0 1.5px 0 rgba(255,230,160,.5)!important;text-shadow:0 1px 0 rgba(90,25,0,.5)}
+.safab::before,.safab::after{content:"";position:absolute;left:50%;top:-13px;width:14px;height:14px;margin-left:-7px;border-radius:50%;pointer-events:none;box-sizing:border-box}
+.safab::before{background:radial-gradient(circle,#fff 0 28%,#ffd98a 30% 100%);box-shadow:0 0 6px rgba(255,200,90,.9);animation:sfdot 1.8s ease-in-out infinite}
+.safab::after{border:2px solid rgba(255,200,90,.95);animation:sfrip 1.8s ease-out infinite}
+.safab i.sfr{position:absolute;left:50%;top:-13px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid rgba(255,200,90,.9);pointer-events:none;box-sizing:border-box;animation:sfrip 1.8s ease-out .9s infinite}
+@keyframes sfrip{0%{transform:scale(1);opacity:.95}100%{transform:scale(3.4);opacity:0}}
+@keyframes sfdot{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.safab::before,.safab::after,.safab i.sfr{animation:none}}
 #sdm{z-index:95}#sdm .sah{align-items:center;margin-bottom:-4px}#sdT small{margin-bottom:15px!important}#sdT{text-align:left;padding-left:0;min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.15}#sdT small{text-align:left;display:block;margin-bottom:5px!important;font-size:10.5px;font-weight:700;color:#8a7a55;letter-spacing:0}#sdT small{font-size:clamp(15px,4.7vw,19px)!important;font-weight:900!important;letter-spacing:-.6px;margin-bottom:1px;background:linear-gradient(90deg,#f97316,#ec4899 55%,#be185d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#0f766e!important}#sdT .sdN{font-size:15px;font-weight:900;color:#1d1a14}#sdT .saE{-webkit-text-fill-color:initial}#sdT em{font-style:normal;font-size:11.5px;font-weight:700;color:#8a7a55;margin-left:4px}.stpub{display:block;margin-top:4px;font-size:11.5px;color:#8a5a14}.stpub b{color:#c2410c}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
@@ -448,7 +456,7 @@ html[data-theme=light] #pk-kr{background:linear-gradient(180deg,rgba(64,160,130,
     <div class="pkl" id="pkL"></div>
   </div>
 </div>
-<button class="safab" id="saFab" type="button">📊 종목분석</button>
+<button class="safab" id="saFab" type="button">📊 종목분석<i class="sfr"></i></button>
 <button class="pgdn" id="pgDn" type="button" aria-label="아래로 이동">아래에 더 있어요 <i>⌄</i></button>
 <div class="sam" id="sam" role="dialog" aria-modal="true" aria-labelledby="saT">
   <div class="sab">
@@ -1002,7 +1010,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-29.17',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-29.18',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
