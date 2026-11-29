@@ -314,6 +314,10 @@ html[data-theme=light] .evr em{background:#eef1f7}html[data-theme=light] .evr.so
 .pkl{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:12px;background:var(--card);border:1px solid var(--line)}
 .pkr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line);cursor:pointer}
 .pkr:active{background:var(--tile)}
+.pkr.sel{background:rgba(217,177,92,.20);box-shadow:inset 4px 0 0 #d9a21c}.pkr.sel b{color:#7a4f00}.pkr .pkck{text-decoration:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#d9a21c;color:#fff;font-size:12px;font-weight:900;margin-right:7px;vertical-align:1px}
+.pkr.sel.cur{background:rgba(22,163,74,.16);box-shadow:inset 4px 0 0 #16a34a}.pkr.sel.cur .pkck{background:#16a34a}.pkr.sel.cur b{color:#14532d}
+.pkr .pkbd{font-style:normal;font-size:11px;font-weight:900;padding:2px 7px;border-radius:9px;background:#d9a21c;color:#fff}.pkr.sel.cur .pkbd{background:#16a34a}
+
 .pkr b{font-size:14.5px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pkr span{flex:none;font-size:11.5px;color:var(--mut)}
 .pkr.dir b{color:var(--acc)}
@@ -1011,7 +1015,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-30.1',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-30.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1058,7 +1062,7 @@ function pkCard(k,B){
   var kr=k==='kr',h='<div class="card" id="pk-'+k+'"><h2><i>'+(kr?'2':'3')+'</i>'+(kr?'국내 주식':'미국 주식')+'<small>'+esc(kr?B.krAsof:B.usAsof)+'</small></h2>';
   if(pkEditing(k)){
     var sl=pkSlots(k);
-    h+='<div class="pke"><p class="pkh">'+'칸을 눌러 목록에서 고르세요. 검색·스크롤 모두 됩니다. (최대 5개)'+'</p>';
+    h+='<div class="pke"><p class="pkh">'+'칸을 눌러 종목을 고르면 창이 자동으로 닫혀요. 다음 칸을 눌러 이어서 고르세요. (최대 5개)'+'</p>';
     for(var i=0;i<5;i++){var p=sl[i];
       h+='<div class="pkn"><i>'+(i+1)+'</i><button class="pks'+(p?'':' empty')+'" data-k="'+k+'" data-i="'+i+'" type="button">'+(p?esc(pkLabel(k,p)):'＋ 종목 선택')+'</button>'+(p?'<button class="pkx" data-k="'+k+'" data-i="'+i+'" type="button" aria-label="비우기">✕</button>':'')+'</div>';
     }
@@ -1166,7 +1170,9 @@ async function pkRefresh(force){
     var b=t.closest('.pksave,.pkchg,.pkdef,.pkcan,.pkw,.pks,.pkx');if(!b)return;
     var k=b.getAttribute('data-k');
     if(b.classList.contains('pkw')){saOpen();return}
-    if(b.classList.contains('pks')){var ix=+b.getAttribute('data-i');pkPick(k,function(it){pkSlots(k)[ix]=k==='kr'?{q:it.name,code:it.code,name:it.name}:{q:it.sym,code:it.code,name:it.name};paint(true)});return}
+    if(b.classList.contains('pks')){var ix=+b.getAttribute('data-i'),mk={};
+      pkSlots(k).forEach(function(p,j){if(!p)return;[pkKey(k,p),k==='kr'?p.name:''].forEach(function(z){z=String(z||'').toUpperCase();if(z)mk[z]=j+1})});
+      pkPick(k,function(it){pkSlots(k)[ix]=k==='kr'?{q:it.name,code:it.code,name:it.name}:{q:it.sym,code:it.code,name:it.name};pkClose();paint(true)},{marks:mk,cur:ix+1,title:(k==='us'?'미국':'국내')+' 종목 선택 · '+(ix+1)+'번 칸'});return}
     if(b.classList.contains('pkx')){pkSlots(k)[+b.getAttribute('data-i')]=null;paint(true);return}
     if(b.classList.contains('pkchg')){PKS[k]=null;PKE[k]=true;paint(true);return}
     if(b.classList.contains('pkcan')){PKS[k]=null;PKE[k]=false;paint(true);return}
@@ -1508,7 +1514,7 @@ function saClose(){saEl('sam').classList.remove('on')}
 })();
 
 /* ---------- 종목 목록 선택 팝업 (국내/미국 · 검색 · 초성 · 스크롤) ---------- */
-var SLU={kr:'',us:''},SLRT={kr:'',us:''},PKSORT='cap',PKV=0,PKVL={kr:[[5,'50억↑'],[10,'100억↑'],[50,'500억↑'],[100,'1,000억↑']],us:[[5000,'$5M↑'],[10000,'$10M↑'],[50000,'$50M↑'],[100000,'$100M↑']]},SLM={kr:null,us:null},SLP={kr:null,us:null},PKC=null,PKR=[],PKN=0,PKF='all',PKMODE='kr';
+var PKO=null,SLU={kr:'',us:''},SLRT={kr:'',us:''},PKSORT='cap',PKV=0,PKVL={kr:[[5,'50억↑'],[10,'100억↑'],[50,'500억↑'],[100,'1,000억↑']],us:[[5000,'$5M↑'],[10000,'$10M↑'],[50000,'$50M↑'],[100000,'$100M↑']]},SLM={kr:null,us:null},SLP={kr:null,us:null},PKC=null,PKR=[],PKN=0,PKF='all',PKMODE='kr';
 var CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 function slCho(t){var o='';for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);o+=(c>=0xAC00&&c<=0xD7A3)?CHO.charAt(Math.floor((c-0xAC00)/588)):t.charAt(i).toLowerCase()}return o}
 function slNorm(t){return String(t||'').replace(/\s+/g,'').toLowerCase()}
@@ -1566,7 +1572,8 @@ function pkFilter(){
 function pkMore(){
   var el=document.getElementById('pkL'),end=Math.min(PKR.length,PKN+60),h='',us=PKMODE==='us';
   for(var i=PKN;i<end;i++){var x=PKR[i];
-    h+='<div class="pkr" data-i="'+i+'"><b>'+esc(x.name)+'</b><span>'+esc(us?(x.sym+(x.en?' · '+x.en.slice(0,18):'')):(x.code+' · '+(MKN[x.mk]||'')))+(PKSORT==='hi'&&x.h!=null?' <em class="'+(x.h>=-0.1?'pu':'')+'">'+(x.h>=-0.1?'신고가':'고점 '+x.h.toFixed(1)+'%')+'</em>':'')+(x.g==null?'':' <em class="'+(x.g>0?'pu':x.g<0?'pd':'')+'">'+(x.g>0?'+':'')+x.g.toFixed(2)+'%</em>')+'</span></div>'}
+    var mkv=PKO&&PKO.marks?(PKO.marks[String(us?x.sym:x.code).toUpperCase()]||PKO.marks[String(x.name).toUpperCase()]):0;
+    h+='<div class="pkr'+(mkv?(mkv===PKO.cur?' sel cur':' sel'):'')+'" data-i="'+i+'"><b>'+(mkv?'<u class="pkck">✓</u>':'')+esc(x.name)+'</b><span>'+(mkv?'<em class="pkbd">'+(mkv===PKO.cur?'이 칸':mkv+'번 칸')+'</em> ':'')+esc(us?(x.sym+(x.en?' · '+x.en.slice(0,18):'')):(x.code+' · '+(MKN[x.mk]||'')))+(PKSORT==='hi'&&x.h!=null?' <em class="'+(x.h>=-0.1?'pu':'')+'">'+(x.h>=-0.1?'신고가':'고점 '+x.h.toFixed(1)+'%')+'</em>':'')+(x.g==null?'':' <em class="'+(x.g>0?'pu':x.g<0?'pd':'')+'">'+(x.g>0?'+':'')+x.g.toFixed(2)+'%</em>')+'</span></div>'}
   PKN=end;el.insertAdjacentHTML('beforeend',h);
 }
 function pkShow(){
@@ -1578,10 +1585,10 @@ function pkShow(){
   }else pkMore();
   document.getElementById('pkS').textContent=(L.fb?'목록을 불러오지 못했습니다. '+(us?'티커를':'6자리 코드를')+' 입력해 선택하세요. ':'')+(q?PKR.length.toLocaleString('ko-KR')+'개 검색됨 (거래대금 필터 미적용)':'거래대금 '+(us?'$5M':'50억')+' 이상 · '+'전체 '+PKR.length.toLocaleString('ko-KR')+'개 · '+(PKSORT==='cap'?(us?'거래소별 시가총액 순':'시가총액 순'):PKSORTS.filter(function(s){return s[0]===PKSORT})[0][1])+(PKSORT==='up'||PKSORT==='tv'||PKSORT==='hi'?(PKSORT==='hi'?' (52주 고점 대비 · '+(us?'나스닥·뉴욕 시총 상위 1,000개씩':'코스피·코스닥')+' · 전 거래일 종가 기준':(SLRT[PKMODE]?' (등락률 실시간':' (전 거래일 종가 기준'))+(SLU[PKMODE]?' · '+SLU[PKMODE].slice(5,10).replace('-','/')+' 갱신':'')+')':''))+(function(){var R=SLRT[PKMODE],U=SLU[PKMODE];return R?' · 등락률 '+R.slice(5,10).replace('-','/')+' '+R.slice(11,16)+' 기준':' · 등락률 '+(U?U.slice(5,10).replace('-','/')+' '+U.slice(11,16):'')+' 기준(실시간 아님)'})()+(PKR.length>PKN?' · 아래로 스크롤':'');
 }
-function pkPick(mode,cb){
-  PKC=cb;PKF='all';PKSORT='cap';PKV=0;PKMODE=mode;
+function pkPick(mode,cb,o){
+  PKC=cb;PKO=o||null;PKF='all';PKSORT='cap';PKV=0;PKMODE=mode;
   document.getElementById('pkm').classList.add('on');
-  document.getElementById('pkT').textContent=mode==='us'?'미국 종목 선택':'국내 종목 선택';
+  document.getElementById('pkT').textContent=(o&&o.title)||(mode==='us'?'미국 종목 선택':'국내 종목 선택');
   var qi=document.getElementById('pkQ');qi.value='';
   qi.placeholder=mode==='us'?'한글명·티커·영문명 검색 (예: 엔비디아, NVDA, ㅇㅂㄷㅇ)':'종목명·코드·초성 검색 (예: 삼성, ㅅㅅ, 005930)';
   var fl=mode==='us'?[['all','전체'],['N','나스닥'],['Y','뉴욕'],['A','아멕스']]:[['all','전체'],['P','코스피'],['D','코스닥'],['E','ETF']];
@@ -1591,7 +1598,7 @@ function pkPick(mode,cb){
   slLoad(mode).then(function(){if(PKMODE===mode&&PKC)pkShow()});
   if(mode==='kr')setTimeout(function(){if(PKMODE==='kr'&&PKC&&SLM.kr)slRt().then(function(){if(PKMODE==='kr'&&PKC)pkShow()})},30000);
 }
-function pkClose(){document.getElementById('pkm').classList.remove('on');PKC=null}
+function pkClose(){document.getElementById('pkm').classList.remove('on');PKC=null;PKO=null}
 (function(){
   var q=document.getElementById('pkQ'),l=document.getElementById('pkL');
   var tm;q.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(pkShow,120)});
@@ -1601,7 +1608,10 @@ function pkClose(){document.getElementById('pkm').classList.remove('on');PKC=nul
     var cb=PKC,it=null;
     if(r.getAttribute('data-direct')){var c=r.getAttribute('data-direct');it=PKMODE==='us'?{code:'',sym:c,name:c}:{code:c,name:c}}
     else if(r.hasAttribute('data-i'))it=PKR[+r.getAttribute('data-i')];
-    if(!it||!cb)return;cb(it);
+    if(!it||!cb)return;
+    if(PKO&&PKO.marks&&!r.getAttribute('data-direct')){var mv=PKO.marks[String(PKMODE==='us'?it.sym:it.code).toUpperCase()]||PKO.marks[String(it.name).toUpperCase()];
+      if(mv&&mv!==PKO.cur){var st=document.getElementById('pkS');st.textContent='⚠️ '+it.name+' 은(는) 이미 '+mv+'번 칸에 있어요. 다른 종목을 고르세요.';st.style.color='#b45309';st.style.fontWeight='800';setTimeout(function(){st.style.color='';st.style.fontWeight=''},2200);return}}
+    cb(it);
   });
   document.getElementById('pkF').addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('button');if(!b)return;PKF=b.getAttribute('data-f');
     var bs=this.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i]===b);pkShow()});
