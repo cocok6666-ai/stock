@@ -1,5 +1,7 @@
 name: dataset
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   d:
     runs-on: ubuntu-latest
@@ -7,8 +9,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/fetch_dataset.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ds
-          path: /tmp/*.csv.gz
-          retention-days: 7
+      - name: research 브랜치에 게시
+        run: |
+          mkdir /tmp/pub && cp /tmp/*.csv.gz /tmp/pub/ && cd /tmp/pub
+          git init -q -b research && git config user.name bot && git config user.email bot@x
+          git add . && git commit -qm dataset
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" research
