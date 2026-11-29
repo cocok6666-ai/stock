@@ -1011,7 +1011,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-29.22',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-29.23',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1343,14 +1343,14 @@ function saRender(code,nm,bs,ig,nw,errs,us){
   return h;
 }
 function saComposite(base,meta){
-  /* 종합 별점 = 단기·중기·장기 별점의 가중평균(단기 40 · 중기 35 · 장기 25, 없는 기간은 나머지로 재배분) */
+  /* 종합 별점 = 단기·중기·장기 별점의 가중평균(단기 25 · 중기 35 · 장기 40, 없는 기간은 나머지로 재배분) */
   if(!meta||!meta.length)return base;
-  var W=[.4,.35,.25],N=['단기','중기','장기'],ws=0,sum=0,parts=[];
+  var W=[.25,.35,.4],N=['단기','중기','장기'],ws=0,sum=0,parts=[];
   for(var i=0;i<3;i++){var m=meta[i];if(m&&m.lv>0){ws+=W[i];sum+=W[i]*m.lv;parts.push(N[i]+' '+'★'.repeat(m.lv))}else parts.push(N[i]+' —')}
   if(ws<=0)return base;
   var lv=Math.max(1,Math.min(5,Math.round(sum/ws))),LV=[[1,'🚨','위험'],[2,'⚠️','주의'],[3,'⚖️','중립'],[4,'📈','우호'],[5,'🚀','강력 우호']],vd=LV[lv-1];
   var head='<h4 class="svt">종합 판단 <span class="ico svi2">'+vd[1]+'</span><span class="svs">'+STARS(lv)+'</span></h4>';
-  var sub='<div style="font-size:11.5px;color:var(--mut);margin:4px 0 8px;line-height:1.5">'+parts.join(' · ')+'<br>단기 40% · 중기 35% · 장기 25% 가중평균 (판단 근거는 각 탭의 체크리스트)</div>';
+  var sub='<div style="font-size:11.5px;color:var(--mut);margin:4px 0 8px;line-height:1.5">'+parts.join(' · ')+'<br>단기 25% · 중기 35% · 장기 40% 가중평균 (판단 근거는 각 탭의 체크리스트)</div>';
   var r=base.replace(/<h4 class="svt">종합 판단[\s\S]*?<\/h4>/,head);
   r=r.replace(/(<div class="svh">[\s\S]*?<\/h4>\s*<\/div>)/,'$1'+sub);
   return r.replace('<b style="font-size:12.5px">핵심 3가지</b>','<b style="font-size:12.5px">오늘의 핵심 신호 3가지</b>');
