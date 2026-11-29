@@ -2,9 +2,10 @@
 """자동 갱신 감시: 갱신 시각이 지났는데 데이터가 오래됐으면 해당 워크플로를 다시 실행한다.
 - 국내 종목분석: 평일 15:00 목록 / 15:10 통계 (마감 20분·10분 전 기준 아님, 사용자가 정한 시각)
 - 미국 종목분석: 미국장 마감 20분 전 목록 / 10분 전 통계 (서머타임 자동 반영)
-- 시세(quotes): 장 시간대에 15분 넘게 갱신 없으면 재실행
+- 시세(quotes): 장 시간대(월요일은 시작 60분 전부터)에 15분 넘게 갱신 없으면 재실행
 국내 15:00/15:10 분은 시세 수집 루프가 1분마다 호출해 정각 직후 실행한다.
-이미 실행 중이거나 최근 12분 안에 실행된 워크플로는 건드리지 않는다. 호출: quotes.yml 끝, watchdog.yml(10분 주기·push)."""
+이미 실행 중이거나 최근 12분 안에 실행된 워크플로는 건드리지 않는다. 호출: quotes.yml 끝, watchdog.yml(10분 주기·push).
+GitHub 예약은 수 시간 늦을 수 있어, 평일 아침 브리핑(brief.json) push 도 watchdog.yml 을 깨운다."""
 import json, subprocess, sys
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -84,7 +85,10 @@ def in_window(n):
     d, hm = n.isoweekday(), n.hour * 100 + n.minute
     return (d <= 5 and hm >= 650) or (2 <= d <= 6 and hm < 650)
 
-if in_window(now) and not __import__('os').environ.get('WD_NO_QUOTES'):
+def opening_soon(n):  # 월요일 05:50~06:49: 주말 뒤 첫 장 시작 전 60분
+    return not in_window(n) and in_window(n + timedelta(minutes=60))
+
+if (in_window(now) or opening_soon(now)) and not __import__('os').environ.get('WD_NO_QUOTES'):
     import base64, os
     repo = os.environ.get("GITHUB_REPOSITORY", "cocok6666-ai/stock")
     try:

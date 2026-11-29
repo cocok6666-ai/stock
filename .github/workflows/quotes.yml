@@ -26,6 +26,10 @@ jobs:
             if [ "$d" -ge 2 ] && [ "$d" -le 6 ] && [ "$hm" -lt 650 ]; then return 0; fi
             return 1
           }
+          opening_soon() {  # 월 05:50~06:49: 장 시작 전에 깨어나면 끝내지 않고 이어 돌며 06:50 장 시작을 맞는다
+            d=$(TZ=Asia/Seoul date +%u); hm=$(TZ=Asia/Seoul date +%H%M); hm=$((10#$hm))
+            [ "$d" -eq 1 ] && [ "$hm" -ge 550 ] && [ "$hm" -lt 650 ]
+          }
           core() {  # 정규장 시간대는 촘촘히, 그 밖(NXT·프리·애프터)은 느슨하게
             d=$(TZ=Asia/Seoul date +%u); hm=$(TZ=Asia/Seoul date +%H%M); hm=$((10#$hm))
             if [ "$d" -le 5 ] && [ "$hm" -ge 850 ] && [ "$hm" -le 1545 ]; then return 0; fi
@@ -73,7 +77,7 @@ jobs:
             [ -s /tmp/quotes.json ] && publish
             night_try
             kr_kick
-            in_window || exit 0
+            in_window || opening_soon || exit 0
             [ "$SECONDS" -ge "$LIMIT" ] && break
             if core; then sleep 5; else sleep 40; fi
           done
