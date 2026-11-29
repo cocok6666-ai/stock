@@ -74,7 +74,7 @@ async function ledger(krRows, asof) {
   let L = { v: 1, days: [] };
   try { L = JSON.parse(fs.readFileSync('ledger.json', 'utf8')); } catch (e) {}
   const ds = asof.replace(/-/g, '');
-  const picks = krRows.filter(r => r[4] >= 4).map(r => [r[0], r[1], r[4], r[5], r[6], r[12] || 0]);
+  const picks = krRows.filter(r => r[3] >= 3).map(r => [r[0], r[1], r[3], r[4], r[5], r[12] || 0]);   /* [코드, 이름, 단계, 통과, 항목수, 주도주] */
   L.days = L.days.filter(x => x.d !== asof); L.days.push({ d: asof, picks });
   for (const day of L.days) {
     if (day.res || day.d >= asof) continue;

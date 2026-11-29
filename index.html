@@ -980,7 +980,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-29.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-29.4',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1588,13 +1588,13 @@ function stV2(){
 }
 function stLedger(){
   var L=window.STL;if(!L||!L.days)return '';
-  var ds=L.days.filter(function(d){return d.res&&d.res.rows&&d.res.rows.length}),agg={4:[],5:[]};
+  var ds=L.days.filter(function(d){return d.res&&d.res.rows&&d.res.rows.length}),agg={3:[],4:[],5:[]};
   ds.forEach(function(d){var m={};d.res.rows.forEach(function(r){m[r[0]]=r[3]});d.picks.forEach(function(p){if(m[p[0]]!=null&&agg[p[2]])agg[p[2]].push(m[p[0]])})});
   function row(l,a){if(!a.length)return '<tr><td>'+l+'</td><td colspan="3">기록 없음</td></tr>';var w=a.filter(function(x){return x>0}).length,s=a.reduce(function(x,y){return x+y},0)/a.length;return '<tr><td>'+l+'</td><td>'+a.length+'</td><td class="'+(s>0?'pu':s<0?'pd':'')+'">'+(s>0?'+':'')+s.toFixed(2)+'%</td><td>'+Math.round(w/a.length*100)+'%</td></tr>'}
   var bm=ds.map(function(d){var b=d.res.bm||{},v=[b.KOSPI,b.KOSDAQ].filter(function(x){return x!=null});return v.length?v.reduce(function(x,y){return x+y},0)/v.length:null}).filter(function(x){return x!=null});
   var bs=bm.length?bm.reduce(function(x,y){return x+y},0)/bm.length:null;
-  return '<h6>실측 장부 (자동 기록 · 국내 단기)</h6><ul><li>매 거래일 분석통계에서 단기 ⭐4~5 종목을 기록하고, 다음 거래일 <b>정규장 시가</b>와 비교해 자동 정산합니다. 정산된 날 <b>'+ds.length+'일</b>.</li></ul>'
-   +'<table class="stlt"><tr><th>단계</th><th>종목수</th><th>평균 갭</th><th>시가 상승</th></tr>'+row('⭐5',agg[5])+row('⭐4',agg[4])+'</table>'
+  return '<h6>실측 장부 (자동 기록 · 국내 단기)</h6><ul><li>매 거래일 분석통계에서 단기 ⭐3~5 종목을 기록하고, 다음 거래일 <b>정규장 시가</b>와 비교해 자동 정산합니다. 정산된 날 <b>'+ds.length+'일</b>.</li></ul>'
+   +'<table class="stlt"><tr><th>단계</th><th>종목수</th><th>평균 갭</th><th>시가 상승</th></tr>'+row('⭐5',agg[5])+row('⭐4',agg[4])+row('⭐3',agg[3])+'</table>'
    +(bs!=null?'<div class="rnn">같은 기간 코스피·코스닥 평균 갭 '+(bs>0?'+':'')+bs.toFixed(2)+'%. 수십 거래일 이상 쌓여야 믿을 수 있습니다.</div>':'');
 }
 function stGuide(m){
