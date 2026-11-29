@@ -382,7 +382,13 @@ html[data-theme=light] #pk-kr{background:linear-gradient(180deg,rgba(64,160,130,
 .sarl #saStat .stgo{color:#ffd45e}
 .sab .sarl #saStat .sd{color:#c9d6f2}.sast .sd em{color:#b8c6e6!important}.sast .sd em b,.sarl #saStat .sd b{color:#ffe9a8!important}.sarl #saStat .sd em{color:#b8c6e6}
 @media (prefers-reduced-motion:reduce){.sab .sarl #saStat::before{animation:none}}
-#sdm{z-index:95}#sdm .sah{align-items:center}#sdT{text-align:center;padding-left:62px;min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.15}#sdT small{display:block;margin-bottom:5px!important;font-size:10.5px;font-weight:700;color:#8a7a55;letter-spacing:0}#sdT small{font-size:clamp(15px,4.7vw,19px)!important;font-weight:900!important;letter-spacing:-.6px;margin-bottom:1px;background:linear-gradient(90deg,#0f766e,#2563eb 55%,#7c3aed);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#0f766e!important}#sdT .sdN{font-size:19px;font-weight:900;color:#1d1a14}#sdT .saE{-webkit-text-fill-color:initial}#sdT em{font-style:normal;font-size:13px;font-weight:700;color:#8a7a55;margin-left:4px}.stpub{display:block;margin-top:4px;font-size:11.5px;color:#8a5a14}.stpub b{color:#c2410c}
+.sab .sarl #saStat{background:linear-gradient(135deg,#7c3aed 0%,#4f6df5 48%,#12b5d6 100%)!important;color:#fff!important;border-radius:22px!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(20,10,80,.18),0 8px 0 #3b2a9a,0 14px 26px rgba(79,109,245,.45)!important}
+.sab .sarl #saStat::before{background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent)}
+.sarl #saStat .sttl{color:#fff!important;text-shadow:0 2px 0 rgba(40,20,120,.45),0 0 16px rgba(255,255,255,.35)}
+.sarl #saStat .stgo{color:#fff}
+.sab .sarl #saStat .sd{color:#e8eeff}.sast .sd em{color:#e3eaff!important}.sast .sd em b,.sarl #saStat .sd b{color:#fff!important}.sarl #saStat .sd em{color:#e3eaff}
+.sab .sarl #saStat:active{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 2px 0 #3b2a9a,0 5px 10px rgba(79,109,245,.45)!important}
+#sdm{z-index:95}#sdm .sah{align-items:center}#sdT{text-align:right;padding-left:0;min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.15}#sdT small{text-align:left;display:block;margin-bottom:5px!important;font-size:10.5px;font-weight:700;color:#8a7a55;letter-spacing:0}#sdT small{font-size:clamp(15px,4.7vw,19px)!important;font-weight:900!important;letter-spacing:-.6px;margin-bottom:1px;background:linear-gradient(90deg,#0f766e,#2563eb 55%,#7c3aed);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#0f766e!important}#sdT .sdN{font-size:19px;font-weight:900;color:#1d1a14}#sdT .saE{-webkit-text-fill-color:initial}#sdT em{font-style:normal;font-size:13px;font-weight:700;color:#8a7a55;margin-left:4px}.stpub{display:block;margin-top:4px;font-size:11.5px;color:#8a5a14}.stpub b{color:#c2410c}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -995,7 +1001,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-29.13',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-29.14',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
