@@ -1,20 +1,17 @@
-import json, sys, urllib.request, time
+import json, sys, urllib.request, re
 H={'User-Agent':'Mozilla/5.0'}
-def get(u):
-    try:
-        r=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=20); b=r.read()
-        return r.status,b
-    except Exception as e:
-        return str(e)[:80],b''
-def keys(j,d=0):
-    if isinstance(j,dict): return {k:(keys(v,d+1) if d<1 else type(v).__name__) for k,v in list(j.items())[:60]}
-    if isinstance(j,list): return ['list',len(j), keys(j[0],d+1) if j else None]
-    return type(j).__name__
 for u in open('scripts/probe_urls.txt').read().split():
-    st,b=get(u); print('\n=== ',u,'->',st,len(b))
     try:
-        j=json.loads(b.decode('utf-8','ignore'))
-        print('KEYS',json.dumps(keys(j),ensure_ascii=False)[:1500])
-        print('SAMPLE',json.dumps(j,ensure_ascii=False)[:900])
-    except Exception:
-        print('RAW',b[:500].decode('euc-kr','ignore'))
+        r=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=30); b=r.read(); st=r.status
+    except Exception as e:
+        print('\n===',u[:120],'->',str(e)[:60]); continue
+    t=b.decode('utf-8','ignore'); print('\n===',u[:120],'->',st,len(b))
+    if 'siseJson' in u:
+        rows=re.findall(r'\["(\d{8})",\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*(\d+)',t); print('rows',len(rows),rows[:2],rows[-2:]); continue
+    try:
+        j=json.loads(t)
+        if isinstance(j,list): print('list',len(j),json.dumps(j[0],ensure_ascii=False)[:200],'|',json.dumps(j[-1],ensure_ascii=False)[:200])
+        elif 'result' in j:
+            d=j['result']['areas'][0]['datas']; print('datas',len(d))
+        else: print(json.dumps(j,ensure_ascii=False)[:300])
+    except Exception: print(t[:200])
