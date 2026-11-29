@@ -1,0 +1,17 @@
+https://m.stock.naver.com/api/stock/005930/basic
+https://m.stock.naver.com/api/stock/005930/integration
+https://m.stock.naver.com/api/stock/005930/trend?pageSize=10
+https://m.stock.naver.com/api/stock/005930/program?pageSize=5
+https://m.stock.naver.com/api/stock/005930/short?pageSize=5
+https://m.stock.naver.com/api/stock/005930/disclosure?pageSize=5
+https://m.stock.naver.com/api/news/stock/005930?pageSize=5&page=1
+https://m.stock.naver.com/api/stock/005930/overMarket
+https://m.stock.naver.com/api/index/KOSPI/price?pageSize=5&page=1
+https://api.stock.naver.com/index/.IXIC/price?pageSize=5&page=1
+https://api.stock.naver.com/index/.SOX/price?pageSize=5&page=1
+https://m.stock.naver.com/api/stocks/industry?page=1&pageSize=10
+https://m.stock.naver.com/api/stocks/theme?page=1&pageSize=5
+https://polling.finance.naver.com/api/realtime?query=SERVICE_ITEM:005930
+https://api.finance.naver.com/siseJson.naver?symbol=005930&requestType=1&startTime=20261120&endTime=20261128&timeframe=day
+https://m.stock.naver.com/api/stock/005930/askingPrice
+https://api.stock.naver.com/chart/domestic/item/005930/minute?startDateTime=202611270900&endDateTime=202611271600
