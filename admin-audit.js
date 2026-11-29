@@ -248,6 +248,8 @@
   /* 주말·월요일 새벽은 평일 예약이 돌지 않는 구간 */
   function offDay(n) { var d = n.getUTCDay(), hm = n.getUTCHours() * 100 + n.getUTCMinutes(); return d === 0 || d === 6 || (d === 1 && hm < 930); }
   function inMarketWindow(n) { var d = n.getUTCDay(), hm = n.getUTCHours() * 100 + n.getUTCMinutes(); return (d >= 1 && d <= 5 && hm >= 650) || (d >= 2 && d <= 6 && hm < 650); }
+  /* 두 시각(ms) 사이에서 장 시간대에 속한 분 — 장이 닫힌 주말 간격을 '불규칙'으로 세지 않기 위함 */
+  function marketMin(from, to) { var m = 0; for (var t = from; t < to; t += 60000) if (inMarketWindow(new Date(t + 9 * 3600e3))) m += Math.min(60000, to - t) / 60000; return m; }
 
   async function auditOps(ctx) {
     ctx = ctx || {}; var F = [], P = function (m) { if (ctx.progress) ctx.progress(m); }, wfRows = [], probes = [], files = [], now = Date.now(), kn = kstNow();
@@ -261,11 +263,15 @@
       var rs = (r.value.j && r.value.j.workflow_runs) || [], last = rs[0], done = rs.filter(function (x) { return x.status === 'completed'; });
       var fails = done.filter(function (x) { return x.conclusion === 'failure' || x.conclusion === 'timed_out'; }).length;
       var times = rs.map(function (x) { return Date.parse(x.created_at); }).sort(function (a, b) { return b - a; }), gaps = [];
-      for (var k = 0; k < times.length - 1; k++) gaps.push((times[k] - times[k + 1]) / 60000);
+      for (var k = 0; k < times.length - 1; k++) {
+        if (w.f !== 'quotes.yml') gaps.push((times[k] - times[k + 1]) / 60000);
+        else { var g = marketMin(times[k + 1], times[k]); if (g > 0) gaps.push(g); }   // 시세는 장 시간대 간격만
+      }
       gaps.sort(function (a, b) { return a - b; });
       var med = gaps.length ? gaps[Math.floor(gaps.length / 2)] : NaN, p90 = gaps.length ? gaps[Math.floor(gaps.length * 0.9)] : NaN;
       var cons = []; for (var q = 0; q < done.length; q++) { if (done[q].conclusion === 'failure' || done[q].conclusion === 'timed_out') cons.push(1); else break; }
-      var row = { w: w, last: last ? Date.parse(last.created_at) : NaN, status: last ? (last.status === 'completed' ? last.conclusion : last.status) : '—', total: rs.length, fails: fails, streak: cons.length, med: med, p90: p90, url: last && last.html_url };
+      var okRun = done.filter(function (x) { return x.conclusion === 'success'; })[0];
+      var row = { w: w, okAt: okRun ? Date.parse(okRun.created_at) : NaN, last: last ? Date.parse(last.created_at) : NaN, status: last ? (last.status === 'completed' ? last.conclusion : last.status) : '—', total: rs.length, fails: fails, streak: cons.length, med: med, p90: p90, url: last && last.html_url };
       wfRows.push(row);
       if (!last) { F.push(fnd('warn', '예약', w.n + ': 실행 기록 없음', w.exp, '워크플로가 비활성화됐는지 확인하세요.', { k: 'dispatch', wf: w.f, label: w.n + ' 지금 실행' })); return; }
       var age = (now - row.last) / 60000, stale = false;
@@ -274,9 +280,10 @@
       else stale = age > w.maxMin;
       if (row.streak >= 2) F.push(fnd('bad', '예약', w.n + ': 연속 실패 ' + row.streak + '회', '최근 실행 ' + fmtAge(now - row.last) + ' · ' + w.exp, '실행 로그에서 오류 원인을 확인하고 재실행하세요.', { k: 'dispatch', wf: w.f, label: w.n + ' 다시 실행', url: row.url }));
       else if (row.streak === 1) F.push(fnd('warn', '예약', w.n + ': 최근 1회 실패', '일시적 오류일 수 있습니다. ' + w.exp, '다음 실행에서 회복되는지 확인하세요.', { k: 'dispatch', wf: w.f, label: w.n + ' 다시 실행', url: row.url }));
+      else if (stale && w.f === 'watchdog.yml' && wfRows.some(function (q) { return q.w.f === 'quotes.yml' && (now - q.okAt) / 60000 <= w.maxMin; })) F.push(fnd('ok', '예약', w.n + ': 정상 (시세 수집 실행 끝에서 감시 중)', '단독 예약은 ' + fmtAge(now - row.last) + ' 실행 — 시세 수집이 도는 동안에는 매 회차 끝에 같은 감시가 실행됩니다.'));
       else if (stale) F.push(fnd(w.win === 'market' ? 'bad' : 'warn', '예약', w.n + ': 마지막 실행 ' + fmtAge(now - row.last), w.exp + ' — 예상보다 오래 멈춰 있습니다.', '자동 감시(watchdog)가 곧 재실행하지만, 급하면 지금 실행하세요.', { k: 'dispatch', wf: w.f, label: w.n + ' 지금 실행' }));
       else F.push(fnd('ok', '예약', w.n + ': 정상 (최근 ' + fmtAge(now - row.last) + ')', w.exp + ' · 최근 ' + done.length + '회 중 실패 ' + fails));
-      if (w.f === 'quotes.yml' && isFinite(p90) && p90 > 30) F.push(fnd('warn', '예약', '시세 예약 실행이 불규칙함 — 중간 간격 ' + Math.round(med) + '분 · 상위10% ' + Math.round(p90) + '분', 'GitHub는 부하가 큰 시간대 예약(cron) 실행을 건너뛰거나 늦춥니다(5분 설정이어도 실제는 수십 분~수 시간). 현재는 watchdog이 15분 정체 시 대신 실행해 보완합니다.', '대안: ① 장중에는 수집 루프가 한 번 실행에 약 4.5분을 이어 도는 현재 구조 유지 ② 더 촘촘히 필요하면 Cloudflare Worker의 Cron Trigger(무료)로 워크플로를 깨우는 방식 도입 — 필요하면 클로드에게 요청하세요.'));
+      if (w.f === 'quotes.yml' && isFinite(p90) && p90 > 30) F.push(fnd('warn', '예약', '시세 예약 실행이 불규칙함 — 장중 중간 간격 ' + Math.round(med) + '분 · 상위10% ' + Math.round(p90) + '분', 'GitHub는 부하가 큰 시간대 예약(cron) 실행을 건너뛰거나 늦춥니다(5분 설정이어도 실제는 수십 분~수 시간). 현재는 watchdog이 15분 정체 시 대신 실행해 보완합니다.', '대안: ① 장중에는 수집 루프가 한 번 실행에 약 4.5분을 이어 도는 현재 구조 유지 ② 더 촘촘히 필요하면 Cloudflare Worker의 Cron Trigger(무료)로 워크플로를 깨우는 방식 도입 — 필요하면 클로드에게 요청하세요.'));
     });
 
     P('데이터 신선도 점검…');
