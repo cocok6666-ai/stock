@@ -374,7 +374,7 @@ html[data-theme=light] .pgdn{background:rgba(255,255,255,.96);border:1.5px solid
 html[data-theme=light] .pgdn.show{opacity:.96}
 html[data-theme=light] .safab{background:linear-gradient(180deg,#14b38c,#0c8a69);color:#fff;box-shadow:0 5px 16px rgba(12,138,105,.38)}
 html[data-theme=light] #pk-kr{background:linear-gradient(180deg,rgba(64,160,130,.14),rgba(64,160,130,.02) 70%),#fff}
-.stld{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#d9480f;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle}.stlt{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}.stlt th,.stlt td{border-bottom:1px solid #eadfca;padding:4px 6px;text-align:right}.stlt th:first-child,.stlt td:first-child{text-align:left}.sab .sarl #saStat{height:auto!important;min-height:66px;padding:12px 14px!important;font-size:19px!important;font-weight:900!important;letter-spacing:-.3px}.sab .sarl #saStat .sd{font-size:11.5px;font-weight:600}#sdm{z-index:95}.stpub{display:block;margin-top:4px;font-size:11.5px;color:#8a5a14}.stpub b{color:#c2410c}
+.stld{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#d9480f;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle}.stlt{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}.stlt th,.stlt td{border-bottom:1px solid #eadfca;padding:4px 6px;text-align:right}.stlt th:first-child,.stlt td:first-child{text-align:left}.sab .sarl #saStat{height:auto!important;min-height:66px;padding:12px 14px!important;font-size:19px!important;font-weight:900!important;letter-spacing:-.3px}.sab .sarl #saStat .sd{font-size:11.5px;font-weight:600}.sarl #saStat .sttl{display:block;white-space:nowrap;text-align:center;font-weight:900;width:100%;line-height:1.25}.sarl #saStat .sttl .stgo{position:static}#sdm{z-index:95}.stpub{display:block;margin-top:4px;font-size:11.5px;color:#8a5a14}.stpub b{color:#c2410c}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -443,9 +443,9 @@ html[data-theme=light] #pk-kr{background:linear-gradient(180deg,rgba(64,160,130,
     <div class="sahelp" id="saHelp">
       <b>🔎 종목 선택 방법</b>
       <ol><li>위 <u>찾기</u> 버튼으로 선택, 또는 종목명·코드 입력 후 <u>분석</u></li>
-      <li>아래 <u>전체 종목 분석 자료 보기</u>에서 별 많은 종목 선택</li></ol>
+      <li>아래 <u>핵심 투자 종목 분석 자료 보기</u>에서 별 많은 종목 선택</li></ol>
     </div>
-    <div class="sarl"><button id="saStat" type="button" class="sast">📊 전체 종목 분석 자료 보기 <b class="stgo">›</b><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
+    <div class="sarl"><button id="saStat" type="button" class="sast"><span class="sttl" id="stTtl">📊 핵심 투자 종목 분석 자료 보기 <b class="stgo">›</b></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
     <div class="sahelp" id="saHelp2">
       <b>📊 전체 종목 분석 자료는 이렇게 만들어져요</b>
       <ul><li><b>대상</b> 시가총액·거래대금이 큰 국내 약 350종목, 미국 약 500종목 (스팩 제외, 거래대금 국내 50억원·미국 500만달러 이상)</li>
@@ -987,7 +987,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-29.7',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-29.8',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2010,6 +2010,19 @@ function simOpen(){
   set();
   if(v){v.addEventListener('resize',set);v.addEventListener('scroll',set)}
   window.addEventListener('resize',set);
+})();
+
+(function(){
+  var s=document.getElementById('sam'),b=document.getElementById('saStat'),t=document.getElementById('stTtl');
+  function fit(){
+    if(!s.classList.contains('on'))return;
+    var cs=getComputedStyle(b),w=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;
+    if(w<=0)return;t.style.fontSize='20px';t.style.display='inline-block';t.style.width='auto';
+    var tw=t.getBoundingClientRect().width;if(tw>0)t.style.fontSize=Math.max(12,Math.min(30,20*w/tw)).toFixed(1)+'px';
+    t.style.display='block';t.style.width='100%';
+  }
+  new MutationObserver(function(){setTimeout(fit,30)}).observe(s,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',fit);
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
