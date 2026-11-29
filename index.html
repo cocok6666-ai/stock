@@ -980,7 +980,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-29.4',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-29.5',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1644,7 +1644,21 @@ function stRender(){
   L.innerHTML=h+stWarn();
   STX=g;L.scrollTop=0;
 }
+var ST_BACK=null;
+function stReopen(){
+  var b=ST_BACK;ST_BACK=null;if(!b)return;
+  saEl('sam').classList.add('on');saEl('stm').classList.add('on');
+  if(STD)stRender();
+  var L=saEl('stL');
+  (b.open||[]).forEach(function(l){var d=L.querySelector('details.stg[data-l="'+l+'"]');if(d)d.open=true});
+  L.scrollTop=b.sc||0;
+}
+(function(){
+  var s=document.getElementById('sam'),was=s.classList.contains('on');
+  new MutationObserver(function(){var now=s.classList.contains('on');if(now===was)return;was=now;if(!now&&ST_BACK)setTimeout(stReopen,0)}).observe(s,{attributes:true,attributeFilter:['class']});
+})();
 function stPick(id,name){
+  (function(){var L=saEl('stL'),o=[];L.querySelectorAll('details.stg').forEach(function(d){if(d.open)o.push(d.getAttribute('data-l'))});ST_BACK={sc:L.scrollTop,open:o}})();
   stClose();
   var us=STM==='us';
   SA_TAB=STK;saOpen();saEl('saI').value=name;
