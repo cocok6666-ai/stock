@@ -409,11 +409,18 @@ html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradi
 .sab .sarl #saStat .sd,.sab .sarl #saStat .sd em,.sab .sarl #saStat .sd b{text-shadow:0 1px 3px rgba(60,10,30,.85)}
 .sab .sarl #saStat::after{content:none!important;display:none!important}
 .sarl #saSim{background:linear-gradient(100deg,rgba(107,66,22,.92) 0%,rgba(138,90,31,.80) 46%,rgba(168,116,47,.42) 100%),url(img/btn-sim.jpg?v=1) center/cover no-repeat!important;box-shadow:0 5px 14px rgba(107,66,22,.45),inset 0 1.5px 0 rgba(255,236,180,.45),inset 0 0 0 1.5px rgba(232,184,74,.55)!important}
+.rb#jpBtn{margin-left:0;width:auto;padding:0 9px}#jpBtn .lb2{white-space:nowrap;font-size:10.5px;font-weight:900;letter-spacing:.3px}#jpBtn .ic{font-size:17px}
+#jpm{z-index:55}
+.jr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}.jr:active{background:var(--tile)}
+.jr .jn{min-width:0}.jr .jn b{display:block;font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jr .jn b::after{content:' ›';color:var(--mut);font-weight:700}
+.jr .jn i{display:block;font-style:normal;font-size:11.5px;color:var(--mut);margin-top:2px}
+.jr .jp{flex:none;text-align:right}.jr .jp em{display:block;font-style:normal;font-size:16.5px;font-weight:900;color:var(--up);font-variant-numeric:tabular-nums}.jr .jp span{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+.jr .jk{display:inline-block;margin-left:4px;font-size:10.5px;font-weight:800;color:#7a4f00;background:rgba(217,177,92,.28);border-radius:6px;padding:1px 5px;vertical-align:1px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
 <body>
-<header><div class="hd"><div class="logo" id="logo">M</div><div class="ttl"><b id="ttl">주식딸랑이</b><em id="verN" class="vern"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc">⚡</span><span class="lb2">실시간 갱신</span></button></div><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div></header>
+<header><div class="hd"><div class="logo" id="logo">M</div><div class="ttl"><b id="ttl">주식딸랑이</b><em id="verN" class="vern"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc">⚡</span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="급등 포착 JUMP"><span class="ic">🚀</span><span class="lb2">JUMP</span></button></div><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div></header>
 <div class="wrap" id="app"></div>
 <div class="nfm" id="nfm" role="dialog" aria-modal="true" aria-labelledby="nfT">
   <div class="nfb">
@@ -441,6 +448,13 @@ html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradi
 <div class="exm" id="exm" role="dialog" aria-modal="true">
   <div class="exb"><div class="ext">앱을 종료할까요?</div><div class="exs">종료하려면 폰의 <b>뒤로가기 버튼을 한 번 더</b> 터치하세요.</div>
     <div class="exa"><button type="button" id="exNo" class="exno">계속 사용</button></div></div>
+</div>
+<div class="pkm" id="jpm" role="dialog" aria-modal="true" aria-labelledby="jpT">
+  <div class="pkb stb">
+    <div class="sah"><h3 id="jpT">🚀 JUMP · 급등 포착</h3><button class="sax" id="jpX" type="button">창닫기</button></div>
+    <div class="stinfo" id="jpI"></div>
+    <div class="stl" id="jpB"></div>
+  </div>
 </div>
 <div class="pkm" id="stm" role="dialog" aria-modal="true" aria-labelledby="stT">
   <div class="pkb stb">
@@ -851,22 +865,11 @@ function liveStock(){
   if(fx.v)p.push('원/달러 '+esc(fx.v)+'원');
   return p.join(' · ');
 }
-/* 급등 포착(가속형·상위형): 시세 수집 때 자동 판정되어 quotes.json 의 surge 로 들어온다 */
-function liveSurge(){
-  var t=kst(),w=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Seoul',weekday:'short'}),S=Q&&Q.surge;
-  if(!S||w==='Sat'||w==='Sun'||t.hm<'09:00'||t.hm>='15:40'||String(S.date||'')!==t.d)return [];
-  var age=ageMin();if(age==null||age>10)return [];
-  return (S.items||[]).slice(0,4).map(function(x){
-    var v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억',k=(x.k||[]).map(function(a){return a+'형'}).join('·');
-    return [x.at||S.t,'급등','<span class="up">'+esc(x.n)+' +'+(+x.p).toFixed(1)+'%</span> · 거래대금 '+vs+' ('+esc(k)+')'];
-  });
-}
 function liveComment(){
   var t=kst(),rows=[],nowM=(+t.hm.slice(0,2))*60+(+t.hm.slice(3)),upd=Q&&Q.updated?Q.updated.slice(11,16):'';
   var fl=liveFlow(),st=liveStock(),ok=fl&&fl.indexOf('⚠️')<0;
   if(fl)rows.push([ok?upd:'',ok?'지수':'',fl]);
   if(st)rows.push([upd,'종목',st]);
-  liveSurge().forEach(function(r){rows.push(r)});
   var TTL={'수급':100,'이슈':220,'변수':220};
   if(LV&&String(LV.date||'').slice(0,10)===t.d){
     var L=LV.lines||(LV.text?String(LV.text).split('\n').map(function(x,i){return {k:['수급','이슈','변수'][i]||'',a:LV.asof,t:x}}):[]);
@@ -1032,7 +1035,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-30.16',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-30.17',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2043,6 +2046,35 @@ function simOpen(){
   });
 })();
 
+/* ---------- JUMP: 급등 포착 창 (최대 7종목, 이름을 누르면 종목분석, 닫으면 이 창으로 복귀) ---------- */
+(function(){
+  var m=document.getElementById('jpm');
+  function items(){
+    var t=kst(),w=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Seoul',weekday:'short'}),S=Q&&Q.surge;
+    if(w==='Sat'||w==='Sun'||t.hm<'09:00'||t.hm>='15:40')return {off:true,list:[]};
+    var age=ageMin();if(!S||String(S.date||'')!==t.d||age==null||age>10)return {stale:true,list:[]};
+    return {list:(S.items||[]).slice(0,7),t:S.t};
+  }
+  function render(){
+    var r=items(),I=document.getElementById('jpI'),B=document.getElementById('jpB');
+    if(r.off){I.innerHTML='정규장(평일 09:00~15:30)에 포착된 종목이 여기에 표시됩니다.';B.innerHTML='';return}
+    if(r.stale){I.innerHTML='급등 포착 자료를 불러오는 중이거나 시세 갱신이 지연되고 있습니다.';B.innerHTML='';return}
+    I.innerHTML='<b>가속형</b> 약 10~15분 사이 +3%p↑·거래대금 급증 &nbsp;<b>상위형</b> +8%↑·거래대금 상위 · '+esc(r.t||'')+' 기준';
+    if(!r.list.length){B.innerHTML='<div class="empty" style="padding:22px 12px;text-align:center">아직 포착된 종목이 없습니다. 조건에 맞는 종목이 나오면 바로 표시됩니다.</div>';return}
+    B.innerHTML=r.list.map(function(x){
+      var v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억',k=(x.k||[]).map(function(a){return a+'형'}).join('·');
+      return '<div class="jr" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+esc(x.n)+'<span class="jk">'+esc(k)+'</span></b><i>'+esc(x.at||'')+' 포착 · 거래대금 '+vs+'</i></div><div class="jp"><em>+'+(+x.p).toFixed(1)+'%</em>'+(x.dp!=null?'<span>10분 +'+(+x.dp).toFixed(1)+'%p</span>':'')+'</div></div>';
+    }).join('');
+  }
+  document.getElementById('jpBtn').addEventListener('click',function(){render();m.classList.add('on');document.getElementById('jpB').scrollTop=0});
+  document.getElementById('jpX').addEventListener('click',function(){m.classList.remove('on')});
+  document.getElementById('jpB').addEventListener('click',function(e){
+    var r=e.target.closest&&e.target.closest('.jr');if(!r)return;
+    pkAnalyze('kr',r.getAttribute('data-n'),r.getAttribute('data-c'));
+  });
+  setInterval(function(){if(m.classList.contains('on')&&!document.getElementById('sam').classList.contains('on')&&!document.getElementById('sdm').classList.contains('on')){var b=document.getElementById('jpB'),y=b.scrollTop;render();b.scrollTop=y}},15000);
+})();
+
 /* ---------- 폰 뒤로가기 ----------
    규칙: ① 팝업이 열려 있으면 뒤로가기는 가장 나중에 연 팝업부터 닫는다.
          ② 팝업이 없는 첫 화면에서 뒤로가기 → 어떤 경우에도 다른 화면으로 가지 않고 "앱을 종료할까요?" 창만 띄운다.
@@ -2050,7 +2082,7 @@ function simOpen(){
    기록 구조: [base, main, 팝업1, 팝업2 …]. 새로고침·복귀 등으로 기록이 어긋나도 ②가 깨지지 않도록
    첫 화면으로 돌아올 때마다 main 가드를 다시 쌓는다. */
 (function(){
-  var PS=[],ign=0,ignT=0,IDS=['sam','pkm','stm','sdm','sim','nfm','unm'];
+  var PS=[],ign=0,ignT=0,IDS=['sam','pkm','stm','sdm','sim','nfm','unm','jpm'];
   function el(i){return document.getElementById(i)}
   function st(){try{return history.state&&history.state.r}catch(e){return null}}
   function si(){try{return (history.state&&history.state.i)||0}catch(e){return 0}}

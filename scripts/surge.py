@@ -5,12 +5,12 @@
 기준
   가속형 = 약 10~15분 사이 등락률이 +3.0%p 이상 오르고, 같은 구간 거래대금이 오늘 평균 분당 거래대금의 3배 이상(증가분 10억원 이상), 현재 +2% 이상
   상위형 = 현재 등락률 +8% 이상이면서 거래대금 상위 40위 이내
-포착된 종목은 90분 동안 '최근 포착' 목록에 남기고(최대 5개), 두 기준을 모두 만족하면 둘 다 표시한다.
+포착된 종목은 90분 동안 최근 포착 목록에 남기고(최대 7개), 두 기준을 모두 만족하면 둘 다 표시한다.
 """
 import json, sys, time, os
 from datetime import datetime, timezone, timedelta
 KST = timezone(timedelta(hours=9))
-SNAP_GAP, KEEP_MIN, HOLD_MIN, MAXN = 150, 18, 90, 5      # 스냅샷 간격(초)·보관(분)·표시유지(분)·최대 표시
+SNAP_GAP, KEEP_MIN, HOLD_MIN, MAXN = 150, 18, 90, 7      # 스냅샷 간격(초)·보관(분)·표시유지(분)·최대 표시
 ACC_DP, ACC_RATIO, ACC_MIN_DELTA, ACC_MIN_PCT = 3.0, 3.0, 10e8, 2.0
 TOP_PCT, TOP_RANK = 8.0, 40
 
