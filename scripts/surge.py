@@ -5,7 +5,7 @@
 기준
   가속형 = 약 10~15분 사이 등락률이 +3.0%p 이상 오르고, 같은 구간 거래대금이 오늘 평균 분당 거래대금의 3배 이상(증가분 10억원 이상), 현재 +2% 이상
   상위형 = 현재 등락률 +8% 이상이면서 거래대금 상위 40위 이내
-포착된 종목은 90분 동안 최근 포착 목록에 남기고(최대 7개), 두 기준을 모두 만족하면 둘 다 표시한다.
+포착된 종목은 90분 동안 목록에 남긴다. 가속형 최대 7 + 상위형 최대 7. 두 기준을 모두 만족한 종목은 가속형에 포함하고 맨 위에 둔다.
 """
 import json, sys, time, os
 from datetime import datetime, timezone, timedelta
@@ -34,7 +34,7 @@ def calc(rt_p, hist_p, out_p):
         return
     wd, hm = now.weekday(), now.hour * 100 + now.minute
     if wd > 4 or hm < 900 or hm >= 1535:         # 정규장만(15:35 이후 정리)
-        save(out_p, {"t": now.strftime("%H:%M"), "date": now.strftime("%Y-%m-%d"), "items": []})
+        save(out_p, {"t": now.strftime("%H:%M"), "date": now.strftime("%Y-%m-%d"), "acc": [], "top": []})
         return
     ts = time.time()
     today = now.strftime("%Y-%m-%d")
@@ -83,9 +83,12 @@ def calc(rt_p, hist_p, out_p):
         snaps.append({"ts": round(ts), "d": {c: [round(D[c][2] * 100), round(D[c][3] / 1e8)] for c in top}})
     H["snaps"] = [x for x in snaps if ts - x["ts"] <= KEEP_MIN * 60]
     save(hist_p, H)
-    items = sorted(caught.items(), key=lambda kv: -kv[1]["lt"])[:MAXN]
-    save(out_p, {"t": now.strftime("%H:%M"), "date": today,
-                 "items": [{"c": c, "n": x["n"], "p": x["p"], "k": x["k"], "dp": x.get("dp"), "v": x["v"], "at": x["first"], "up": x["last"]} for c, x in items]})
+    def row(c, x):
+        return {"c": c, "n": x["n"], "p": x["p"], "k": x["k"], "dp": x.get("dp"), "v": x["v"], "at": x["first"], "up": x["last"]}
+    # 가속형 7 + 상위형 7: 가속형이면서 상위형인 종목은 가속형에 넣고 맨 위에 배치, 상위형은 가속형에 없는 종목만
+    acc = sorted((kv for kv in caught.items() if "가속" in kv[1]["k"]), key=lambda kv: (("상위" not in kv[1]["k"]), -(kv[1].get("dp") or 0)))[:MAXN]
+    top = sorted((kv for kv in caught.items() if "가속" not in kv[1]["k"]), key=lambda kv: -kv[1]["p"])[:MAXN]
+    save(out_p, {"t": now.strftime("%H:%M"), "date": today, "acc": [row(c, x) for c, x in acc], "top": [row(c, x) for c, x in top]})
 
 def merge(sp, qp):
     S, Q = load(sp, None), load(qp, None)

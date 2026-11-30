@@ -415,6 +415,7 @@ html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradi
 .jr .jn{min-width:0}.jr .jn b{display:block;font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jr .jn b::after{content:' ›';color:var(--mut);font-weight:700}
 .jr .jn i{display:block;font-style:normal;font-size:11.5px;color:var(--mut);margin-top:2px}
 .jr .jp{flex:none;text-align:right}.jr .jp em{display:block;font-style:normal;font-size:16.5px;font-weight:900;color:var(--up);font-variant-numeric:tabular-nums}.jr .jp span{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+.jh{padding:9px 13px;font-size:13.5px;font-weight:900;background:var(--tile);border-bottom:1px solid var(--line)}.jh small{font-weight:600;color:var(--mut);font-size:11px}
 .jr .jk{display:inline-block;margin-left:4px;font-size:10.5px;font-weight:800;color:#7a4f00;background:rgba(217,177,92,.28);border-radius:6px;padding:1px 5px;vertical-align:1px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
@@ -1035,7 +1036,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-30.17',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-30.18',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2051,20 +2052,21 @@ function simOpen(){
   var m=document.getElementById('jpm');
   function items(){
     var t=kst(),w=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Seoul',weekday:'short'}),S=Q&&Q.surge;
-    if(w==='Sat'||w==='Sun'||t.hm<'09:00'||t.hm>='15:40')return {off:true,list:[]};
-    var age=ageMin();if(!S||String(S.date||'')!==t.d||age==null||age>10)return {stale:true,list:[]};
-    return {list:(S.items||[]).slice(0,7),t:S.t};
+    if(w==='Sat'||w==='Sun'||t.hm<'09:00'||t.hm>='15:40')return {off:true};
+    var age=ageMin();if(!S||String(S.date||'')!==t.d||age==null||age>10)return {stale:true};
+    return {acc:(S.acc||[]).slice(0,7),top:(S.top||[]).slice(0,7),t:S.t};
   }
   function render(){
     var r=items(),I=document.getElementById('jpI'),B=document.getElementById('jpB');
     if(r.off){I.innerHTML='정규장(평일 09:00~15:30)에 포착된 종목이 여기에 표시됩니다.';B.innerHTML='';return}
     if(r.stale){I.innerHTML='급등 포착 자료를 불러오는 중이거나 시세 갱신이 지연되고 있습니다.';B.innerHTML='';return}
-    I.innerHTML='<b>가속형</b> 약 10~15분 사이 +3%p↑·거래대금 급증 &nbsp;<b>상위형</b> +8%↑·거래대금 상위 · '+esc(r.t||'')+' 기준';
-    if(!r.list.length){B.innerHTML='<div class="empty" style="padding:22px 12px;text-align:center">아직 포착된 종목이 없습니다. 조건에 맞는 종목이 나오면 바로 표시됩니다.</div>';return}
-    B.innerHTML=r.list.map(function(x){
+    I.innerHTML='가속형 +3%p↑·거래대금 3배↑ / 상위형 +8%↑·거래대금 40위 이내 · '+esc(r.t||'')+' 기준';
+    function rows(L){return L.map(function(x){
       var v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억',k=(x.k||[]).map(function(a){return a+'형'}).join('·');
       return '<div class="jr" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+esc(x.n)+'<span class="jk">'+esc(k)+'</span></b><i>'+esc(x.at||'')+' 포착 · 거래대금 '+vs+'</i></div><div class="jp"><em>+'+(+x.p).toFixed(1)+'%</em>'+(x.dp!=null?'<span>10분 +'+(+x.dp).toFixed(1)+'%p</span>':'')+'</div></div>';
-    }).join('');
+    }).join('')}
+    function sec(t,sub,L){return '<div class="jh">'+t+' <small>'+sub+' · '+L.length+'종목</small></div>'+(L.length?rows(L):'<div class="empty" style="padding:14px 12px;text-align:center">아직 포착된 종목이 없습니다</div>')}
+    B.innerHTML=sec('⚡ 가속형','10~15분 급가속 (상위형 겹침 포함, 맨 위)',r.acc)+sec('🏆 상위형','+8%↑·거래대금 상위',r.top);
   }
   document.getElementById('jpBtn').addEventListener('click',function(){render();m.classList.add('on');document.getElementById('jpB').scrollTop=0});
   document.getElementById('jpX').addEventListener('click',function(){m.classList.remove('on')});
