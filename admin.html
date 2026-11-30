@@ -116,7 +116,7 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 .note{font-size:12px;color:var(--mut);margin:8px 2px;line-height:1.55}
 .last{font-size:11.5px;color:var(--mut);margin-top:8px;text-align:center}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#232c40;border:1px solid #3d4968;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:99;display:none;max-width:88%;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.bridge{position:relative;height:214px;overflow:hidden;border-bottom:1px solid #2f4466;background:#070a10}
+.bridge{position:relative;height:232px;overflow:hidden;border-bottom:1px solid #2f4466;background:#070a10}
 .bridge .bg{position:absolute;inset:-7%;background:url(img/admin-bridge.jpg?v=1) center 30%/cover no-repeat;animation:bkb 30s ease-in-out infinite alternate}
 @keyframes bkb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.09) translate(-1.5%,-1.5%)}}
 .bridge::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,18,.38) 0%,rgba(8,11,18,.06) 34%,rgba(11,14,20,.62) 76%,var(--bg) 100%),radial-gradient(120% 90% at 50% 0,transparent 40%,rgba(5,8,14,.55))}
@@ -124,7 +124,7 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 .bridge .scan::after{content:"";position:absolute;left:0;right:0;height:46px;top:-46px;background:linear-gradient(180deg,transparent,rgba(125,211,252,.13),transparent);animation:bsw 6s linear infinite}
 @keyframes bsw{to{transform:translateY(270px)}}
 .bridge .bi{position:relative;z-index:2;max-width:720px;margin:0 auto;height:100%;padding:14px 14px 12px;display:flex;flex-direction:column;justify-content:space-between}
-.bridge .bi>div:first-child{text-align:center}.bridge .kick{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo","Nanum Gothic","Roboto",sans-serif;font-weight:900;color:var(--acc2);text-shadow:0 0 14px rgba(245,177,61,.6),0 2px 10px rgba(0,0,0,.8);line-height:1.12}.bridge .kick span{display:block;font-size:24px;letter-spacing:4px}.bridge .kick span+span{font-size:19px;letter-spacing:7px;color:#fff;text-shadow:0 0 16px rgba(125,211,252,.45),0 2px 10px rgba(0,0,0,.8);margin-top:2px}
+.bridge .bi>div:first-child{text-align:center}.bridge .kick{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo","Nanum Gothic","Roboto",sans-serif;font-weight:900;color:var(--acc2);text-shadow:0 0 14px rgba(245,177,61,.6),0 2px 10px rgba(0,0,0,.8);line-height:1.12}.bridge .kick span{display:block;font-size:31px;letter-spacing:3px;font-weight:900;-webkit-text-stroke:1.2px currentColor;paint-order:stroke fill}.bridge .kick span+span{font-size:25px;letter-spacing:6px;color:#fff;text-shadow:0 0 16px rgba(125,211,252,.45),0 2px 10px rgba(0,0,0,.8);margin-top:2px}
 .bridge h1{margin:3px 0 0;font-size:25px;line-height:1.15;font-weight:900;letter-spacing:-.6px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8),0 0 26px rgba(125,211,252,.35)}
 .bridge .bcl{margin:4px 0 0;font-size:12px;color:#c4d3ee;text-shadow:0 1px 8px #000;font-variant-numeric:tabular-nums}
 .bridge .bcl i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;margin-right:6px;box-shadow:0 0 8px #34d399;animation:bbl 1.8s ease-in-out infinite;vertical-align:1px}
@@ -237,7 +237,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-11-30.14',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-11-30.15',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
