@@ -313,7 +313,7 @@ html[data-theme=light] .evr em{background:#eef1f7}html[data-theme=light] .evr.so
 .pkst{flex:none;font-size:11.5px;color:var(--mut);margin:0 2px 6px}
 .pkl{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:12px;background:var(--card);border:1px solid var(--line)}
 .pkr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line);cursor:pointer}
-.pkr:active{background:var(--tile)}
+.sal{cursor:pointer}.pkr:active{background:var(--tile)}
 .pkr.sel{background:rgba(217,177,92,.20);box-shadow:inset 4px 0 0 #d9a21c}.pkr.sel b{color:#7a4f00}.pkr .pkck{text-decoration:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#d9a21c;color:#fff;font-size:12px;font-weight:900;margin-right:7px;vertical-align:1px}
 .pkr.sel.cur{background:rgba(22,163,74,.16);box-shadow:inset 4px 0 0 #16a34a}.pkr.sel.cur .pkck{background:#16a34a}.pkr.sel.cur b{color:#14532d}
 .pkr .pkbd{font-style:normal;font-size:11px;font-weight:900;padding:2px 7px;border-radius:9px;background:#d9a21c;color:#fff}.pkr.sel.cur .pkbd{background:#16a34a}
@@ -614,7 +614,7 @@ function stocks(arr,vol){
     var c=sign(it.p);
     var sub=esc(it.s||'')+(vol&&it.x?' · 거래량 '+esc(it.x):'');
     var ex=it.e?'<div class="rowx"><span class="xl">'+esc(it.e.l)+'</span><b class="'+sign(it.e.p)+'">'+esc(it.e.v)+'</b><span class="'+sign(it.e.p)+'">'+pct(it.e.p)+'</span><i>'+esc(it.e.t)+'</i></div>':'';
-    return '<div class="rowg"><div class="row"><div class="nm"><b>'+nl(it.n)+'</b><span>'+sub+'</span></div><div class="px"><b class="'+c+'">'+esc(it.v)+(it.u?'<small class="cu2">'+it.u+'</small>':'')+'</b><span class="'+c+'">'+pct(it.p)+' '+dif(it.d,c)+'</span></div></div>'+ex+'</div>';
+    return '<div class="rowg"><div class="row"><div class="nm"><b>'+(it.k?'<a class="sal" role="button" tabindex="0" data-k="'+it.k+'" data-sac="'+esc(it.c||'')+'" data-saq="'+esc(it.q||'')+'" data-san="'+esc(it.n)+'">'+esc(it.n)+'</a>':nl(it.n))+'</b><span>'+sub+'</span></div><div class="px"><b class="'+c+'">'+esc(it.v)+(it.u?'<small class="cu2">'+it.u+'</small>':'')+'</b><span class="'+c+'">'+pct(it.p)+' '+dif(it.d,c)+'</span></div></div>'+ex+'</div>';
   }).join('');
 }
 function render(B){
@@ -1020,7 +1020,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-30.5',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-30.6',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1059,8 +1059,8 @@ function pkRows(k){
   var kr=k==='kr';
   return PK[k].map(function(p){
     var key=pkKey(k,p),x=(key&&((Q&&Q.items&&Q.items[key])||CQ[key]))||null,nm=(!kr&&US_KO[key])||p.name||(!kr&&US_KO[pkNorm(p.q)])||p.q;
-    if(x)return {n:nm,s:(kr?'':String(key||'')+' · ')+x.t,v:x.v,p:x.p,d:x.d,x:x.x||'',u:kr?'원':'USD',e:x.e||null};
-    return {n:nm,s:p.err?('⚠️ '+p.err):'시세 확인 중…',v:'—',p:'',d:'',x:''};
+    if(x)return {k:k,c:p.code||'',q:key||'',n:nm,s:(kr?'':String(key||'')+' · ')+x.t,v:x.v,p:x.p,d:x.d,x:x.x||'',u:kr?'원':'USD',e:x.e||null};
+    return {k:k,c:p.code||'',q:key||'',n:nm,s:p.err?('⚠️ '+p.err):'시세 확인 중…',v:'—',p:'',d:'',x:''};
   });
 }
 function pkCard(k,B){
@@ -1150,6 +1150,26 @@ async function pkQuote(k,p){
   }
   CQ[key]=o;
 }
+var USC={};
+async function pkUsCode(t){
+  t=String(t||'').toUpperCase();if(USC[t])return USC[t];
+  var sfx=['.O','.K',''];
+  for(var i=0;i<sfx.length;i++){try{var j=await saGet('https://api.stock.naver.com/stock/'+encodeURIComponent(t+sfx[i])+'/basic');if(j&&j.closePrice){USC[t]=t+sfx[i];return USC[t]}}catch(e){}}
+  return t+'.O';
+}
+/* 첫 화면 5종목 줄을 누르면 네이버가 아니라 종목분석 상세창을 연다. 상세창을 닫거나 뒤로가기를 누르면 첫 화면으로 돌아온다. */
+function pkAnalyze(k,name,code,q){
+  var us=k==='us';
+  saOpen();SAMAIN=true;saEl('saI').value=name;
+  if(!saWorker()){
+    if(!us){saGo();return}
+    saEl('saO').innerHTML='<div class="sas sae">분석 서버에 연결되어 있지 않습니다. 잠시 뒤 다시 시도해 주세요.</div>';saCfgRender();return;
+  }
+  var my=++saTok;
+  if(!us){if(code){saRun(code,name,my)}else saGo();return}
+  saEl('saO').innerHTML='<div class="sas">⏳ '+esc(name)+' 정보를 불러오는 중…</div>';
+  (async function(){var rc=/\./.test(code)?code:await pkUsCode(code||q);if(my!==saTok)return;saRun(rc,name,my,true)})();
+}
 async function pkRefresh(force){
   if(pkRun)return;
   if(!force&&Date.now()-pkAt<30000)return;
@@ -1172,8 +1192,9 @@ async function pkRefresh(force){
   var app=document.getElementById('app');
   app.addEventListener('click',function(ev){
     var t=ev.target&&ev.target.closest?ev.target:null;if(!t)return;
-    var b=t.closest('.pksave,.pkchg,.pkdef,.pkcan,.pkw,.pks,.pkx');if(!b)return;
+    var b=t.closest('.pksave,.pkchg,.pkdef,.pkcan,.pkw,.pks,.pkx,.sal');if(!b)return;
     var k=b.getAttribute('data-k');
+    if(b.classList.contains('sal')){pkAnalyze(k,b.getAttribute('data-san')||'',b.getAttribute('data-sac')||'',b.getAttribute('data-saq')||'');return}
     if(b.classList.contains('pkw')){saOpen();return}
     if(b.classList.contains('pks')){var ix=+b.getAttribute('data-i'),mk={};
       pkSlots(k).forEach(function(p,j){if(!p)return;[pkKey(k,p),k==='kr'?p.name:''].forEach(function(z){z=String(z||'').toUpperCase();if(z)mk[z]=j+1})});
@@ -1455,7 +1476,7 @@ function saCfgRender(){
   });
 }
 function saOpen(){
-  saEl('sam').classList.add('on');saCfgRender();
+  SAMAIN=false;saEl('sam').classList.add('on');saCfgRender();
   if(!saEl('saO').innerHTML.trim())saEl('saI').value='';
 }
 function saClose(){saEl('sam').classList.remove('on')}
@@ -1466,7 +1487,7 @@ function saClose(){saEl('sam').classList.remove('on')}
   (function(){
     var o=saEl('saO'),d=saEl('sdm'),was=false;
     new MutationObserver(function(){if(o.innerHTML.trim()&&!d.classList.contains('on'))d.classList.add('on')}).observe(o,{childList:true,subtree:true,characterData:true});
-    new MutationObserver(function(){var now=d.classList.contains('on');if(now===was)return;was=now;if(!now){saTok++;o.innerHTML='';o.scrollTop=0;saEl('sdT').innerHTML='<small><span class="saE">📊</span> 종목 분석 세부 자료 보기</small>'}}).observe(d,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(function(){var now=d.classList.contains('on');if(now===was)return;was=now;if(!now){saTok++;if(SAMAIN){SAMAIN=false;saClose()}o.innerHTML='';o.scrollTop=0;saEl('sdT').innerHTML='<small><span class="saE">📊</span> 종목 분석 세부 자료 보기</small>'}}).observe(d,{attributes:true,attributeFilter:['class']});
     saEl('sdX').addEventListener('click',function(){d.classList.remove('on')});
   })();
   (function(){
@@ -1634,7 +1655,7 @@ function pkClose(){document.getElementById('pkm').classList.remove('on');PKC=nul
 
 /* ---------- 분석통계: 3관점 단계별 종목 목록 (stats.json) ---------- */
 function STARS(n){n=Math.max(0,Math.min(5,n|0));return '<span class="stars">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>'}
-var STD=null,STP=null,STM='kr',STK=1,SA_TAB=0,STX={};
+var STD=null,STP=null,STM='kr',STK=1,SA_TAB=0,STX={},SAMAIN=false;
 var STLV={5:['🚀','강력 우호','통과율 84%↑'],4:['📈','우호','67%↑'],3:['⚖️','중립','40%↑'],2:['⚠️','주의','20%↑'],1:['🚨','위험','20% 미만']};
 var STKS=[[1,'단기','1거래일 · 종가매수→익일 시가매도','종가강도·거래량·수급·오버나이트 갭 통계','종가배팅 등'],[2,'중기','3~6개월 스윙','추세·모멘텀·실적·목표가','3~6개월'],[3,'장기','3년 이상 장기','재무·밸류에이션·성장·배당','3년이상']];
 function stLoad(){
