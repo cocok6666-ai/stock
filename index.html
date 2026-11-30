@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>try{var _s=history.state,_l=localStorage.getItem('lastL');if(_s&&_s.L&&_l&&_s.L!==_l)document.documentElement.style.visibility='hidden'}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
@@ -1061,7 +1062,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.27',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.28',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2122,7 +2123,7 @@ function simOpen(){
   function si(){try{return (history.state&&history.state.i)||0}catch(e){return 0}}
   var LID='';function lget(){try{return localStorage.getItem('lastL')||''}catch(e){return ''}}
   function stale(){try{var L=history.state&&history.state.L;return !!(L&&lget()&&L!==lget())}catch(e){return false}}  /* 앱을 아이콘으로 다시 열 때마다 기록이 쌓여 예전 첫 화면이 나오는 것을 막기 위해, 이번 실행이 아닌 화면은 자동으로 건너뜀 */
-  function skip(){try{history.back()}catch(e){}}
+  function skip(){try{document.documentElement.style.visibility='hidden'}catch(e){}try{history.back()}catch(e){}}
   function push(r){try{history.pushState({r:r,i:si()+1,L:LID},'')}catch(e){}}
   function exmOn(){return el('exm').classList.contains('on')}
   function openCnt(){return IDS.filter(function(i){return el(i).classList.contains('on')}).length}
