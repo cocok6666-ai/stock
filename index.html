@@ -403,6 +403,10 @@ html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradi
 @media (prefers-reduced-motion:reduce){.safab::before,.safab::after,.safab i.sfr{animation:none}}
 .sarl #saSim{position:relative}.swv{position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#ffd98a 32% 100%);box-shadow:0 0 6px rgba(255,210,120,.9);pointer-events:none;animation:sfdot 1.8s ease-in-out infinite}.swv.l{left:22px}.swv.r{right:22px}.swv::before,.swv b{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,225,150,.95);box-sizing:border-box;animation:swrip 1.8s ease-out infinite}.swv b{animation-delay:.9s}.swv.r::before,.swv.r b{animation-delay:.45s}.swv.r b{animation-delay:1.35s}@keyframes swrip{0%{transform:scale(1);opacity:.95}100%{transform:scale(2.9);opacity:0}}@media (prefers-reduced-motion:reduce){.swv,.swv::before,.swv b{animation:none}}
 #sdm{z-index:95}#sdm .sah{align-items:center;margin-bottom:-4px}#sdT small{margin-bottom:15px!important}#sdT{text-align:left;padding-left:0;min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.15}#sdT small{text-align:left;display:block;margin-bottom:5px!important;font-size:10.5px;font-weight:700;color:#8a7a55;letter-spacing:0}#sdT small{font-size:clamp(15px,4.7vw,19px)!important;font-weight:900!important;letter-spacing:-.6px;margin-bottom:1px;background:linear-gradient(90deg,#f97316,#ec4899 55%,#be185d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#0f766e!important}#sdT .sdN{font-size:15px;font-weight:900;color:#1d1a14}#sdT .saE{-webkit-text-fill-color:initial}#sdT em{font-style:normal;font-size:11.5px;font-weight:700;color:#8a7a55;margin-left:4px}.stpub{display:block;margin-top:4px;font-size:11.5px;color:#8a5a14}.stpub b{color:#c2410c}
+
+/* 종목분석 첫 화면 버튼: 패턴 배경 */
+.sab .sarl #saStat{background:linear-gradient(135deg,rgba(255,154,60,.80) 0%,rgba(242,96,63,.78) 40%,rgba(224,58,122,.80) 74%,rgba(168,38,111,.88) 100%),url(img/btn-stat.jpg?v=1) center/cover no-repeat!important}
+.sarl #saSim{background:linear-gradient(100deg,rgba(107,66,22,.92) 0%,rgba(138,90,31,.80) 46%,rgba(168,116,47,.42) 100%),url(img/btn-sim.jpg?v=1) center/cover no-repeat!important;box-shadow:0 5px 14px rgba(107,66,22,.45),inset 0 1.5px 0 rgba(255,236,180,.45),inset 0 0 0 1.5px rgba(232,184,74,.55)!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1015,7 +1019,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-30.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-30.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
