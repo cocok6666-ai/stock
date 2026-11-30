@@ -411,7 +411,7 @@ html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradi
 .sab .sarl #saStat{background:linear-gradient(90deg,rgba(60,0,0,.35) 0%,rgba(40,0,0,.6) 35%,rgba(40,0,0,.6) 65%,rgba(60,0,0,.35) 100%),url(img/btn-stat2.jpg?v=1) center/cover no-repeat!important;box-shadow:0 0 0 1.5px #ff3b30,0 5px 14px rgba(255,40,30,.45),inset 0 0 14px rgba(255,60,40,.45)!important}
 .sab .sarl #saStat:active{box-shadow:0 0 0 1.5px #ff3b30,0 2px 8px rgba(255,40,30,.4),inset 0 0 14px rgba(255,60,40,.45)!important}
 .sarl #saStat .sttl{color:#fff!important;text-shadow:0 0 10px rgba(255,50,40,.95),0 1px 3px #000!important}.sarl #saStat .stgo{color:#ff6b5e!important}
-html .safab,html[data-theme=light] .safab{width:68px;height:68px;padding:0;border-radius:50%!important;border:2.5px solid #ff3b30!important;background:linear-gradient(rgba(20,0,0,.45),rgba(20,0,0,.6)),url(img/btn-fab.png?v=1) center/cover no-repeat,#1a0000!important;box-shadow:0 0 0 1.5px #5a0000,0 0 16px rgba(255,50,40,.75),0 6px 16px rgba(0,0,0,.5)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-size:15px;font-weight:900;line-height:1.1;letter-spacing:-.5px;color:#fff!important;text-shadow:0 1px 3px #000,0 0 6px rgba(255,40,30,.9)!important}
+html .safab,html[data-theme=light] .safab{width:68px;height:68px;padding:0;border-radius:50%!important;border:2.5px solid #ff3b30!important;background:linear-gradient(rgba(20,0,0,.45),rgba(20,0,0,.6)),url(img/btn-fab.png?v=1) center/cover no-repeat,#1a0000!important;box-shadow:0 0 0 1.5px #5a0000,0 0 16px rgba(255,50,40,.75),0 6px 16px rgba(0,0,0,.5)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-size:16px;font-weight:900;line-height:1.1;letter-spacing:-.5px;color:#fff!important;text-shadow:0 1px 3px #000,0 0 6px rgba(255,40,30,.9)!important}
 .safab::before,.safab::after,.safab i.sfr{border-color:rgba(255,80,60,.95)}.safab::before{background:radial-gradient(circle,#fff 0 28%,#ff7a6e 30% 100%);box-shadow:0 0 6px rgba(255,60,50,.9)}
 .sarl #saSim{background:linear-gradient(100deg,rgba(107,66,22,.92) 0%,rgba(138,90,31,.80) 46%,rgba(168,116,47,.42) 100%),url(img/btn-sim.jpg?v=1) center/cover no-repeat!important;box-shadow:0 5px 14px rgba(107,66,22,.45),inset 0 1.5px 0 rgba(255,236,180,.45),inset 0 0 0 1.5px rgba(232,184,74,.55)!important}
 .rb#jpBtn{margin-left:0;width:auto;padding:0 9px}#jpBtn .lb2{white-space:nowrap;font-size:10.5px;font-weight:900;letter-spacing:.3px}#jpBtn .ic{font-size:17px}
@@ -495,7 +495,7 @@ html .safab,html[data-theme=light] .safab{width:68px;height:68px;padding:0;borde
     <div class="pkl" id="pkL"></div>
   </div>
 </div>
-<button class="safab" id="saFab" type="button"><span style="font-size:20px;line-height:1;margin-bottom:2px">📊</span>종목분석<i class="sfr"></i></button>
+<button class="safab" id="saFab" type="button">종목분석<i class="sfr"></i></button>
 <button class="pgdn" id="pgDn" type="button" aria-label="아래로 이동">아래에 더 있어요 <i>⌄</i></button>
 <div class="sam" id="sam" role="dialog" aria-modal="true" aria-labelledby="saT">
   <div class="sab">
@@ -1055,7 +1055,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.9',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.10',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
