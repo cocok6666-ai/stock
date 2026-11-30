@@ -1051,7 +1051,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2067,7 +2067,7 @@ function simOpen(){
    그 주소를 모르면 구글 스토어로 보내지므로, 후보 주소를 하나씩 눌러 보며 어떤 것이 열리는지 확인한다.
    실패해도 스토어로 가지 않도록 돌아올 주소(fallback)를 이 앱으로 지정한다. */
 var MYAPP=(function(){
-  var PKG='com.kiwoom.heromts',CANDS=['kiwoomhero','heromts','kiwoom','hero','kiwoomsmart'];
+  var PKG='com.kiwoom.heromts',CANDS=['kiwoomhero','heromts','kiwoom','hero','kiwoomsmart','herosharp','heros','kiwoomheros','kiwoomhts','kiwoomsec','kiwoomapp','kiwoomsharp','kiwoommts','hero4','heros1','kiwoomhero4','kiwoomheromts','kiwoomsecurities','kiwoomcom','kiwoomsmartapp'];
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
   function open(scheme,done){
     if(!/Android/.test(navigator.userAgent)){done&&done(false,'아직 안드로이드 폰만 지원해요');return}
@@ -2083,7 +2083,7 @@ var MYAPP=(function(){
     var cur=ls('my_scheme')||'';
     o.innerHTML='<div style="width:100%;max-width:340px;background:#1f1a13;color:#f4efe4;border-radius:18px;padding:18px;border:1px solid #6b5d48"><h3 style="margin:0 0 6px;font-size:17px">📱 키움 영웅문S# 열기 테스트</h3>'
       +'<div style="font-size:12.5px;color:#b9b0a0;line-height:1.5">아래 주소를 위에서부터 하나씩 눌러 보세요. <b style="color:#ffb36b">영웅문S#이 열리는 항목</b>이 있으면 그 항목을 기억해 두고, 이후 열기 버튼이 그 주소를 씁니다.</div>'
-      +'<div id="myL" style="margin:10px 0 6px">'+CANDS.map(function(c){return '<button type="button" data-s="'+c+'" style="display:block;width:100%;height:40px;margin-bottom:6px;border-radius:10px;border:1px solid '+(cur===c?'#ff9a3c':'#6b5d48')+';background:transparent;color:#f4efe4;font-size:14px;text-align:left;padding:0 12px">'+c+':// '+(cur===c?'✅ 저장된 주소':'')+'</button>'}).join('')+'</div>'
+      +'<div id="myL" style="margin:10px 0 6px;max-height:42vh;overflow-y:auto">'+CANDS.map(function(c){return '<button type="button" data-s="'+c+'" style="display:block;width:100%;height:40px;margin-bottom:6px;border-radius:10px;border:1px solid '+(cur===c?'#ff9a3c':'#6b5d48')+';background:transparent;color:#f4efe4;font-size:14px;text-align:left;padding:0 12px">'+c+':// '+(cur===c?'✅ 저장된 주소':'')+'</button>'}).join('')+'</div>'
       +'<div id="myM" style="min-height:34px;margin:4px 0;font-size:12.5px;line-height:1.5;color:#b9b0a0">눌렀는데 앱이 열리지 않으면 "열리지 않았어요"가 표시됩니다.</div>'
       +'<div style="display:flex;gap:8px"><button type="button" id="myX" style="flex:1;height:44px;border-radius:12px;border:1px solid #6b5d48;background:transparent;color:#f4efe4">닫기</button></div></div>';
     document.body.appendChild(o);
