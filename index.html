@@ -1021,7 +1021,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-30.14',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-30.15',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1845,10 +1845,7 @@ function simAnalysis(res){
   var best=rows.slice().sort(function(a,b){return b.pct-a.pct})[0],worst=rows.slice().sort(function(a,b){return a.pct-b.pct})[0];
   var s='5종목 중 <b>상승 '+up.length+' · 하락 '+dn.length+(fl?' · 보합 '+fl:'')+'</b>, 합산 손익 <b class="'+cc(res.pnl)+'">'+WS(res.pnl)+' ('+PCT(res.pct)+')</b>.<br>'
    +'최고 <b>'+esc(best.n)+' <span class="'+cc(best.pct)+'">'+PCT(best.pct)+'</span></b> · 최악 <b>'+esc(worst.n)+' <span class="'+cc(worst.pct)+'">'+PCT(worst.pct)+'</span></b>.<br>';
-  if(res.pnl>0)s+=up.length>=3?'다수 종목이 시가에 갭상승하며 이익이 났습니다.':'일부 종목의 큰 상승이 손실을 메웠습니다. 종목 수가 적으면 한두 종목에 좌우됩니다.';
-  else if(res.pnl<0)s+=dn.length>=3?'다수 종목이 시가에 갭하락해 손실이 났습니다.':'일부 종목의 큰 하락이 이익을 상쇄했습니다.';
-  else s+='손익이 거의 없었습니다.';
-  s+=' <span style="color:var(--mut)">※ 선택한 매도 시각 기준이라, 다른 시각(장중 고가·저가·종가)에 팔았다면 결과는 전혀 달라질 수 있습니다.</span>';
+  s+='<span style="color:var(--mut)">※ 선택한 매도 시각 기준이라, 다른 시각(장중 고가·저가·종가)에 팔았다면 결과는 전혀 달라질 수 있습니다.</span>';
   return s;
 }
 function simDayHtml(d,i,ro){
