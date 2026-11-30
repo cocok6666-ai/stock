@@ -416,8 +416,8 @@ html[data-theme=light] .safab{background:linear-gradient(rgba(255,255,255,0),rgb
 .safab::before,.safab::after,.safab i.sfr{border-color:rgba(255,80,60,.95)}.safab::before{background:radial-gradient(circle,#fff 0 28%,#ff7a6e 30% 100%);box-shadow:0 0 6px rgba(255,60,50,.9)}
 .sarl #saSim{background:linear-gradient(100deg,rgba(107,66,22,.92) 0%,rgba(138,90,31,.80) 46%,rgba(168,116,47,.42) 100%),url(img/btn-sim.jpg?v=1) center/cover no-repeat!important;box-shadow:0 5px 14px rgba(107,66,22,.45),inset 0 1.5px 0 rgba(255,236,180,.45),inset 0 0 0 1.5px rgba(232,184,74,.55)!important}
 .rb#jpBtn{margin-left:0;width:auto;padding:0 9px}
-#jpBtn,html[data-theme=light] #jpBtn{background:linear-gradient(rgba(10,0,10,.08),rgba(10,0,10,.18)),url(img/btn-jump.jpg?v=1) center/cover no-repeat!important;border:1px solid var(--line)!important;color:#fff!important;box-shadow:none!important;text-shadow:0 1px 3px #000,0 0 6px rgba(255,40,30,.9)}
-html[data-theme=light] #jpBtn{background:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.12)),url(img/btn-jump-l.jpg?v=2) center/cover no-repeat!important;color:#8a0c04!important;box-shadow:0 1px 3px rgba(20,30,60,.12)!important;text-shadow:0 0 4px #fff,0 0 8px #fff}
+#jpBtn,html[data-theme=light] #jpBtn{background:var(--card) url(img/btn-jump.png?v=2) center/cover no-repeat!important;border:1px solid var(--line)!important;color:#fff!important;box-shadow:none!important;text-shadow:0 1px 3px #000,0 0 6px rgba(255,40,30,.9)}
+html[data-theme=light] #jpBtn{background:#fff url(img/btn-jump-l.png?v=2) center/cover no-repeat!important;color:#8a0c04!important;box-shadow:0 1px 3px rgba(20,30,60,.12)!important;text-shadow:0 0 4px #fff,0 0 8px #fff}
 #refBtn,#jpBtn{width:64px!important;height:40px!important;padding:0!important;box-sizing:border-box;border:1.5px solid #fff!important}
 html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn{border:1.5px solid #000!important}
 #refBtn .lb2,#jpBtn .lb2{font-size:9.5px!important;letter-spacing:-.3px}#refBtn .ic{font-size:15px!important}#jpBtn .lb2{white-space:nowrap;font-size:10.5px;font-weight:900;letter-spacing:.3px;transform:translateY(8.7px)}#jpBtn .ic{font-size:17px}
@@ -1061,7 +1061,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.21',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.22',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
