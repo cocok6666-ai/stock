@@ -322,6 +322,15 @@
     var br = fval(8), cl = fval(7);
     if (br) { var bd = String(br.date || '').slice(0, 10), ek = expectedKrAsof(); files.push({ n: '아침 브리핑', txt: br.date + ' · ' + br.asof }); F.push(bd >= ek.slice(0, 10) || kn.getUTCDay() === 0 || kn.getUTCDay() === 6 || kn.getUTCDay() === 1 ? fnd('ok', '자료', '아침 브리핑: ' + br.date) : fnd('info', '자료', '아침 브리핑 날짜가 ' + bd, '평일 아침 7시 이후에 새로 게시됩니다(스케줄 작업).')); }
     if (cl) files.push({ n: '마감 브리핑', txt: cl.date + ' · ' + cl.asof });
+    /* 마감 브리핑은 '평일 오후 4시 이전 게시'가 약속 — 4시가 지났는데 오늘 자료가 없으면 문제, 4시 넘겨 게시됐으면 주의 */
+    (function () {
+      var wd = kn.getUTCDay(), hm = kn.getUTCHours() * 100 + kn.getUTCMinutes(), today = ymd(kn);
+      if (wd < 1 || wd > 5 || hm < 1600) return;
+      var cd = cl ? String(cl.date || '').slice(0, 10) : '', ca = cl ? String(cl.asof || '').slice(0, 5) : '';
+      if (cd !== today) F.push(fnd(hm >= 1605 ? 'bad' : 'warn', '자료', '마감 브리핑: 오늘(' + today + ') 자료가 아직 없음 — 오후 4시 게시 약속 지연', '마감 브리핑 작성 작업이 늦거나 실패했을 수 있습니다(휴장일이면 무시).', '관리 센터에서 \'수정실행 요청\' 또는 작업 로그를 확인하세요.'));
+      else if (ca > '16:00') F.push(fnd('warn', '자료', '마감 브리핑: ' + ca + ' 게시 — 4시 이후 게시됨', '오늘은 약속 시각(16:00)을 넘겨 게시됐습니다. 작성 시작 시각·소요시간을 점검하세요.'));
+      else F.push(fnd('ok', '자료', '마감 브리핑: ' + ca + ' 게시 (4시 이전)'));
+    })();
 
     P('수집 경로 점검…');
     var W = (ctx.worker || '').replace(/\/+$/, '');
