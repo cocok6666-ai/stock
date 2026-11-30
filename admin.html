@@ -124,7 +124,7 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 .bridge .scan::after{content:"";position:absolute;left:0;right:0;height:46px;top:-46px;background:linear-gradient(180deg,transparent,rgba(125,211,252,.13),transparent);animation:bsw 6s linear infinite}
 @keyframes bsw{to{transform:translateY(270px)}}
 .bridge .bi{position:relative;z-index:2;max-width:720px;margin:0 auto;height:100%;padding:14px 14px 12px;display:flex;flex-direction:column;justify-content:space-between}
-.bridge .kick{font-size:10.5px;font-weight:800;letter-spacing:2.2px;color:var(--acc2);text-shadow:0 0 12px rgba(245,177,61,.55)}
+.bridge .bi>div:first-child{text-align:center}.bridge .kick{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo","Nanum Gothic","Roboto",sans-serif;font-weight:900;color:var(--acc2);text-shadow:0 0 14px rgba(245,177,61,.6),0 2px 10px rgba(0,0,0,.8);line-height:1.12}.bridge .kick span{display:block;font-size:24px;letter-spacing:4px}.bridge .kick span+span{font-size:19px;letter-spacing:7px;color:#fff;text-shadow:0 0 16px rgba(125,211,252,.45),0 2px 10px rgba(0,0,0,.8);margin-top:2px}
 .bridge h1{margin:3px 0 0;font-size:25px;line-height:1.15;font-weight:900;letter-spacing:-.6px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8),0 0 26px rgba(125,211,252,.35)}
 .bridge .bcl{margin:4px 0 0;font-size:12px;color:#c4d3ee;text-shadow:0 1px 8px #000;font-variant-numeric:tabular-nums}
 .bridge .bcl i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;margin-right:6px;box-shadow:0 0 8px #34d399;animation:bbl 1.8s ease-in-out infinite;vertical-align:1px}
@@ -137,7 +137,7 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 @media (prefers-reduced-motion:reduce){.bridge .bg,.bridge .scan::after,.bridge .bcl i{animation:none}}
 </style></head><body>
 <header class="top"><div class="wrap"><div class="brand"><div class="logo">M</div><div><b>주식딸랑이 관리 센터</b><div id="ver"></div></div></div><span class="pill" id="conn">로그인 전</span></div></header>
-<section class="bridge" id="bridge" aria-label="관제 센터"><div class="bg"></div><div class="scan"></div><div class="bi"><div><div class="kick">STOCK DALRANGI · OPERATIONS</div><h1>운영 관제 센터</h1><p class="bcl"><i></i><span id="bclk">시스템 대기 중</span></p></div><div class="bst"><div><span>승인 모드</span><b id="bs1">—</b></div><div><span>사용 중 코드</span><b id="bs2">—</b></div><div><span>연결 기기</span><b id="bs3">—</b></div></div></div></section>
+<section class="bridge" id="bridge" aria-label="관제 센터"><div class="bg"></div><div class="scan"></div><div class="bi"><div><div class="kick"><span>STOCK DALRANGI</span><span>OPERATIONS</span></div><p class="bcl"><i></i><span id="bclk">시스템 대기 중</span></p></div><div class="bst"><div><span>승인 모드</span><b id="bs1">—</b></div><div><span>사용 중 코드</span><b id="bs2">—</b></div><div><span>연결 기기</span><b id="bs3">—</b></div></div></div></section>
 <div class="wrap">
 <div id="login" class="card" style="margin-top:16px">
   <div class="chead"><div class="ic">🔐</div><div><b>관리자 로그인</b><span class="mut">관리자 암호를 입력하세요.</span></div></div>
@@ -237,7 +237,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-11-30.13',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-11-30.14',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
