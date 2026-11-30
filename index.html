@@ -1061,7 +1061,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.22',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.23',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2126,7 +2126,12 @@ function simOpen(){
   /* 새로 열릴 때마다 맨 아래에 base 를 깔고 바로 main 가드를 쌓는다(새로고침으로 어긋난 기록 보정) */
   try{var s0=history.state;
     if(s0&&typeof s0.i==='number'&&(s0.r==='base'||s0.r==='main'||s0.r==='pop')){ if(s0.r==='base')push('main') }  /* 새로고침·복원으로 다시 열린 경우: 기록을 새로 깔지 않고 그대로 이어 쓴다(깔면 뒤로가기 한 번이 더 필요해짐) */
-    else{history.replaceState({r:'base',i:0},'');push('main')}}catch(e){}
+    else{var pre=0;try{if(window.navigation&&navigation.currentEntry)pre=navigation.currentEntry.index||0}catch(e){}
+      history.replaceState({r:'base',i:0},'');push('main');
+      if(pre>0){setTimeout(function(){try{if(sessionStorage.getItem('oldHist'))return;sessionStorage.setItem('oldHist','1')}catch(e){}
+        var d=document.createElement('div');d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:99;background:#1d1a14;color:#fff;border:1.5px solid #ff9a90;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.5)';
+        d.innerHTML='⚠️ 이전 화면 기록이 남아 있어요.<br>뒤로가기로 종료할 때 예전 첫 화면이 나올 수 있어요. <b>최근 앱 목록에서 앱을 밀어 닫은 뒤 다시 열면</b> 해결돼요.<br><span style="color:#ffb3aa">(눌러서 닫기)</span>';
+        d.onclick=function(){d.remove()};document.body.appendChild(d);setTimeout(function(){d.remove()},15000)},1500)}}}catch(e){}
   function ensure(){var s=st();if(s!=='main'&&s!=='pop')push('main')}
   function arm(){if(exmOn())return;ensure()}
   ['touchend','click','pointerup','keydown'].forEach(function(t){document.addEventListener(t,arm,{capture:true,passive:true})});
