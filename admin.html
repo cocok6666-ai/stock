@@ -114,6 +114,7 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 .st{font-weight:800}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}.st.warn{color:var(--warn)}
 .bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#222b3e;margin:3px 0 6px}.bar i{display:block;height:100%}
 .note{font-size:12px;color:var(--mut);margin:8px 2px;line-height:1.55}
+.runat{font-size:12.5px;color:var(--mut);margin:10px 2px 4px;text-align:center}.runat b{color:var(--tx);font-weight:800}
 .last{font-size:11.5px;color:var(--mut);margin-top:8px;text-align:center}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#232c40;border:1px solid #3d4968;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:99;display:none;max-width:88%;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .bridge{position:relative;height:232px;overflow:hidden;border-bottom:1px solid #2f4466;background:#070a10}
@@ -243,7 +244,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-11-30.18',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-01.1',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -441,21 +442,23 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
   }
   function ideasHTML(res){return res.ideas&&res.ideas.length?'<h2>성능 향상 제안 '+res.ideas.length+'</h2>'+res.ideas.map(function(x){return '<div class="fd info"><div class="h"><b>💡 '+esc(x.t)+'</b></div><div class="d">'+esc(x.d)+'</div></div>'}).join(''):''}
   function show(key,res){
-    RES[key]=res;var label=key==='ana'?'분석 시스템':'운영 시스템',h=head(res,label)+list(res,key);
+    RES[key]=res;var label=key==='ana'?'분석 시스템':'운영 시스템',h='<div class="runat">🕒 실행 시간 <b>'+AA.fmtT(res.at)+'</b> (한국시간)</div>'+head(res,label)+list(res,key);
     if(key==='ana')h+=dist(res)+selftest(res)+ledgerBox(res);else h+=wfTable(res)+fileTable(res)+probeTable(res);
     h+=ideasHTML(res)+actions(key)+'<div class="last">점검 시각 '+AA.fmtT(res.at)+' (한국시간)</div>';
     $(key+'Res').innerHTML=h;bindFind(key);
     try{localStorage.setItem('ad_last_'+key,JSON.stringify({at:res.at,score:res.score,sum:res.sum}))}catch(e){}
+    try{localStorage.setItem('ad_res_'+key,JSON.stringify(res))}catch(e){}   /* 다시 실행할 때까지 결과를 그대로 보관 */
   }
+  function again(key){return RL(key,'🔄 '+(key==='ana'?'분석점검':'운영점검')+' 다시하기')}
   function runner(key,fn){
     var btn=$(key+'Run'),pg=$(key+'Prog'),pt=$(key+'P');
     btn.onclick=function(){
-      if(btn.disabled)return;btn.disabled=true;btn.innerHTML=RL(key,'점검 중…');pg.style.display='block';$(key+'Res').innerHTML='';
+      if(btn.disabled)return;btn.disabled=true;btn.innerHTML=RL(key,'점검 중…');pg.style.display='block';
       fn({progress:function(m){pt.textContent=m},worker:G,pw:PW}).then(function(res){show(key,res);pt.textContent='점검이 끝났어요.';toast(key==='ana'?'분석점검 완료':'운영점검 완료')})
        .catch(function(e){pt.textContent='점검 중 오류: '+(e&&e.message||e);$(key+'Res').innerHTML='<div class="fd bad"><div class="h"><b>🔴 점검을 끝내지 못했어요</b></div><div class="d">'+esc(e&&e.message||e)+'</div><div class="f">네트워크를 확인하고 다시 실행해 주세요.</div></div>'})
-       .finally(function(){btn.disabled=false;btn.innerHTML=RL(key,'▶ '+(key==='ana'?'분석점검':'운영점검')+' 다시 실행');pg.style.display='none'})
+       .finally(function(){btn.disabled=false;btn.innerHTML=again(key);pg.style.display='none'})
     };
-    try{var l=JSON.parse(localStorage.getItem('ad_last_'+key)||'null');if(l)pt.textContent='마지막 점검 '+AA.fmtT(l.at)+' · '+l.score+'점 (문제 '+l.sum.bad+' · 주의 '+l.sum.warn+')'}catch(e){}
+    try{var sv=JSON.parse(localStorage.getItem('ad_res_'+key)||'null');if(sv&&sv.findings){show(key,sv);btn.innerHTML=again(key)}}catch(e){}
   }
   runner('ana',AA.auditAnalysis);runner('ops',AA.auditOps);
 })();
