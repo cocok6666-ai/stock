@@ -1020,7 +1020,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-30.6',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-30.7',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2010,9 +2010,11 @@ function simOpen(){
     var b=ev.target&&ev.target.closest&&ev.target.closest('[data-sim]');if(!b)return;
     var a=b.getAttribute('data-sim'),i=+b.getAttribute('data-i');
     if(a==='auto'){var p=simAuto();if(p.length<5){SIMMSG='분석통계 자료가 부족해 자동 선정을 할 수 없어요. 직접 선택해 주세요.';simRender();return}SIMSEL=p.map(function(x){return {c:x.c,n:x.n,lv:x.lv}});SIMMSG='';SIMAUTO=true;simRender()}
-    else if(a==='slot'){pkPick('kr',function(it){
-      if(SIMSEL.some(function(s,q){return s&&s.c===it.code&&q!==i})){SIMMSG='이미 선택한 종목입니다.';simRender();return}
-      SIMMSG='';SIMSEL[i]={c:it.code,n:it.name,lv:simLv(it.code)};simRender()})}
+    else if(a==='slot'){var smk={};SIMSEL.forEach(function(x,q){if(x){smk[String(x.c).toUpperCase()]=q+1;if(x.n)smk[String(x.n).toUpperCase()]=q+1}});
+      pkPick('kr',function(it){
+        if(SIMSEL.some(function(s,q){return s&&s.c===it.code&&q!==i})){SIMMSG='이미 선택한 종목입니다.';pkClose();simRender();return}
+        SIMMSG='';SIMSEL[i]={c:it.code,n:it.name,lv:simLv(it.code)};pkClose();simRender()},
+        {marks:smk,cur:i+1,title:'시뮬레이터 종목 선택 · '+(i+1)+'번 칸'})}
     else if(a==='clr'){SIMSEL[i]=null;SIMAUTO=false;simRender()}
     else if(a==='sell'){SIMSELL=b.getAttribute('data-k')||'open';simRender()}
     else if(a==='ok'){if(SIMSEL.every(function(x){return x}))simConfirm(SIMSEL,SIMAUTO?'auto':'manual');SIMAUTO=false}
