@@ -408,9 +408,9 @@ html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradi
 .sab .sarl #saStat{background:linear-gradient(90deg,rgba(30,12,8,.05) 0%,rgba(30,12,8,.42) 30%,rgba(30,12,8,.42) 70%,rgba(30,12,8,.05) 100%),url(img/btn-stat.jpg?v=6) center/cover no-repeat!important}
 .sab .sarl #saStat .sd,.sab .sarl #saStat .sd em,.sab .sarl #saStat .sd b{text-shadow:0 1px 3px rgba(60,10,30,.85)}
 .sab .sarl #saStat::after{content:none!important;display:none!important}
-.sab .sarl #saStat{background:linear-gradient(90deg,rgba(60,0,0,.35) 0%,rgba(40,0,0,.6) 35%,rgba(40,0,0,.6) 65%,rgba(60,0,0,.35) 100%),url(img/btn-stat2.jpg?v=1) center/cover no-repeat!important;box-shadow:0 0 0 1.5px #ff3b30,0 5px 14px rgba(255,40,30,.45),inset 0 0 14px rgba(255,60,40,.45)!important}
-.sab .sarl #saStat:active{box-shadow:0 0 0 1.5px #ff3b30,0 2px 8px rgba(255,40,30,.4),inset 0 0 14px rgba(255,60,40,.45)!important}
-.sarl #saStat .sttl{color:#fff!important;text-shadow:0 0 10px rgba(255,50,40,.95),0 1px 3px #000!important}.sarl #saStat .stgo{color:#ff6b5e!important}
+.sab .sarl #saStat{background:url(img/gear-o.png?v=1) left 14px bottom 24px/52px 52px no-repeat,url(img/gear-o.png?v=1) right 18px bottom 24px/52px 52px no-repeat,linear-gradient(160deg,#f2680d 0%,#d9530a 50%,#b03f06 100%)!important;box-shadow:0 0 0 1.5px #ffa45c,0 5px 14px rgba(217,83,10,.5),inset 0 1.5px 0 rgba(255,220,180,.45)!important}
+.sab .sarl #saStat:active{box-shadow:0 0 0 1.5px #ffa45c,0 2px 8px rgba(217,83,10,.45),inset 0 1.5px 0 rgba(255,220,180,.4)!important}
+.sarl #saStat .sttl{color:#fff!important;text-shadow:0 2px 0 rgba(110,40,0,.6),0 0 10px rgba(255,160,60,.6)!important}.sarl #saStat .stgo{color:#ffe0b8!important}
 html .safab,html[data-theme=light] .safab{width:80px;height:80px;padding:0;border-radius:50%!important;border:2px solid #ff9a90!important;background:linear-gradient(rgba(0,0,20,.05),rgba(0,0,20,.2)),url(img/btn-fab.png?v=3) center/cover no-repeat,#1a0000!important;box-shadow:0 0 0 1px #5a0000,0 0 12px rgba(255,120,110,.55),0 6px 16px rgba(0,0,0,.5)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-size:18px;font-weight:600;line-height:1.2;letter-spacing:.2em;text-indent:.2em;color:#fff!important;text-shadow:0 1px 3px #000,0 0 6px rgba(255,40,30,.9)!important}
 html[data-theme=light] .safab{background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.06)),url(img/btn-fab-l.png?v=3) center/cover no-repeat,#fff4f2!important;border-color:#d9a82e!important;box-shadow:0 0 0 1.5px #f3dc9a,0 0 12px rgba(217,168,46,.55),0 5px 14px rgba(120,20,10,.28)!important;color:#a30f06!important;text-shadow:0 0 4px #fff,0 0 8px #fff,0 1px 2px rgba(255,255,255,.9)!important}
 .safab::before,.safab::after,.safab i.sfr{border-color:rgba(255,80,60,.95)}.safab::before{background:radial-gradient(circle,#fff 0 28%,#ff7a6e 30% 100%);box-shadow:0 0 6px rgba(255,60,50,.9)}
@@ -1061,7 +1061,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.25',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.26',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
