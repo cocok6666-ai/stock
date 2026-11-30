@@ -239,14 +239,20 @@
   /* ---------- 운영점검 ---------- */
   var WF = [
     { f: 'quotes.yml', n: '시세 수집', exp: '5분마다(실제는 GitHub 지연으로 불규칙)', maxMin: 40, win: 'market' },
-    { f: 'stocks.yml', n: '종목 목록', exp: '평일 15:00 · 미국 마감 20분 전', maxMin: 26 * 60, win: 'day' },
-    { f: 'screen.yml', n: '분석통계', exp: '평일 15:10 · 미국 마감 10분 전', maxMin: 26 * 60, win: 'day' },
+    { f: 'stocks.yml', n: '종목 목록', exp: '평일 15:00 · 미국 마감 20분 전', maxMin: 26 * 60, win: 'wd', slot: [15, 0] },
+    { f: 'screen.yml', n: '분석통계', exp: '평일 15:10 · 미국 마감 10분 전', maxMin: 26 * 60, win: 'wd', slot: [15, 10] },
     { f: 'night.yml', n: '야간선물', exp: '야간 시간대 15~30분 간격', maxMin: 60 * 14, win: 'day' },
     { f: 'ppi.yml', n: '생산자물가(PPI)', exp: '매일 09:20', maxMin: 30 * 60, win: 'any' },
     { f: 'watchdog.yml', n: '자동 감시', exp: '10분마다(장 시간대 중요)', maxMin: 40, win: 'market' }
   ];
   var AUTO_RERUN = { 'quotes.yml': 1, 'stocks.yml': 1, 'screen.yml': 1 };   // scripts/watchdog.py 가 다시 실행해 주는 작업
   /* 주말·월요일 새벽은 평일 예약이 돌지 않는 구간 */
+  /* 평일 정시 예약: 지금 기준 '이미 지났어야 할(+90분 여유)' 가장 최근 평일 예약 시각(실제 UTC ms). 월요일 오전엔 지난 금요일 슬롯이 기준이 됨 */
+  function lastSlot(kn, hh, mm) {
+    var d = new Date(Date.UTC(kn.getUTCFullYear(), kn.getUTCMonth(), kn.getUTCDate(), hh, mm, 0));
+    for (var i = 0; i < 10; i++) { var wd = d.getUTCDay(); if (wd >= 1 && wd <= 5 && d.getTime() + 90 * 60000 <= kn.getTime()) break; d = new Date(d.getTime() - 86400000); }
+    return d.getTime() - 9 * 3600000;
+  }
   function offDay(n) { var d = n.getUTCDay(), hm = n.getUTCHours() * 100 + n.getUTCMinutes(); return d === 0 || d === 6 || (d === 1 && hm < 930); }
   /* 지금까지 수집이 끝났어야 하는 가장 최근 야간선물 세션 종료일(화~토). 수집 시간(06:00~10:30)이 지난 날만 센다. n 은 kstNow() */
   function nightDue(n) { var d = new Date(n.getTime() - 630 * 60000); while (d.getUTCDay() < 2) d = new Date(d.getTime() - 864e5); return ymd(d); }
@@ -281,6 +287,7 @@
       if (!last) { F.push(fnd('warn', '예약', w.n + ': 실행 기록 없음', w.exp, '워크플로가 비활성화됐는지 확인하세요.', { k: 'dispatch', wf: w.f, label: w.n + ' 지금 실행' })); return; }
       var age = (now - row.last) / 60000, stale = false;
       if (w.win === 'market') stale = inMarketWindow(kn) && age > w.maxMin;
+      else if (w.win === 'wd') { var sl = lastSlot(kn, w.slot[0], w.slot[1]); stale = row.last < sl - 10 * 60000; }
       else if (w.win === 'day') stale = age > w.maxMin + (offDay(kn) ? 60 * 60 : 0);
       else stale = age > w.maxMin;
       if (row.streak >= 2) F.push(fnd('bad', '예약', w.n + ': 연속 실패 ' + row.streak + '회', '최근 실행 ' + fmtAge(now - row.last) + ' · ' + w.exp, '실행 로그에서 오류 원인을 확인하고 재실행하세요.', { k: 'dispatch', wf: w.f, label: w.n + ' 다시 실행', url: row.url }));
