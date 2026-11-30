@@ -504,7 +504,7 @@ html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradi
     </div>
     <div class="sarl"><button id="saStat" type="button" class="sast"><span class="sttl" id="stTtl">📊 핵심 투자 종목 분석 자료 보기 <b class="stgo">›</b></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
     <div class="sahelp" id="saHelp2">
-      <b>📊 전체 종목 분석 자료는 이렇게 만들어져요</b>
+      <b>📊 핵심 투자 종목 분석 자료는 이렇게 만들어져요</b>
       <ul><li><b>대상</b> 시가총액·거래대금이 큰 국내 약 <span id="stUk">420</span>종목, 미국 약 <span id="stUu">500</span>종목 (스팩 제외, 거래대금 국내 50억원·미국 500만달러 이상)</li>
       <li><b>자료</b> 네이버 금융 공개 시세·재무·수급·컨센서스를 전 종목에 같은 규칙으로 계산, 평일 1회 자동 갱신</li>
       <li><b>세 가지 투자방식</b> 단기=거래량·추세·고점·갭 / 중기=추세·모멘텀·실적·목표가 / 장기=재무·밸류에이션·성장·배당</li>
@@ -1050,7 +1050,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.6',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.7',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
