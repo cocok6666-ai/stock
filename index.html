@@ -428,6 +428,7 @@ html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn{border:1.5px solid 
 .jr .jn i{display:block;font-style:normal;font-size:11.5px;color:var(--mut);margin-top:2px}
 .jr .jp{flex:none;text-align:right}.jr .jp em{display:block;font-style:normal;font-size:16.5px;font-weight:900;color:var(--up);font-variant-numeric:tabular-nums}.jr .jp span{display:block;font-size:11px;color:var(--mut);margin-top:2px}
 .jh{padding:9px 13px;font-size:13.5px;font-weight:900;background:var(--tile);border-bottom:1px solid var(--line)}.jh small{font-weight:600;color:var(--mut);font-size:11px}
+.jr.jre{cursor:default;opacity:.55;border-bottom-style:dashed}.jr.jre:active{background:none}.jr.jre .jn b{color:var(--mut);font-weight:700}.jr.jre .jn b::after{content:none}.jr.jre .jp em{color:var(--mut)}
 .jr .jk{display:inline-block;margin-left:4px;font-size:10.5px;font-weight:800;color:#7a4f00;background:rgba(217,177,92,.28);border-radius:6px;padding:1px 5px;vertical-align:1px}
 #jpB{display:flex;flex-direction:column}
 .jd{margin-top:auto;padding:12px 14px 14px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.6;color:var(--mut)}
@@ -1062,7 +1063,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.28',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.29',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2089,17 +2090,22 @@ function simOpen(){
     +'<h5>🏆 상위형 — 돈이 몰린 강한 종목</h5><ul><li>현재 <b>+8% 이상</b>이면서 거래대금 <b>상위 40위 이내</b></li><li>가속형 조건도 함께 충족하면 <b>가속형에 넣어 맨 위</b>에 표시합니다.</li></ul>'
     +'<h5>🔎 보는 법</h5><ul><li>포착 시각은 조건을 <b>처음 충족한 시각</b>, 등락률·거래대금은 <b>현재값</b>입니다.</li><li>한 번 잡힌 종목은 90분간 목록에 남고, 가속형·상위형 각 최대 7종목까지 보입니다.</li><li>종목명을 누르면 종목분석 화면으로 이동하고, 닫으면 이 창으로 돌아옵니다.</li></ul>'
     +'<h5>⚠️ 유의</h5><ul><li>시세 수집이 늦어지면 포착도 늦어질 수 있습니다(위쪽 기준 시각 확인).</li><li>단발성 큰 거래나 상한가 근접 종목은 다음 날 시가가 크게 흔들릴 수 있어, 마감 무렵(15:20 이후)에도 유지되는지 함께 확인하세요.</li><li>참고용 정보이며 매매 권유가 아닙니다. 투자 판단과 책임은 본인에게 있습니다.</li></ul></div>';
+  function slot(n){return '<div class="jr jre" aria-hidden="true"><div class="jn"><b>'+n+'위 자리</b><i>포착되면 종목명·포착 시각·거래대금이 표시돼요</i></div><div class="jp"><em>—</em><span>대기</span></div></div>'}
   function render(){
-    var r=items(),I=document.getElementById('jpI'),B=document.getElementById('jpB');
-    if(r.off){I.innerHTML='정규장(평일 09:00~15:30)에 포착된 종목이 여기에 표시됩니다.';B.innerHTML=DESC;return}
-    if(r.stale){I.innerHTML='급등 포착 자료를 불러오는 중이거나 시세 갱신이 지연되고 있습니다.';B.innerHTML=DESC;return}
-    I.innerHTML='가속형 +3%p↑·거래대금 3배↑ / 상위형 +8%↑·거래대금 40위 이내 · '+esc(r.t||'')+' 기준';
-    function rows(L){return L.map(function(x){
+    var r=items(),I=document.getElementById('jpI'),B=document.getElementById('jpB'),t=kst(),w=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Seoul',weekday:'short'}),msg;
+    var acc=r.acc||[],top=r.top||[];
+    if(r.off){
+      msg=(w==='Sat'||w==='Sun')?'휴장일(주말) — 다음 영업일 장 시작 후 약 09:10부터 게시':(t.hm<'09:00'?'장 시작 전 — 오늘 09:00 개장 후 약 09:10부터 게시':'오늘 정규장 종료(15:30) — 다음 영업일 약 09:10부터 게시')
+    }else if(r.stale){msg='시세 갱신 지연 — 자료가 들어오면 바로 게시 (정규장 09:00 이후 약 09:10부터)'}
+    else if(!acc.length&&!top.length){msg='아직 기준에 맞는 종목이 없어요 — 장 시작 후 약 09:10부터 게시, 포착되면 즉시 표시 · '+esc(r.t||'')+' 기준'}
+    else{msg='가속형 +3%p↑·거래대금 3배↑ / 상위형 +8%↑·거래대금 40위 이내 · '+esc(r.t||'')+' 기준'}
+    I.innerHTML=msg;
+    function rows(L){var h=L.map(function(x){
       var v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억',k=(x.k||[]).map(function(a){return a+'형'}).join('·');
       return '<div class="jr" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+esc(x.n)+'<span class="jk">'+esc(k)+'</span></b><i>'+esc(x.at||'')+' 포착 · 거래대금 '+vs+'</i></div><div class="jp"><em>+'+(+x.p).toFixed(1)+'%</em>'+(x.dp!=null?'<span>10분 +'+(+x.dp).toFixed(1)+'%p</span>':'')+'</div></div>';
-    }).join('')}
-    function sec(t,sub,L){return '<div class="jh">'+t+' <small>'+sub+' · '+L.length+'종목</small></div>'+(L.length?rows(L):'<div class="empty" style="padding:14px 12px;text-align:center">아직 포착된 종목이 없습니다</div>')}
-    B.innerHTML=sec('⚡ 가속형','10~15분 급가속 (상위형 겹침 포함, 맨 위)',r.acc)+sec('🏆 상위형','+8%↑·거래대금 상위',r.top)+DESC;
+    }).join('');for(var n=L.length+1;n<=7;n++)h+=slot(n);return h}
+    function sec(t,sub,L){return '<div class="jh">'+t+' <small>'+sub+' · '+L.length+'/7종목</small></div>'+rows(L)}
+    B.innerHTML=sec('⚡ 가속형','10~15분 급가속 (상위형 겹침 포함, 맨 위)',acc)+sec('🏆 상위형','+8%↑·거래대금 상위',top)+DESC;
   }
   document.getElementById('jpBtn').addEventListener('click',function(){render();m.classList.add('on');document.getElementById('jpB').scrollTop=0});
   document.getElementById('jpX').addEventListener('click',function(){m.classList.remove('on')});
