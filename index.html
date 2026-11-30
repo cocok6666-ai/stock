@@ -1050,7 +1050,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.5',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.6',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1507,6 +1507,7 @@ function saCfgRender(){
 }
 function saOpen(){
   SAMAIN=false;saEl('sam').classList.add('on');saCfgRender();
+  try{stLoad()&&stLoad().catch(function(){})}catch(e){}
   if(!saEl('saO').innerHTML.trim())saEl('saI').value='';
 }
 function saClose(){saEl('sam').classList.remove('on')}
