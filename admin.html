@@ -39,7 +39,7 @@ body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,#1b2438,var(
 .tabs button[data-t=ops]{--bgi:url(img/tab-ops.jpg?v=2)}
 .tabs button[data-t=appr]{--t1:#0f3d36;--t2:#165a4c;--tb:#2b7a68;--tg:rgba(52,211,153,.55);--ta:#6ee7b7}
 .tabs button[data-t=code]{--t1:#262b37;--t2:#454d62;--tb:#7f89a0;--tg:rgba(203,213,235,.45);--ta:#e2e8f6}
-.tabs button[data-t=ana]{--t1:#3a1634;--t2:#6b2554;--tb:#97437c;--tg:rgba(244,114,182,.5);--ta:#f9a8d4}
+.tabs button[data-t=ana]{--t1:#3a1634;--t2:#6b2554;--tb:#a14b4b;--tg:rgba(161,75,75,.55);--ta:#c96a6a}
 .tabs button[data-t=ops]{--t1:#3e1d10;--t2:#7a3d20;--tb:#b06a3e;--tg:rgba(232,140,84,.55);--ta:#f5b183}
 /* 4개 탭: 작게 한 줄 배열 */
 .tabs{grid-template-columns:repeat(4,1fr);gap:7px;padding:2px 10px 0!important}
@@ -269,7 +269,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-01.12',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-01.13',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
