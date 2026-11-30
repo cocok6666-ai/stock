@@ -679,7 +679,7 @@ function render(B){
   (B.sources||[]).forEach(function(s){if(/^https?:\/\//.test(s.u||''))MB+='· <a href="'+esc(s.u)+'" target="_blank" rel="noopener">'+esc(s.t||s.u)+'</a><br>'});
   MB+='</div>';
   h+=bsec('m','🌅 아침 브리핑'+((/\d{1,2}:\d{2}/.exec(B.asof||'')||[''])[0]?' · '+/\d{1,2}:\d{2}/.exec(B.asof)[0]:''),MB)+closeBox(false)+'</div></div>';}
-  h+='<div class="note" style="text-align:center">참고용 정보이며 투자 판단의 근거 자료가 아닙니다.<br>투자 책임은 본인에게 있습니다.</div>';
+  h+='<div class="note" style="text-align:center">참고용 정보이며 투자 판단의 근거 자료가 아닙니다.<br>투자 책임은 본인에게 있습니다.<br><u id="myCfg" style="cursor:pointer;font-size:11px;opacity:.8">⚙ 증권앱 실행 설정</u></div>';
   document.getElementById('app').innerHTML=h;
 }
 /* ---------- 시세: GitHub Actions가 5분마다 저장한 quotes.json을 읽음 ---------- */
@@ -1050,7 +1050,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-30.22',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.1',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2059,6 +2059,44 @@ function simOpen(){
     else if(a==='adel'){var id=b.getAttribute('data-id');
       if(SIMDEL===id){var A=simArchLoad();A.runs=A.runs.filter(function(r){return String(r.id)!==id});simArchPut(A);SIMDEL=''}else SIMDEL=id;simRender()}
   });
+})();
+
+/* ---------- 증권앱 실행 (테스트: 키움 영웅문S#, 안드로이드) ----------
+   종목 이름(네이버 검색 링크)을 눌렀을 때 선택한 증권앱을 연다. 앱이 없거나 열리지 않으면 네이버로 대신 연다. */
+(function(){
+  var APPS={kiwoom:{n:'키움 영웅문S#',pkg:'com.kiwoom.heromts'}};
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+  function launch(key,done){
+    var ap=APPS[key];if(!ap){done&&done(false,'지원하지 않는 앱');return}
+    if(!/Android/.test(navigator.userAgent)){done&&done(false,'아직 안드로이드 폰만 지원해요');return}
+    var gone=false,f=function(){if(document.hidden)gone=true};
+    document.addEventListener('visibilitychange',f);window.addEventListener('pagehide',f);
+    location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+ap.pkg+';end';
+    setTimeout(function(){document.removeEventListener('visibilitychange',f);window.removeEventListener('pagehide',f);done&&done(gone||document.hidden,gone||document.hidden?'':'앱이 열리지 않았어요(미설치이거나 차단됨)')},1800);
+  }
+  function dlg(){
+    var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px';
+    var cur=ls('my_app')||'',sel='width:100%;box-sizing:border-box;height:44px;border-radius:12px;border:1.5px solid #6b5d48;background:#1f1a13;color:#f4efe4;font-size:15px;padding:0 10px;margin:6px 0 10px';
+    o.innerHTML='<div style="width:100%;max-width:340px;background:#1f1a13;color:#f4efe4;border-radius:18px;padding:18px;border:1px solid #6b5d48"><h3 style="margin:0 0 6px;font-size:17px">⚙ 증권앱 실행 설정</h3>'
+      +'<div style="font-size:12.5px;color:#b9b0a0;line-height:1.5">종목 이름을 눌렀을 때 열 앱을 고르세요. 앱이 열리지 않으면 네이버로 열려요.</div>'
+      +'<select id="myAp" style="'+sel+'"><option value="">네이버 (기본)</option><option value="kiwoom"'+(cur==='kiwoom'?' selected':'')+'>키움 영웅문S# (테스트)</option></select>'
+      +'<button type="button" id="myT" style="width:100%;height:44px;border-radius:12px;border:1px solid #ff9a3c;background:transparent;color:#ffb36b;font-weight:800;font-size:14.5px">▶ 영웅문S# 열어보기 (테스트)</button>'
+      +'<div id="myM" style="min-height:34px;margin:8px 0 4px;font-size:12.5px;line-height:1.5;color:#b9b0a0"></div>'
+      +'<div style="display:flex;gap:8px"><button type="button" id="myX" style="flex:1;height:44px;border-radius:12px;border:1px solid #6b5d48;background:transparent;color:#f4efe4">닫기</button><button type="button" id="myS" style="flex:1;height:44px;border:0;border-radius:12px;background:#ff9a3c;color:#4a2300;font-weight:800">저장</button></div></div>';
+    document.body.appendChild(o);
+    var M=o.querySelector('#myM');
+    o.querySelector('#myT').onclick=function(){M.textContent='영웅문S#을 여는 중…';launch('kiwoom',function(ok,why){M.innerHTML=ok?'✅ 앱이 열렸어요. (돌아오면 이 창으로 복귀해요)':'⚠️ '+why+'<br><a href="market://details?id=com.kiwoom.heromts" style="color:#ffb36b">플레이스토어에서 영웅문S# 열기</a>'})};
+    o.querySelector('#myX').onclick=function(){o.remove()};
+    o.querySelector('#myS').onclick=function(){ls('my_app',o.querySelector('#myAp').value||null);o.remove()};
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target;if(!t||!t.closest)return;
+    if(t.id==='myCfg'){dlg();return}
+    var key=ls('my_app');if(!key||!APPS[key])return;
+    var a=t.closest('a[href*="search.naver.com/search.naver"]');if(!a)return;
+    e.preventDefault();var url=a.href;
+    launch(key,function(ok){if(!ok)window.open(url,'_blank')});
+  },true);
 })();
 
 /* ---------- JUMP: 급등 포착 창 (최대 7종목, 이름을 누르면 종목분석, 닫으면 이 창으로 복귀) ---------- */
