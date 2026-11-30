@@ -851,11 +851,22 @@ function liveStock(){
   if(fx.v)p.push('원/달러 '+esc(fx.v)+'원');
   return p.join(' · ');
 }
+/* 급등 포착(가속형·상위형): 시세 수집 때 자동 판정되어 quotes.json 의 surge 로 들어온다 */
+function liveSurge(){
+  var t=kst(),w=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Seoul',weekday:'short'}),S=Q&&Q.surge;
+  if(!S||w==='Sat'||w==='Sun'||t.hm<'09:00'||t.hm>='15:40'||String(S.date||'')!==t.d)return [];
+  var age=ageMin();if(age==null||age>10)return [];
+  return (S.items||[]).slice(0,4).map(function(x){
+    var v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억',k=(x.k||[]).map(function(a){return a+'형'}).join('·');
+    return [x.at||S.t,'급등','<span class="up">'+esc(x.n)+' +'+(+x.p).toFixed(1)+'%</span> · 거래대금 '+vs+' ('+esc(k)+')'];
+  });
+}
 function liveComment(){
   var t=kst(),rows=[],nowM=(+t.hm.slice(0,2))*60+(+t.hm.slice(3)),upd=Q&&Q.updated?Q.updated.slice(11,16):'';
   var fl=liveFlow(),st=liveStock(),ok=fl&&fl.indexOf('⚠️')<0;
   if(fl)rows.push([ok?upd:'',ok?'지수':'',fl]);
   if(st)rows.push([upd,'종목',st]);
+  liveSurge().forEach(function(r){rows.push(r)});
   var TTL={'수급':100,'이슈':220,'변수':220};
   if(LV&&String(LV.date||'').slice(0,10)===t.d){
     var L=LV.lines||(LV.text?String(LV.text).split('\n').map(function(x,i){return {k:['수급','이슈','변수'][i]||'',a:LV.asof,t:x}}):[]);
@@ -1021,7 +1032,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-30.15',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-30.16',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);

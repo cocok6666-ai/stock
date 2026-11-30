@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""장중 급등 포착 (국내 KOSPI·KOSDAQ 보통주)
+  calc  : python3 surge.py calc  <rt_full.json> <hist.json> <surge.json>
+  merge : python3 surge.py merge <surge.json> <quotes.json>     (quotes.json 에 "surge" 키로 합침)
+기준
+  가속형 = 약 10~15분 사이 등락률이 +3.0%p 이상 오르고, 같은 구간 거래대금이 오늘 평균 분당 거래대금의 3배 이상(증가분 10억원 이상), 현재 +2% 이상
+  상위형 = 현재 등락률 +8% 이상이면서 거래대금 상위 40위 이내
+포착된 종목은 90분 동안 '최근 포착' 목록에 남기고(최대 5개), 두 기준을 모두 만족하면 둘 다 표시한다.
+"""
+import json, sys, time, os
+from datetime import datetime, timezone, timedelta
+KST = timezone(timedelta(hours=9))
+SNAP_GAP, KEEP_MIN, HOLD_MIN, MAXN = 150, 18, 90, 5      # 스냅샷 간격(초)·보관(분)·표시유지(분)·최대 표시
+ACC_DP, ACC_RATIO, ACC_MIN_DELTA, ACC_MIN_PCT = 3.0, 3.0, 10e8, 2.0
+TOP_PCT, TOP_RANK = 8.0, 40
+
+def load(p, dflt):
+    try:
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return dflt
+
+def save(p, o):
+    tmp = p + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(o, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, p)
+
+def calc(rt_p, hist_p, out_p):
+    rt = load(rt_p, None)
+    now = datetime.now(KST)
+    if not rt or not rt.get("d"):
+        return
+    wd, hm = now.weekday(), now.hour * 100 + now.minute
+    if wd > 4 or hm < 900 or hm >= 1535:         # 정규장만(15:35 이후 정리)
+        save(out_p, {"t": now.strftime("%H:%M"), "date": now.strftime("%Y-%m-%d"), "items": []})
+        return
+    ts = time.time()
+    today = now.strftime("%Y-%m-%d")
+    H = load(hist_p, {})
+    if H.get("date") != today:
+        H = {"date": today, "snaps": [], "caught": {}}
+    D = rt["d"]
+    # 거래대금 상위 순위
+    rank = {c: i + 1 for i, c in enumerate(sorted(D, key=lambda c: -D[c][3]))}
+    open_min = max(1.0, (now.hour * 60 + now.minute) - 540)   # 09:00 이후 경과 분
+    snaps = H["snaps"]
+    # 비교 기준 스냅샷: 8분 이상 지난 것 중 가장 최근(약 10~15분 전)
+    ref = None
+    for sn in reversed(snaps):
+        if ts - sn["ts"] >= 8 * 60:
+            ref = sn
+            break
+    found = {}
+    for c, (n, px, pct, tv) in D.items():
+        kinds = []
+        delta_p = None
+        if ref and c in ref["d"]:
+            p0, v0 = ref["d"][c]
+            win = max(1.0, (ts - ref["ts"]) / 60.0)
+            dp = pct - p0 / 100.0
+            dv = tv - v0 * 1e8
+            avg = (v0 * 1e8) / max(1.0, open_min - win)           # 기준 시점까지의 평균 분당 거래대금
+            if dp >= ACC_DP and pct >= ACC_MIN_PCT and dv >= ACC_MIN_DELTA and avg > 0 and (dv / win) >= ACC_RATIO * avg:
+                kinds.append("가속")
+                delta_p = round(dp, 1)
+        if pct >= TOP_PCT and rank[c] <= TOP_RANK:
+            kinds.append("상위")
+        if kinds:
+            found[c] = (n, px, pct, tv, kinds, delta_p)
+    caught = H["caught"]
+    for c, (n, px, pct, tv, kinds, dp) in found.items():
+        old = caught.get(c)
+        ks = sorted(set(kinds) | set(old["k"] if old else []), key=lambda x: ["가속", "상위"].index(x))
+        caught[c] = {"n": n, "px": px, "p": pct, "v": round(tv / 1e8), "k": ks, "dp": dp if dp is not None else (old or {}).get("dp"),
+                     "first": old["first"] if old else now.strftime("%H:%M"), "last": now.strftime("%H:%M"), "lt": ts}
+    for c in [c for c, x in caught.items() if ts - x["lt"] > HOLD_MIN * 60]:
+        del caught[c]
+    # 스냅샷 저장(거래대금 5억 이상·상위 800개만, 값은 정수로 압축)
+    if not snaps or ts - snaps[-1]["ts"] >= SNAP_GAP:
+        top = sorted((c for c in D if D[c][3] >= 5e8), key=lambda c: -D[c][3])[:800]
+        snaps.append({"ts": round(ts), "d": {c: [round(D[c][2] * 100), round(D[c][3] / 1e8)] for c in top}})
+    H["snaps"] = [x for x in snaps if ts - x["ts"] <= KEEP_MIN * 60]
+    save(hist_p, H)
+    items = sorted(caught.items(), key=lambda kv: -kv[1]["lt"])[:MAXN]
+    save(out_p, {"t": now.strftime("%H:%M"), "date": today,
+                 "items": [{"c": c, "n": x["n"], "p": x["p"], "k": x["k"], "dp": x.get("dp"), "v": x["v"], "at": x["first"], "up": x["last"]} for c, x in items]})
+
+def merge(sp, qp):
+    S, Q = load(sp, None), load(qp, None)
+    if not Q or not isinstance(Q, dict):
+        return
+    if S:
+        Q["surge"] = S
+    else:
+        Q.pop("surge", None)
+    save(qp, Q)
+
+if __name__ == "__main__":
+    try:
+        if sys.argv[1] == "calc":
+            calc(sys.argv[2], sys.argv[3], sys.argv[4])
+        elif sys.argv[1] == "merge":
+            merge(sys.argv[2], sys.argv[3])
+    except Exception as e:
+        print("surge 오류(무시):", e)

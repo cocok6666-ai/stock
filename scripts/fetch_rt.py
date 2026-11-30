@@ -28,7 +28,18 @@ def page(a):
     j = get(f"{base}?page={p}&pageSize=100")
     return (j or {}).get("stocks") or [], (j or {}).get("totalCount")
 
-def collect(bases, key):
+FULL = {}   # 급등 포착용: 코드 -> [이름, 현재가, 등락률, 거래대금(원)] (KOSPI·KOSDAQ 보통주만)
+
+def tv_won(x):
+    v = fn(x.get("accumulatedTradingValue"))
+    if v is not None and "백만" in str(x.get("accumulatedTradingValue")):
+        v *= 1e6
+    if v is None:
+        vol, px = fn(x.get("accumulatedTradingVolume")), fn(x.get("closePrice"))
+        v = vol * px if vol is not None and px is not None else None
+    return v
+
+def collect(bases, key, full=False):
     res = {}
     for base in bases:
         first, total = page((base, 1))
@@ -40,12 +51,19 @@ def collect(bases, key):
                 c, g = s.get(key), fn(s.get("fluctuationsRatio"))
                 if c and g is not None:
                     res[c] = round(g, 2)
+                    if full and "/etf" not in base and str(s.get("stockEndType", "")).lower() not in ("etf", "etn"):
+                        px, tv = fn(s.get("closePrice")), tv_won(s)
+                        if px and tv is not None:
+                            FULL[c] = [s.get("stockName") or c, px, round(g, 2), tv]
     return res
 
-out = collect(BASES, "itemCode")
+out = collect(BASES, "itemCode", True)
 us = collect(["https://api.stock.naver.com/stock/exchange/%s/marketValue" % e for e in ("NASDAQ", "NYSE", "AMEX")], "reutersCode")
 if len(out) < 500:
     print("수집 부족", len(out)); sys.exit(1)
 with open(sys.argv[1] if len(sys.argv) > 1 else "rt.json", "w", encoding="utf-8") as f:
     json.dump({"t": datetime.now(KST).strftime("%Y-%m-%dT%H:%M:%S+09:00"), "kr": out, "us": us if len(us) >= 500 else {}}, f, ensure_ascii=False, separators=(",", ":"))
-print("rt", len(out), len(us))
+if len(sys.argv) > 2 and len(FULL) >= 500:
+    with open(sys.argv[2], "w", encoding="utf-8") as f:
+        json.dump({"t": datetime.now(KST).strftime("%Y-%m-%dT%H:%M:%S+09:00"), "d": FULL}, f, ensure_ascii=False, separators=(",", ":"))
+print("rt", len(out), len(us), "full", len(FULL))
