@@ -43,11 +43,11 @@ body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,#1b2438,var(
 .tabs button[data-t=ops]{--t1:#3e1d10;--t2:#7a3d20;--tb:#b06a3e;--tg:rgba(232,140,84,.55);--ta:#f5b183}
 /* 4개 탭: 작게 한 줄 배열 */
 .tabs{grid-template-columns:repeat(4,1fr);gap:7px;padding:2px 10px 10px}
-.tabs button{min-height:66px;padding:0;border-radius:14px;align-items:center;justify-content:flex-end;gap:0;text-align:center;box-shadow:0 5px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);background:linear-gradient(180deg,transparent 0,transparent 38%,color-mix(in srgb,var(--t1) 55%,transparent) 62%,color-mix(in srgb,var(--t1) 94%,transparent) 100%),var(--bgi) center 30%/cover no-repeat,linear-gradient(145deg,var(--t1),var(--t2))}
+.tabs button{min-height:66px;padding:0;border-radius:14px;align-items:center;justify-content:center;gap:0;text-align:center;box-shadow:0 5px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);background:linear-gradient(180deg,color-mix(in srgb,var(--t1) 20%,transparent) 0,color-mix(in srgb,var(--t1) 62%,transparent) 50%,color-mix(in srgb,var(--t1) 25%,transparent) 100%),var(--bgi) center/cover no-repeat,linear-gradient(145deg,var(--t1),var(--t2))}
 .tabs button::after{display:none}
 .tabs button i{display:none}
-.tabs button>span{position:relative;z-index:1;width:100%;padding:0 2px 6px}
-.tabs button b{font-size:12.5px;letter-spacing:-.5px;white-space:nowrap}
+.tabs button>span{position:relative;z-index:1;width:100%;padding:0 2px;text-align:center}
+.tabs button b{font-size:16px;letter-spacing:-.6px;white-space:nowrap;text-align:center;text-shadow:0 1px 5px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.6)}
 .tabs button small{display:none}
 .tabs button.on b::after{content:none}
 .pane{display:none;animation:fi .18s ease}.pane.on{display:block}@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
@@ -254,7 +254,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-01.4',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-01.5',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
