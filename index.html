@@ -437,6 +437,11 @@ html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn{border:1.5px solid 
 #jpB .jh{padding:5px 12px;font-size:12.5px}#jpB .jr{padding:2px 12px;min-height:35px;box-sizing:border-box;gap:8px}#jpB .jr .jn b{font-size:14px;line-height:1.25}#jpB .jr .jn i{font-size:10.5px;margin-top:0;line-height:1.25}#jpB .jr .jp em{font-size:14.5px;line-height:1.2}#jpB .jr .jp span{font-size:10px;margin-top:0;line-height:1.2}
 #jpB .jr.jre{opacity:.5}#jpB .jr.jre .jn b{font-size:13px}
 .jd{padding-top:8px}
+#jpB .jr{padding:4px 12px;min-height:38px}#jpB .jr .jn{display:flex;align-items:baseline;gap:6px;flex:1;min-width:0}
+#jpB .jr .jn b{font-size:16px;font-weight:900;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#jpB .jr .jn b::after{content:none}
+#jpB .jr .jk{flex:none;margin:0;font-size:10px}#jpB .jr .jn i{flex:none;margin:0;font-size:10.5px;white-space:nowrap;margin-left:auto;padding-right:4px}
+#jpB .jr .jp em{font-size:15.5px}
+#jpB .jr.jre .jn b{font-size:14px;font-weight:700}
 #jpT{font-size:clamp(18px,5.8vw,24px);font-weight:900;letter-spacing:-.6px;white-space:nowrap;line-height:1.2}#jpT span{filter:brightness(.6) saturate(2.4)}#jpT .jpe{filter:none;margin-right:5px;font-size:.9em}
 .card h2 .h2t{display:flex;flex-direction:column;min-width:0;gap:2px}.card h2 .h2t b{font-size:15px;line-height:1.2;white-space:nowrap}.card h2 .h2a{font-style:normal;font-size:11px;font-weight:600;color:rgba(255,255,255,.9);white-space:nowrap}
 .card h2 .dst{text-decoration:none;font-size:10px;font-weight:800;margin-left:6px;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.22);color:#fff;vertical-align:1px}
@@ -1067,7 +1072,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.30',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.32',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2106,7 +2111,7 @@ function simOpen(){
     I.innerHTML=msg;
     function rows(L){var h=L.map(function(x){
       var v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억',k=(x.k||[]).map(function(a){return a+'형'}).join('·');
-      return '<div class="jr" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+esc(x.n)+'<span class="jk">'+esc(k)+'</span></b><i>'+esc(x.at||'')+' 포착 · 거래대금 '+vs+'</i></div><div class="jp"><em>+'+(+x.p).toFixed(1)+'%</em>'+(x.dp!=null?'<span>10분 +'+(+x.dp).toFixed(1)+'%p</span>':'')+'</div></div>';
+      return '<div class="jr" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+esc(x.n)+'</b><span class="jk">'+esc(k.replace(/형/g,''))+'</span><i>'+esc(x.at||'')+' · '+vs+'</i></div><div class="jp"><em>+'+(+x.p).toFixed(1)+'%</em></div></div>';
     }).join('');for(var n=L.length+1;n<=7;n++)h+=slot(n);return h}
     function sec(t,sub,L){return '<div class="jh">'+t+' <small>'+sub+' · '+L.length+'/7종목</small></div>'+rows(L)}
     B.innerHTML=sec('⚡ 가속형','10~15분 급가속 (상위형 겹침 포함, 맨 위)',acc)+sec('🏆 상위형','+8%↑·거래대금 상위',top)+DESC;
