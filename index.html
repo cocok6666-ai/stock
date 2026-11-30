@@ -425,6 +425,7 @@ html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradi
 .card h2 .dst{text-decoration:none;font-size:10px;font-weight:800;margin-left:6px;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.22);color:#fff;vertical-align:1px}
 .card h2 small.mh{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:10.5px;line-height:1.3;font-weight:700;color:rgba(255,255,255,.92);white-space:nowrap}
 #pk-kr>h2,#pk-us>h2{padding-top:5px;padding-bottom:5px}.card h2 small.mh{gap:0;line-height:1.25}.card h2 .h2t{gap:1px}
+.jpapp{display:block;width:calc(100% - 4px);margin:0 2px 8px;height:42px;border-radius:12px;border:1.5px solid #d9b15c;background:linear-gradient(145deg,#f3d98a,#c9a24a);color:#3d2c08;font-size:14.5px;font-weight:900;cursor:pointer}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -461,7 +462,7 @@ html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradi
 <div class="pkm" id="jpm" role="dialog" aria-modal="true" aria-labelledby="jpT">
   <div class="pkb stb">
     <div class="sah"><h3 id="jpT"></h3><button class="sax" id="jpX" type="button">창닫기</button></div>
-    <div class="stinfo" id="jpI"></div>
+    <div class="stinfo" id="jpI"></div><button type="button" id="jpApp" data-myapp="1" class="jpapp">📱 증권앱 열기 · 키움 영웅문S#</button>
     <div class="stl" id="jpB"></div>
   </div>
 </div>
@@ -1050,7 +1051,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.1',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2061,42 +2062,37 @@ function simOpen(){
   });
 })();
 
-/* ---------- 증권앱 실행 (테스트: 키움 영웅문S#, 안드로이드) ----------
-   종목 이름(네이버 검색 링크)을 눌렀을 때 선택한 증권앱을 연다. 앱이 없거나 열리지 않으면 네이버로 대신 연다. */
-(function(){
-  var APPS={kiwoom:{n:'키움 영웅문S#',pkg:'com.kiwoom.heromts'}};
+/* ---------- 증권앱 열기 (테스트: 키움 영웅문S#, 안드로이드) ----------
+   크롬은 앱의 '실행 아이콘 화면'을 직접 열 수 없고, 앱이 등록한 주소(스킴)가 있어야만 열 수 있다.
+   그 주소를 모르면 구글 스토어로 보내지므로, 후보 주소를 하나씩 눌러 보며 어떤 것이 열리는지 확인한다.
+   실패해도 스토어로 가지 않도록 돌아올 주소(fallback)를 이 앱으로 지정한다. */
+var MYAPP=(function(){
+  var PKG='com.kiwoom.heromts',CANDS=['kiwoomhero','heromts','kiwoom','hero','kiwoomsmart'];
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
-  function launch(key,done){
-    var ap=APPS[key];if(!ap){done&&done(false,'지원하지 않는 앱');return}
+  function open(scheme,done){
     if(!/Android/.test(navigator.userAgent)){done&&done(false,'아직 안드로이드 폰만 지원해요');return}
     var gone=false,f=function(){if(document.hidden)gone=true};
     document.addEventListener('visibilitychange',f);window.addEventListener('pagehide',f);
-    location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+ap.pkg+';end';
-    setTimeout(function(){document.removeEventListener('visibilitychange',f);window.removeEventListener('pagehide',f);done&&done(gone||document.hidden,gone||document.hidden?'':'앱이 열리지 않았어요(미설치이거나 차단됨)')},1800);
+    var back=encodeURIComponent(location.href.split('#')[0]);
+    location.href='intent://open#Intent;scheme='+scheme+';package='+PKG+';S.browser_fallback_url='+back+';end';
+    setTimeout(function(){document.removeEventListener('visibilitychange',f);window.removeEventListener('pagehide',f);var ok=gone||document.hidden;done&&done(ok,ok?'':'열리지 않았어요')},1800);
   }
+  function go(btnDone){var sc=ls('my_scheme');if(!sc){dlg();return}open(sc,function(ok){if(!ok){btnDone&&btnDone('열리지 않아서 설정을 열었어요');dlg()}})}
   function dlg(){
     var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px';
-    var cur=ls('my_app')||'',sel='width:100%;box-sizing:border-box;height:44px;border-radius:12px;border:1.5px solid #6b5d48;background:#1f1a13;color:#f4efe4;font-size:15px;padding:0 10px;margin:6px 0 10px';
-    o.innerHTML='<div style="width:100%;max-width:340px;background:#1f1a13;color:#f4efe4;border-radius:18px;padding:18px;border:1px solid #6b5d48"><h3 style="margin:0 0 6px;font-size:17px">⚙ 증권앱 실행 설정</h3>'
-      +'<div style="font-size:12.5px;color:#b9b0a0;line-height:1.5">종목 이름을 눌렀을 때 열 앱을 고르세요. 앱이 열리지 않으면 네이버로 열려요.</div>'
-      +'<select id="myAp" style="'+sel+'"><option value="">네이버 (기본)</option><option value="kiwoom"'+(cur==='kiwoom'?' selected':'')+'>키움 영웅문S# (테스트)</option></select>'
-      +'<button type="button" id="myT" style="width:100%;height:44px;border-radius:12px;border:1px solid #ff9a3c;background:transparent;color:#ffb36b;font-weight:800;font-size:14.5px">▶ 영웅문S# 열어보기 (테스트)</button>'
-      +'<div id="myM" style="min-height:34px;margin:8px 0 4px;font-size:12.5px;line-height:1.5;color:#b9b0a0"></div>'
-      +'<div style="display:flex;gap:8px"><button type="button" id="myX" style="flex:1;height:44px;border-radius:12px;border:1px solid #6b5d48;background:transparent;color:#f4efe4">닫기</button><button type="button" id="myS" style="flex:1;height:44px;border:0;border-radius:12px;background:#ff9a3c;color:#4a2300;font-weight:800">저장</button></div></div>';
+    var cur=ls('my_scheme')||'';
+    o.innerHTML='<div style="width:100%;max-width:340px;background:#1f1a13;color:#f4efe4;border-radius:18px;padding:18px;border:1px solid #6b5d48"><h3 style="margin:0 0 6px;font-size:17px">📱 키움 영웅문S# 열기 테스트</h3>'
+      +'<div style="font-size:12.5px;color:#b9b0a0;line-height:1.5">아래 주소를 위에서부터 하나씩 눌러 보세요. <b style="color:#ffb36b">영웅문S#이 열리는 항목</b>이 있으면 그 항목을 기억해 두고, 이후 열기 버튼이 그 주소를 씁니다.</div>'
+      +'<div id="myL" style="margin:10px 0 6px">'+CANDS.map(function(c){return '<button type="button" data-s="'+c+'" style="display:block;width:100%;height:40px;margin-bottom:6px;border-radius:10px;border:1px solid '+(cur===c?'#ff9a3c':'#6b5d48')+';background:transparent;color:#f4efe4;font-size:14px;text-align:left;padding:0 12px">'+c+':// '+(cur===c?'✅ 저장된 주소':'')+'</button>'}).join('')+'</div>'
+      +'<div id="myM" style="min-height:34px;margin:4px 0;font-size:12.5px;line-height:1.5;color:#b9b0a0">눌렀는데 앱이 열리지 않으면 "열리지 않았어요"가 표시됩니다.</div>'
+      +'<div style="display:flex;gap:8px"><button type="button" id="myX" style="flex:1;height:44px;border-radius:12px;border:1px solid #6b5d48;background:transparent;color:#f4efe4">닫기</button></div></div>';
     document.body.appendChild(o);
     var M=o.querySelector('#myM');
-    o.querySelector('#myT').onclick=function(){M.textContent='영웅문S#을 여는 중…';launch('kiwoom',function(ok,why){M.innerHTML=ok?'✅ 앱이 열렸어요. (돌아오면 이 창으로 복귀해요)':'⚠️ '+why+'<br><a href="market://details?id=com.kiwoom.heromts" style="color:#ffb36b">플레이스토어에서 영웅문S# 열기</a>'})};
+    Array.prototype.forEach.call(o.querySelectorAll('#myL button'),function(b){b.onclick=function(){var sc=b.getAttribute('data-s');M.textContent=sc+':// 시도 중…';open(sc,function(ok,why){if(ok){ls('my_scheme',sc);M.innerHTML='✅ <b>'+sc+'://</b> 로 앱이 열렸어요! 이 주소를 저장했어요.'}else M.textContent='⚠️ '+sc+':// '+why})}});
     o.querySelector('#myX').onclick=function(){o.remove()};
-    o.querySelector('#myS').onclick=function(){ls('my_app',o.querySelector('#myAp').value||null);o.remove()};
   }
-  document.addEventListener('click',function(e){
-    var t=e.target;if(!t||!t.closest)return;
-    if(t.id==='myCfg'){dlg();return}
-    var key=ls('my_app');if(!key||!APPS[key])return;
-    var a=t.closest('a[href*="search.naver.com/search.naver"]');if(!a)return;
-    e.preventDefault();var url=a.href;
-    launch(key,function(ok){if(!ok)window.open(url,'_blank')});
-  },true);
+  document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-myapp]')){e.preventDefault();go()}else if(t&&t.id==='myCfg')dlg()},true);
+  return {go:go,dlg:dlg};
 })();
 
 /* ---------- JUMP: 급등 포착 창 (최대 7종목, 이름을 누르면 종목분석, 닫으면 이 창으로 복귀) ---------- */
