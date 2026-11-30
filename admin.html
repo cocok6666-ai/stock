@@ -134,6 +134,11 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 .rs-ana .card{border-color:rgba(151,67,124,.55);background:linear-gradient(180deg,rgba(58,22,52,.35),var(--card))}
 .rs-ops .card{border-color:rgba(176,106,62,.55);background:linear-gradient(180deg,rgba(62,29,16,.4),var(--card))}
 .rs-ana h2,.rs-ops h2{color:var(--ac)}.rs-ana .scx b,.rs-ops .scx b{color:var(--ac)}
+#anaRun{background:linear-gradient(135deg,#e0549f 0%,#a8326f 55%,#6e2150 100%)!important;color:#fff!important;border:1px solid #f9a8d4!important;box-shadow:0 4px 14px rgba(168,50,111,.45),inset 0 1px 0 rgba(255,255,255,.3)!important}
+#opsRun{background:linear-gradient(135deg,#f08a3a 0%,#b9561c 55%,#7a3a14 100%)!important;color:#fff!important;border:1px solid #f5b183!important;box-shadow:0 4px 14px rgba(185,86,28,.45),inset 0 1px 0 rgba(255,255,255,.3)!important}
+#anaRun .rl small,#opsRun .rl small{color:rgba(255,255,255,.85);opacity:1}
+#anaP,#opsP{min-height:0!important}#anaP:empty,#opsP:empty{display:none}
+#t-ana>.card,#t-ops>.card{margin-bottom:0;padding-bottom:12px}.rs-ana>.rbn:first-child,.rs-ops>.rbn:first-child{margin-top:8px}
 .runat{font-size:12.5px;color:var(--mut);margin:10px 2px 4px;text-align:center}.runat b{color:var(--tx);font-weight:800}
 .last{font-size:11.5px;color:var(--mut);margin-top:8px;text-align:center}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#232c40;border:1px solid #3d4968;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:99;display:none;max-width:88%;box-shadow:0 8px 24px rgba(0,0,0,.45)}
@@ -264,7 +269,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-01.10',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-01.11',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -489,7 +494,7 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     var btn=$(key+'Run'),pg=$(key+'Prog'),pt=$(key+'P');
     btn.onclick=function(){
       if(btn.disabled)return;btn.disabled=true;btn.innerHTML=RL(key,'점검 중…');pg.style.display='block';
-      fn({progress:function(m){pt.textContent=m},worker:G,pw:PW}).then(function(res){show(key,res);pt.textContent='점검이 끝났어요.';toast(key==='ana'?'분석점검 완료':'운영점검 완료')})
+      fn({progress:function(m){pt.textContent=m},worker:G,pw:PW}).then(function(res){show(key,res);pt.textContent='';toast(key==='ana'?'분석점검 완료':'운영점검 완료')})
        .catch(function(e){pt.textContent='점검 중 오류: '+(e&&e.message||e);$(key+'Res').innerHTML='<div class="fd bad"><div class="h"><b>🔴 점검을 끝내지 못했어요</b></div><div class="d">'+esc(e&&e.message||e)+'</div><div class="f">네트워크를 확인하고 다시 실행해 주세요.</div></div>'})
        .finally(function(){btn.disabled=false;btn.innerHTML=again(key);pg.style.display='none'})
     };
