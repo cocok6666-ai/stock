@@ -1061,7 +1061,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.24',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.25',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2120,17 +2120,21 @@ function simOpen(){
   function el(i){return document.getElementById(i)}
   function st(){try{return history.state&&history.state.r}catch(e){return null}}
   function si(){try{return (history.state&&history.state.i)||0}catch(e){return 0}}
-  function push(r){try{history.pushState({r:r,i:si()+1},'')}catch(e){}}
+  var LID='';function lget(){try{return localStorage.getItem('lastL')||''}catch(e){return ''}}
+  function stale(){try{var L=history.state&&history.state.L;return !!(L&&lget()&&L!==lget())}catch(e){return false}}  /* 앱을 아이콘으로 다시 열 때마다 기록이 쌓여 예전 첫 화면이 나오는 것을 막기 위해, 이번 실행이 아닌 화면은 자동으로 건너뜀 */
+  function skip(){try{history.back()}catch(e){}}
+  function push(r){try{history.pushState({r:r,i:si()+1,L:LID},'')}catch(e){}}
   function exmOn(){return el('exm').classList.contains('on')}
   function openCnt(){return IDS.filter(function(i){return el(i).classList.contains('on')}).length}
   /* 새로 열릴 때마다 맨 아래에 base 를 깔고 바로 main 가드를 쌓는다(새로고침으로 어긋난 기록 보정) */
   try{var s0=history.state;
-    if(s0&&typeof s0.i==='number'&&(s0.r==='base'||s0.r==='main'||s0.r==='pop')){ if(s0.r==='base')push('main') }  /* 새로고침·복원으로 다시 열린 경우: 기록을 새로 깔지 않고 그대로 이어 쓴다(깔면 뒤로가기 한 번이 더 필요해짐) */
-    else{history.replaceState({r:'base',i:0},'');push('main')}}catch(e){}
-  function ensure(){var s=st();if(s!=='main'&&s!=='pop')push('main')}
+    if(s0&&s0.L&&stale()){LID=s0.L;skip()}
+    else if(s0&&typeof s0.i==='number'&&(s0.r==='base'||s0.r==='main'||s0.r==='pop')){ LID=s0.L||(Date.now().toString(36)+Math.random().toString(36).slice(2,6));try{localStorage.setItem('lastL',LID);if(!s0.L)history.replaceState({r:s0.r,i:s0.i,L:LID},'')}catch(e){}; if(s0.r==='base')push('main') }  /* 새로고침·복원으로 다시 열린 경우: 기록을 새로 깔지 않고 그대로 이어 쓴다(깔면 뒤로가기 한 번이 더 필요해짐) */
+    else{LID=Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{localStorage.setItem('lastL',LID)}catch(e){}history.replaceState({r:'base',i:0,L:LID},'');push('main')}}catch(e){}
+  function ensure(){if(stale())return;var s=st();if(s!=='main'&&s!=='pop')push('main')}
   function arm(){if(exmOn())return;ensure()}
   ['touchend','click','pointerup','keydown'].forEach(function(t){document.addEventListener(t,arm,{capture:true,passive:true})});
-  function resume(){if(document.hidden)return;if(exmOn())el('exm').classList.remove('on');ensure()}
+  function resume(){if(document.hidden)return;if(stale()){skip();return}if(exmOn())el('exm').classList.remove('on');ensure()}
   document.addEventListener('visibilitychange',resume);window.addEventListener('pageshow',resume);window.addEventListener('focus',function(){if(!exmOn())ensure()});
   /* 팝업이 열리면 기록 1개 추가, 버튼으로 닫히면 그 기록 제거 */
   IDS.forEach(function(id){
@@ -2147,6 +2151,7 @@ function simOpen(){
     }).observe(e,{attributes:true,attributeFilter:['class']});
   });
   window.addEventListener('popstate',function(){
+    if(stale()){skip();return}
     if(ign>0){ign--;return}
     if(exmOn()){if(si()>0){ign++;clearTimeout(ignT);ignT=setTimeout(function(){ign=0},600);try{history.go(-si())}catch(e){ign=0}}return}  /* 종료창이 떠 있는데 기록이 앞쪽이면 맨 처음(base)으로 되돌려 둠 */
     if(PS.length){var id=PS.pop();el(id).classList.remove('on');if(!PS.length&&st()!=='main')push('main');return}
