@@ -420,11 +420,12 @@ html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradi
 #jpB{display:flex;flex-direction:column}
 .jd{margin-top:auto;padding:12px 14px 14px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.6;color:var(--mut)}
 .jd h5{margin:10px 0 3px;font-size:13px;color:var(--tx)}.jd h5:first-child{margin-top:2px}.jd p{margin:0}.jd ul{margin:0;padding-left:17px}.jd li{margin:1px 0}.jd b{color:var(--tx)}
+#jpT{font-size:clamp(18px,5.8vw,24px);font-weight:900;letter-spacing:-.6px;white-space:nowrap;line-height:1.2}#jpT span{filter:brightness(.6) saturate(2.4)}#jpT .jpe{filter:none;margin-right:5px;font-size:.9em}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
 <body>
-<header><div class="hd"><div class="logo" id="logo">M</div><div class="ttl"><b id="ttl">주식딸랑이</b><em id="verN" class="vern"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc">⚡</span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="급등 포착 JUMP"><span class="ic">🚀</span><span class="lb2">JUMP</span></button></div><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div></header>
+<header><div class="hd"><div class="logo" id="logo">M</div><div class="ttl"><b id="ttl">주식딸랑이</b><em id="verN" class="vern"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc">⚡</span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 급등주 포착 JUMP"><span class="ic">🚀</span><span class="lb2">JUMP</span></button></div><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div></header>
 <div class="wrap" id="app"></div>
 <div class="nfm" id="nfm" role="dialog" aria-modal="true" aria-labelledby="nfT">
   <div class="nfb">
@@ -455,7 +456,7 @@ html .safab,html[data-theme=light] .safab{position:fixed;background:linear-gradi
 </div>
 <div class="pkm" id="jpm" role="dialog" aria-modal="true" aria-labelledby="jpT">
   <div class="pkb stb">
-    <div class="sah"><h3 id="jpT">🚀 JUMP · 급등 포착</h3><button class="sax" id="jpX" type="button">창닫기</button></div>
+    <div class="sah"><h3 id="jpT"></h3><button class="sax" id="jpX" type="button">창닫기</button></div>
     <div class="stinfo" id="jpI"></div>
     <div class="stl" id="jpB"></div>
   </div>
@@ -1039,7 +1040,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-11-30.19',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-11-30.20',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2059,6 +2060,7 @@ function simOpen(){
     var age=ageMin();if(!S||String(S.date||'')!==t.d||age==null||age>10)return {stale:true};
     return {acc:(S.acc||[]).slice(0,7),top:(S.top||[]).slice(0,7),t:S.t};
   }
+  (function(){var PC=['#ffb3ba','#ffd6a5','#fff3a8','#bdf2c0','#9fe8ff','#a9c4ff','#d9b8ff'];document.getElementById('jpT').innerHTML='<span class="jpe">🚀</span>'+Array.from('실시간 급등주 포착').map(function(c,i){return c===' '?' ':'<span style="color:'+PC[i%7]+'">'+c+'</span>'}).join('')})();
   var DESC='<div class="jd"><h5>📌 급등 포착이란?</h5><p>평일 정규장(09:00~15:30) 동안 약 1분마다 코스피·코스닥 전 종목(ETF 제외)의 등락률과 거래대금을 자동으로 살펴, 아래 두 기준에 걸린 종목을 이 창에 모아 보여줍니다.</p>'
     +'<h5>⚡ 가속형 — 막 힘이 붙기 시작한 종목</h5><ul><li>최근 약 10~15분 사이 등락률이 <b>+3%p 이상</b> 오르고, 현재 <b>+2% 이상</b></li><li>같은 구간의 분당 거래대금이 오늘 평균의 <b>3배 이상</b>(증가분 10억 원 이상)</li><li>이미 많이 오른 종목보다 "지금 속도가 붙는 종목"을 잡는 기준입니다.</li></ul>'
     +'<h5>🏆 상위형 — 돈이 몰린 강한 종목</h5><ul><li>현재 <b>+8% 이상</b>이면서 거래대금 <b>상위 40위 이내</b></li><li>가속형 조건도 함께 충족하면 <b>가속형에 넣어 맨 위</b>에 표시합니다.</li></ul>'
