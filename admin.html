@@ -126,6 +126,14 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 .note{font-size:12px;color:var(--mut);margin:8px 2px;line-height:1.55}
 .scx{font-size:12.5px;line-height:1.55;color:var(--mut);margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.scx b{color:var(--tx)}.scx ul{margin:6px 0 0;padding-left:16px}.scx li{margin-bottom:6px}
 #mm:empty{min-height:0;margin:0;height:0}#main .wrap{padding-top:0}#main .pane>.card:first-child,#main .pane>.hero:first-child{margin-top:4px}
+/* 분석점검(핑크·자주) / 운영점검(구리·주황) 결과 화면 구분 */
+.rbn{border-radius:14px;padding:14px 14px 13px;margin:10px 0 2px;color:#fff;border:1px solid var(--tb);background:linear-gradient(98deg,color-mix(in srgb,var(--t1) 94%,transparent) 0,color-mix(in srgb,var(--t1) 70%,transparent) 55%,transparent 100%),var(--bgi) center/cover no-repeat,var(--t1)}
+.rbn b{display:block;font-size:17px;font-weight:900;letter-spacing:-.3px}.rbn span{display:block;margin-top:3px;font-size:12px;color:rgba(255,255,255,.78)}
+.rs-ana{--t1:#3a1634;--tb:#97437c;--bgi:url(img/tab-ana.jpg?v=5);--ac:#f9a8d4}
+.rs-ops{--t1:#3e1d10;--tb:#b06a3e;--bgi:url(img/tab-ops.jpg?v=2);--ac:#f5b183}
+.rs-ana .card{border-color:rgba(151,67,124,.55);background:linear-gradient(180deg,rgba(58,22,52,.35),var(--card))}
+.rs-ops .card{border-color:rgba(176,106,62,.55);background:linear-gradient(180deg,rgba(62,29,16,.4),var(--card))}
+.rs-ana h2,.rs-ops h2{color:var(--ac)}.rs-ana .scx b,.rs-ops .scx b{color:var(--ac)}
 .runat{font-size:12.5px;color:var(--mut);margin:10px 2px 4px;text-align:center}.runat b{color:var(--tx);font-weight:800}
 .last{font-size:11.5px;color:var(--mut);margin-top:8px;text-align:center}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#232c40;border:1px solid #3d4968;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:99;display:none;max-width:88%;box-shadow:0 8px 24px rgba(0,0,0,.45)}
@@ -256,7 +264,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-01.9',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-01.10',NEED_SRV='2026-11-28.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -420,8 +428,12 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     return h
   }
   function actions(key,title){
-    return '<h2>보완 요청</h2><div class="card"><div class="mut">재실행으로 풀리지 않는 문제는 <b>수정실행 요청</b>으로 클로드에게 맡길 수 있어요. 직접 대화로 요청하려면 요청문을 복사해 붙여넣으세요.</div><div class="row" style="margin-top:10px"><button data-fx="'+key+'" type="button">🛠 수정실행 요청</button><button class="s" id="cp_'+key+'" type="button">📋 요청문 복사</button></div><div class="mut" style="margin-top:6px">수정실행: 클로드 예약 작업이 직접 점검 → 수정 → 배포 → 재점검까지 처리해요.</div></div>'
+    var A=key==='ana'
+      ?{h:'📈 분석 보완 요청',m:'별점·통계가 이상하거나 분석 자료가 틀어졌을 때는 <b>수정실행 요청</b>으로 클로드에게 분석 엔진 점검과 재배포를 맡길 수 있어요. 직접 대화로 요청하려면 요청문을 복사해 붙여넣으세요.',f:'수정실행(분석): 분석 엔진·통계 파일을 점검 → 수정 → 배포 → 재점검까지 처리해요.'}
+      :{h:'🛠️ 운영 보완 요청',m:'자료가 갱신되지 않거나 예약 작업이 멈췄을 때는 <b>수정실행 요청</b>으로 클로드에게 수집 경로·예약 설정 복구를 맡길 수 있어요. 직접 대화로 요청하려면 요청문을 복사해 붙여넣으세요.',f:'수정실행(운영): 수집 스크립트·예약 실행을 점검 → 복구 → 배포 → 재점검까지 처리해요.'};
+    return '<h2>'+A.h+'</h2><div class="card"><div class="mut">'+A.m+'</div><div class="row" style="margin-top:10px"><button data-fx="'+key+'" type="button">🛠 수정실행 요청</button><button class="s" id="cp_'+key+'" type="button">📋 요청문 복사</button></div><div class="mut" style="margin-top:6px">'+A.f+'</div></div>'
   }
+
   var RES=window.__RES={ana:null,ops:null};
   function bindFind(key){
     var root=$(key+'Res');
@@ -465,10 +477,10 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
   }
   function ideasHTML(res){return res.ideas&&res.ideas.length?'<h2>성능 향상 제안 '+res.ideas.length+'</h2>'+res.ideas.map(function(x){return '<div class="fd info"><div class="h"><b>💡 '+esc(x.t)+'</b></div><div class="d">'+esc(x.d)+'</div></div>'}).join(''):''}
   function show(key,res){
-    RES[key]=res;var label=key==='ana'?'분석 시스템':'운영 시스템',h='<div class="runat">🕒 실행 시간 <b>'+AA.fmtT(res.at)+'</b> (한국시간)</div>'+head(res,label)+list(res,key);
+    RES[key]=res;var label=key==='ana'?'종목분석 엔진':'수집·예약 운영',h='<div class="rbn">'+(key==='ana'?'<b>📈 분석점검 결과</b><span>종목분석 엔진 · 게시 · 별점 상태</span>':'<b>🛠️ 운영점검 결과</b><span>자료 수집 · 예약 실행 · 배포 상태</span>')+'</div><div class="runat">🕒 실행 시간 <b>'+AA.fmtT(res.at)+'</b> (한국시간)</div>'+head(res,label)+list(res,key);
     if(key==='ana')h+=dist(res)+selftest(res)+ledgerBox(res);else h+=wfTable(res)+fileTable(res)+probeTable(res);
-    h+=ideasHTML(res)+actions(key)+'<div class="last">점검 시각 '+AA.fmtT(res.at)+' (한국시간)</div>';
-    $(key+'Res').innerHTML=h;bindFind(key);
+    h+=ideasHTML(res)+actions(key)+'<div class="last">'+(key==='ana'?'분석점검은 장 마감 후 게시된 통계 기준 · ':'운영점검은 지금 이 순간의 수집·예약 상태 기준 · ')+AA.fmtT(res.at)+' (한국시간)</div>';
+    $(key+'Res').innerHTML='<div class="rs-'+key+'">'+h+'</div>';bindFind(key);
     try{localStorage.setItem('ad_last_'+key,JSON.stringify({at:res.at,score:res.score,sum:res.sum}))}catch(e){}
     try{localStorage.setItem('ad_res_'+key,JSON.stringify(res))}catch(e){}   /* 다시 실행할 때까지 결과를 그대로 보관 */
   }
