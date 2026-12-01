@@ -138,7 +138,7 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 #opsRun{background:linear-gradient(135deg,#f08a3a 0%,#b9561c 55%,#7a3a14 100%)!important;color:#fff!important;border:1px solid #f5b183!important;box-shadow:0 4px 14px rgba(185,86,28,.45),inset 0 1px 0 rgba(255,255,255,.3)!important}
 #anaRun .rl small,#opsRun .rl small{color:rgba(255,255,255,.85);opacity:1}
 #anaP,#opsP{min-height:0!important}#anaP:empty,#opsP:empty{display:none}
-#t-ana>.card,#t-ops>.card{margin-bottom:0;padding-bottom:12px}.rs-ana>.rbn:first-child,.rs-ops>.rbn:first-child{margin-top:8px}
+.rs-ana>.rbn:first-child,.rs-ops>.rbn:first-child{margin-top:8px}
 /* 점검결과 + 건강도 합친 히어로 박스 (우주선 조종실 배경) */
 .hbx{position:relative;border-radius:16px;overflow:hidden;margin:10px 0 4px;border:1px solid var(--tb);color:#fff;background:#070a10 var(--hbg) center 40%/cover no-repeat;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.04) inset}
 .hbx::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,8,14,.72) 0,rgba(6,8,14,.18) 30%,rgba(6,8,14,.34) 52%,rgba(6,8,14,.9) 100%)}
@@ -160,6 +160,8 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 .hbx .scx b{color:var(--ac)}
 @media (prefers-reduced-motion:reduce){.hbx .hring{animation:none}}
 .rs-ana{--hbg:url(img/res-ana.jpg?v=1)}.rs-ops{--hbg:url(img/res-ops.jpg?v=1)}
+.runw{margin:6px 0 0}.runw .runb{margin-top:0}.runw .prog{margin-top:8px}.runw .mut{margin-top:6px}
+#t-ana .hbx,#t-ops .hbx{margin-top:8px}
 .runat{font-size:12.5px;color:var(--mut);margin:10px 2px 4px;text-align:center}.runat b{color:var(--tx);font-weight:800}
 .last{font-size:11.5px;color:var(--mut);margin-top:8px;text-align:center}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#232c40;border:1px solid #3d4968;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:99;display:none;max-width:88%;box-shadow:0 8px 24px rgba(0,0,0,.45)}
@@ -251,20 +253,16 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 
   <!-- ③ 분석점검 -->
   <section class="pane" id="t-ana">
-    <div class="card">
-      <div class="chead"><div class="ic">📈</div><div><b>종목분석 시스템 점검</b><span class="mut">게시 상태 · 수집 성공률 · 별점 분포 · 엔진 셀프테스트 · 전진 검증(장부)을 한 번에 점검합니다.</span></div></div>
-      <button class="runb" id="anaRun" type="button"><span class="rl"><b>▶ 분석점검 실행</b><small>권장 시간 · 평일 16:30 이후 (장 마감 후 1회)</small></span></button>
-      <div class="prog" id="anaProg"><i></i></div><div class="mut" id="anaP" style="margin-top:6px;min-height:18px"></div>
+    <div class="runw"><button class="runb" id="anaRun" type="button"><span class="rl"><b>▶ 분석점검 실행</b><small>권장 시간 · 평일 16:30 이후 (장 마감 후 1회)</small></span></button>
+      <div class="prog" id="anaProg"><i></i></div><div class="mut" id="anaP"></div>
     </div>
     <div id="anaRes"></div>
   </section>
 
   <!-- ④ 운영점검 -->
   <section class="pane" id="t-ops">
-    <div class="card">
-      <div class="chead"><div class="ic">🛠️</div><div><b>자료 수집·예약 시스템 점검</b><span class="mut">예약 실행 기록 · 데이터 갱신 시각 · 네이버 수집 경로 · 배포 상태를 점검하고 대안을 안내합니다.</span></div></div>
-      <button class="runb" id="opsRun" type="button"><span class="rl"><b>▶ 운영점검 실행</b><small>권장 시간 · 평일 08:30 · 10:30 · 16:30</small></span></button>
-      <div class="prog" id="opsProg"><i></i></div><div class="mut" id="opsP" style="margin-top:6px;min-height:18px"></div>
+    <div class="runw"><button class="runb" id="opsRun" type="button"><span class="rl"><b>▶ 운영점검 실행</b><small>권장 시간 · 평일 08:30 · 10:30 · 16:30</small></span></button>
+      <div class="prog" id="opsProg"><i></i></div><div class="mut" id="opsP"></div>
     </div>
     <div id="opsRes"></div>
   </section>
@@ -293,7 +291,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-02.1',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-02.2',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
