@@ -5,12 +5,12 @@
 기준
   가속형 = 약 10~15분 사이 등락률이 +3.0%p 이상 오르고, 같은 구간 거래대금·거래량이 오늘 평균 분당 값의 3배 이상(거래대금 증가분 10억원 이상), 현재 +2% 이상
   상위형 = 현재 등락률 +8% 이상이면서 거래대금 상위 40위·거래량 상위 100위 이내(거래대금 30억 이상)
-포착된 종목은 90분 동안 목록에 남긴다. 가속형 최대 7 + 상위형 최대 7. 두 기준을 모두 만족한 종목은 가속형에 포함하고 맨 위에 둔다.
+포착된 종목은 마지막으로 기준을 충족한 뒤 30분 동안 목록에 남긴다. 가속형 최대 7 + 상위형 최대 7. 두 기준을 모두 만족한 종목은 가속형에 포함하고 맨 위에 둔다.
 """
 import json, sys, time, os
 from datetime import datetime, timezone, timedelta
 KST = timezone(timedelta(hours=9))
-SNAP_GAP, KEEP_MIN, HOLD_MIN, MAXN = 150, 18, 90, 7      # 스냅샷 간격(초)·보관(분)·표시유지(분)·최대 표시
+SNAP_GAP, KEEP_MIN, HOLD_MIN, MAXN = 150, 18, 30, 7      # 스냅샷 간격(초)·보관(분)·표시유지(분)·최대 표시
 ACC_DP, ACC_RATIO, ACC_MIN_DELTA, ACC_MIN_PCT = 3.0, 3.0, 10e8, 2.0
 TOP_PCT, TOP_RANK = 8.0, 40
 ACC_VOL_RATIO, TOP_VOL_RANK = 3.0, 100                    # 거래량: 가속형=같은 구간 분당 거래량이 오늘 평균의 3배 이상 / 상위형=거래량 상위 100위 이내
@@ -96,6 +96,9 @@ def calc(rt_p, hist_p, out_p):
                      "first": old["first"] if old else now.strftime("%H:%M"), "last": now.strftime("%H:%M"), "lt": ts}
     for c in [c for c, x in caught.items() if ts - x["lt"] > HOLD_MIN * 60]:
         del caught[c]
+    for c, x in caught.items():          # 목록에 남은 종목도 현재 시세로 갱신 (현재 기준 충족 여부는 lt==ts)
+        if c in D and c not in found:
+            x["p"], x["v"], x["q"] = D[c][2], round(D[c][3] / 1e8), round((D[c][4] if len(D[c]) > 4 else 0) / 1e4)
     # 스냅샷 저장(거래대금 5억 이상·상위 800개만, 값은 정수로 압축)
     if not snaps or ts - snaps[-1]["ts"] >= SNAP_GAP:
         top = sorted((c for c in D if D[c][3] >= 5e8), key=lambda c: -D[c][3])[:800]
@@ -105,8 +108,9 @@ def calc(rt_p, hist_p, out_p):
     def row(c, x):
         return {"c": c, "n": x["n"], "p": x["p"], "k": x["k"], "dp": x.get("dp"), "v": x["v"], "q": x.get("q"), "at": x["first"], "up": x["last"]}
     # 가속형 7 + 상위형 7: 가속형이면서 상위형인 종목은 가속형에 넣고 맨 위에 배치, 상위형은 가속형에 없는 종목만
-    acc = sorted((kv for kv in caught.items() if "가속" in kv[1]["k"]), key=lambda kv: (("상위" not in kv[1]["k"]), -(kv[1].get("dp") or 0)))[:MAXN]
-    top = sorted((kv for kv in caught.items() if "가속" not in kv[1]["k"]), key=lambda kv: -kv[1]["p"])[:MAXN]
+    # 정렬: 지금 기준을 충족 중인 종목 먼저 → 가속형은 (상위형 겹침, 최근 상승폭 큰 순), 상위형은 등락률 높은 순. 기준에서 벗어난 종목은 뒤로
+    acc = sorted((kv for kv in caught.items() if "가속" in kv[1]["k"]), key=lambda kv: (kv[1]["lt"] != ts, ("상위" not in kv[1]["k"]), -(kv[1].get("dp") or 0), -kv[1]["p"]))[:MAXN]
+    top = sorted((kv for kv in caught.items() if "가속" not in kv[1]["k"]), key=lambda kv: (kv[1]["lt"] != ts, -kv[1]["p"]))[:MAXN]
     save(out_p, {"t": now.strftime("%H:%M"), "date": today, "acc": [row(c, x) for c, x in acc], "top": [row(c, x) for c, x in top]})
 
 def merge(sp, qp):
