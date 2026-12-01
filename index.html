@@ -1078,7 +1078,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.38',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.39',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2003,6 +2003,7 @@ function simRender(){
   }
   B.innerHTML=h;
 }
+var SIMWHY='';
 async function simSettleDay(i){
   var d=SIM.days[i];if(!d||d.res)return false;
   var js=await Promise.all(d.picks.map(function(p){return saGet('https://m.stock.naver.com/api/stock/'+encodeURIComponent(p.c)+'/price?pageSize=60&page=1').catch(function(){return null})}));
@@ -2031,14 +2032,15 @@ async function simSettleDay(i){
         var hh=sk.slice(0,2)+':'+sk.slice(2);
         if(nx.d>=tn.d&&tn.hm<=hh){pend=true;break}
         var dd8=nx.d.replace(/-/g,'');
-        var mj=await saGet('https://api.stock.naver.com/chart/domestic/item/'+encodeURIComponent(p.c)+'/minute?startDateTime='+dd8+'0900&endDateTime='+dd8+sk).catch(function(){return null});
-        var mc=(Array.isArray(mj)?mj:[]).filter(function(x){return String(x.localDateTime||'').slice(0,12)===dd8+sk});
-        if(!mc.length){
-          var ml=(Array.isArray(mj)?mj:[]).filter(function(x){var t=String(x.localDateTime||'').slice(0,12);return t<=dd8+sk&&t>=dd8+'0900'});
-          mc=ml.length&&String(ml[ml.length-1].localDateTime).slice(8,12)>=String(parseInt(sk,10)-3).padStart(4,'0')?[ml[ml.length-1]]:[];
-        }
-        if(!mc.length||!(saN(mc[0].openPrice)>0)){pend=true;break}
-        sp=saN(mc[0].openPrice);
+        var mj=await saGet('https://api.stock.naver.com/chart/domestic/item/'+encodeURIComponent(p.c)+'/minute?startDateTime='+dd8+'0900&endDateTime='+dd8+sk).catch(function(){SIMWHY='분봉 조회 실패('+saLastErr+')';return null});
+        /* 분봉 응답에 openPrice가 없을 수 있어 현재가(currentPrice)로도 계산: 매도 시각 직전 봉의 종가 = 그 시각의 체결가 */
+        var arr=(Array.isArray(mj)?mj:[]).map(function(x){return {t:String(x.localDateTime||'').slice(0,12),o:saN(x.openPrice),c:saN(x.currentPrice!=null?x.currentPrice:x.closePrice)}}).filter(function(x){return x.t>=dd8+'0900'&&x.t<=dd8+sk}).sort(function(x,y){return x.t<y.t?-1:1});
+        var tg=dd8+sk,hit=arr.filter(function(x){return x.t===tg})[0],prv=arr.filter(function(x){return x.t<tg}).pop(),pr=0;
+        if(hit&&hit.o>0)pr=hit.o;
+        else if(prv&&prv.c>0&&Number(tg)-Number(prv.t)<=3)pr=prv.c;
+        else if(hit&&hit.c>0)pr=hit.c;
+        if(!(pr>0)){SIMWHY=SIMWHY||(arr.length?'매도 시각 분봉 없음':'분봉 자료 없음');pend=true;break}
+        sp=pr;
       }
     }
     if(!(sp>0)){pend=true;break}
@@ -2053,7 +2055,7 @@ async function simSettleDay(i){
 async function simSettleAll(manualIdx){
   if(SIMBUSY&&Date.now()-SIMBUSYAT<25000)return;
   if(!saWorker()){SIMMSG='분석 서버(Worker) 주소가 설정되어 있어야 정산할 수 있어요. 종목분석 화면에서 먼저 설정해 주세요.';simRender();return}
-  SIMBUSY=true;SIMBUSYAT=Date.now();simRender();var any=false,miss=false,jobs=[];
+  SIMWHY='';SIMBUSY=true;SIMBUSYAT=Date.now();simRender();var any=false,miss=false,jobs=[];
   SIM.days.forEach(function(dd,i){
     if(dd.res)return;
     if(manualIdx!=null&&manualIdx!==i)return;
@@ -2061,7 +2063,7 @@ async function simSettleAll(manualIdx){
     jobs.push(simSettleDay(i).then(function(ok){if(ok)any=true;else miss=true}).catch(function(){miss=true}));
   });
   try{await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,20000)})])}finally{SIMBUSY=false}
-  SIMMSG=any?'':(miss?(manualIdx!=null?'아직 다음 거래일 시가 자료가 없거나 서버 응답이 늦습니다. 잠시 뒤 다시 눌러 주세요.':'정산 자료를 아직 가져오지 못했습니다. 각 일차의 “정산 확인” 버튼으로 다시 시도해 주세요.'):'');
+  SIMMSG=any?'':(miss?(manualIdx!=null?'아직 매도 시점 자료를 가져오지 못했습니다'+(SIMWHY?' ('+SIMWHY+')':'')+'. 잠시 뒤 다시 눌러 주세요.':'정산 자료를 아직 가져오지 못했습니다. 각 일차의 “정산 확인” 버튼으로 다시 시도해 주세요.'):'');
   simRender();
 }
 function simConfirm(picks,mode){
