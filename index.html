@@ -1078,7 +1078,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.36',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.37',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1469,7 +1469,8 @@ function root_SaPro(){return typeof window!=='undefined'&&window.SaPro}
 async function saRun(code,name,my,us){
   var o=saEl('saO'),errs=[];
   saEl('sdT').innerHTML='<small><span class="saE">📊</span> 종목 분석 세부 자료 보기</small><span class="sdN">'+esc(name||code)+'</span> <em>'+esc(String(code).replace(/\.[A-Z]$/,''))+'</em>';
-  o.innerHTML='<div class="sas">⏳ '+esc(name||code)+' 정보를 불러오는 중… (가격 이력·재무 포함)</div>';
+  o.innerHTML='<div class="sas">⏳ '+esc(name||code)+' 정보를 불러오는 중… (가격 이력·재무 포함)<br><small id="saTick" style="opacity:.6">0초 · v'+esc(String(typeof APP_VER!=='undefined'?APP_VER:'').slice(-2))+'</small></div>';
+  var t0=Date.now(),tk=setInterval(function(){var e=document.getElementById('saTick');if(!e||my!==saTok){clearInterval(tk);return}e.textContent=Math.round((Date.now()-t0)/1000)+'초 · v'+String(typeof APP_VER!=='undefined'?APP_VER:'').slice(-2)},1000);
   function safe(p,l){return p.catch(function(){errs.push(l);return null})}
   var c=encodeURIComponent(code);
   var B=us?'https://api.stock.naver.com/stock/'+c:'https://m.stock.naver.com/api/stock/'+c;
