@@ -454,6 +454,57 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 .card h2 .dst{text-decoration:none;font-size:10px;font-weight:800;margin-left:6px;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.22);color:#fff;vertical-align:1px}
 .card h2 small.mh{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:10.5px;line-height:1.3;font-weight:300;color:rgba(255,255,255,.92);white-space:nowrap}
 #pk-kr>h2,#pk-us>h2{padding-top:5px;padding-bottom:5px}.card h2 small.mh{gap:0;line-height:1.25}.card h2 .h2t{gap:1px}
+
+/* ---- 급등주 추격 시뮬레이터 ---- */
+#chm{z-index:60}
+#jpB{padding-bottom:76px}
+.chfab{position:absolute;right:max(14px,calc(50% - 244px));bottom:calc(env(safe-area-inset-bottom) + 20px);width:64px;height:64px;border-radius:50%;border:2px solid #ffe08a;background:radial-gradient(circle at 30% 25%,#ff9a3c,#e11d2e 62%,#8a0c04);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,170,60,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;cursor:pointer;z-index:3;animation:chfp 2.4s ease-in-out infinite}
+.chfab .chfi{font-size:19px;line-height:1}.chfab b{font-size:10.5px;line-height:1.1;font-weight:900;letter-spacing:-.3px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+@keyframes chfp{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,170,60,.28)}50%{box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 0 8px rgba(255,170,60,.08)}}
+@media (prefers-reduced-motion:reduce){.chfab{animation:none}}
+.chb .stl{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 0 14px;font-size:13px}
+.chb .sah h3{font-size:clamp(16px,5vw,19px);font-weight:900;letter-spacing:-.6px;background:linear-gradient(90deg,#e11d2e,#ff7a1a 60%,#c2410c);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0}
+.cht{flex:none;display:flex;gap:6px;margin:0 0 8px}
+.cht button{flex:1;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);font-size:13.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;padding:0}
+.cht button i{font-style:normal;font-size:15px}.cht button em{font-style:normal;font-size:10.5px;font-weight:900;background:#e11d2e;color:#fff;border-radius:9px;padding:1px 6px}
+.cht button.on{background:linear-gradient(145deg,#2a2218,#1d1a14);color:#ffe08a;border-color:#1d1a14;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.chin{margin:0 10px 8px;padding:9px 11px;border-radius:11px;background:rgba(217,177,92,.16);border:1px solid rgba(217,177,92,.55);font-size:12.5px;line-height:1.5;color:var(--tx)}
+.chw{margin:8px 10px;padding:9px 11px;border-radius:11px;background:#fff1e6;border:1px solid #f3b27a;color:#8a3a00;font-size:12.5px;font-weight:700;line-height:1.45}
+.chg{margin:8px 10px;border:1px solid var(--line);border-radius:13px;background:var(--card);overflow:hidden}
+.chgh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:linear-gradient(90deg,rgba(217,177,92,.28),rgba(217,177,92,.06));font-size:14px}
+.chgh span{font-size:11.5px;font-weight:800;color:var(--mut)}.chgh span.on{color:#c2261f}
+.chem{padding:12px;text-align:center;color:var(--mut);font-size:12.5px}.chem.big{padding:46px 16px;font-size:15px;font-weight:800;line-height:1.6}.chem small{font-weight:500;font-size:12.5px}
+.chr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line);cursor:pointer;min-height:48px;box-sizing:border-box}
+.chr .chk{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #b9ad92;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff}
+.chr.on{background:rgba(225,29,46,.07)}.chr.on .chk{background:#e11d2e;border-color:#e11d2e}
+.chn{flex:1;min-width:0;display:flex;flex-direction:column}.chn b{font-size:15px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chn i{font-style:normal;font-size:11px;color:var(--mut)}
+.chr em{flex:none;font-style:normal;font-weight:900;font-size:15px}
+.chlb{margin:12px 12px 6px;font-weight:900;font-size:13.5px}
+.chseg{display:flex;gap:6px;margin:0 10px}.chseg button{flex:1;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:900;color:var(--tx);cursor:pointer;padding:0}
+.chseg button.on{background:#c2261f;border-color:#c2261f;color:#fff;box-shadow:0 3px 10px rgba(194,38,31,.35)}
+.chfee{display:flex;align-items:center;gap:10px;margin:10px 10px 0;padding:8px 11px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.chfee b{display:block;font-size:13px}.chfee small{color:var(--mut);font-size:11.5px}
+.sw2{flex:none;width:42px;height:24px;border-radius:12px;background:#c9bfa6;position:relative;transition:background .2s}.sw2 i{position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.35)}.sw2.on{background:#0f766e}.sw2.on i{left:20px}
+.chsum{margin:10px 10px 0;padding:10px 12px;border-radius:13px;background:linear-gradient(145deg,#2a2218,#1d1a14);color:#f4efe4}
+.chsr{display:flex;justify-content:space-between;font-size:13px;padding:2px 0}.chsr b{color:#ffe08a;font-size:14.5px}
+.chsch{display:flex;gap:4px;margin:8px 0 4px}.chsch span{flex:1;text-align:center;border-radius:8px;background:rgba(255,224,138,.12);padding:4px 0;font-size:12.5px;font-weight:900;color:#ffe08a}.chsch span i{display:block;font-style:normal;font-size:10px;font-weight:600;color:#cfc6b0}.chsch span.cap{color:#ffb3a0}
+.chsum small{color:#cfc6b0;font-size:11px}
+.chgo{display:block;width:calc(100% - 20px);margin:12px 10px 0;height:54px;border-radius:14px;border:2px solid #ffe08a;background:linear-gradient(145deg,#ff7a1a,#e11d2e 60%,#a1121f);color:#fff;font-size:17px;font-weight:900;letter-spacing:-.3px;cursor:pointer;box-shadow:0 6px 16px rgba(194,38,31,.4);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.chgo[disabled]{opacity:.4;box-shadow:none;cursor:default}
+.chc{margin:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;box-shadow:0 2px 8px rgba(60,40,0,.08)}
+.chch{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:linear-gradient(90deg,#2a2218,#3a2e1c);color:#f4efe4}.chch b{font-size:14px;color:#ffe08a}.chch small{display:block;font-size:11px;color:#cfc6b0}
+.chdel{height:30px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#f4efe4;font-size:12px;font-weight:800;cursor:pointer}.chdel.on{background:#c2261f;border-color:#c2261f}
+.chtb{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.chtb th{padding:6px 2px;font-size:11.5px;font-weight:900;background:var(--tile);border-bottom:1px solid var(--line);text-align:center;line-height:1.2}.chtb th small{display:block;font-size:10px;color:var(--mut);font-weight:600}
+.chtb th:first-child{width:26%;text-align:left;padding-left:9px}
+.chtb td{padding:6px 1px;text-align:center;border-bottom:1px solid #eadfca;font-weight:900;font-size:12.5px;line-height:1.25;letter-spacing:-.4px;overflow:hidden}.chtb td small{display:block;font-size:10px;font-weight:600;opacity:.8}
+.chtb td.chtn{text-align:left;padding-left:10px;font-weight:600}.chtn b{display:block;font-size:12.5px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chtn small{color:var(--mut)}
+.chtb td.chpd{color:var(--mut);font-weight:600}
+.chtt td{background:rgba(217,177,92,.2);border-bottom:0;font-weight:900}.chtt td:first-child{font-size:12px}
+.chst th:first-child{width:30%}.chbest td{background:rgba(255,224,138,.35)}
+.chnote{margin:6px 12px 8px;color:var(--mut);font-size:11.5px;line-height:1.45}
+.chtools{display:flex;gap:8px;margin:12px 10px 0}.chtools button{flex:1;height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:800;color:var(--tx);cursor:pointer;padding:0}.chtools button.on{background:#c2261f;border-color:#c2261f;color:#fff}
+.chhero{display:flex;gap:8px;margin:0 10px}.chhero div{flex:1;padding:12px;border-radius:14px;background:linear-gradient(145deg,#2a2218,#1d1a14);color:#f4efe4;text-align:center}.chhero small{display:block;font-size:11px;color:#cfc6b0;margin-bottom:3px}.chhero b{font-size:20px;color:#ffe08a;font-weight:900}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -492,6 +543,14 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
     <div class="sah"><h3 id="jpT"></h3><button class="sax" id="jpX" type="button">창닫기</button></div>
     <div class="stinfo" id="jpI"></div>
     <div class="stl" id="jpB"></div>
+  </div>
+  <button class="chfab" id="chFab" type="button" aria-label="급등주 추격 시뮬레이터 열기"><span class="chfi">🏃</span><b>추격<br>시뮬</b></button>
+</div>
+<div class="pkm" id="chm" role="dialog" aria-modal="true" aria-labelledby="chT">
+  <div class="pkb chb">
+    <div class="sah"><h3 id="chT">🏃 급등주 추격 시뮬레이터</h3><button class="sax" id="chX" type="button">창닫기</button></div>
+    <div class="cht" id="chTabs"></div>
+    <div class="stl" id="chB"></div>
   </div>
 </div>
 <div class="pkm" id="stm" role="dialog" aria-modal="true" aria-labelledby="stT">
@@ -1079,7 +1138,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.45',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.47',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2122,6 +2181,7 @@ function simOpen(){
     var age=ageMin();if(!S||String(S.date||'')!==t.d||age==null||age>10)return {stale:true};
     return {acc:(S.acc||[]).slice(0,7),top:(S.top||[]).slice(0,7),t:S.t};
   }
+  window.JPITEMS=items;
   (function(){var PC=['#ffb3ba','#ffd6a5','#fff3a8','#bdf2c0','#9fe8ff','#a9c4ff','#d9b8ff'];document.getElementById('jpT').innerHTML='<span class="jpe">🚀</span>'+Array.from('실시간 급등주 포착').map(function(c,i){return c===' '?' ':'<span style="color:'+PC[i%7]+'">'+c+'</span>'}).join('')})();
   var DESC='<div class="jd"><h5>📌 급등 포착이란?</h5><p>평일 정규장(09:00~15:30) 동안 약 1분마다 코스피·코스닥 전 종목(ETF 제외)의 등락률과 거래대금을 자동으로 살펴, 아래 두 기준에 걸린 종목을 이 창에 모아 보여줍니다.</p>'
     +'<h5>⚡ 가속형 — 막 힘이 붙기 시작한 종목</h5><ul><li>최근 약 10~15분 사이 등락률이 <b>+3%p 이상</b> 오르고, 현재 <b>+2% 이상</b></li><li>같은 구간의 분당 거래대금과 분당 거래량이 모두 오늘 평균의 <b>3배 이상</b>(거래대금 증가분 10억 원 이상)</li><li>이미 많이 오른 종목보다 "지금 속도가 붙는 종목"을 잡는 기준입니다.</li></ul>'
@@ -2162,6 +2222,199 @@ function simOpen(){
   setInterval(function(){if(m.classList.contains('on')&&!document.getElementById('sam').classList.contains('on')&&!document.getElementById('sdm').classList.contains('on')){var b=document.getElementById('jpB'),y=b.scrollTop;render();b.scrollTop=y}},15000);
 })();
 
+/* ---------- 급등주 추격 시뮬레이터: 포착 종목(가속형 최대 3 + 상위형 최대 3)을 지금 사서 30분·1시간·2시간·4시간·종가에 팔았다면? (결과는 이 기기에만 저장) ---------- */
+(function(){
+  var CHK='chase_v1',FEE=0.25;
+  var H=[{k:'30',l:'30분',m:30},{k:'60',l:'1시간',m:60},{k:'120',l:'2시간',m:120},{k:'240',l:'4시간',m:240},{k:'close',l:'종가',m:null}];
+  var AMTS=[[1000000,'100만원'],[5000000,'500만원'],[10000000,'1,000만원']];
+  var m=document.getElementById('chm'),B=document.getElementById('chB'),TB=document.getElementById('chTabs');
+  var CH=load(),V='new',SEL={acc:[],top:[]},BUSY=false,MSG='',DEL='',CLR='',WHY='',STARTING=false;
+  function load(){try{var o=JSON.parse(lsGet(CHK)||'null');if(o&&Array.isArray(o.s)){if(o.fee==null)o.fee=1;if(!o.amt)o.amt=1000000;return o}}catch(e){}return {v:1,fee:1,amt:1000000,s:[]}}
+  function save(){try{localStorage.setItem(CHK,JSON.stringify(CH));return true}catch(e){MSG='이 기기에 저장하지 못했어요 (저장 공간 부족). 오래된 기록을 지워 주세요.';return false}}
+  function mins(hm){return +hm.slice(0,2)*60+ +hm.slice(3,5)}
+  function hmOf(n){n=Math.max(0,n);return ('0'+Math.floor(n/60)).slice(-2)+':'+('0'+(n%60)).slice(-2)}
+  function tgt(s,h){var e=mins(s.t),t=h.m==null?930:e+h.m;return {hm:hmOf(Math.min(t,930)),cap:h.m!=null&&t>930}}
+  function due(s,h){var n=kst(),t=tgt(s,h);if(n.d>s.d)return true;if(n.d<s.d)return false;return t.hm==='15:30'?n.hm>='15:35':n.hm>t.hm}
+  function wk(d){var w=new Date(d+'T12:00:00+09:00').toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',weekday:'short'});return d.slice(5).replace('-','/')+'('+w+')'}
+  function tm(x){return mins(x.t.slice(8,10)+':'+x.t.slice(10,12))}
+  function priceAt(arr,d8,hm,isClose){
+    var tg=d8+hm.replace(':','');
+    if(isClose){var cl=arr.filter(function(x){return x.t>=d8+'1525'&&x.c>0}).pop();return cl?cl.c:0}
+    var hit=arr.filter(function(x){return x.t===tg})[0],prv=arr.filter(function(x){return x.t<tg&&x.c>0}).pop();
+    if(hit&&hit.o>0)return hit.o;
+    if(prv&&mins(hm)-tm(prv)<=3)return prv.c;
+    if(hit&&hit.c>0)return hit.c;
+    return 0;
+  }
+  /* ---- 정산: 시각이 지난 칸만 분봉(1분 가격)에서 가져와 채운다 ---- */
+  async function settle(s){
+    s.picks.forEach(function(p){p.r=p.r||{}});
+    var need=[];s.picks.forEach(function(p,i){H.forEach(function(h){if(p.r[h.k]==null&&due(s,h))need.push([i,h])})});
+    if(!need.length)return false;
+    var d8=s.d.replace(/-/g,''),changed=false,idx=[];
+    need.forEach(function(x){if(idx.indexOf(x[0])<0)idx.push(x[0])});
+    await Promise.all(idx.map(async function(i){
+      var p=s.picks[i];
+      var mj=await saGet('https://api.stock.naver.com/chart/domestic/item/'+encodeURIComponent(p.c)+'/minute?startDateTime='+d8+'0900&endDateTime='+d8+'1530').catch(function(){WHY='분봉 조회 실패('+saLastErr+')';return null});
+      if(mj===null)return;
+      var arr=(Array.isArray(mj)?mj:[]).map(function(x){return {t:String(x.localDateTime||'').slice(0,12),o:saN(x.openPrice),c:saN(x.currentPrice!=null?x.currentPrice:x.closePrice)}}).filter(function(x){return x.t>=d8+'0900'&&x.t<=d8+'1530'}).sort(function(x,y){return x.t<y.t?-1:1});
+      if(!arr.length){WHY=WHY||'분봉 자료 없음';return}
+      need.filter(function(x){return x[0]===i}).forEach(function(x){
+        var h=x[1],t=tgt(s,h),pr=priceAt(arr,d8,t.hm,t.hm==='15:30');
+        if(pr>0){p.r[h.k]=pr;changed=true}
+      });
+    }));
+    if(changed)save();
+    return changed;
+  }
+  async function settleAll(){
+    if(BUSY)return false;BUSY=true;var any=false;
+    try{for(var i=0;i<CH.s.length;i++){var s=CH.s[i];if(s.picks.some(function(p){return H.some(function(h){return !p.r||p.r[h.k]==null})})){if(await settle(s))any=true}}}catch(e){}
+    BUSY=false;return any;
+  }
+  /* ---- 계산 ---- */
+  function cell(s,p,h){
+    var v=p.r&&p.r[h.k];if(v==null)return null;
+    var sh=Math.floor(s.amt/p.px),inv=sh*p.px,fee=CH.fee?inv*FEE/100:0;
+    return {pct:(v/p.px-1)*100-(CH.fee?FEE:0),pnl:sh*(v-p.px)-fee,inv:inv,sell:v};
+  }
+  function rc(n){return n>0?'pu':n<0?'pd':''}
+  function pc(n){return (n>0?'+':n<0?'-':'')+Math.abs(n).toFixed(2)+'%'}
+  function p1(n){return (n>0?'+':n<0?'-':'')+Math.abs(n).toFixed(1)+'%'}
+  function won(n){var a=Math.abs(n),s=n>0?'+':n<0?'-':'';return a>=1e8?s+(a/1e8).toFixed(2)+'억':a>=1e4?s+Math.round(a/1e4).toLocaleString('ko-KR')+'만':s+Math.round(a).toLocaleString('ko-KR')}
+  function sessTot(s){
+    return H.map(function(h){
+      var inv=0,pnl=0,n=0;s.picks.forEach(function(p){var c=cell(s,p,h);if(c){n++;inv+=c.inv;pnl+=c.pnl}});
+      return {k:h.k,n:n,all:n===s.picks.length,inv:inv,pnl:pnl,pct:inv?pnl/inv*100:0};
+    });
+  }
+  /* ---- 화면 ---- */
+  function tabs(){
+    var T=[['new','🚀','새 추격'],['hist','📒','진행·기록'],['stat','📊','통계']];
+    TB.innerHTML=T.map(function(t){return '<button type="button" data-v="'+t[0]+'" class="'+(V===t[0]?'on':'')+'"><i>'+t[1]+'</i>'+t[2]+(t[0]==='hist'&&CH.s.length?'<em>'+CH.s.length+'</em>':'')+'</button>'}).join('');
+  }
+  function grp(title,icon,key,list){
+    var sel=SEL[key],h='<div class="chg"><div class="chgh"><b>'+icon+' '+title+'</b><span class="'+(sel.length?'on':'')+'">'+sel.length+' / 3 선택</span></div>';
+    if(!list.length)return h+'<div class="chem">지금은 포착 종목이 없어요</div></div>';
+    h+=list.map(function(x){
+      var on=sel.indexOf(x.c)>=0,v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억';
+      return '<div class="chr'+(on?' on':'')+'" role="button" tabindex="0" data-g="'+key+'" data-c="'+esc(x.c)+'"><span class="chk">'+(on?'✓':'')+'</span><div class="chn"><b>'+esc(x.n)+'</b><i>'+esc(x.at||'')+' 포착 · '+vs+'</i></div><em class="pu">+'+(+x.p).toFixed(1)+'%</em></div>';
+    }).join('')+'</div>';
+    return h;
+  }
+  function renderNew(){
+    var r=window.JPITEMS?window.JPITEMS():{off:true},h='';
+    h+='<div class="chin">포착된 종목을 <b>지금 가격에 매수</b>했다고 가정하고, <b>30분·1시간·2시간·4시간 뒤와 종가</b>에 팔았다면 얼마가 됐을지 자동으로 기록합니다. 가속형·상위형에서 각각 최대 3종목, 총 6종목까지 고를 수 있어요.</div>';
+    var ok=!(r.off||r.stale);
+    if(!ok)h+='<div class="chw">'+(r.off?'지금은 정규장(평일 09:00~15:30)이 아니에요. 장중에 포착 종목이 있을 때 시작할 수 있어요.':'시세 갱신이 지연되고 있어요. 자료가 들어오면 종목을 고를 수 있어요.')+'</div>';
+    var A=ok?r.acc||[]:[],T=ok?r.top||[]:[];
+    SEL.acc=SEL.acc.filter(function(c){return A.some(function(x){return x.c===c})});
+    SEL.top=SEL.top.filter(function(c){return T.some(function(x){return x.c===c})});
+    h+=grp('가속형','⚡','acc',A)+grp('상위형','🏆','top',T);
+    h+='<div class="chlb">💰 종목당 투자액</div><div class="chseg">'+AMTS.map(function(a){return '<button type="button" data-a="'+a[0]+'" class="'+(CH.amt===a[0]?'on':'')+'">'+a[1]+'</button>'}).join('')+'</div>';
+    h+='<div class="chfee" role="button" tabindex="0" data-fee="1"><span class="sw2'+(CH.fee?' on':'')+'"><i></i></span><div><b>수수료·세금 '+FEE+'% 반영</b><small>사고팔 때 드는 비용을 가정해 차감합니다</small></div></div>';
+    var n=SEL.acc.length+SEL.top.length,now=kst(),e=mins(now.hm);
+    h+='<div class="chsum"><div class="chsr"><span>선택 종목</span><b>'+n+'종목</b></div><div class="chsr"><span>총 투자액</span><b>'+W(n*CH.amt)+'</b></div>';
+    h+='<div class="chsch">'+H.map(function(x){var t=x.m==null?930:e+x.m,cap=x.m!=null&&t>930;return '<span class="'+(cap?'cap':'')+'"><i>'+x.l+'</i>'+(cap?'종가':hmOf(t))+'</span>'}).join('')+'</div><small>예상 매도 시각 · 장 마감을 넘기는 칸은 종가로 정산돼요</small></div>';
+    h+='<button type="button" class="chgo" id="chGo"'+(ok&&n&&!STARTING?'':' disabled')+'>'+(STARTING?'⏳ 현재가 확인 중…':'🚀 지금 추격 시작'+(n?' · '+n+'종목':''))+'</button>';
+    if(MSG)h+='<div class="chw">'+esc(MSG)+'</div>';
+    B.innerHTML=h;
+  }
+  function renderHist(){
+    var h='';
+    if(!CH.s.length){B.innerHTML='<div class="chem big">아직 기록이 없어요<br><small>“새 추격”에서 종목을 골라 시작해 보세요</small></div>';return}
+    h+='<div class="chin">정산은 시각이 지나면 <b>자동</b>으로 채워져요. 앱을 닫아도 다음에 열 때 이어서 정산됩니다. 기록은 <b>이 기기에만</b> 저장돼요.</div>';
+    CH.s.forEach(function(s){
+      var tot=sessTot(s),best=-1,bv=-1e18;
+      tot.forEach(function(t,i){if(t.all&&t.pnl>bv){bv=t.pnl;best=i}});
+      var capAny=false;
+      h+='<div class="chc"><div class="chch"><div><b>'+wk(s.d)+' '+esc(s.t)+' 진입</b><small>종목당 '+(s.amt/10000).toLocaleString('ko-KR')+'만원 · '+s.picks.length+'종목</small></div><button type="button" class="chdel'+(DEL===String(s.id)?' on':'')+'" data-del="'+s.id+'">'+(DEL===String(s.id)?'한 번 더 눌러 삭제':'✕')+'</button></div>';
+      h+='<table class="chtb"><thead><tr><th>종목</th>'+H.map(function(x,i){var t=tgt(s,x);if(t.cap)capAny=true;return '<th>'+(i===best?'🏅':'')+x.l+'<small>'+(t.cap?'종가*':t.hm)+'</small></th>'}).join('')+'</tr></thead><tbody>';
+      s.picks.forEach(function(p){
+        h+='<tr><td class="chtn"><b>'+(p.g==='acc'?'⚡ ':'🏆 ')+esc(p.n)+'</b><small>'+F(p.px)+'원 · +'+(+p.p0||0).toFixed(1)+'%</small></td>';
+        H.forEach(function(x){
+          var c=cell(s,p,x);
+          if(c)h+='<td class="'+rc(c.pct)+'">'+p1(c.pct)+'<small>'+won(c.pnl)+'</small></td>';
+          else h+='<td class="chpd">'+(due(s,x)?'…':'⏳')+'</td>';
+        });
+        h+='</tr>';
+      });
+      h+='<tr class="chtt"><td>합계 손익</td>'+tot.map(function(t){return t.n?'<td class="'+rc(t.pnl)+'">'+won(t.pnl)+'<small>'+(t.all?p1(t.pct):t.n+'/'+s.picks.length+'개')+'</small></td>':'<td class="chpd">–</td>'}).join('')+'</tr></tbody></table>';
+      if(capAny)h+='<div class="chnote">* 장 마감(15:30)을 넘기는 시점은 종가로 정산했어요.</div>';
+      h+='</div>';
+    });
+    h+='<div class="chtools"><button type="button" data-act="copy">📋 기록 복사(백업)</button><button type="button" class="'+(CLR==='1'?'on':'')+'" data-act="clr">'+(CLR==='1'?'한 번 더 눌러 전체 삭제':'🗑 전체 삭제')+'</button></div>';
+    if(MSG)h+='<div class="chw">'+esc(MSG)+'</div>';
+    B.innerHTML=h;
+  }
+  function renderStat(){
+    var rows=[],H5=H.map(function(){return []});
+    CH.s.forEach(function(s){s.picks.forEach(function(p){H.forEach(function(h,i){var c=cell(s,p,h);if(c)H5[i].push({g:p.g,pct:c.pct,pnl:c.pnl,inv:c.inv})})})});
+    var n=H5.reduce(function(a,x){return a+x.length},0);
+    if(!n){B.innerHTML='<div class="chem big">정산된 기록이 아직 없어요<br><small>첫 시점(30분 뒤)이 지나면 통계가 쌓입니다</small></div>';return}
+    function agg(a){var k=a.length,w=a.filter(function(x){return x.pct>0}).length,sp=a.reduce(function(s,x){return s+x.pct},0),pn=a.reduce(function(s,x){return s+x.pnl},0);return {n:k,win:k?w/k*100:0,avg:k?sp/k:0,pnl:pn}}
+    var S=H5.map(agg),best=-1,bv=-1e18;
+    S.forEach(function(t,i){if(t.n&&t.avg>bv){bv=t.avg;best=i}});
+        var h='<div class="chhero"><div><small>정산된 매도 시점별 기록</small><b>'+n+'건</b></div><div><small>가장 좋았던 매도 시점</small><b>'+(best>=0?'🏅 '+H[best].l:'–')+'</b></div></div>';
+    h+='<div class="chin" style="margin-top:8px">수익률은 '+(CH.fee?'수수료·세금 '+FEE+'% 반영 후, ':'')+'종목별 평균입니다.</div>';
+    h+='<table class="chtb chst"><thead><tr><th>매도 시점</th><th>건수</th><th>평균</th><th>승률</th><th>손익 합</th></tr></thead><tbody>'+S.map(function(t,i){return '<tr class="'+(i===best?'chbest':'')+'"><td class="chtn"><b>'+(i===best?'🏅 ':'')+H[i].l+'</b></td><td>'+t.n+'</td><td class="'+rc(t.avg)+'">'+(t.n?pc(t.avg):'–')+'</td><td>'+(t.n?Math.round(t.win)+'%':'–')+'</td><td class="'+rc(t.pnl)+'">'+(t.n?won(t.pnl):'–')+'</td></tr>'}).join('')+'</tbody></table>';
+    h+='<div class="chlb" style="margin-top:12px">⚡ 가속형 vs 🏆 상위형 (평균 수익률)</div><table class="chtb chst"><thead><tr><th>유형</th>'+H.map(function(x){return '<th>'+x.l+'</th>'}).join('')+'</tr></thead><tbody>'+[['acc','⚡ 가속형'],['top','🏆 상위형']].map(function(g){
+      return '<tr><td class="chtn"><b>'+g[1]+'</b></td>'+H5.map(function(a){var t=agg(a.filter(function(x){return x.g===g[0]}));return t.n?'<td class="'+rc(t.avg)+'">'+p1(t.avg)+'<small>'+t.n+'건</small></td>':'<td class="chpd">–</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
+    h+='<div class="chnote" style="margin-top:10px">참고용 가상 기록이며 실제 체결 결과와 다릅니다. 호가 단위·체결 지연·상하한가는 반영하지 않았어요.</div>';
+    B.innerHTML=h;
+  }
+  function render(){tabs();if(V==='new')renderNew();else if(V==='hist')renderHist();else renderStat()}
+  /* ---- 시작 ---- */
+  async function start(){
+    var r=window.JPITEMS?window.JPITEMS():{off:true};
+    if(r.off||r.stale||STARTING)return;
+    var all=(r.acc||[]).map(function(x){return {x:x,g:'acc'}}).concat((r.top||[]).map(function(x){return {x:x,g:'top'}}));
+    var pick=all.filter(function(o){return SEL[o.g].indexOf(o.x.c)>=0});
+    if(!pick.length)return;
+    var now=kst();if(now.hm<'09:00'||now.hm>'15:29'){MSG='진입은 장중(09:00~15:29)에만 할 수 있어요.';render();return}
+    STARTING=true;MSG='';render();
+    var px=await Promise.all(pick.map(function(o){return saGet('https://m.stock.naver.com/api/stock/'+encodeURIComponent(o.x.c)+'/basic').then(function(j){return saN(j&&j.closePrice)}).catch(function(){return 0})}));
+    var picks=[],bad=[];
+    pick.forEach(function(o,i){var v=px[i]>0?px[i]:(+o.x.px||0);if(!(v>0)){bad.push(o.x.n);return}picks.push({c:o.x.c,n:o.x.n,g:o.g,p0:+o.x.p||0,px:v,r:{}})});
+    STARTING=false;
+    if(!picks.length){MSG='현재가를 가져오지 못했어요 ('+bad.join(', ')+'). 잠시 뒤 다시 눌러 주세요.';render();return}
+    var t=kst();
+    CH.s.unshift({id:Date.now(),d:t.d,t:t.hm,amt:CH.amt,picks:picks});
+    if(CH.s.length>60)CH.s.length=60;
+    SEL={acc:[],top:[]};
+    if(save()){V='hist';MSG=bad.length?bad.join(', ')+' 종목은 현재가를 못 가져와 제외했어요.':''}
+    render();B.scrollTop=0;
+  }
+  /* ---- 이벤트 ---- */
+  TB.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;V=b.getAttribute('data-v');MSG='';DEL='';CLR='';render();B.scrollTop=0});
+  B.addEventListener('click',function(e){
+    var t=e.target,g=t.closest&&t.closest('.chr');
+    if(g){var k=g.getAttribute('data-g'),c=g.getAttribute('data-c'),i=SEL[k].indexOf(c);if(i>=0)SEL[k].splice(i,1);else if(SEL[k].length<3)SEL[k].push(c);else{MSG='가속형·상위형은 각각 최대 3종목까지 고를 수 있어요.';var y0=B.scrollTop;renderNew();B.scrollTop=y0;return}MSG='';var y=B.scrollTop;renderNew();B.scrollTop=y;return}
+    var a=t.closest&&t.closest('[data-a]');if(a){CH.amt=+a.getAttribute('data-a');save();var y2=B.scrollTop;renderNew();B.scrollTop=y2;return}
+    if(t.closest&&t.closest('[data-fee]')){CH.fee=CH.fee?0:1;save();var y3=B.scrollTop;renderNew();B.scrollTop=y3;return}
+    if(t.closest&&t.closest('#chGo')){start();return}
+    var d=t.closest&&t.closest('[data-del]');
+    if(d){var id=d.getAttribute('data-del');if(DEL===id){CH.s=CH.s.filter(function(s){return String(s.id)!==id});DEL='';save()}else DEL=id;var y4=B.scrollTop;renderHist();B.scrollTop=y4;return}
+    var ac=t.closest&&t.closest('[data-act]');
+    if(ac){var act=ac.getAttribute('data-act');
+      if(act==='clr'){if(CLR==='1'){CH.s=[];CLR='';save()}else CLR='1';render()}
+      else if(act==='copy'){var txt=JSON.stringify(CH);var done=function(ok){MSG=ok?'기록을 복사했어요. 메모 앱 등에 붙여 넣어 보관하세요.':'복사하지 못했어요.';renderHist()};
+        try{navigator.clipboard.writeText(txt).then(function(){done(true)},function(){done(false)})}catch(er){done(false)}}
+    }
+  });
+  function open(){MSG='';DEL='';CLR='';render();m.classList.add('on');B.scrollTop=0;settleAll().then(function(c){if(c&&m.classList.contains('on')&&V!=='new')render()})}
+  document.getElementById('chFab').addEventListener('click',open);
+  document.getElementById('chX').addEventListener('click',function(){m.classList.remove('on')});
+  setInterval(function(){
+    if(!m.classList.contains('on')||STARTING)return;
+    settleAll().then(function(c){if(c&&V!=='new')render()});
+    if(V==='new'){var y=B.scrollTop;renderNew();B.scrollTop=y}else if(V==='hist'&&!DEL&&!CLR){var y5=B.scrollTop;renderHist();B.scrollTop=y5}
+  },20000);
+  /* 앱을 열 때·다시 보일 때 밀린 정산 처리 */
+  setTimeout(function(){settleAll()},4000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)settleAll().then(function(c){if(c&&m.classList.contains('on')&&V!=='new')render()})});
+})();
+
 /* ---------- 폰 뒤로가기 ----------
    규칙: ① 팝업이 열려 있으면 뒤로가기는 가장 나중에 연 팝업부터 닫는다.
          ② 팝업이 없는 첫 화면에서 뒤로가기 → 어떤 경우에도 다른 화면으로 가지 않고 "앱을 종료할까요?" 창만 띄운다.
@@ -2169,7 +2422,7 @@ function simOpen(){
    기록 구조: [base, main, 팝업1, 팝업2 …]. 새로고침·복귀 등으로 기록이 어긋나도 ②가 깨지지 않도록
    첫 화면으로 돌아올 때마다 main 가드를 다시 쌓는다. */
 (function(){
-  var PS=[],ign=0,ignT=0,IDS=['sam','pkm','stm','sdm','sim','nfm','unm','jpm'];
+  var PS=[],ign=0,ignT=0,IDS=['sam','pkm','stm','sdm','sim','nfm','unm','jpm','chm'];
   function el(i){return document.getElementById(i)}
   function st(){try{return history.state&&history.state.r}catch(e){return null}}
   function si(){try{return (history.state&&history.state.i)||0}catch(e){return 0}}

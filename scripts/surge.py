@@ -103,7 +103,7 @@ def calc(rt_p, hist_p, out_p):
         del caught[c]
     for c, x in caught.items():          # 목록에 남은 종목도 현재 시세로 갱신 (현재 기준 충족 여부는 lt==ts)
         if c in D and c not in found:
-            x["p"], x["v"], x["q"] = D[c][2], round(D[c][3] / 1e8), round((D[c][4] if len(D[c]) > 4 else 0) / 1e4)
+            x["px"], x["p"], x["v"], x["q"] = D[c][1], D[c][2], round(D[c][3] / 1e8), round((D[c][4] if len(D[c]) > 4 else 0) / 1e4)
     # 스냅샷 저장(거래대금 5억 이상·상위 800개만, 값은 정수로 압축)
     if not snaps or ts - snaps[-1]["ts"] >= SNAP_GAP:
         top = sorted((c for c in D if D[c][3] >= 5e8), key=lambda c: -D[c][3])[:800]
@@ -111,7 +111,7 @@ def calc(rt_p, hist_p, out_p):
     H["snaps"] = [x for x in snaps if ts - x["ts"] <= KEEP_MIN * 60]
     save(hist_p, H)
     def row(c, x):
-        return {"c": c, "n": x["n"], "p": x["p"], "k": x["k"], "dp": x.get("dp"), "v": x["v"], "q": x.get("q"), "at": x["first"], "up": x["last"]}
+        return {"c": c, "n": x["n"], "p": x["p"], "px": x.get("px"), "k": x["k"], "dp": x.get("dp"), "v": x["v"], "q": x.get("q"), "at": x["first"], "up": x["last"]}
     # 가속형 7 + 상위형 7: 가속형이면서 상위형인 종목은 가속형에 넣고 맨 위에 배치, 상위형은 가속형에 없는 종목만
     # 정렬: 지금 기준을 충족 중인 종목 먼저 → 가속형은 (상위형 겹침, 최근 상승폭 큰 순), 상위형은 등락률 높은 순. 기준에서 벗어난 종목은 뒤로
     acc = sorted((kv for kv in caught.items() if "가속" in kv[1]["k"]), key=lambda kv: (kv[1]["lt"] != ts, ("상위" not in kv[1]["k"]), -(kv[1].get("dp") or 0), -kv[1]["p"]))[:MAXN]
