@@ -31,13 +31,18 @@ def page(a):
 FULL = {}   # 급등 포착용: 코드 -> [이름, 현재가, 등락률, 거래대금(원)] (KOSPI·KOSDAQ 보통주만)
 
 def tv_won(x):
-    v = fn(x.get("accumulatedTradingValue"))
-    if v is not None and "백만" in str(x.get("accumulatedTradingValue")):
-        v *= 1e6
+    """거래대금(원). 네이버 값의 단위(백만원 표기 여부)가 일정치 않아, 거래량×현재가 추정치와 비교해 자동 판별한다."""
+    raw = x.get("accumulatedTradingValue")
+    v = fn(raw)
+    vol, px = fn(x.get("accumulatedTradingVolume")), fn(x.get("closePrice"))
+    est = vol * px if vol is not None and px is not None else None
     if v is None:
-        vol, px = fn(x.get("accumulatedTradingVolume")), fn(x.get("closePrice"))
-        v = vol * px if vol is not None and px is not None else None
-    return v
+        return est
+    if "백만" in str(raw):
+        return v * 1e6
+    if est and est > 0:
+        return v * 1e6 if abs(v * 1e6 - est) < abs(v - est) else v
+    return v * 1e6 if v else 0.0
 
 def collect(bases, key, full=False):
     res = {}

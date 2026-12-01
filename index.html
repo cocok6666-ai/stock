@@ -1078,7 +1078,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.34',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.35',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1477,7 +1477,9 @@ async function saRun(code,name,my,us){
     tasks.push(saGet(B+'/disclosure?pageSize=12').catch(function(){return null}));
     ['.SOX','.IXIC'].forEach(function(s){for(var q=1;q<=3;q++)tasks.push(saGet('https://api.stock.naver.com/index/'+s+'/price?pageSize=60&page='+q).catch(function(){return null}))});
   }
-  var r=await Promise.all(tasks);
+  var r;
+  try{r=await Promise.race([Promise.all(tasks),new Promise(function(_,rj){setTimeout(function(){rj(new Error('timeout'))},25000)})])}
+  catch(e){if(my===saTok)o.innerHTML='<div class="sas sae">자료를 불러오는 데 너무 오래 걸립니다. 잠시 후 다시 시도해 주세요.<br><button class="schip" type="button" data-sa-code="'+esc(code)+'" data-sa-name="'+esc(name||code)+'"'+(us?' data-sa-us="1"':'')+'>다시 불러오기</button></div>';return}
   if(my!==saTok)return;
   SA_SEC='';
   try{
@@ -1485,15 +1487,22 @@ async function saRun(code,name,my,us){
     else if(r[1]&&r[1].industryCode!=null){var im=await saInd();SA_SEC=saTerms(im[r[1].industryCode])}
   }catch(e){}
   if(my!==saTok)return;
-  var bs=r[0],it=r[1]||{},pages=r.slice(3,8).filter(function(x){return Array.isArray(x)}),fa=r[8],fq=r[9],ig,html,deal=[];
+  var bs,it,pages,fa,fq,ig,html,deal=[],ex=null;
+  try{
+  bs=r[0];it=r[1]||{};pages=r.slice(3,8).filter(function(x){return Array.isArray(x)});fa=r[8];fq=r[9];
   if(us){ig={totalInfos:(bs&&bs.stockItemTotalInfos)||[],consensusInfo:it.consensusInfo||{},industryCompareInfo:[]};html=saRender(code,name,bs,ig,r[2],errs,true)}
   else{ig=r[1];html=saRender(code,name,r[0],r[1],r[2],errs);deal=(ig&&ig.dealTrendInfos)||[]}
-  var ex=null;
   if(!us){
     var cat=function(a){var o2=[];a.forEach(function(x){if(Array.isArray(x))o2=o2.concat(x.map(function(y){return {d:String(y.localTradedAt||'').slice(0,10),c:y.closePrice}}))});return o2};
     ex={disc:Array.isArray(r[10])?r[10]:[],usx:{sox:cat(r.slice(11,14)),nq:cat(r.slice(14,17))}};
   }
   o.innerHTML=saTabs(html,saPro(!!us,bs,ig,pages,fa,fq,deal,ex));
+  }catch(e){
+    if(my!==saTok)return;
+    var lk='https://m.stock.naver.com/'+(us?'worldstock':'domestic')+'/stock/'+encodeURIComponent(code)+'/total';
+    try{o.innerHTML=html?saTabs(html,''):''}catch(e2){o.innerHTML=''}
+    if(!o.innerHTML.trim())o.innerHTML='<div class="sas sae">'+esc(name||code)+' 분석 자료를 만들지 못했습니다. (신규 상장·거래 이력 부족 등으로 자료가 없을 수 있어요)<br><a href="'+esc(lk)+'" target="_blank" rel="noopener" style="text-decoration:underline">네이버에서 직접 보기</a></div>';
+  }
   o.scrollTop=0;
   if(SA_TAB){var tb=o.querySelector('[data-rt="'+SA_TAB+'"]');SA_TAB=0;if(tb)tb.click()}
 }
@@ -1594,7 +1603,7 @@ function saClose(){saEl('sam').classList.remove('on')}
     for(i=0;i<ps.length;i++)ps[i].classList.toggle('on',ps[i].getAttribute('data-rp')===k);
     o.scrollTop=0;});
   saEl('saO').addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-sa-code]');
-    if(b){var my=++saTok;saRun(b.getAttribute('data-sa-code'),b.getAttribute('data-sa-name'),my)}});
+    if(b){var my=++saTok;saRun(b.getAttribute('data-sa-code'),b.getAttribute('data-sa-name'),my,b.hasAttribute('data-sa-us'))}});
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape')saClose()});
 })();
 

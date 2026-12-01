@@ -42,6 +42,9 @@ def calc(rt_p, hist_p, out_p):
     if H.get("date") != today:
         H = {"date": today, "snaps": [], "caught": {}}
     D = rt["d"]
+    if max((x[3] for x in D.values()), default=0) < 5e9:      # 거래대금 값이 비정상(단위 오류 등)이면 포착하지 않음
+        save(out_p, {"t": now.strftime("%H:%M"), "date": today, "acc": [], "top": []})
+        return
     # 거래대금 상위 순위
     rank = {c: i + 1 for i, c in enumerate(sorted(D, key=lambda c: -D[c][3]))}
     open_min = max(1.0, (now.hour * 60 + now.minute) - 540)   # 09:00 이후 경과 분
@@ -65,11 +68,13 @@ def calc(rt_p, hist_p, out_p):
             if dp >= ACC_DP and pct >= ACC_MIN_PCT and dv >= ACC_MIN_DELTA and avg > 0 and (dv / win) >= ACC_RATIO * avg:
                 kinds.append("가속")
                 delta_p = round(dp, 1)
-        if pct >= TOP_PCT and rank[c] <= TOP_RANK:
+        if pct >= TOP_PCT and rank[c] <= TOP_RANK and tv >= 30e8:
             kinds.append("상위")
         if kinds:
             found[c] = (n, px, pct, tv, kinds, delta_p)
     caught = H["caught"]
+    for cc in [cc for cc, x in caught.items() if x["k"] == ["상위"] and x["v"] < 30]:   # 단위 오류 시기에 잡힌 거래대금 미달 종목 정리
+        del caught[cc]
     for c, (n, px, pct, tv, kinds, dp) in found.items():
         old = caught.get(c)
         ks = sorted(set(kinds) | set(old["k"] if old else []), key=lambda x: ["가속", "상위"].index(x))
