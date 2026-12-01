@@ -1078,11 +1078,11 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.33',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.34',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
-  el.addEventListener('click',function(){if(el.getAttribute('data-old'))location.replace(location.pathname+'?v='+Date.now())});
+  el.addEventListener('click',function(){if(el.getAttribute('data-old'))window.doUpdate()});
   fetch('ver.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
     if(!j||!j.v)return;
     if(j.v===APP_VER){el.innerHTML='✔ 최신 '+VF(APP_VER);el.style.color='#4ade80'}
@@ -2154,6 +2154,12 @@ function simOpen(){
   function stale(){try{var L=history.state&&history.state.L;return !!(L&&lget()&&L!==lget())}catch(e){return false}}  /* 앱을 아이콘으로 다시 열 때마다 기록이 쌓여 예전 첫 화면이 나오는 것을 막기 위해, 이번 실행이 아닌 화면은 자동으로 건너뜀 */
   function skip(){try{document.documentElement.style.visibility='hidden'}catch(e){}try{history.back()}catch(e){}}
   function push(r){try{history.pushState({r:r,i:si()+1,L:LID},'')}catch(e){}}
+  /* 새 버전 새로고침: 쌓인 기록을 맨 아래(base)로 되돌린 뒤 그 자리를 새 화면으로 교체 → 옛 화면이 기록에 남지 않음 */
+  window.doUpdate=function(){
+    var url=location.pathname+'?v='+Date.now(),n=si();
+    if(n>0&&!window.__updating){window.__updating=url;ign=0;setTimeout(function(){if(window.__updating)location.replace(window.__updating)},900);try{history.go(-n)}catch(e){location.replace(url)}}
+    else location.replace(url)
+  };
   function exmOn(){return el('exm').classList.contains('on')}
   function openCnt(){return IDS.filter(function(i){return el(i).classList.contains('on')}).length}
   /* 새로 열릴 때마다 맨 아래에 base 를 깔고 바로 main 가드를 쌓는다(새로고침으로 어긋난 기록 보정) */
@@ -2181,6 +2187,7 @@ function simOpen(){
     }).observe(e,{attributes:true,attributeFilter:['class']});
   });
   window.addEventListener('popstate',function(){
+    if(window.__updating){var u=window.__updating;window.__updating=null;location.replace(u);return}
     if(stale()){skip();return}
     if(ign>0){ign--;return}
     if(exmOn()){if(si()>0){ign++;clearTimeout(ignT);ignT=setTimeout(function(){ign=0},600);try{history.go(-si())}catch(e){ign=0}}return}  /* 종료창이 떠 있는데 기록이 앞쪽이면 맨 처음(base)으로 되돌려 둠 */
