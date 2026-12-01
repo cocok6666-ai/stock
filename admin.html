@@ -159,6 +159,7 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 .hbx .scx{margin:0 12px 12px;padding:10px 12px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(6,8,14,.58);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:rgba(255,255,255,.86)}
 .hbx .scx b{color:var(--ac)}
 @media (prefers-reduced-motion:reduce){.hbx .hring{animation:none}}
+.hbx .hring.hr-w{--c:#fbbf24;--c1:#d97706;--c2:#fde68a}.hbx .hring.hr-b{--c:#f87171;--c1:#b91c1c;--c2:#fca5a5}
 .rs-ana{--hbg:url(img/res-ana.jpg?v=1);--c:#e0707f;--c1:#b8485a;--c2:#ffb3d0}.rs-ops{--hbg:url(img/res-ops.jpg?v=1);--c:#f59a4a;--c1:#d9631c;--c2:#ffd49a}
 .runw{margin:6px 0 0}.runw .runb{margin-top:0}.runw .prog{margin-top:8px}.runw .mut{margin-top:6px}
 #t-ana .hbx,#t-ops .hbx{margin-top:8px}
@@ -291,7 +292,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-02.3',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-02.4',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -456,7 +457,7 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
   }
   function head(res,label,key){
     var c=res.sum,ana=key==='ana';
-    return '<div class="hbx"><div class="hbt"><b>'+(ana?'📈 분석점검 결과':'🛠️ 운영점검 결과')+'</b><span>'+(ana?'종목분석 엔진 · 게시 · 별점 상태':'자료 수집 · 예약 실행 · 배포 상태')+'</span><em>🕒 실행 시간 <b>'+AA.fmtT(res.at)+'</b> (한국시간)</em></div><div class="hbm"><div class="hring" style="--p:'+res.score+'"><span>'+res.score+'<small>/100</small></span></div><div class="hmi"><b>'+label+' 건강도</b><div class="chips"><span class="chip bad">문제 '+c.bad+'</span><span class="chip warn">주의 '+c.warn+'</span><span class="chip info">참고 '+c.info+'</span><span class="chip ok">정상 '+c.ok+'</span></div><div class="mut" style="margin-top:8px">'+(c.bad?'즉시 조치가 필요한 문제가 있어요.':c.warn?'확인이 필요한 항목이 있어요.':'큰 문제는 발견되지 않았어요.')+'</div></div></div>'+scoreExp(res)+'</div>'
+    return '<div class="hbx"><div class="hbt"><b>'+(ana?'📈 분석점검 결과':'🛠️ 운영점검 결과')+'</b><span>'+(ana?'종목분석 엔진 · 게시 · 별점 상태':'자료 수집 · 예약 실행 · 배포 상태')+'</span><em>🕒 실행 시간 <b>'+AA.fmtT(res.at)+'</b> (한국시간)</em></div><div class="hbm"><div class="hring'+(res.score>=85?'':res.score>=65?' hr-w':' hr-b')+'" style="--p:'+res.score+'"><span>'+res.score+'<small>/100</small></span></div><div class="hmi"><b>'+label+' 건강도</b><div class="chips"><span class="chip bad">문제 '+c.bad+'</span><span class="chip warn">주의 '+c.warn+'</span><span class="chip info">참고 '+c.info+'</span><span class="chip ok">정상 '+c.ok+'</span></div><div class="mut" style="margin-top:8px">'+(c.bad?'즉시 조치가 필요한 문제가 있어요.':c.warn?'확인이 필요한 항목이 있어요.':'큰 문제는 발견되지 않았어요.')+'</div></div></div>'+scoreExp(res)+'</div>'
   }
   function list(res,key){
     var bad=res.findings.filter(function(f){return f.sev==='bad'||f.sev==='warn'}),inf=res.findings.filter(function(f){return f.sev==='info'}),ok=res.findings.filter(function(f){return f.sev==='ok'});
