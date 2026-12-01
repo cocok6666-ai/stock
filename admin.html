@@ -196,6 +196,9 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
     <h2>코드 현황</h2>
     <div class="kp"><div><b id="k1">-</b><span>등록 코드</span></div><div><b id="k2" style="color:var(--ok)">-</b><span>사용 중</span></div><div><b id="k3">-</b><span>미사용</span></div><div><b id="k4" style="color:var(--bad)">-</b><span>차단</span></div></div>
     <div class="card"><div class="row"><div><b id="k5">-</b><div class="mut">연결된 기기 수 (코드당 최대 <span id="k6">-</span>대)</div></div><button class="s" type="button" id="goCode">코드관리 →</button></div></div>
+    <h2>카카오톡 알림</h2>
+    <div class="card"><div class="row"><div style="min-width:0"><b>시세 정지 알림</b><div class="mut" id="kkS">상태 확인 중…</div></div><div style="display:flex;gap:6px;flex:none"><button class="s" type="button" id="kkB">연결</button><button class="s" type="button" id="kkT">테스트</button></div></div></div>
+    <div class="note">장중(평일 09:15~15:30)에 시세가 20분 넘게 멈추면 내 카카오톡(나와의 채팅)으로 알려 줘요. 같은 문제는 1시간에 한 번만 보냅니다.</div>
     <div class="mut" style="margin-top:14px">서버 사용량(요청 수)은 Cloudflare 대시보드 → Workers & Pages → kkaebi-naver 에서 볼 수 있어요.</div>
   </section>
 
@@ -269,7 +272,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-01.14',NEED_SRV='2026-12-01.1',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-01.15',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -294,6 +297,18 @@ function render(){
      +'<div class="row" style="margin-top:6px"><input class="lb" maxlength="30" placeholder="받은 사람 이름" value="'+esc(x.label)+'"><button class="s sv">저장</button><button class="s tg '+(x.off?'':'r')+'">'+(x.off?'해제':'차단')+'</button></div>'
      +x.devs.map(function(v){return '<div class="row mut" style="margin-top:4px"><span>📱 '+esc(v.name||'기기')+' · '+esc(v.at||'')+'</span><button class="s r dd" data-s="'+esc(v.s)+'">기기 삭제</button></div>'}).join('')+'</div>'}).join('')||'<div class="mut">등록된 코드가 없어요. 아래에서 만들거나 붙여넣으세요.</div>';
 }
+var KKS=function(m){$('kkS').textContent=m};
+function kkBase(){return location.origin+location.pathname}
+function kkStatus(){return api('kakaost').then(function(j){KKS(!j.key?'서버에 카카오 키가 아직 없어요 (안내 3단계)':(j.conn?'연결됨 · 알림 받는 중':'키는 있음 · 아직 연결 안 됨 → “연결” 누르기'))}).catch(function(){KKS('상태를 확인하지 못했어요')})}
+function kkInit(){
+  var m=/[?&]code=([^&]+)/.exec(location.search);
+  if(m){var code=decodeURIComponent(m[1]);history.replaceState(null,'',location.pathname);KKS('연결 중…');
+    api('kakao',{code:code,redirect:kkBase()}).then(function(j){KKS(j.ok?'연결 완료 · 카카오톡을 확인하세요':'연결 실패'+(j.d?' ('+j.d+')':'')+(j.e?' ['+j.e+']':''))}).catch(function(){KKS('연결 실패(서버 오류)')});return}
+  kkStatus();
+}
+$('kkB').onclick=function(){api('kakaourl',{redirect:kkBase()}).then(function(j){if(j.url)location.href=j.url;else KKS('서버에 카카오 키가 없어요 (안내 3단계)')}).catch(function(){KKS('실패했어요')})};
+$('kkT').onclick=function(){KKS('보내는 중…');api('kakaotest').then(function(j){KKS(j.ok?'테스트 알림을 보냈어요':(j.e==='noconn'?'아직 연결 안 됨':j.e==='nokey'?'서버에 카카오 키가 없어요':'실패'+(j.d?' ('+j.d+')':'')))}).catch(function(){KKS('실패했어요')})};
+var kkW=setInterval(function(){if($('main')&&$('main').style.display==='block'){clearInterval(kkW);kkInit()}},500);
 function load(){return api('list').then(function(j){if(j._s===401){return j}if(j.items){ovApply(j);DATA=j;render()}return j})}
 $('lg').onclick=function(){
   var u=$('gu').value.trim().replace(/\/+$/,'');if(u){G=u;ls('ad_url',u)}

@@ -9,7 +9,7 @@ const RAW = 'https://raw.githubusercontent.com/cocok6666-ai/stock/';
 const MAIN_FILES = ['stocks.json', 'stocks_us.json', 'stats.json', 'brief.json', 'brief_status.json', 'night.json', 'ppi.json', 'close.json', 'live.json'];
 const DATA_FILES = /^(quotes|rt|q\d{1,3})\.json$/;
 const MAX_DEV = 2;
-const VER = '2026-12-01.1'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
+const VER = '2026-12-01.2'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
 const ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const enc = new TextEncoder();
 
@@ -116,6 +116,58 @@ async function adminOK(request, env) {
   if (stored && p) return same(stored, await hmac(p, 'admin|' + pw));
   const init = String(env.ADMIN_INIT || '');
   return init.length >= 11 && same(init, pw);
+}
+
+// ---------- 카카오톡 "나에게 보내기" 알림 ----------
+// 비밀 변수: KAKAO_KEY(REST API 키) [, KAKAO_SECRET(Client Secret을 켠 경우)]. 갱신 토큰은 KV(cfg:kk_rt)에 저장·자동 교체된다.
+async function kakaoToken(env, params) {
+  const body = new URLSearchParams({ client_id: env.KAKAO_KEY, ...params });
+  if (env.KAKAO_SECRET) body.set('client_secret', env.KAKAO_SECRET);
+  const r = await fetch('https://kauth.kakao.com/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' }, body });
+  return r.json().catch(() => ({}));
+}
+async function kakaoSend(env, text) {
+  if (!env.KAKAO_KEY || !env.GATE) return { ok: false, e: 'nokey' };
+  const rt = await env.GATE.get('cfg:kk_rt');
+  if (!rt) return { ok: false, e: 'noconn' };
+  const t = await kakaoToken(env, { grant_type: 'refresh_token', refresh_token: rt });
+  if (!t.access_token) return { ok: false, e: 'token', d: t.error_description || t.error || '' };
+  if (t.refresh_token && t.refresh_token !== rt) await env.GATE.put('cfg:kk_rt', t.refresh_token);
+  const link = 'https://cocok6666-ai.github.io/stock/admin.html';
+  const tpl = { object_type: 'text', text: String(text).slice(0, 300), link: { web_url: link, mobile_web_url: link }, button_title: '관리 센터' };
+  const r = await fetch('https://kapi.kakao.com/v2/api/talk/memo/default/send', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + t.access_token, 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' },
+    body: new URLSearchParams({ template_object: JSON.stringify(tpl) }),
+  });
+  const j = await r.json().catch(() => ({}));
+  return r.ok && j.result_code === 0 ? { ok: true } : { ok: false, e: 'send', d: j.msg || r.status };
+}
+// 장중 시세가 오래 멈췄는지 확인해 카카오톡으로 알린다(같은 문제는 60분에 한 번만).
+async function watchAlert(env) {
+  if (!env.KAKAO_KEY || !env.GATE) return;
+  const t = new Date(Date.now() + 9 * 3600e3);
+  const dow = t.getUTCDay();
+  const hm = t.getUTCHours() * 100 + t.getUTCMinutes();
+  if (dow === 0 || dow === 6 || hm < 915 || hm > 1530) return; // 국내 정규장 시간만 감시
+  let msg = '';
+  try {
+    const r = await fetch(RAW + 'data/quotes.json', { cf: { cacheTtl: 0 } });
+    if (!r.ok) msg = '시세 파일을 읽지 못했습니다(' + r.status + ').';
+    else {
+      const j = await r.json();
+      const up = Date.parse(j.updated || '');
+      const min = isFinite(up) ? Math.round((Date.now() - up) / 60000) : 999;
+      if (min >= 20) msg = '장중 시세 갱신이 ' + min + '분째 멈춰 있습니다.';
+    }
+  } catch (e) {
+    msg = '시세 감시 중 오류: ' + String(e && e.message || e).slice(0, 60);
+  }
+  if (!msg) return;
+  const last = parseInt((await env.GATE.get('cfg:kk_last')) || '0', 10);
+  if (Date.now() - last < 60 * 60e3) return;
+  await env.GATE.put('cfg:kk_last', String(Date.now()));
+  await kakaoSend(env, '🚨 깨비주식 알림\n' + msg + '\n관리 센터에서 수정실행을 눌러 주세요.');
 }
 
 // 앱 사용 기기(코드+기기) 또는 관리자 암호(X-Admin)면 통과 — 관리 센터 점검이 승인 모드에서도 프록시를 확인할 수 있게 한다
@@ -278,6 +330,23 @@ async function admin(request, env, c, path, ip) {
     const rec = key ? await env.GATE.get(key, { type: 'json' }) : null;
     return rec ? J({ ok: 1, h: key.slice(2), n: rec.n }, 200, c) : J({ e: 'none' }, 404, c);
   }
+  if (act === 'kakaourl') {
+    if (!env.KAKAO_KEY) return J({ e: 'nokey' }, 400, c);
+    const ru = String(b.redirect || '');
+    if (!ALLOW_ORIGINS.some((o) => ru.startsWith(o + '/'))) return J({ e: 'bad' }, 400, c);
+    return J({ url: 'https://kauth.kakao.com/oauth/authorize?client_id=' + encodeURIComponent(env.KAKAO_KEY) + '&redirect_uri=' + encodeURIComponent(ru) + '&response_type=code&scope=talk_message' }, 200, c);
+  }
+  if (act === 'kakao') {
+    if (!env.KAKAO_KEY) return J({ e: 'nokey' }, 400, c);
+    const ru = String(b.redirect || '');
+    if (!ALLOW_ORIGINS.some((o) => ru.startsWith(o + '/')) || !b.code) return J({ e: 'bad' }, 400, c);
+    const t = await kakaoToken(env, { grant_type: 'authorization_code', redirect_uri: ru, code: String(b.code) });
+    if (!t.refresh_token) return J({ e: 'token', d: t.error_description || t.error || '' }, 400, c);
+    await env.GATE.put('cfg:kk_rt', t.refresh_token);
+    return J(await kakaoSend(env, '✅ 깨비주식 카카오톡 알림이 연결되었습니다.'), 200, c);
+  }
+  if (act === 'kakaotest') return J(await kakaoSend(env, '🔔 깨비주식 테스트 알림입니다.'), 200, c);
+  if (act === 'kakaost') return J({ key: !!env.KAKAO_KEY, conn: !!(await env.GATE.get('cfg:kk_rt')) }, 200, c);
   if (act === 'ping') return J({ ok: 1, v: VER }, 200, c);
   return J({ e: 'unknown' }, 404, c);
 }
@@ -327,6 +396,7 @@ async function gate(request, env, ctx, c, path, ip) {
 export default {
   // Cloudflare Cron Trigger(5분마다)가 GitHub 시세 수집 워크플로를 깨운다. 비밀 변수 GH_TOKEN(Actions: write)이 없으면 아무 일도 하지 않는다.
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(watchAlert(env));
     if (!env.GH_TOKEN) return;
     const t = new Date(Date.now() + 9 * 3600e3);
     const dow = t.getUTCDay();
