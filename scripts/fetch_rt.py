@@ -59,7 +59,7 @@ def collect(bases, key, full=False):
                     if full and "/etf" not in base and str(s.get("stockEndType", "")).lower() not in ("etf", "etn"):
                         px, tv = fn(s.get("closePrice")), tv_won(s)
                         if px and tv is not None:
-                            FULL[c] = [s.get("stockName") or c, px, round(g, 2), tv]
+                            FULL[c] = [s.get("stockName") or c, px, round(g, 2), tv, fn(s.get("accumulatedTradingVolume")) or 0]
     return res
 
 out = collect(BASES, "itemCode", True)
