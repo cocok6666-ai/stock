@@ -161,6 +161,10 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 @media (prefers-reduced-motion:reduce){.hbx .hring{animation:none}}
 .hbx .hring.hr-w{--c:#fbbf24;--c1:#d97706;--c2:#fde68a}.hbx .hring.hr-b{--c:#f87171;--c1:#b91c1c;--c2:#fca5a5}
 .rs-ana{--hbg:url(img/res-ana.jpg?v=1);--c:#e0707f;--c1:#b8485a;--c2:#ffb3d0}.rs-ops{--hbg:url(img/res-ops.jpg?v=1);--c:#f59a4a;--c1:#d9631c;--c2:#ffd49a}
+.fxd{padding:0}.fxd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 11px}.fxd>summary::-webkit-details-marker{display:none}
+.fxd>summary::before{content:"▸";color:var(--mut);font-size:12px;flex:none}.fxd[open]>summary::before{content:"▾"}
+.fxd>summary b{flex:none;font-size:13px}.fxd .fxs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--mut)}.fxd[open] .fxs{display:none}.fxd>summary .ar{margin-left:auto;flex:none}
+.fxd>.d,.fxd>.f{padding:0 11px}.fxd>.f{padding-bottom:10px}.fxd>.d:last-child{padding-bottom:10px}
 .runw{margin:6px 0 0}.runw .runb{margin-top:0}.runw .prog{margin-top:8px}.runw .mut{margin-top:6px}
 #t-ana .hbx,#t-ops .hbx{margin-top:8px}
 .runat{font-size:12.5px;color:var(--mut);margin:10px 2px 4px;text-align:center}.runat b{color:var(--tx);font-weight:800}
@@ -292,7 +296,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-02.7',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-02.8',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -549,10 +553,10 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
   function load(){
     $('fxSt').textContent='불러오는 중…';
     return Promise.allSettled([rd('fixreq.json'),rd('fixlog.json')]).then(function(r){
-      var q=r[0].status==='fulfilled'?r[0].value:{status:'none'},lg=r[1].status==='fulfilled'?r[1].value:{runs:[]},runs=(lg.runs||[]).slice(-3).reverse();
+      var q=r[0].status==='fulfilled'?r[0].value:{status:'none'},lg=r[1].status==='fulfilled'?r[1].value:{runs:[]},runs=(lg.runs||[]).slice(-8).reverse();
       var st=ST[q.status]||ST.none;$('fxSt').textContent=st[0];$('fxSub').textContent=(q.status==='pending'||q.status==='working')?(st[1]+(q.at?' · 요청 '+ago(q.at):'')):st[1];
       $('fxCan').style.display=q.status==='pending'?'':'none';
-      $('fxBody').innerHTML=runs.length?runs.map(function(x){var l=LB[x.status]||['기록','info'];return '<div class="fd '+l[1]+'"><div class="h"><b>'+l[0]+'</b><span class="ar">'+esc(ago(x.done_at||x.req_at))+'</span></div>'+(x.summary?'<div class="d">'+esc(x.summary)+'</div>':'')+((x.changes&&x.changes.length)?'<div class="d" style="margin-top:4px">변경: '+x.changes.map(esc).join(' · ')+'</div>':'')+(x.verify?'<div class="f">'+esc(x.verify)+'</div>':'')+'</div>'}).join(''):'<div class="mut">아직 수정 실행 기록이 없어요.</div>'
+      $('fxBody').innerHTML=runs.length?runs.map(function(x,i){var l=LB[x.status]||['기록','info'],sm=x.summary||'';return '<details class="fd fxd '+l[1]+'"'+(i===0?' open':'')+'><summary><b>'+l[0]+'</b><span class="fxs">'+esc(sm.length>26?sm.slice(0,26)+'…':sm)+'</span><span class="ar">'+esc(ago(x.done_at||x.req_at))+'</span></summary>'+(sm?'<div class="d">'+esc(sm)+'</div>':'')+((x.changes&&x.changes.length)?'<div class="d" style="margin-top:4px">변경: '+x.changes.map(esc).join(' · ')+'</div>':'')+(x.verify?'<div class="f">'+esc(x.verify)+'</div>':'')+'</details>'}).join(''):'<div class="mut">아직 수정 실행 기록이 없어요.</div>'
     })
   }
   $('fxRef').onclick=load;
