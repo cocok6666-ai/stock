@@ -5,13 +5,14 @@
 기준
   가속형 = 약 10~15분 사이 등락률이 +3.0%p 이상 오르고, 같은 구간 거래대금·거래량이 오늘 평균 분당 값의 3배 이상(거래대금 증가분 10억원 이상), 현재 +2% 이상
   상위형 = 현재 등락률 +8% 이상이면서 거래대금 상위 40위·거래량 상위 100위 이내(거래대금 30억 이상)
-포착된 종목은 마지막으로 기준을 충족한 뒤 30분 동안 목록에 남긴다. 가속형 최대 7 + 상위형 최대 7. 두 기준을 모두 만족한 종목은 가속형에 포함하고 맨 위에 둔다.
+상승률 15% 초과 종목은 제외(이미 상한가권). 포착된 종목은 마지막으로 기준을 충족한 뒤 30분 동안 목록에 남긴다. 가속형 최대 7 + 상위형 최대 7. 두 기준을 모두 만족한 종목은 가속형에 포함하고 맨 위에 둔다.
 """
 import json, sys, time, os
 from datetime import datetime, timezone, timedelta
 KST = timezone(timedelta(hours=9))
 SNAP_GAP, KEEP_MIN, HOLD_MIN, MAXN = 150, 18, 30, 7      # 스냅샷 간격(초)·보관(분)·표시유지(분)·최대 표시
 ACC_DP, ACC_RATIO, ACC_MIN_DELTA, ACC_MIN_PCT = 3.0, 3.0, 10e8, 2.0
+MAX_PCT = 15.0                                            # 상승률 15% 초과(상한가 근접·도달) 종목은 제외
 TOP_PCT, TOP_RANK = 8.0, 40
 ACC_VOL_RATIO, TOP_VOL_RANK = 3.0, 100                    # 거래량: 가속형=같은 구간 분당 거래량이 오늘 평균의 3배 이상 / 상위형=거래량 상위 100위 이내
 
@@ -71,6 +72,8 @@ def calc(rt_p, hist_p, out_p):
         vol = x5[4] if len(x5) > 4 else 0
         kinds = []
         delta_p = None
+        if pct > MAX_PCT:
+            continue
         if ref and c in ref["d"]:
             rv = ref["d"][c]
             p0, v0 = rv[0], rv[1]
@@ -95,6 +98,8 @@ def calc(rt_p, hist_p, out_p):
         caught[c] = {"n": n, "px": px, "p": pct, "v": round(tv / 1e8), "q": round(vol / 1e4), "k": ks, "dp": dp if dp is not None else (old or {}).get("dp"),
                      "first": old["first"] if old else now.strftime("%H:%M"), "last": now.strftime("%H:%M"), "lt": ts}
     for c in [c for c, x in caught.items() if ts - x["lt"] > HOLD_MIN * 60]:
+        del caught[c]
+    for c in [c for c in caught if c in D and D[c][2] > MAX_PCT]:   # 이미 15%를 넘긴 종목은 목록에서도 뺀다
         del caught[c]
     for c, x in caught.items():          # 목록에 남은 종목도 현재 시세로 갱신 (현재 기준 충족 여부는 lt==ts)
         if c in D and c not in found:
