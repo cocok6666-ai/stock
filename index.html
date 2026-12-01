@@ -458,9 +458,9 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 /* ---- 급등주 추격 시뮬레이터 ---- */
 #chm{z-index:60}
 #jpB{padding-bottom:76px}
-.chfab{position:absolute;right:max(14px,calc(50% - 244px));bottom:calc(env(safe-area-inset-bottom) + 22px);width:100px;height:100px;border-radius:50%;border:2px solid #ffe08a;background:radial-gradient(circle at 30% 25%,#ff9a3c,#e11d2e 62%,#8a0c04);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,170,60,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;cursor:pointer;z-index:3;animation:chfp 2.4s ease-in-out infinite}
-.chfab .chfi{font-size:28px;line-height:1;display:block;text-align:center}
-.chfab .chtx{display:grid;grid-template-columns:repeat(2,22px);justify-content:center;column-gap:8px;font-size:21px;line-height:1.05;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.chfab{position:absolute;right:max(14px,calc(50% - 244px));bottom:calc(env(safe-area-inset-bottom) + 22px);width:84px;height:84px;border-radius:50%;border:2px solid #ffe08a;background:radial-gradient(circle at 30% 25%,#ff9a3c,#e11d2e 62%,#8a0c04);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,170,60,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;cursor:pointer;z-index:3;animation:chfp 2.4s ease-in-out infinite}
+.chfab .chfi{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:40px;line-height:1;z-index:0}
+.chfab .chtx{display:grid;position:relative;z-index:1;grid-template-columns:repeat(2,22px);justify-content:center;column-gap:6px;font-size:20px;line-height:1.2;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .chfab .chtx span{display:block;text-align:center}
 .chfab .chwv{position:absolute;top:-10px;left:50%;margin-left:-10px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd37a,#ff7a1a);border:2px solid #fff3c4;box-shadow:0 2px 6px rgba(0,0,0,.45);pointer-events:none}
 .chfab .chwv:before{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#fff}
@@ -551,7 +551,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
     <div class="stinfo" id="jpI"></div>
     <div class="stl" id="jpB"></div>
   </div>
-  <button class="chfab" id="chFab" type="button" aria-label="급등주 추격 시뮬레이터 열기"><span class="chwv"><i></i><i></i><i></i></span><b class="chtx"><span>추</span><span>격</span></b><span class="chfi">🏃</span><b class="chtx"><span>시</span><span>뮬</span></b></button>
+  <button class="chfab" id="chFab" type="button" aria-label="급등주 추격 시뮬레이터 열기"><span class="chwv"><i></i><i></i><i></i></span><span class="chfi">🏃</span><b class="chtx"><span>추</span><span>격</span><span>시</span><span>뮬</span></b></button>
 </div>
 <div class="pkm" id="chm" role="dialog" aria-modal="true" aria-labelledby="chT">
   <div class="pkb chb">
@@ -1145,7 +1145,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.49',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.50',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
