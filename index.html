@@ -1078,7 +1078,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.35',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-01.36',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1287,11 +1287,18 @@ function saF(n,d){return isFinite(n)?n.toLocaleString('ko-KR',{maximumFractionDi
 function saSp(x,d){return isFinite(x)?(x>0?'+':'')+x.toFixed(d==null?2:d):'—'}
 function saUn(s){return String(s==null?'':s).replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')}
 function saD(s){s=String(s||'').replace(/\D/g,'');if(s.length>=12)return s.slice(4,6)+'/'+s.slice(6,8)+' '+s.slice(8,10)+':'+s.slice(10,12);if(s.length>=8)return s.slice(4,6)+'/'+s.slice(6,8);return ''}
-async function saGet(u){
+async function saGet0(u){
   var w=saWorker();if(!w)throw new Error('NOWORKER');
   var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},12000);
   try{var r=await fetch(w+'/?u='+encodeURIComponent(u),{cache:'no-store',signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
+  catch(e){saLastErr=(e&&e.name==='AbortError')?'시간 초과':String((e&&e.message)||e);throw e}
   finally{clearTimeout(tm)}
+}
+var saLastErr='';
+async function saGet(u){
+  try{return await saGet0(u)}catch(e){
+    if(e&&(e.name==='AbortError'||/HTTP 4/.test(String(e.message))))throw e;
+    await new Promise(function(r){setTimeout(r,700)});return await saGet0(u)}
 }
 function saInfo(I,codes,re){var a=(I&&I.totalInfos)||[];for(var i=0;i<a.length;i++){var x=a[i]||{};if(codes.indexOf(x.code)>-1||(re&&re.test(String(x.key||''))))return x.value}return ''}
 async function saResolve(q){
@@ -1389,7 +1396,7 @@ async function saInd(){
 }
 function saRender(code,nm,bs,ig,nw,errs,us){
   var link='https://m.stock.naver.com/'+(us?'worldstock':'domestic')+'/stock/'+encodeURIComponent(code)+'/total';
-  if(!bs&&!ig&&!nw)return '<div class="sas sae">네이버 정보를 불러오지 못했습니다. Worker 주소와 네트워크를 확인해 주세요.<br><a href="'+esc(link)+'" target="_blank" rel="noopener" style="text-decoration:underline">네이버에서 직접 보기</a></div>';
+  if(!bs&&!ig&&!nw)return '<div class="sas sae">네이버 정보를 불러오지 못했습니다.'+(saLastErr?' ('+esc(saLastErr)+')':'')+' 잠시 후 다시 시도해 주세요.<br><a href="'+esc(link)+'" target="_blank" rel="noopener" style="text-decoration:underline">네이버에서 직접 보기</a></div>';
   var name=(bs&&bs.stockName)||(ig&&ig.stockName)||nm||code;
   var price=saN(bs&&bs.closePrice),chg=saN(bs&&bs.compareToPreviousClosePrice),rt=saN(bs&&bs.fluctuationsRatio);
   var ft=String(((bs&&bs.compareToPreviousPrice)||{}).name||'').toUpperCase(),dn=ft==='FALLING'||ft==='LOWER_LIMIT',upx=ft==='RISING'||ft==='UPPER_LIMIT';
