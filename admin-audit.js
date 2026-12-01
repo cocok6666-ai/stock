@@ -348,16 +348,18 @@
         ['실시간 배치(polling)', 'https://polling.finance.naver.com/api/realtime?query=SERVICE_ITEM:005930', function (j) { return j && typeof j === 'object' && Object.keys(j).length > 0; }],
         ['종목 검색(ac)', 'https://ac.stock.naver.com/ac?q=%EC%82%BC%EC%84%B1&target=stock', function (j) { return j && typeof j === 'object' && Object.keys(j).length > 0; }]
       ];
-      var PRR = await Promise.allSettled(PR.map(function (p) { return J(W + '/?u=' + encodeURIComponent(p[1]), 15000); }));
+      var n401 = 0;
+      var PRR = await Promise.allSettled(PR.map(function (p) { return J(W + '/?u=' + encodeURIComponent(p[1]), 15000, ctx.pw ? { headers: { 'X-Admin': ctx.pw } } : null); }));
       PR.forEach(function (p, i) {
         var r = PRR[i], row = { n: p[0] };
         if (r.status === 'fulfilled') { var okShape = false; try { okShape = !!p[2](r.value.j); } catch (e) { } row.ms = r.value.ms; row.ok = okShape; row.st = okShape ? '정상' : '응답 형식 변경 의심'; }
         else { row.ok = false; row.st = (r.reason && r.reason.status ? 'HTTP ' + r.reason.status : '연결 실패'); row.err = true; }
         probes.push(row);
         if (row.ok) F.push(row.ms > 5000 ? fnd('warn', '경로', p[0] + ': 응답 느림 ' + (row.ms / 1000).toFixed(1) + '초', '', '지속되면 캐시 시간을 늘리거나 호출 수를 줄이세요.') : fnd('ok', '경로', p[0] + ': 정상 (' + row.ms + 'ms)'));
-        else if (/HTTP 401/.test(row.st)) F.push(fnd('warn', '경로', p[0] + ': 승인 필요(401)', '승인 모드가 켜져 있어 이 화면에서는 프록시 점검이 막힙니다.', '승인 모드가 켜진 상태에서는 앱 사용 기기 코드가 필요합니다. 필요하면 잠시 승인 모드를 끄고 점검하세요.'));
+        else if (/HTTP 401/.test(row.st)) n401++;
         else F.push(fnd(row.st === '응답 형식 변경 의심' ? 'warn' : 'bad', '경로', p[0] + ': ' + row.st, row.st === '응답 형식 변경 의심' ? '네이버가 응답 구조를 바꿨을 수 있습니다.' : '네이버 차단·서버 오류·Worker 장애 가능성이 있습니다.', row.st === '응답 형식 변경 의심' ? '클로드에게 이 항목을 알려 파서 수정을 요청하세요(앱·분석 엔진 영향).' : 'Cloudflare Worker 상태와 네이버 접속 가능 여부를 확인하세요.'));
       });
+      if (n401) F.push(fnd('warn', '경로', '승인 모드 때문에 네이버 수집 경로 ' + n401 + '곳을 점검하지 못함 (401)', '관리자 암호로도 인증되지 않았습니다. 서버(Worker) 코드가 옛 버전이거나 관리자 암호가 다릅니다.', 'worker/naver-proxy.js 최신본을 Cloudflare Worker에 배포한 뒤 다시 점검하세요. (최신본은 관리자 암호로 프록시 점검을 허용합니다.)'));
     }
 
     P('배포 점검…');

@@ -9,7 +9,7 @@ const RAW = 'https://raw.githubusercontent.com/cocok6666-ai/stock/';
 const MAIN_FILES = ['stocks.json', 'stocks_us.json', 'stats.json', 'brief.json', 'brief_status.json', 'night.json', 'ppi.json', 'close.json', 'live.json'];
 const DATA_FILES = /^(quotes|rt|q\d{1,3})\.json$/;
 const MAX_DEV = 2;
-const VER = '2026-11-28.3'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
+const VER = '2026-12-01.1'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
 const ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const enc = new TextEncoder();
 
@@ -116,6 +116,12 @@ async function adminOK(request, env) {
   if (stored && p) return same(stored, await hmac(p, 'admin|' + pw));
   const init = String(env.ADMIN_INIT || '');
   return init.length >= 11 && same(init, pw);
+}
+
+// 앱 사용 기기(코드+기기) 또는 관리자 암호(X-Admin)면 통과 — 관리 센터 점검이 승인 모드에서도 프록시를 확인할 수 있게 한다
+async function proxyAuth(request, env, ctx) {
+  if (await authOK(request, env, ctx)) return true;
+  return request.headers.get('X-Admin') ? adminOK(request, env) : false;
 }
 
 async function body(request) {
@@ -319,6 +325,22 @@ async function gate(request, env, ctx, c, path, ip) {
 }
 
 export default {
+  // Cloudflare Cron Trigger(5분마다)가 GitHub 시세 수집 워크플로를 깨운다. 비밀 변수 GH_TOKEN(Actions: write)이 없으면 아무 일도 하지 않는다.
+  async scheduled(event, env, ctx) {
+    if (!env.GH_TOKEN) return;
+    const t = new Date(Date.now() + 9 * 3600e3);
+    const dow = t.getUTCDay();
+    const hm = t.getUTCHours() * 100 + t.getUTCMinutes();
+    if (dow === 0 || (dow === 6 && hm >= 700) || (dow === 1 && hm < 650)) return; // 월 06:50 ~ 토 06:50 (워크플로의 수집 구간과 같음)
+    ctx.waitUntil(
+      fetch('https://api.github.com/repos/cocok6666-ai/stock/actions/workflows/quotes.yml/dispatches', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + env.GH_TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': 'kkaebi-worker', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ref: 'main' }),
+      }).catch(() => {})
+    );
+  },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') || '';
@@ -338,7 +360,7 @@ export default {
 
     if (path.startsWith('/d/')) {
       if (!okOrigin) return new Response('forbidden origin', { status: 403, headers: c });
-      if (env.GATE && (await enforced(env)) && !(await authOK(request, env, ctx))) return J({ e: 'auth' }, 401, c);
+      if (env.GATE && (await enforced(env)) && !(await proxyAuth(request, env, ctx))) return J({ e: 'auth' }, 401, c);
       const m = path.match(/^\/d\/(data|main)\/([A-Za-z0-9_]+\.json)$/);
       if (!m || (m[1] === 'data' ? !DATA_FILES.test(m[2]) : !MAIN_FILES.includes(m[2]))) return J({ e: 'file' }, 404, c);
       const r = await fetch(RAW + m[1] + '/' + m[2], { cf: { cacheTtl: 20, cacheEverything: true } });
@@ -349,7 +371,7 @@ export default {
     const u = url.searchParams.get('u');
     if (!u) return new Response('naver-proxy ok', { status: 200, headers: { ...c, 'Content-Type': 'text/plain; charset=utf-8' } });
     if (!okOrigin) return new Response('forbidden origin', { status: 403, headers: c });
-    if (env.GATE && (await enforced(env)) && !(await authOK(request, env, ctx))) return J({ e: 'auth' }, 401, c);
+    if (env.GATE && (await enforced(env)) && !(await proxyAuth(request, env, ctx))) return J({ e: 'auth' }, 401, c);
 
     let target;
     try {
