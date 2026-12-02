@@ -1143,7 +1143,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-01.51',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.1',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2230,7 +2230,7 @@ function simOpen(){
 /* ---------- 급등주 추격 시뮬레이터: 포착 종목(가속형 최대 3 + 상위형 최대 3)을 지금 사서 30분·1시간·2시간·4시간·종가에 팔았다면? (결과는 이 기기에만 저장) ---------- */
 (function(){
   var CHK='chase_v1',FEE=0.25;
-  var H=[{k:'30',l:'30분',m:30},{k:'60',l:'1시간',m:60},{k:'120',l:'2시간',m:120},{k:'240',l:'4시간',m:240},{k:'close',l:'종가',m:null}];
+  var H=[{k:'10',l:'10분',m:10},{k:'30',l:'30분',m:30},{k:'60',l:'1시간',m:60},{k:'120',l:'2시간',m:120},{k:'240',l:'4시간',m:240}];
   var AMTS=[[1000000,'100만원'],[5000000,'500만원'],[10000000,'1,000만원']];
   var m=document.getElementById('chm'),B=document.getElementById('chB'),TB=document.getElementById('chTabs');
   var CH=load(),V='new',SEL={acc:[],top:[]},BUSY=false,MSG='',DEL='',CLR='',WHY='',STARTING=false;
@@ -2309,7 +2309,7 @@ function simOpen(){
   }
   function renderNew(){
     var r=window.JPITEMS?window.JPITEMS():{off:true},h='';
-    h+='<div class="chin">포착된 종목을 <b>지금 가격에 매수</b>했다고 가정하고, <b>30분·1시간·2시간·4시간 뒤와 종가</b>에 팔았다면 얼마가 됐을지 자동으로 기록합니다. 가속형·상위형에서 각각 최대 3종목, 총 6종목까지 고를 수 있어요.</div>';
+    h+='<div class="chin">포착된 종목을 <b>지금 가격에 매수</b>했다고 가정하고, <b>10분·30분·1시간·2시간·4시간 뒤</b>에 팔았다면 얼마가 됐을지 자동으로 기록합니다. 가속형·상위형에서 각각 최대 3종목, 총 6종목까지 고를 수 있어요.</div>';
     var ok=!(r.off||r.stale);
     if(!ok)h+='<div class="chw">'+(r.off?'지금은 정규장(평일 09:00~15:30)이 아니에요. 장중에 포착 종목이 있을 때 시작할 수 있어요.':'시세 갱신이 지연되고 있어요. 자료가 들어오면 종목을 고를 수 있어요.')+'</div>';
     var A=ok?r.acc||[]:[],T=ok?r.top||[]:[];
