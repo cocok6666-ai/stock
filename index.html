@@ -1147,7 +1147,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.7',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.8',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2328,7 +2328,7 @@ function simOpen(){
     var n=SEL.acc.length+SEL.top.length,now=kst(),e=mins(now.hm);
     h+='<div class="chsum"><div class="chsr"><span>선택 종목</span><b>'+n+'종목</b></div><div class="chsr"><span>총 투자액</span><b>'+W(n*CH.amt)+'</b></div>';
     h+='<div class="chsch">'+H.map(function(x){var t=x.m==null?930:e+x.m,cap=x.m!=null&&t>930;return '<span class="'+(cap?'cap':'')+'"><i>'+x.l+'</i>'+(cap?'종가':hmOf(t))+'</span>'}).join('')+'</div><small>예상 매도 시각 · 장 마감을 넘기는 칸은 종가로 정산돼요</small></div>';
-    h+='<button type="button" class="chgo" id="chGo"'+(ok&&n&&!STARTING?'':' disabled')+'>'+(STARTING?'⏳ 현재가 확인 중…':'🚀 지금 추격 시작'+(n?' · '+n+'종목':''))+'</button>';
+    h+='<button type="button" class="chgo" id="chGo"'+(ok&&n&&!STARTING?'':' disabled')+'>'+(STARTING?'⏳ 현재가 확인 중…':'🚀 CHASER START'+(n?' · '+n+'종목':''))+'</button>';
     if(MSG)h+='<div class="chw">'+esc(MSG)+'</div>';
     B.innerHTML=h;
   }
