@@ -17,7 +17,7 @@ ACC_DP, ACC_RATIO, ACC_MIN_DELTA, ACC_MIN_PCT = 3.0, 3.0, 10e8, 2.0
 MAX_PCT = 15.0                                            # 상승률 15% 초과(상한가 근접·도달) 종목은 제외
 TOP_PCT, TOP_RANK = 8.0, 40
 ACC_VOL_RATIO, TOP_VOL_RANK = 3.0, 100
-WARM_HM = 920                                             # 이 시각 전에는 목록에 올리지 않는다(기록은 남김)
+WARM_HM, CUT_HM = 930, 1200                               # 목록 허용 시간대 09:30~12:00 (밖에서도 장부 기록은 남김) — 2026-12-02 장부 1차 판정
 LED_DAYS, CHK, FEE = 10, (3, 10, 30, 60, 120, 240), 0.25          # 장부 보관 일수 · 사후 확인 분 · 왕복 비용(%)
 EV_CAP = {"acc": 60, "top": 60, "fast": 60, "nh": 60, "pb": 60, "ctl": 40}                    # 거래량: 가속형=같은 구간 분당 거래량이 오늘 평균의 3배 이상 / 상위형=거래량 상위 100위 이내
 
@@ -67,11 +67,15 @@ def led_fill(L, D, ts, hm, today, cts):
             if age >= m * 60 or (hm >= 1530 and e["ts"] + m * 60 > cts):
                 r[k] = px
 
+def TBK(t):
+    """신호 시각 → 시간대 구간: A 09:30 전 · B 09:30~10:30 · C 10:30~12:00 · D 12:00~13:30 · F 13:30 이후"""
+    return "A" if t < "09:30" else "B" if t < "10:30" else "C" if t < "12:00" else "D" if t < "13:30" else "F"
+
 def led_sum(L):
     """변형(규칙)별·개장직후/이후별 평균 수익률(비용 차감)·승률. 포착가 기준과 '3분 늦게 진입' 기준을 함께 계산"""
     rows = {}
     for e in L["ev"]:
-        b = "E" if e["t"] < "09:20" else "N"
+        b = TBK(e["t"])
         a = rows.setdefault((e["v"], b), {"n": 0, "h": {}, "s": {}})
         a["n"] += 1
         px, r = e["px"], e["r"]
@@ -136,9 +140,10 @@ def calc(rt_p, hist_p, out_p, led_p=None):
             ref = sn
             break
     warm = hm < WARM_HM
+    cut = hm >= CUT_HM
     B = "E" if warm else "N"
     tstr = now.strftime("%H:%M")
-    fired = {(e["v"], e["c"], "E" if e["t"] < "09:20" else "N") for e in L["ev"] if e["d"] == today}
+    fired = {(e["v"], e["c"], "E" if e["t"] < "09:30" else "N") for e in L["ev"] if e["d"] == today}
     cnt = {}
     for e in L["ev"]:
         if e["d"] == today:
@@ -184,7 +189,7 @@ def calc(rt_p, hist_p, out_p, led_p=None):
     for cc in [cc for cc, x in caught.items() if x["k"] == ["상위"] and x["v"] < 30]:   # 단위 오류 시기에 잡힌 거래대금 미달 종목 정리
         del caught[cc]
     for c, (n, px, pct, tv, kinds, dp, vol) in found.items():
-        if warm:                                                  # 개장 직후(09:20 전)는 목록에 올리지 않는다
+        if warm or cut:                                           # 09:30 전·12:00 이후는 목록에 올리지 않는다
             break
         old = caught.get(c)
         ks = sorted(set(kinds) | set(old["k"] if old else []), key=lambda x: ["가속", "상위"].index(x))
@@ -226,10 +231,14 @@ def calc(rt_p, hist_p, out_p, led_p=None):
     # 가속형 7 + 상위형 7: 가속형이면서 상위형인 종목은 가속형에 넣고 맨 위에 배치, 상위형은 가속형에 없는 종목만
     # 정렬: 지금 기준을 충족 중인 종목 먼저 → 가속형은 (상위형 겹침, 최근 상승폭 큰 순), 상위형은 등락률 높은 순. 기준에서 벗어난 종목은 뒤로
     acc = sorted((kv for kv in caught.items() if "가속" in kv[1]["k"]), key=lambda kv: (kv[1]["lt"] != ts, ("상위" not in kv[1]["k"]), -(kv[1].get("dp") or 0), -kv[1]["p"]))[:MAXN]
-    top = sorted((kv for kv in caught.items() if "가속" not in kv[1]["k"]), key=lambda kv: (kv[1]["lt"] != ts, -kv[1]["p"]))[:MAXN]
+    top = []                                                  # 상위형은 장부 1차 판정(30분·1시간·2시간 모두 최하위)으로 목록에서 제외 — 장부에는 계속 기록
+    if cut:
+        acc = []
     o = {"t": now.strftime("%H:%M"), "date": today, "acc": [row(c, x) for c, x in acc], "top": [row(c, x) for c, x in top], "led": led_sum(L)}
     if warm:
-        o["warm"] = "09:20"
+        o["warm"] = "09:30"
+    if cut:
+        o["cut"] = "12:00"
     save(out_p, o)
 
 def merge(sp, qp):
