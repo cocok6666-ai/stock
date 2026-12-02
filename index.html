@@ -131,7 +131,7 @@ html[data-theme=light] .evr em{background:#eef1f7}html[data-theme=light] .evr.so
 .sab{width:100%;max-width:520px;height:calc(100% - 4px);display:flex;flex-direction:column;background:#f4efe4;border:2px solid #d9b15c;box-shadow:0 14px 50px rgba(0,0,0,.7),0 0 0 3px rgba(217,177,92,.28);border-radius:18px;--bg:#f4efe4;--card:#fffdf7;--tile:#ece4d0;--line:#d8cdb2;--tx:#1d1a14;--mut:#6b6150;--acc:#0f766e;--up:#e11d2e;--dn:#1d5fe0;color:var(--tx);padding:14px 12px calc(12px + env(safe-area-inset-bottom))}
 .sah{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .sah h3{margin:0;font-size:16px}
-#siT{font-size:clamp(18px,5.6vw,22px);font-weight:900;line-height:1.18;letter-spacing:-.5px;min-width:0}
+#siT{font-size:clamp(20px,6.9vw,28px);font-weight:900;line-height:1.12;letter-spacing:.2px;min-width:0;white-space:nowrap;color:#2a2418;transform:scaleX(1.06);transform-origin:left center;text-shadow:1px 1px 0 #e6c26a,2px 2px 0 #d1a447,3px 3px 0 #b88a2c,4px 4px 0 #8f6a1c,5px 7px 7px rgba(60,40,5,.35)}
 #saT{flex:0 0 auto;font-size:clamp(20px,6.4vw,25px);font-weight:900;letter-spacing:-.8px;white-space:nowrap;margin:0;background:linear-gradient(90deg,#f97316,#ec4899 55%,#be185d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ec4899;filter:drop-shadow(0 1px 0 rgba(0,0,0,.08))}#saT .saE{-webkit-text-fill-color:initial}.sab .sah{flex-wrap:nowrap}.sab .sah #saCfg{order:0;flex:1 1 auto;min-width:0;font-size:11.5px;overflow:hidden;text-overflow:ellipsis}.sab .sah #saX{flex:none;margin-left:auto}
 .sab .sah{flex-wrap:wrap;gap:6px 8px}
 .sab .sah #saCfg{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;color:#1f8a4c;white-space:nowrap}
@@ -1148,7 +1148,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.21',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.22',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
