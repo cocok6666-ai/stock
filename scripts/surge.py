@@ -18,7 +18,7 @@ MAX_PCT = 15.0                                            # 상승률 15% 초과
 TOP_PCT, TOP_RANK = 8.0, 40
 ACC_VOL_RATIO, TOP_VOL_RANK = 3.0, 100
 WARM_HM = 920                                             # 이 시각 전에는 목록에 올리지 않는다(기록은 남김)
-LED_DAYS, CHK, FEE = 10, (3, 5, 10, 30, 60), 0.25          # 장부 보관 일수 · 사후 확인 분 · 왕복 비용(%)
+LED_DAYS, CHK, FEE = 10, (3, 10, 30, 60, 120, 240), 0.25          # 장부 보관 일수 · 사후 확인 분 · 왕복 비용(%)
 EV_CAP = {"acc": 60, "top": 60, "fast": 60, "nh": 60, "pb": 60, "ctl": 40}                    # 거래량: 가속형=같은 구간 분당 거래량이 오늘 평균의 3배 이상 / 상위형=거래량 상위 100위 이내
 
 def load(p, dflt):
@@ -54,17 +54,18 @@ def led_prune(L, today):
     keep = set(days[-LED_DAYS:])
     L["ev"] = [e for e in L["ev"] if e["d"] in keep]
 
-def led_fill(L, D, ts, hm, today):
-    """열려 있는 신호에 3·5·10·30·60분 뒤 가격과 종가를 채운다"""
+def led_fill(L, D, ts, hm, today, cts):
+    """열려 있는 신호에 3·10·30·60·120·240분 뒤 가격을 채운다(시뮬레이터와 같은 시점). 15:30을 넘기는 시점은 종가로 채운다"""
     for e in L["ev"]:
         if e["d"] != today or e["c"] not in D:
             continue
         px, age, r = D[e["c"]][1], ts - e["ts"], e["r"]
         for m in CHK:
-            if str(m) not in r and age >= m * 60:
-                r[str(m)] = px
-        if hm >= 1530 and "cl" not in r:
-            r["cl"] = px
+            k = str(m)
+            if k in r:
+                continue
+            if age >= m * 60 or (hm >= 1530 and e["ts"] + m * 60 > cts):
+                r[k] = px
 
 def led_sum(L):
     """변형(규칙)별·개장직후/이후별 평균 수익률(비용 차감)·승률. 포착가 기준과 '3분 늦게 진입' 기준을 함께 계산"""
@@ -74,11 +75,11 @@ def led_sum(L):
         a = rows.setdefault((e["v"], b), {"n": 0, "h": {}, "s": {}})
         a["n"] += 1
         px, r = e["px"], e["r"]
-        for h in ("5", "10", "30", "60", "cl"):
+        for h in ("10", "30", "60", "120", "240"):
             if h in r:
                 a["h"].setdefault(h, []).append((r[h] / px - 1) * 100 - FEE)
         if "3" in r:
-            for h in ("10", "30", "60", "cl"):
+            for h in ("10", "30", "60", "120", "240"):
                 if h in r:
                     a["s"].setdefault(h, []).append((r[h] / r["3"] - 1) * 100 - FEE)
     def agg(d):
@@ -210,7 +211,7 @@ def calc(rt_p, hist_p, out_p, led_p=None):
                 x["mn"] = min(x.get("mn", p), p)
             if x["mx"] - x["mn"] >= 1.5 and p - x["mn"] >= 0.7 and p < x["mx"] and 3.0 <= p <= MAX_PCT:
                 fire("pb", c, x["n"], D[c][1], p, D[c][3], {"mx": round(x["mx"], 1), "mn": round(x["mn"], 1)})
-    led_fill(L, D, ts, hm, today)
+    led_fill(L, D, ts, hm, today, now.replace(hour=15, minute=30, second=0, microsecond=0).timestamp())
     led_prune(L, today)
     if led_p:
         save(led_p, L)
