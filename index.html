@@ -1147,7 +1147,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.11',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.12',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2323,10 +2323,13 @@ function simOpen(){
     var ok=!(r.off||r.stale);
     if(ok&&r.warm)h+='<div class="chw">개장 직후(09:20 전)는 판정이 흐려 후보를 올리지 않아요. 09:20 이후에 시작해 주세요.</div>';
     if(!ok)h+='<div class="chw">'+(r.off?'지금은 정규장(평일 09:00~15:30)이 아니에요. 장중에 포착 종목이 있을 때 시작할 수 있어요.':'시세 갱신이 지연되고 있어요. 자료가 들어오면 종목을 고를 수 있어요.')+'</div>';
-    var A=ok?r.acc||[]:[],T=ok?r.top||[]:[];
+    var A=ok?r.acc||[]:[],T=ok?r.top||[]:[],hid=[];
+    function noAct(L){return L.filter(function(x){var q=inRec(x.c);if(q&&q.act){hid.push(x.n);return false}return true})}
+    A=noAct(A);T=noAct(T);   /* 오늘 진행기록에서 아직 정산 중인 종목은 목록에서 숨김(중복 추격 방지) */
     SEL.acc=SEL.acc.filter(function(c){var rc0=inRec(c);return !(rc0&&rc0.act)&&A.some(function(x){return x.c===c})});
     SEL.top=SEL.top.filter(function(c){var rc0=inRec(c);return !(rc0&&rc0.act)&&T.some(function(x){return x.c===c})});
     h+=grp('가속형','⚡','acc',A)+grp('강세 상위 (참고용)','🏆','top',T);
+    if(hid.length)h+='<div class="chnote">📒 진행기록에서 정산 중인 '+hid.length+'종목(' + hid.map(esc).join(', ') + ')은 중복 추격을 막기 위해 목록에서 숨겼어요. 정산이 끝나면 다시 나타납니다.</div>';
     h+='<div class="chlb">💰 종목당 투자액</div><div class="chseg">'+AMTS.map(function(a){return '<button type="button" data-a="'+a[0]+'" class="'+(CH.amt===a[0]?'on':'')+'">'+a[1]+'</button>'}).join('')+'</div>';
     h+='<div class="chfee" role="button" tabindex="0" data-fee="1"><span class="sw2'+(CH.fee?' on':'')+'"><i></i></span><div><b>수수료·세금 '+FEE+'% 반영</b><small>사고팔 때 드는 비용을 가정해 차감합니다</small></div></div>';
     var n=SEL.acc.length+SEL.top.length,now=kst(),e=mins(now.hm);
