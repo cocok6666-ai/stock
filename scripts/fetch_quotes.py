@@ -65,8 +65,12 @@ def put(key, price, prev, dt, live, nd=2, vol=None, chg_nd=None):
 
 
 # ---------- 네이버 (국내/해외/환율/원자재/채권 모두 동일 계열 API) ----------
+RAWJ = {}
+
+
 def naver(url, key, nd=2, vol=False):
     j = get(url)
+    RAWJ[key] = j
     d = j.get("exchangeInfo") or j
     price = num(d.get("closePrice"))
     ftype = ((d.get("compareToPreviousPrice") or d.get("fluctuationsType") or {}).get("name") or "").upper()
@@ -152,6 +156,7 @@ def polling_stock(code):
     e = ext_info(d, True, price)
     if e:
         it["e"] = e
+    RAWJ[code] = j
     items[code] = it
 
 
@@ -266,6 +271,49 @@ def build_hist(now):
                     h[k].append([hm, v])
             h[k] = h[k][-120:]
     return h
+
+# 국내 4종목 정규장 행 보정: 프리마켓(평일 09:00 전)에는 네이버가 '오늘 정규장' 값(변동 0)을 주므로, 어제 정규장 종가·등락을 일봉에서 가져와 표시하고 프리마켓은 그 종가 대비로 계산
+def fix_regular(code):
+    now = datetime.now(KST)
+    hm = now.strftime("%H:%M")
+    it = items.get(code)
+    if not it or now.weekday() > 4:
+        return
+    today = now.strftime("%Y-%m-%d")
+    if hm < "09:00":
+        j = get(f"{M}/stock/{code}/price?pageSize=4&page=1")
+        rows = j if isinstance(j, list) else (j.get("priceInfos") or [])
+        row = next((x for x in rows if str(x.get("localTradedAt", ""))[:10] < today), None)
+        if not row:
+            return
+        price = num(row.get("closePrice"))
+        chg = num(row.get("compareToPreviousClosePrice"))
+        ratio = num(row.get("fluctuationsRatio"))
+        ft = ((row.get("compareToPreviousPrice") or {}).get("name") or "").upper()
+        if price is None or chg is None:
+            return
+        dn, up = ft in ("FALLING", "LOWER_LIMIT"), ft in ("RISING", "UPPER_LIMIT")
+        chg = -abs(chg) if dn else abs(chg) if up else chg
+        if ratio is None:
+            ratio = chg / (price - chg) * 100 if price != chg else 0.0
+        else:
+            ratio = -abs(ratio) if dn else abs(ratio) if up else ratio
+        ds = str(row["localTradedAt"])[:10]
+        it.update({"v": fmt(price, 0), "p": sgn(ratio), "d": sgn(chg, 0), "t": ds[5:7] + "/" + ds[8:10] + " 15:30 종가"})
+        if code in RAWJ and code in KR_EXT:
+            e = ext_info(RAWJ[code], True, price)
+            if e:
+                it["e"] = e
+    elif hm >= "15:30":
+        # 정규장 마감 후(NXT 애프터 포함)에도 정규장 행은 '종가'로 표기
+        it["t"] = now.strftime("%m/%d") + " 15:30 종가"
+
+
+for _c in ("069500", "395160", "005930", "000660"):
+    try:
+        fix_regular(_c)
+    except Exception as _e:  # noqa
+        errors.append(f"fix_regular {_c}: {type(_e).__name__}: {_e}"[:200])
 
 now_kst = datetime.now(KST)
 out = {"updated": datetime.now(KST).strftime("%Y-%m-%dT%H:%M:%S+09:00"), "items": items, "errors": errors, "hist": build_hist(now_kst)}
