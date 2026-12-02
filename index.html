@@ -1150,7 +1150,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.30',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.31',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2266,7 +2266,7 @@ function simOpen(){
   function mins(hm){return +hm.slice(0,2)*60+ +hm.slice(3,5)}
   function hmOf(n){n=Math.max(0,n);return ('0'+Math.floor(n/60)).slice(-2)+':'+('0'+(n%60)).slice(-2)}
   function tgt(s,h){var e=mins(s.t),t=h.m==null?930:e+h.m;return {hm:hmOf(Math.min(t,930)),cap:h.m!=null&&t>930}}
-  function due(s,h){var n=kst(),t=tgt(s,h);if(n.d>s.d)return true;if(n.d<s.d)return false;return t.hm==='15:30'?n.hm>='15:35':n.hm>t.hm}
+  function due(s,h){var n=kst(),t=tgt(s,h);if(n.d>s.d)return true;if(n.d<s.d)return false;return t.hm>='15:20'?n.hm>='15:35':n.hm>t.hm}   /* 15:20~15:30은 동시호가 구간이라 분봉이 없어 종가로 정산 */
   function wk(d){var w=new Date(d+'T12:00:00+09:00').toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',weekday:'short'});return d.slice(5).replace('-','/')+'('+w+')'}
   function tm(x){return mins(x.t.slice(8,10)+':'+x.t.slice(10,12))}
   function priceAt(arr,d8,hm,isClose){
@@ -2292,7 +2292,7 @@ function simOpen(){
       var arr=(Array.isArray(mj)?mj:[]).map(function(x){return {t:String(x.localDateTime||'').slice(0,12),o:saN(x.openPrice),c:saN(x.currentPrice!=null?x.currentPrice:x.closePrice)}}).filter(function(x){return x.t>=d8+'0900'&&x.t<=d8+'1530'}).sort(function(x,y){return x.t<y.t?-1:1});
       if(!arr.length){WHY=WHY||'분봉 자료 없음';return}
       need.filter(function(x){return x[0]===i}).forEach(function(x){
-        var h=x[1],t=tgt(s,h),pr=priceAt(arr,d8,t.hm,t.hm==='15:30');
+        var h=x[1],t=tgt(s,h),pr=priceAt(arr,d8,t.hm,t.hm>='15:20');
         if(pr>0){p.r[h.k]=pr;changed=true}
       });
     }));
