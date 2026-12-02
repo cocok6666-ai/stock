@@ -1100,9 +1100,10 @@ async function fetchQ(){
   for(var i=0;i<8;i++){(function(n){
     ps.push(fetch(RAW+'q'+n+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}));
   })(b0-i)}
+  var rp=fetch(QURL+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});   /* 순서대기 없이 동시에 요청 */
   var rs=await Promise.all(ps),best=null;
   rs.forEach(function(x){if(x&&x.updated&&(!best||x.updated>best.updated))best=x});
-  var r=await fetch(QURL+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+  var r=await rp;
   if(r&&r.updated&&(!best||r.updated>best.updated))best=r;
   if(!best)throw new Error('시세 파일을 찾지 못했습니다');
   return best;
@@ -1111,7 +1112,7 @@ async function loadQ(manual){
   if(busy)return;busy=true;
   var ic=document.getElementById('refIc'),rb=document.getElementById('refBtn'),ok=false,msg='';
   if(manual){ic.className='ic spin';rb.disabled=true;setStat('⏳ 최신 시세 확인 중…','busy')}
-  try{var n=await fetchQ();if(!Q||n.updated>=Q.updated)Q=n;ok=true}
+  try{var pq=window.PREQ||fetchQ();window.PREQ=null;var n=await pq;if(!Q||n.updated>=Q.updated)Q=n;ok=true}
   catch(e){msg=e.message||String(e)}
   busy=false;ic.className='ic';rb.disabled=false;
   paint();pkRefresh(manual);
@@ -1150,7 +1151,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.33',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.34',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1354,7 +1355,8 @@ document.getElementById('refBtn').addEventListener('click',function(){
   /* 새 버전이 올라와 있으면 화면도 함께 새로고침(같은 버전이면 수치만 갱신) */
   fetch('ver.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.v&&j.v!==APP_VER&&window.doUpdate)window.doUpdate()}).catch(function(){})
 });
-(async function(){await loadBrief();loadLive();loadClose();loadBS();setInterval(function(){Promise.all([loadLive(),loadClose(),loadBS()]).then(paint)},300000);await loadNight();await loadPpi();await loadEcon();await loadQ(false);setInterval(function(){loadNight().then(function(){loadQ(false)})},20000)})();
+(async function(){window.PREQ=fetchQ();window.PREQ.catch(function(){});   /* 시세·브리핑·야간선물·지표를 한꺼번에 요청(예전엔 하나씩 차례로 기다림) */
+  var pl=[loadLive(),loadClose(),loadBS(),loadNight(),loadPpi(),loadEcon()];await loadBrief();setInterval(function(){Promise.all([loadLive(),loadClose(),loadBS()]).then(paint)},300000);await Promise.all(pl);await loadQ(false);setInterval(function(){loadNight().then(function(){loadQ(false)})},20000)})();
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&BR)loadNight().then(function(){loadQ(false)})});
 /* ===== 자료 신선도 관리(근본 대책) =====
    앱을 켜 둔 채 오래 두었거나, 잠깐 다른 앱을 쓰다 돌아와도 '항상 서버의 최신 자료'를 보게 한다.
