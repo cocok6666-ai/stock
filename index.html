@@ -1148,7 +1148,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.22',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.23',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1156,7 +1156,7 @@ var APP_VER='2026-12-02.22',VF=function(v){return String(v).replace(/\.(\d+)$/,'
   fetch('ver.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
     if(!j||!j.v)return;
     if(j.v===APP_VER){el.innerHTML='✔ 최신 '+VF(APP_VER);el.style.color='#4ade80'}
-    else{el.innerHTML='⟳ 새 버전 '+VF(j.v)+' · 눌러서 새로고침';el.setAttribute('data-old','1');el.style.color='#fbbf24';el.style.cursor='pointer'}
+    else{el.setAttribute('data-old','1')}   /* 새 버전 안내 문구는 표시하지 않음 — 실시간 갱신 버튼이 화면 새로고침까지 처리 */
   }).catch(function(){});
 })();
 
