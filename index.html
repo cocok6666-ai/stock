@@ -1151,7 +1151,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.36',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.37',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1275,8 +1275,20 @@ async function pkQuote(k,p){
   if(Q&&Q.items&&Q.items[key])return;
   var o;
   if(k==='kr'){
-    try{var j=await saGet('https://polling.finance.naver.com/api/realtime/domestic/stock/'+p.code),d=(j.datas||[])[0];if(!d)throw 0;o=pkParse(d,true,0);if(!p.name&&d.stockName)p.name=d.stockName}
-    catch(e){if(e&&e.message==='NOWORKER')throw e;var j2=await saGet('https://m.stock.naver.com/api/stock/'+p.code+'/basic');o=pkParse(j2,false,0);if(!p.name&&j2.stockName)p.name=j2.stockName}
+    /* 정규장 종가 기준 basic API 우선(polling은 NXT 체결가가 섞임) */
+    var j2=null;
+    try{j2=await saGet('https://m.stock.naver.com/api/stock/'+p.code+'/basic');o=pkParse(j2,true,0);if(!p.name&&j2.stockName)p.name=j2.stockName}
+    catch(e){if(e&&e.message==='NOWORKER')throw e;var j=await saGet('https://polling.finance.naver.com/api/realtime/domestic/stock/'+p.code),d=(j.datas||[])[0];if(!d)throw 0;o=pkParse(d,true,0);if(!p.name&&d.stockName)p.name=d.stockName}
+    try{
+      var ks=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}),kd=ks.slice(0,10),kh=ks.slice(11,16),kw=new Date(kd+'T12:00:00+09:00').getUTCDay();
+      if(kw>0&&kw<6&&kh<'09:00'){   /* 프리마켓: 오늘 정규장 값은 변동 0이라 어제 종가·등락을 일봉에서 가져온다 */
+        var rows=await saGet('https://m.stock.naver.com/api/stock/'+p.code+'/price?pageSize=4&page=1'),rw=(Array.isArray(rows)?rows:[]).filter(function(x){return String(x.localTradedAt||'').slice(0,10)<kd})[0];
+        if(rw){var pc=parseFloat(String(rw.closePrice).replace(/,/g,'')),cc=parseFloat(String(rw.compareToPreviousClosePrice).replace(/[,+]/g,'')),rr=parseFloat(String(rw.fluctuationsRatio).replace(/[,+]/g,'')),ft=String((rw.compareToPreviousPrice||{}).name||'').toUpperCase(),dn=/FALLING|LOWER_LIMIT/.test(ft),up=/RISING|UPPER_LIMIT/.test(ft);
+          if(isFinite(pc)&&isFinite(cc)){cc=dn?-Math.abs(cc):up?Math.abs(cc):cc;rr=isFinite(rr)?(dn?-Math.abs(rr):up?Math.abs(rr):rr):(pc!==cc?cc/(pc-cc)*100:0);
+            var fx=function(x){return x.toLocaleString('en-US',{maximumFractionDigits:0})},sx=function(x,n){return (x>0?'+':x<0?'-':'')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n})},dd=String(rw.localTradedAt).slice(0,10);
+            o.v=fx(pc);o.p=sx(rr,2);o.d=sx(cc,0);o.t=dd.slice(5,7)+'/'+dd.slice(8,10)+' 15:30 종가'}}
+      }else if(kw>0&&kw<6&&kh>='15:30'){o.t=kd.slice(5,7)+'/'+kd.slice(8,10)+' 15:30 종가'}
+    }catch(e){if(e&&e.message==='NOWORKER')throw e}
   }else{
     var j3=await saGet('https://api.stock.naver.com/stock/'+encodeURIComponent(p.code)+'/basic');o=pkParse(j3,false,2);if(!p.name&&j3.stockName)p.name=j3.stockName;
   }
