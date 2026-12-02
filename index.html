@@ -1120,7 +1120,7 @@ async function loadQ(manual){
 }
 async function loadBrief(){
   try{var r=await fetch('brief.json?_='+Date.now(),{cache:'no-store'});BR=await r.json()}
-  catch(e){BR={date:'',asof:'',headline:'브리핑을 불러오지 못했습니다',gap:null,facts:[],semi:'',picks:[],sources:[]}}
+  catch(e){if(!BR)BR={date:'',asof:'',headline:'브리핑을 불러오지 못했습니다',gap:null,facts:[],semi:'',picks:[],sources:[]}}
 }
 
 /* ---------- 사용자 이름(한글 4자 이내): 첫 글자=로고, 나머지=제목 ---------- */
@@ -1150,7 +1150,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.32',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.33',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1356,6 +1356,27 @@ document.getElementById('refBtn').addEventListener('click',function(){
 });
 (async function(){await loadBrief();loadLive();loadClose();loadBS();setInterval(function(){Promise.all([loadLive(),loadClose(),loadBS()]).then(paint)},300000);await loadNight();await loadPpi();await loadEcon();await loadQ(false);setInterval(function(){loadNight().then(function(){loadQ(false)})},20000)})();
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&BR)loadNight().then(function(){loadQ(false)})});
+/* ===== 자료 신선도 관리(근본 대책) =====
+   앱을 켜 둔 채 오래 두었거나, 잠깐 다른 앱을 쓰다 돌아와도 '항상 서버의 최신 자료'를 보게 한다.
+   · 앱이 다시 보이거나(복귀)·네트워크가 돌아오거나·화면이 복원될 때 + 앱이 보이는 동안 3분마다
+   · 새 버전이 올라왔고 열려 있는 창이 없으면 화면 자체도 자동으로 새로고침 */
+var FRL=0,FRBUSY=false;
+function freshAll(why){
+  if(!BR||FRBUSY||(Date.now()-FRL<15000&&why!=='manual'))return;
+  FRBUSY=true;FRL=Date.now();
+  fetch('ver.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(j&&j.v&&j.v!==APP_VER&&window.doUpdate&&!document.querySelector('[role=dialog].on')){window.doUpdate();return 'reload'}
+  }).catch(function(){}).then(function(x){
+    if(x==='reload')return;
+    return Promise.all([loadBrief(),loadLive(),loadClose(),loadBS(),loadNight()]).then(function(){paint();return loadQ(false)}).then(function(){if(window.dataRefresh)window.dataRefresh()});
+  }).catch(function(){}).then(function(){FRBUSY=false});
+}
+window.freshAll=freshAll;
+document.addEventListener('visibilitychange',function(){if(!document.hidden)freshAll('resume')});
+window.addEventListener('pageshow',function(){freshAll('show')});
+window.addEventListener('focus',function(){freshAll('focus')});
+window.addEventListener('online',function(){freshAll('online')});
+setInterval(function(){if(!document.hidden)freshAll('tick')},180000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&BR){try{Promise.all([loadLive(),loadClose(),loadBS()]).then(paint)}catch(e){}}});
 /* ---------- 종목분석: Cloudflare Worker(네이버 조회 프록시) 경유 ---------- */
 var SA_DEFAULT_WORKER='https://kkaebi-naver.cocok6666.workers.dev';
