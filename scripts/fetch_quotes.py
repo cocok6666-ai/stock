@@ -92,14 +92,14 @@ def naver(url, key, nd=2, vol=False):
         if v:
             it["x"] = fmt(v, 0)
     if key in EXT_KEYS:
-        e = ext_info(j, key in KR_EXT)
+        e = ext_info(j, key in KR_EXT, price if key in KR_EXT else None)
         if e:
             it["e"] = e
     items[key] = it
 
 
 
-def ext_info(d, kr):
+def ext_info(d, kr, reg=None):
     """정규장 밖 세션(국내 NXT 프리/애프터, 미국 프리/애프터) 시세. 없으면 None."""
     o = d.get("overMarketPriceInfo") or {}
     sess = (o.get("tradingSessionType") or "").upper()
@@ -122,6 +122,9 @@ def ext_info(d, kr):
     chg = -abs(chg) if down else abs(chg) if up else chg
     ratio = -abs(ratio) if down else abs(ratio) if up else ratio
     nd = 0 if kr else 2
+    if kr and reg:                    # 국내 NXT: 네이버 값은 전일 종가 기준이라 정규장과 같아 보임 → 정규장 종가 대비(시간외만의 등락)로 계산
+        chg = price - reg
+        ratio = chg / reg * 100
     live = (o.get("overMarketStatus") or "").upper() == "OPEN"
     label = ("NXT " if kr else "") + ("프리마켓" if sess == "PRE_MARKET" else "애프터마켓")
     return {"l": label, "v": fmt(price, nd), "p": sgn(ratio), "d": sgn(chg, nd),
@@ -146,7 +149,7 @@ def polling_stock(code):
     v = num(d.get("accumulatedTradingVolume"))
     if v:
         it["x"] = fmt(v, 0)
-    e = ext_info(d, True)
+    e = ext_info(d, True, price)
     if e:
         it["e"] = e
     items[code] = it

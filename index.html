@@ -1150,7 +1150,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.29',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.30',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1262,6 +1262,7 @@ function pkParse(d,vol,nd){
     var xp=num(xo.overPrice),xc=num(xo.compareToPreviousClosePrice),xr=num(xo.fluctuationsRatio),xd=new Date(xo.localTradedAt),xa=(Date.now()-xd.getTime())/1000,xt=String((xo.compareToPreviousPrice||{}).name||'').toUpperCase(),xdn=/FALLING|LOWER_LIMIT/.test(xt),xup=/RISING|UPPER_LIMIT/.test(xt);
     if(isFinite(xp)&&isFinite(xr)&&xa<36000){
       xr=xdn?-Math.abs(xr):xup?Math.abs(xr):xr;xc=isFinite(xc)?(xdn?-Math.abs(xc):xup?Math.abs(xc):xc):0;
+      if(nd===0&&price>0){xc=xp-price;xr=xc/price*100}   /* 국내 NXT도 미국처럼 정규장 종가 대비(시간외만의 등락)로 표시 */
       var xl=xd.toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(11,16),xlive=xo.overMarketStatus==='OPEN';
       o.e={l:(nd===0?'NXT ':'')+(/^PRE/.test(xo.tradingSessionType)?'프리마켓':'애프터마켓'),v:f(xp,nd),p:sg(xr,2),d:sg(xc,nd),t:xl+(xlive?(xa<900?' 현재':' 지연'):' 마감')};
     }
