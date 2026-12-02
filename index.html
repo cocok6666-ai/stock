@@ -1151,7 +1151,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.34',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.35',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1403,6 +1403,8 @@ async function saGet(u){
     if(e&&(e.name==='AbortError'||/HTTP 4/.test(String(e.message))))throw e;
     await new Promise(function(r){setTimeout(r,700)});return await saGet0(u)}
 }
+var SAC={};   /* 분석 자료 임시 저장: 모든 종목이 똑같이 쓰는 지수·오래된 가격 이력·재무는 다시 받지 않는다 */
+function saGetC(u,ttl){var n=Date.now(),c=SAC[u];if(c&&n-c.t<ttl)return c.p;var p=saGet(u);SAC[u]={t:n,p:p};p.catch(function(){if(SAC[u]&&SAC[u].p===p)delete SAC[u]});return p}
 function saInfo(I,codes,re){var a=(I&&I.totalInfos)||[];for(var i=0;i<a.length;i++){var x=a[i]||{};if(codes.indexOf(x.code)>-1||(re&&re.test(String(x.key||''))))return x.value}return ''}
 async function saResolve(q){
   if(/^[0-9A-Za-z]{6}$/.test(q)&&/\d/.test(q))return [{code:q.toUpperCase(),name:q,mk:''}];
@@ -1570,7 +1572,7 @@ function saPro(us,bs,ig,pages,fa,fq,deal,ex){
 }
 function root_SaPro(){return typeof window!=='undefined'&&window.SaPro}
 async function saRun(code,name,my,us){
-  var o=saEl('saO'),errs=[];
+  var o=saEl('saO'),errs=[];o.removeAttribute('data-full');
   saEl('sdT').innerHTML='<small><span class="saE">📊</span> 종목 분석 세부 자료 보기</small><span class="sdN">'+esc(name||code)+'</span> <em>'+esc(String(code).replace(/\.[A-Z]$/,''))+'</em>';
   o.innerHTML='<div class="sas">⏳ '+esc(name||code)+' 정보를 불러오는 중… (가격 이력·재무 포함)<br><small id="saTick" style="opacity:.6">0초 · v'+esc(String(typeof APP_VER!=='undefined'?APP_VER:'').slice(-2))+'</small></div>';
   var t0=Date.now(),tk=setInterval(function(){var e=document.getElementById('saTick');if(!e||my!==saTok){clearInterval(tk);return}e.textContent=Math.round((Date.now()-t0)/1000)+'초 · v'+String(typeof APP_VER!=='undefined'?APP_VER:'').slice(-2)},1000);
@@ -1581,13 +1583,19 @@ async function saRun(code,name,my,us){
     safe(saGet(B+'/basic'),us?'시세·지표':'시세'),
     safe(saGet(B+'/integration'),us?'컨센서스':'투자지표·수급'),
     safe(saGet(us?'https://api.stock.naver.com/news/stock/'+c+'?pageSize=6&page=1':'https://m.stock.naver.com/api/news/stock/'+c+'?pageSize=6&page=1'),'뉴스')];
-  for(var p=1;p<=5;p++)tasks.push(saGet(B+'/price?pageSize=60&page='+p).catch(function(){return null}));
-  tasks.push(saGet(B+'/finance/annual').catch(function(){return null}));
-  tasks.push(saGet(B+'/finance/quarter').catch(function(){return null}));
+  for(var p=1;p<=5;p++)tasks.push((p===1?saGetC(B+'/price?pageSize=60&page=1',60e3):saGetC(B+'/price?pageSize=60&page='+p,30*60e3)).catch(function(){return null}));
+  tasks.push(saGetC(B+'/finance/annual',6*3600e3).catch(function(){return null}));
+  tasks.push(saGetC(B+'/finance/quarter',6*3600e3).catch(function(){return null}));
   if(!us){
-    tasks.push(saGet(B+'/disclosure?pageSize=12').catch(function(){return null}));
-    ['.SOX','.IXIC'].forEach(function(s){for(var q=1;q<=3;q++)tasks.push(saGet('https://api.stock.naver.com/index/'+s+'/price?pageSize=60&page='+q).catch(function(){return null}))});
+    tasks.push(saGetC(B+'/disclosure?pageSize=12',10*60e3).catch(function(){return null}));
+    ['.SOX','.IXIC'].forEach(function(s){for(var q=1;q<=3;q++)tasks.push(saGetC('https://api.stock.naver.com/index/'+s+'/price?pageSize=60&page='+q,q===1?5*60e3:60*60e3).catch(function(){return null}))});
   }
+  /* 1단계: 시세·투자지표·뉴스 3가지만 오면 먼저 보여주고, 가격 이력·재무 계산은 뒤따라 채운다 */
+  Promise.all(tasks.slice(0,3)).then(function(h){
+    if(my!==saTok||o.getAttribute('data-full'))return;
+    try{var hh=us?saRender(code,name,h[0],{totalInfos:(h[0]&&h[0].stockItemTotalInfos)||[],consensusInfo:(h[1]||{}).consensusInfo||{},industryCompareInfo:[]},h[2],[],true):saRender(code,name,h[0],h[1],h[2],[]);
+      o.innerHTML='<div class="sas" style="margin-bottom:8px">📈 세부 분석(가격 이력·재무) 계산 중… <small id="saTick2"></small></div>'+hh}catch(e){}
+  }).catch(function(){});
   var r;
   try{r=await Promise.race([Promise.all(tasks),new Promise(function(_,rj){setTimeout(function(){rj(new Error('timeout'))},25000)})])}
   catch(e){if(my===saTok)o.innerHTML='<div class="sas sae">자료를 불러오는 데 너무 오래 걸립니다. 잠시 후 다시 시도해 주세요.<br><button class="schip" type="button" data-sa-code="'+esc(code)+'" data-sa-name="'+esc(name||code)+'"'+(us?' data-sa-us="1"':'')+'>다시 불러오기</button></div>';return}
@@ -1607,7 +1615,7 @@ async function saRun(code,name,my,us){
     var cat=function(a){var o2=[];a.forEach(function(x){if(Array.isArray(x))o2=o2.concat(x.map(function(y){return {d:String(y.localTradedAt||'').slice(0,10),c:y.closePrice}}))});return o2};
     ex={disc:Array.isArray(r[10])?r[10]:[],usx:{sox:cat(r.slice(11,14)),nq:cat(r.slice(14,17))}};
   }
-  o.innerHTML=saTabs(html,saPro(!!us,bs,ig,pages,fa,fq,deal,ex));
+  o.setAttribute('data-full','1');o.innerHTML=saTabs(html,saPro(!!us,bs,ig,pages,fa,fq,deal,ex));
   }catch(e){
     if(my!==saTok)return;
     var lk='https://m.stock.naver.com/'+(us?'worldstock':'domestic')+'/stock/'+encodeURIComponent(code)+'/total';
