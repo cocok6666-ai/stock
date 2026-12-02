@@ -284,33 +284,44 @@ def fix_regular(code):
         j = get(f"{M}/stock/{code}/price?pageSize=4&page=1")
         rows = j if isinstance(j, list) else (j.get("priceInfos") or [])
         rows = sorted(rows, key=lambda x: str(x.get("localTradedAt", "")), reverse=True)
-        errors.append("dbg %s rows: " % code + " | ".join("%s %s %s" % (str(x.get("localTradedAt", ""))[:10], x.get("closePrice"), x.get("compareToPreviousClosePrice")) for x in rows[:4]))
         cur = num(RAWJ.get(code, {}).get("closePrice"))      # 네이버 basic의 정규장 종가(증권앱과 일치)
         past = [x for x in rows if str(x.get("localTradedAt", ""))[:10] < today]
         row = next((x for x in past if cur is not None and num(x.get("closePrice")) == cur), None)
-        if not row:
-            return
-        price = num(row.get("closePrice"))
-        chg = num(row.get("compareToPreviousClosePrice"))
-        ratio = num(row.get("fluctuationsRatio"))
-        ft = ((row.get("compareToPreviousPrice") or {}).get("name") or "").upper()
-        if price is None or chg is None:
-            return
-        dn, up = ft in ("FALLING", "LOWER_LIMIT"), ft in ("RISING", "UPPER_LIMIT")
-        chg = -abs(chg) if dn else abs(chg) if up else chg
-        if ratio is None:
-            ratio = chg / (price - chg) * 100 if price != chg else 0.0
+        if row:
+            price = num(row.get("closePrice"))
+            chg = num(row.get("compareToPreviousClosePrice"))
+            ratio = num(row.get("fluctuationsRatio"))
+            ft = ((row.get("compareToPreviousPrice") or {}).get("name") or "").upper()
+            if price is None or chg is None:
+                return
+            dn, up = ft in ("FALLING", "LOWER_LIMIT"), ft in ("RISING", "UPPER_LIMIT")
+            chg = -abs(chg) if dn else abs(chg) if up else chg
+            ratio = (chg / (price - chg) * 100 if price != chg else 0.0) if ratio is None else (-abs(ratio) if dn else abs(ratio) if up else ratio)
+        elif past and cur:
+            # 네이버 현재가(NXT 애프터 마지막 체결 포함, 증권앱과 동일)와 일봉 종가가 다르면: 일봉의 전일 기준가를 쓰고 현재가 대비로 계산
+            r0 = past[0]
+            c0, d0 = num(r0.get("closePrice")), num(r0.get("compareToPreviousClosePrice"))
+            ft = ((r0.get("compareToPreviousPrice") or {}).get("name") or "").upper()
+            if c0 is None or d0 is None:
+                return
+            d0 = -abs(d0) if ft in ("FALLING", "LOWER_LIMIT") else abs(d0) if ft in ("RISING", "UPPER_LIMIT") else d0
+            base = c0 - d0
+            if not base:
+                return
+            price, chg = cur, cur - base
+            ratio = chg / base * 100
+            row = r0
         else:
-            ratio = -abs(ratio) if dn else abs(ratio) if up else ratio
+            return
         ds = str(row["localTradedAt"])[:10]
-        it.update({"v": fmt(price, 0), "p": sgn(ratio), "d": sgn(chg, 0), "t": ds[5:7] + "/" + ds[8:10] + " 15:30 종가"})
+        it.update({"v": fmt(price, 0), "p": sgn(ratio), "d": sgn(chg, 0), "t": ds[5:7] + "/" + ds[8:10] + " 종가"})
         if code in RAWJ and code in KR_EXT:
             e = ext_info(RAWJ[code], True, price)
             if e:
                 it["e"] = e
     elif hm >= "15:30":
         # 정규장 마감 후(NXT 애프터 포함)에도 정규장 행은 '종가'로 표기
-        it["t"] = now.strftime("%m/%d") + " 15:30 종가"
+        it["t"] = now.strftime("%m/%d") + " 종가"
 
 
 for _c in ("069500", "395160", "005930", "000660"):
