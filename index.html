@@ -460,7 +460,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 #jpB{padding-bottom:76px}
 .jptest{margin:0 0 6px;padding:6px 10px;border-radius:10px;text-align:center;font-size:12.5px;font-weight:800;letter-spacing:-.2px;color:#fff;background:linear-gradient(135deg,#ef3b3b,#c8101e);border:1px solid #ff8a8a;box-shadow:0 2px 8px rgba(200,16,30,.35)}
 .chrec{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;letter-spacing:-.2px;color:#fff;background:#d9531e;vertical-align:1px;white-space:nowrap}
-.chr.rec{box-shadow:inset 3px 0 0 #d9531e}
+.chr.rec{box-shadow:inset 3px 0 0 #d9531e}.chr.dis{opacity:.55;cursor:not-allowed;filter:grayscale(.35)}.chr.dis .chrec{background:#8a2a0a}
 .chfab{position:absolute;right:max(14px,calc(50% - 244px));bottom:calc(env(safe-area-inset-bottom) + 22px);height:48px;padding:0 16px 0 14px;border-radius:999px;border:2px solid #ffe08a;background:linear-gradient(135deg,#ff8a2a,#e11d2e 60%,#9c0d05);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,170,60,.28);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;cursor:pointer;z-index:3;white-space:nowrap;animation:chfp 2.4s ease-in-out infinite}
 .chfab .chfi{font-size:22px;line-height:1}
 .chfab .chtx{font-size:16px;font-weight:900;letter-spacing:-.2px;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.5)}
@@ -1147,7 +1147,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.8',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.9',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2303,13 +2303,13 @@ function simOpen(){
     var T=[['new','🚀','NEW Try'],['hist','📒','진행·기록'],['stat','📊','통계'],['led','🧪','장부']];
     TB.innerHTML=T.map(function(t){return '<button type="button" data-v="'+t[0]+'" class="'+(V===t[0]?'on':'')+'"><i>'+t[1]+'</i>'+t[2]+(t[0]==='hist'&&CH.s.length?'<em>'+CH.s.length+'</em>':'')+'</button>'}).join('');
   }
-  function inRec(c){var d=kst().d,n=0,last='';CH.s.forEach(function(s){if(s.d===d&&s.picks.some(function(p){return p.c===c})){n++;if(!last||s.t>last)last=s.t}});return n?{n:n,t:last}:null}
+  function inRec(c){var d=kst().d,n=0,last='',act=false;CH.s.forEach(function(s){if(s.d!==d)return;s.picks.forEach(function(p){if(p.c!==c)return;n++;if(!last||s.t>last)last=s.t;if(H.some(function(h){return p.r&&p.r[h.k]==null}))act=true})});return n?{n:n,t:last,act:act}:null}
   function grp(title,icon,key,list){
     var sel=SEL[key],h='<div class="chg"><div class="chgh"><b>'+icon+' '+title+'</b><span class="'+(sel.length?'on':'')+'">'+sel.length+' / 3 선택</span></div>';
     if(!list.length)return h+'<div class="chem">지금은 포착 종목이 없어요</div></div>';
     h+=list.map(function(x){
       var on=sel.indexOf(x.c)>=0,v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억';
-      var rec=inRec(x.c);return '<div class="chr'+(on?' on':'')+(rec?' rec':'')+'" role="button" tabindex="0" data-g="'+key+'" data-c="'+esc(x.c)+'"><span class="chk">'+(on?'✓':'')+'</span><div class="chn"><b>'+esc(x.n)+(rec?'<span class="chrec">📒 진행기록 '+(rec.n>1?rec.n+'회 · ':'')+esc(rec.t)+' 진입</span>':'')+'</b><i>'+esc(x.at||'')+' 포착 · '+vs+'</i></div><em class="pu">+'+(+x.p).toFixed(1)+'%</em></div>';
+      var rec=inRec(x.c),lock=rec&&rec.act;return '<div class="chr'+(on?' on':'')+(rec?' rec':'')+(lock?' dis':'')+'" role="button" tabindex="0" data-g="'+key+'" data-c="'+esc(x.c)+'"><span class="chk">'+(on?'✓':lock?'🔒':'')+'</span><div class="chn"><b>'+esc(x.n)+(rec?'<span class="chrec">'+(lock?'🔒 진행 중':'📒 정산 완료')+'</span>':'')+'</b><i>'+esc(x.at||'')+' 포착 · '+vs+(rec?' · '+(rec.n>1?rec.n+'회 진입(최근 ':'')+esc(rec.t)+(rec.n>1?')':' 진입'):'')+'</i></div><em class="pu">+'+(+x.p).toFixed(1)+'%</em></div>';
     }).join('')+'</div>';
     return h;
   }
@@ -2320,8 +2320,8 @@ function simOpen(){
     if(ok&&r.warm)h+='<div class="chw">개장 직후(09:20 전)는 판정이 흐려 후보를 올리지 않아요. 09:20 이후에 시작해 주세요.</div>';
     if(!ok)h+='<div class="chw">'+(r.off?'지금은 정규장(평일 09:00~15:30)이 아니에요. 장중에 포착 종목이 있을 때 시작할 수 있어요.':'시세 갱신이 지연되고 있어요. 자료가 들어오면 종목을 고를 수 있어요.')+'</div>';
     var A=ok?r.acc||[]:[],T=ok?r.top||[]:[];
-    SEL.acc=SEL.acc.filter(function(c){return A.some(function(x){return x.c===c})});
-    SEL.top=SEL.top.filter(function(c){return T.some(function(x){return x.c===c})});
+    SEL.acc=SEL.acc.filter(function(c){var rc0=inRec(c);return !(rc0&&rc0.act)&&A.some(function(x){return x.c===c})});
+    SEL.top=SEL.top.filter(function(c){var rc0=inRec(c);return !(rc0&&rc0.act)&&T.some(function(x){return x.c===c})});
     h+=grp('가속형','⚡','acc',A)+grp('강세 상위 (참고용)','🏆','top',T);
     h+='<div class="chlb">💰 종목당 투자액</div><div class="chseg">'+AMTS.map(function(a){return '<button type="button" data-a="'+a[0]+'" class="'+(CH.amt===a[0]?'on':'')+'">'+a[1]+'</button>'}).join('')+'</div>';
     h+='<div class="chfee" role="button" tabindex="0" data-fee="1"><span class="sw2'+(CH.fee?' on':'')+'"><i></i></span><div><b>수수료·세금 '+FEE+'% 반영</b><small>사고팔 때 드는 비용을 가정해 차감합니다</small></div></div>';
@@ -2398,7 +2398,7 @@ function simOpen(){
     var r=window.JPITEMS?window.JPITEMS():{off:true};
     if(r.off||r.stale||STARTING)return;
     var all=(r.acc||[]).map(function(x){return {x:x,g:'acc'}}).concat((r.top||[]).map(function(x){return {x:x,g:'top'}}));
-    var pick=all.filter(function(o){return SEL[o.g].indexOf(o.x.c)>=0});
+    var pick=all.filter(function(o){var rc1=inRec(o.x.c);return SEL[o.g].indexOf(o.x.c)>=0&&!(rc1&&rc1.act)});
     if(!pick.length)return;
     var now=kst();if(now.hm<'09:00'||now.hm>'15:29'){MSG='진입은 장중(09:00~15:29)에만 할 수 있어요.';render();return}
     STARTING=true;MSG='';render();
@@ -2419,6 +2419,7 @@ function simOpen(){
   B.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lb]');if(!b)return;LBS=b.getAttribute('data-lb');var y=B.scrollTop;render();B.scrollTop=y});
   B.addEventListener('click',function(e){
     var t=e.target,g=t.closest&&t.closest('.chr');
+    if(g&&g.classList.contains('dis')){MSG='이미 진행기록에서 추격 중인 종목은 정산이 끝난 뒤에 다시 고를 수 있어요.';var y1=B.scrollTop;renderNew();B.scrollTop=y1;return}
     if(g){var k=g.getAttribute('data-g'),c=g.getAttribute('data-c'),i=SEL[k].indexOf(c);if(i>=0)SEL[k].splice(i,1);else if(SEL[k].length<3)SEL[k].push(c);else{MSG='가속형·상위형은 각각 최대 3종목까지 고를 수 있어요.';var y0=B.scrollTop;renderNew();B.scrollTop=y0;return}MSG='';var y=B.scrollTop;renderNew();B.scrollTop=y;return}
     var a=t.closest&&t.closest('[data-a]');if(a){CH.amt=+a.getAttribute('data-a');save();var y2=B.scrollTop;renderNew();B.scrollTop=y2;return}
     if(t.closest&&t.closest('[data-fee]')){CH.fee=CH.fee?0:1;save();var y3=B.scrollTop;renderNew();B.scrollTop=y3;return}
