@@ -283,7 +283,11 @@ def fix_regular(code):
     if hm < "09:00":
         j = get(f"{M}/stock/{code}/price?pageSize=4&page=1")
         rows = j if isinstance(j, list) else (j.get("priceInfos") or [])
-        row = next((x for x in rows if str(x.get("localTradedAt", ""))[:10] < today), None)
+        rows = sorted(rows, key=lambda x: str(x.get("localTradedAt", "")), reverse=True)
+        errors.append("dbg %s rows: " % code + " | ".join("%s %s %s" % (str(x.get("localTradedAt", ""))[:10], x.get("closePrice"), x.get("compareToPreviousClosePrice")) for x in rows[:4]))
+        cur = num(RAWJ.get(code, {}).get("closePrice"))      # 네이버 basic의 정규장 종가(증권앱과 일치)
+        past = [x for x in rows if str(x.get("localTradedAt", ""))[:10] < today]
+        row = next((x for x in past if cur is not None and num(x.get("closePrice")) == cur), None)
         if not row:
             return
         price = num(row.get("closePrice"))
