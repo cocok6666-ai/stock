@@ -41,7 +41,7 @@ jobs:
             mkdir -p /tmp/keep
             cp /tmp/quotes.json "/tmp/keep/q$(( $(date +%s) / 15 )).json"
             ls -1t /tmp/keep | tail -n +9 | while read f; do rm -f "/tmp/keep/$f"; done
-            rm -rf /tmp/out && mkdir /tmp/out && cp /tmp/keep/*.json /tmp/out/ && cp /tmp/quotes.json /tmp/out/quotes.json && { [ -s /tmp/rt.json ] && cp /tmp/rt.json /tmp/out/rt.json; true; } && { [ -s /tmp/surge_hist.json ] && cp /tmp/surge_hist.json /tmp/out/surge_hist.json; true; } && cd /tmp/out
+            rm -rf /tmp/out && mkdir /tmp/out && cp /tmp/keep/*.json /tmp/out/ && cp /tmp/quotes.json /tmp/out/quotes.json && { [ -s /tmp/rt.json ] && cp /tmp/rt.json /tmp/out/rt.json; true; } && { [ -s /tmp/surge_hist.json ] && cp /tmp/surge_hist.json /tmp/out/surge_hist.json; true; } && { [ -s /tmp/surge_ledger.json ] && cp /tmp/surge_ledger.json /tmp/out/surge_ledger.json; true; } && cd /tmp/out
             git init -q -b data
             git config user.name "quotes-bot"; git config user.email "quotes-bot@users.noreply.github.com"
             git add . && git commit -q -m "quotes $(date -u +%FT%TZ)"
@@ -69,6 +69,8 @@ jobs:
           }
           # 급등 포착 기록 복원(회차가 바뀌어도 10~15분 비교가 이어지도록)
           [ -s /tmp/surge_hist.json ] || timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/data/surge_hist.json" -o /tmp/surge_hist.json || rm -f /tmp/surge_hist.json
+          # 급등 포착 성과 장부 복원(날짜를 넘겨 누적)
+          [ -s /tmp/surge_ledger.json ] || timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/data/surge_ledger.json" -o /tmp/surge_ledger.json || rm -f /tmp/surge_ledger.json
           LIMIT=$((SECONDS+270))
           while true; do
             timeout 90 python3 scripts/fetch_quotes.py /tmp/quotes.json || true
@@ -76,7 +78,7 @@ jobs:
             if [ ! -s /tmp/rt.json ] || [ $(( $(date +%s) - $(stat -c %Y /tmp/rt.json) )) -ge 55 ]; then
               timeout 60 python3 scripts/fetch_rt.py /tmp/rt.new.json /tmp/rt_full.json && mv /tmp/rt.new.json /tmp/rt.json || true
               # 급등 포착(가속형·상위형): 실패해도 시세 수집에는 영향 없음
-              [ -s /tmp/rt_full.json ] && { timeout 30 python3 scripts/surge.py calc /tmp/rt_full.json /tmp/surge_hist.json /tmp/surge.json || true; }
+              [ -s /tmp/rt_full.json ] && { timeout 30 python3 scripts/surge.py calc /tmp/rt_full.json /tmp/surge_hist.json /tmp/surge.json /tmp/surge_ledger.json || true; }
             fi
             [ -s /tmp/surge.json ] && [ -s /tmp/quotes.json ] && { timeout 10 python3 scripts/surge.py merge /tmp/surge.json /tmp/quotes.json || true; }
             [ -s /tmp/quotes.json ] && publish
