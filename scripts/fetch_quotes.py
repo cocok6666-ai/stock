@@ -171,7 +171,8 @@ attempt("KOSPI", lambda: naver(f"{M}/index/KOSPI/basic", "KOSPI"))
 attempt("KOSDAQ", lambda: naver(f"{M}/index/KOSDAQ/basic", "KOSDAQ"))
 attempt("K200F", lambda: naver(f"{M}/index/FUT/basic", "K200F"))
 for code in ["069500", "395160", "005930", "000660"]:
-    attempt(code, lambda c=code: polling_stock(c), lambda c=code: naver(f"{M}/stock/{c}/basic", c, 0, True))
+    # 정규장 종가를 정확히 알려면 basic API가 먼저: polling API는 NXT(애프터) 체결가가 섞여 정규장 가격이 시간외 가격으로 덮인다
+    attempt(code, lambda c=code: naver(f"{M}/stock/{c}/basic", c, 0, True), lambda c=code: polling_stock(c))
 attempt("DJI", lambda: naver(f"{A}/index/.DJI/basic", "DJI"))
 attempt("IXIC", lambda: naver(f"{A}/index/.IXIC/basic", "IXIC"))
 attempt("SPX", lambda: naver(f"{A}/index/.INX/basic", "SPX"), lambda: naver(f"{A}/index/.SPX/basic", "SPX"))
