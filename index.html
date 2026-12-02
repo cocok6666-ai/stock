@@ -1151,7 +1151,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.35',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.36',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2355,7 +2355,7 @@ function simOpen(){
   }
   /* ---- 화면 ---- */
   function tabs(){
-    var T=[['new','🚀','NEW Try'],['hist','📒','진행·기록'],['stat','📊','통계'],['led','🧪','장부']];
+    var T=[['new','🚀','New Try'],['hist','📒','진행·기록'],['stat','📊','통계'],['led','🧪','장부']];
     TB.innerHTML=T.map(function(t){return '<button type="button" data-v="'+t[0]+'" class="'+(V===t[0]?'on':'')+'"><i>'+t[1]+'</i>'+t[2]+(t[0]==='hist'&&CH.s.length?'<em>'+CH.s.length+'</em>':'')+'</button>'}).join('');
   }
   function inRec(c){var d=kst().d,n=0,last='',act=false;CH.s.forEach(function(s){if(s.d!==d)return;s.picks.forEach(function(p){if(p.c!==c)return;n++;if(!last||s.t>last)last=s.t;if(H.some(function(h){return p.r&&p.r[h.k]==null}))act=true})});return n?{n:n,t:last,act:act}:null}
@@ -2389,7 +2389,7 @@ function simOpen(){
   }
   function renderHist(){
     var h='';
-    if(!CH.s.length){B.innerHTML='<div class="chem big">아직 기록이 없어요<br><small>“NEW Try”에서 종목을 골라 시작해 보세요</small></div>';return}
+    if(!CH.s.length){B.innerHTML='<div class="chem big">아직 기록이 없어요<br><small>“New Try”에서 종목을 골라 시작해 보세요</small></div>';return}
     h+='<div class="chin">정산은 시각이 지나면 <b>자동</b>으로 채워져요. 앱을 닫아도 다음에 열 때 이어서 정산됩니다. 기록은 <b>이 기기에만</b> 저장돼요.</div>';
     CH.s.forEach(function(s){
       var capAny=false;
