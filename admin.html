@@ -166,6 +166,22 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 .fxd>summary::before{content:"▸";color:var(--mut);font-size:12px;flex:none}.fxd[open]>summary::before{content:"▾"}
 .fxd>summary b{flex:none;font-size:13px}.fxd .fxs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--mut)}.fxd[open] .fxs{display:none}.fxd>summary .ar{margin-left:auto;flex:none}
 .fxd>.d,.fxd>.f{padding:0 11px}.fxd>.f{padding-bottom:10px}.fxd>.d:last-child{padding-bottom:10px}
+/* 상단 우측: 승인 상태 · 새로고침 — 같은 크기의 유리(글래스) 사이버 버튼 */
+.top .pill,.top .rfb{--g:125,211,252;position:relative;overflow:hidden;flex:none;box-sizing:border-box;width:66px;height:48px;padding:0 4px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;white-space:normal;font-size:11.5px;font-weight:800;line-height:1.2;letter-spacing:-.2px;color:#d9f1ff;font-family:inherit;cursor:default;
+background:linear-gradient(160deg,rgba(var(--g),.26) 0,rgba(var(--g),.07) 48%,rgba(7,11,19,.55) 100%);border:1px solid rgba(var(--g),.5);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(var(--g),.10),0 0 14px rgba(var(--g),.28),0 4px 10px rgba(0,0,0,.4);text-shadow:0 0 8px rgba(var(--g),.8)}
+.top .pill::before,.top .rfb::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0));pointer-events:none}
+.top .pill::after,.top .rfb::after{content:"";position:absolute;left:-60%;top:0;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg);animation:gls 4.6s ease-in-out infinite;pointer-events:none}
+.top .rfb::after{animation-delay:1.1s}
+@keyframes gls{0%,62%{left:-60%}100%{left:130%}}
+.top .pill.on{--g:52,211,153;color:#c8ffe6;background:linear-gradient(160deg,rgba(var(--g),.30) 0,rgba(var(--g),.08) 48%,rgba(7,11,19,.55) 100%);border-color:rgba(var(--g),.6)}
+.top .pill.off{--g:248,113,113;color:#ffd6d6;background:linear-gradient(160deg,rgba(var(--g),.30) 0,rgba(var(--g),.08) 48%,rgba(7,11,19,.55) 100%);border-color:rgba(var(--g),.6)}
+.top .rfb{cursor:pointer;--g:245,177,61;color:#ffe9c2}
+.top .rfb i{font-style:normal;font-size:20px;line-height:1;display:block;transition:transform .5s}
+.top .rfb span{font-size:11px}
+.top .rfb:active{transform:scale(.95)}.top .rfb.spin i{animation:rfs .8s linear infinite}
+@keyframes rfs{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.top .pill::after,.top .rfb::after{animation:none}}
 .runw{margin:6px 0 0}.runw .runb{margin-top:0}.runw .prog{margin-top:8px}.runw .mut{margin-top:6px}
 #t-ana .hbx,#t-ops .hbx{margin-top:8px}
 .runat{font-size:12.5px;color:var(--mut);margin:10px 2px 4px;text-align:center}.runat b{color:var(--tx);font-weight:800}
@@ -197,7 +213,7 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 .bst b.on{color:#4ade80}.bst b.off{color:#fca5a5}
 @media (prefers-reduced-motion:reduce){.bridge .bg,.bridge .scan::after,.bridge .bcl i{animation:none}}
 </style></head><body>
-<header class="top"><div class="wrap"><div class="brand"><div class="logo">M</div><div><b>주식딸랑이 관리 센터</b><div id="ver"></div></div></div><span class="pill" id="conn">로그인 전</span></div></header>
+<header class="top"><div class="wrap"><div class="brand"><div class="logo">M</div><div><b>주식딸랑이 관리 센터</b><div id="ver"></div></div></div><span class="pill" id="conn">로그인 전</span><button class="rfb" id="rfb" type="button" aria-label="새로고침"><i>↻</i><span>새로고침</span></button></div></header>
 <section class="bridge" id="bridge" aria-label="관제 센터"><div class="bg"></div><div class="scan"></div><i class="rp l"><b></b></i><i class="rp r"><b></b></i><div class="bi"><div><div class="kick"><span>STOCK <i style="color:#ff5a5a">D</i><i style="color:#ff9f43">A</i><i style="color:#ffe14d">L</i><i style="color:#5ee38a">R</i><i style="color:#4dd8ff">A</i><i style="color:#8b9bff">N</i><i style="color:#c77dff">G</i><i style="color:#ff7ad9">I</i></span><span>OPERATIONS</span></div><p class="bcl"><i></i><span id="bclk">시스템 대기 중</span></p></div><div class="bst"><div><span>승인 모드</span><b id="bs1">—</b></div><div><span>사용 중 코드</span><b id="bs2">—</b></div><div><span>연결 기기</span><b id="bs3">—</b></div></div></div></section>
 <div class="wrap">
 <div id="login" class="card" style="margin-top:16px">
@@ -297,7 +313,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-02.12',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-02.13',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -404,6 +420,7 @@ function verShow(){
     $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b><br>서버 '+(sv===NEED_SRV?'<b style="color:#4ade80">'+VF(sv)+' ✔ 최신</b>':'<b style="color:#ff8a8a">'+(sv?esc(VF(sv)):'구버전')+' ✘ 새 서버 코드로 다시 Deploy 필요</b>')
   }).catch(function(){$('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>'})
 }
+$('rfb').addEventListener('click',function(){this.classList.add('spin');setTimeout(function(){location.reload()},350)});
 $('lg').addEventListener('click',function(){setTimeout(verShow,1500)});
 if(G&&PW)setTimeout(verShow,1200);
 $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
