@@ -1147,7 +1147,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.17',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.18',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2330,7 +2330,7 @@ function simOpen(){
     h+='<div class="chfee" role="button" tabindex="0" data-fee="1"><span class="sw2'+(CH.fee?' on':'')+'"><i></i></span><div><b>수수료·세금 '+FEE+'% 반영</b><small>사고팔 때 드는 비용을 가정해 차감합니다</small></div></div>';
     var n=SEL.acc.length+SEL.top.length,now=kst(),e=mins(now.hm);
     h+='<div class="chsum"><div class="chsr"><span>선택 종목</span><b>'+n+'종목</b></div>';
-    h+='<div class="chsch">'+H.map(function(x){var t=x.m==null?930:e+x.m,cap=x.m!=null&&t>930;return '<span class="'+(cap?'cap':'')+'"><i>'+x.l+'</i>'+(cap?'종가':hmOf(t))+'</span>'}).join('')+'</div><small>예상 매도 시각 · 장 마감을 넘기는 칸은 종가로 정산돼요</small></div>';
+    h+='<div class="chsch">'+H.map(function(x){var t=x.m==null?930:e+x.m,cap=x.m!=null&&t>930;return '<span class="'+(cap?'cap':'')+'"><i>'+x.l+'</i>'+(cap?'종가':hmOf(t))+'</span>'}).join('')+'</div><small>예상 매도 시각</small></div>';
     h+='<button type="button" class="chgo" id="chGo"'+(ok&&n&&!STARTING?'':' disabled')+'>'+(STARTING?'⏳ 현재가 확인 중…':'🚀 CHASER START'+(n?' · '+n+'종목':''))+'</button>';
     if(MSG)h+='<div class="chw">'+esc(MSG)+'</div>';
     B.innerHTML=h;
@@ -2353,7 +2353,6 @@ function simOpen(){
         h+='</tr>';
       });
       h+='</tbody></table>';
-      if(capAny)h+='<div class="chnote">* 장 마감(15:30)을 넘기는 시점은 종가로 정산했어요.</div>';
       h+='</div>';
     });
     h+='<div class="chtools"><button type="button" data-act="copy">📋 기록 복사(백업)</button><button type="button" class="'+(CLR==='1'?'on':'')+'" data-act="clr">'+(CLR==='1'?'한 번 더 눌러 전체 삭제':'🗑 전체 삭제')+'</button></div>';
@@ -2380,7 +2379,7 @@ function simOpen(){
   var VL={acc:'⚡ 가속형',fast:'🐇 빠른가속',nh:'📈 고점경신',pb:'🔁 눌림재상승',top:'🏆 강세상위',ctl:'⚪ 대조군'},VD={acc:'현재 목록 기준(10~15분 +3%p·거래 3배)',fast:'더 이른 포착(약 5분 +2%p)',nh:'가속형 + 최근 최고치 경신 중',pb:'포착 후 1.5%p 눌린 뒤 0.7%p 재상승',top:'이미 +8%↑ 오른 거래대금 상위',ctl:'비교용: 처음 +5% 돌파한 거래대금 상위'};
   function renderLed(){
     var L=window.JPLED?window.JPLED():null,h='';
-    h+='<div class="chin">포착 신호가 뜬 <b>모든 종목</b>의 이후 가격을 서버가 자동으로 기록해 매도 시점(10분·30분·1시간·2시간·4시간)별 성과를 계산합니다(장 마감을 넘기는 시점은 종가 기준)(내 추격 기록과 별개). 규칙별 성과를 비교해 기준을 정하기 위한 <b>검증 장부</b>예요.</div>';
+    h+='<div class="chin">포착 신호가 뜬 <b>모든 종목</b>의 이후 가격을 서버가 자동으로 기록해 매도 시점(10분·30분·1시간·2시간·4시간)별 성과를 계산합니다(내 추격 기록과 별개). 규칙별 성과를 비교해 기준을 정하기 위한 <b>검증 장부</b>예요.</div>';
     if(!L||!L.rows||!L.rows.length){B.innerHTML=h+'<div class="chem big">아직 쌓인 기록이 없어요<br><small>장중에 신호가 포착되면 자동으로 쌓입니다 (매 영업일 누적, 최근 10일)</small></div>';return}
     h+='<div class="chseg" style="margin-top:8px"><button type="button" data-lb="p" class="'+(LBS==='p'?'on':'')+'">포착가 기준</button><button type="button" data-lb="s" class="'+(LBS==='s'?'on':'')+'">3분 늦게 진입</button></div>';
     var cols=[['10','10분'],['30','30분'],['60','1시간'],['120','2시간'],['240','4시간']];
