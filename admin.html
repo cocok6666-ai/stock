@@ -57,6 +57,10 @@ body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,#1b2438,var(
 .rs-sch{--t1:#0e2f45;--tb:#3f8fb5;--ac:#7dd3fc;--c:#38bdf8;--c1:#0284c7;--c2:#bae6fd;--hbg:url(img/res-ops.jpg?v=1)}
 .rs-sch .hbx{background-position:92% 22%;background-size:300% auto}
 .rs-sch h2{color:var(--ac)}
+#schRun{background:linear-gradient(180deg,#4fa8cf 0,#2a7ba3 55%,#1d5d7d 100%);color:#fff;border:1px solid #7dd3fc;box-shadow:0 6px 16px rgba(56,189,248,.28),inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 1px 4px rgba(0,0,0,.45)}
+#schProg i{background:linear-gradient(90deg,transparent,#38bdf8,transparent)}
+.rs-sch .hbx .hring.hr-w{--c:#fbbf24;--c1:#d97706;--c2:#fde68a}.rs-sch .hbx .hring.hr-b{--c:#f87171;--c1:#b91c1c;--c2:#fca5a5}
+.rs-sch .hbx .hring:not(.hr-w):not(.hr-b){--c:#38bdf8;--c1:#0284c7;--c2:#bae6fd}
 .sch-i{border:1px solid rgba(63,143,181,.5);border-left:4px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;margin:7px 0}.sch-i.ok{border-left-color:var(--ok)}.sch-i.warn{border-left-color:var(--warn)}.sch-i.bad{border-left-color:var(--bad)}.sch-i.wait{border-left-color:var(--info)}
 .sch-i .t{display:flex;justify-content:space-between;align-items:center;gap:8px}.sch-i .t b{font-size:14.5px}.sch-i .t .v{font-weight:900;font-size:13px;white-space:nowrap}
 .sch-i.ok .v{color:var(--ok)}.sch-i.warn .v{color:var(--warn)}.sch-i.bad .v{color:var(--bad)}.sch-i.wait .v{color:var(--info)}.sch-i.idle .v{color:var(--mut)}
@@ -337,7 +341,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-02.16',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-02.17',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
