@@ -1149,7 +1149,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.24',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.25',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1806,12 +1806,13 @@ function pkClose(){document.getElementById('pkm').classList.remove('on');PKC=nul
 
 /* ---------- 분석통계: 3관점 단계별 종목 목록 (stats.json) ---------- */
 function STARS(n){n=Math.max(0,Math.min(5,n|0));return '<span class="stars">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>'}
-var STD=null,STP=null,STM='kr',STK=1,SA_TAB=0,STX={},SAMAIN=false;
+var STD=null,STP=null,STT=0,STM='kr',STK=1,SA_TAB=0,STX={},SAMAIN=false;
 var STLV={5:['🚀','강력 우호','통과율 84%↑'],4:['📈','우호','67%↑'],3:['⚖️','중립','40%↑'],2:['⚠️','주의','20%↑'],1:['🚨','위험','20% 미만']};
 var STKS=[[1,'단기','1거래일 · 종가매수→익일 시가매도','종가강도·거래량·수급·오버나이트 갭 통계','종가배팅 등'],[2,'중기','3~6개월 스윙','추세·모멘텀·실적·목표가','3~6개월'],[3,'장기','3년 이상 장기','재무·밸류에이션·성장·배당','3년이상']];
 function stLoad(){
-  if(STP)return STP;
-  STP=fetch('stats.json?_='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){STD=j;try{var m=j.meta||{},k=document.getElementById('stUk'),u=document.getElementById('stUu');if(k&&m.kr&&m.kr.universe)k.textContent=m.kr.universe;if(u&&m.us&&m.us.universe)u.textContent=m.us.universe}catch(e){};return fetch('ledger.json?_='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(l){window.STL=l}).catch(function(){})}).catch(function(){STP=null;STD=null});
+  if(STP&&Date.now()-STT<180000)return STP;   /* 3분이 지나면 다시 받아 옴(앱을 켜 둔 채로 두어도 오래된 자료가 남지 않게) */
+  STT=Date.now();
+  STP=fetch('stats.json?_='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){STD=j;try{var m=j.meta||{},k=document.getElementById('stUk'),u=document.getElementById('stUu');if(k&&m.kr&&m.kr.universe)k.textContent=m.kr.universe;if(u&&m.us&&m.us.universe)u.textContent=m.us.universe}catch(e){};return fetch('ledger.json?_='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(l){window.STL=l}).catch(function(){})}).catch(function(){STP=null;STT=0});
   return STP;
 }
 function stV2(){
