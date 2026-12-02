@@ -377,6 +377,86 @@
     return { at: Date.now(), kind: 'ops', ideas: ideas, findings: F, score: score(F), sum: summarize(F), wf: wfRows, probes: probes, files: files };
   }
 
+  /* ---------- 예약 점검: 약속한 게시 시각 vs 실제 게시 시각 (항목별) ---------- */
+  async function auditSched(ctx) {
+    ctx = ctx || {}; var P = ctx.progress || function () { };
+    P('게시 상태 읽는 중…');
+    var now = Date.now(), kn = kstNow(), wd = kn.getUTCDay(), today = ymd(kn), isWd = wd >= 1 && wd <= 5;
+    function at(hm, dayStr) { var p = hm.split(':'); var d = (dayStr || today).split('-'); return Date.UTC(+d[0], +d[1] - 1, +d[2], +p[0], +p[1]) - 9 * 3600e3; }   // KST 시각 → epoch
+    function ts(s) { var t = Date.parse(s); return isFinite(t) ? t : null; }
+    function hm(t) { if (!t) return '—'; var d = new Date(t + 9 * 3600e3); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
+    function hmd(t) { if (!t) return '—'; var d = new Date(t + 9 * 3600e3), same = ymd(d) === today; return (same ? '' : pad(d.getUTCMonth() + 1) + '/' + pad(d.getUTCDate()) + ' ') + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
+    var R = await Promise.allSettled([dataFile('quotes.json'), own('stocks.json'), own('stats.json'), own('stocks_us.json'), own('brief.json'), own('close.json'), own('live.json'), own('night.json'), own('ppi.json'), own('ledger.json')]);
+    function g(i) { return R[i].status === 'fulfilled' ? R[i].value.j : null; }
+    var Q = g(0), ST = g(1), SS = g(2), SU = g(3), BR = g(4), CL = g(5), LV = g(6), NG = g(7), PP = g(8), LG = g(9);
+    var rows = [];
+    function add(r) { rows.push(r); }
+    /* 판정: 예정(E)·허용(G분)·실제(A). 평일이 아니거나 예정 전이면 '대기' */
+    function judge(o) {
+      var E = o.E, A = o.A, G = (o.G || 5) * 60000, st, note = '';
+      if (o.err) return { st: 'bad', txt: '읽기 실패', note: o.err };
+      if (!o.run) return { st: 'idle', txt: o.idle || '해당 없음', note: A ? '마지막 게시 ' + hmd(A) : '' };
+      if (now < E) return { st: 'wait', txt: '⏳ ' + hm(E) + ' 예정', note: A ? '직전 게시 ' + hmd(A) : '' };
+      if (A != null && A >= E - 60000) {
+        var d = Math.round((A - E) / 60000);
+        if (A - E > 3 * 3600e3) return { st: 'ok', txt: '정상', note: '이후 다시 갱신됨 ' + hmd(A) };
+        if (A - E <= G) return { st: 'ok', txt: '정상', note: '게시 ' + hmd(A) + ' · 예정 대비 +' + Math.max(d, 0) + '분' };
+        if (A - E <= G * 4) return { st: 'warn', txt: '지연', note: '게시 ' + hmd(A) + ' · 예정 대비 +' + d + '분' };
+        return { st: 'warn', txt: '많이 지연', note: '게시 ' + hmd(A) + ' · 예정 대비 +' + d + '분' };
+      }
+      var late = Math.round((now - E) / 60000);
+      return { st: now - E > G * 3 ? 'bad' : 'warn', txt: '미게시', note: '예정 ' + hm(E) + ' 후 ' + late + '분 경과 · 마지막 게시 ' + hmd(A) };
+    }
+    function push(name, rule, o) { var j = judge(o); add({ n: name, rule: rule, st: j.st, txt: j.txt, note: j.note, wf: o.wf || null }); }
+
+    /* 1) 시세 수집 — 장중 10분 이상 정체 */
+    var qa = Q && ts(Q.updated), mk = isWd && now >= at('09:00') && now <= at('15:40');
+    if (!Q) push('시세 수집(5분 주기)', '장중 10분 이내 갱신', { err: R[0].reason && R[0].reason.message || '자료 없음' });
+    else if (!mk) add({ n: '시세 수집(5분 주기)', rule: '장중 10분 이내 갱신', st: 'idle', txt: '장 마감/휴장', note: '마지막 ' + hmd(qa) });
+    else { var age = (now - qa) / 60000; add({ n: '시세 수집(5분 주기)', rule: '장중 10분 이내 갱신', st: age <= 10 ? 'ok' : age <= 20 ? 'warn' : 'bad', txt: age <= 10 ? '정상' : '정체', note: '마지막 ' + hmd(qa) + ' (' + Math.round(age) + '분 전)', wf: age > 10 ? { wf: 'quotes.yml', label: '시세 수집 다시 실행' } : null }); }
+    /* 포착 엔진(CHASER) — 시세 파일 안의 surge 시각 */
+    if (Q) { var sg = Q.surge || {}, sa = sg.date === today && sg.t ? at(sg.t) : null; if (!mk) add({ n: 'CHASER 포착 엔진', rule: '장중 10분 이내 갱신', st: 'idle', txt: '장 마감/휴장', note: sa ? '마지막 ' + hm(sa) : '' }); else { var ag2 = sa ? (now - sa) / 60000 : 1e9; add({ n: 'CHASER 포착 엔진', rule: '장중 10분 이내 갱신', st: ag2 <= 10 ? 'ok' : ag2 <= 20 ? 'warn' : 'bad', txt: ag2 <= 10 ? '정상' : '정체', note: sa ? '마지막 ' + hm(sa) + ' (' + Math.round(ag2) + '분 전)' : '오늘 기록 없음' }); } }
+
+    /* 2~3) 국내 종목 목록·분석통계 */
+    push('국내 종목 목록', '평일 15:00', { run: isWd, E: at('15:00'), G: 8, A: ST && ts(ST.updated), err: !ST && '읽기 실패', wf: { wf: 'stocks.yml', label: '종목 목록 다시 실행' } });
+    push('국내 분석통계', '평일 15:10', { run: isWd, E: at('15:10'), G: 8, A: SS && SS.meta && SS.meta.kr && ts(SS.meta.kr.at), err: !SS && '읽기 실패', wf: { wf: 'screen.yml', label: '분석통계 다시 실행', inputs: { mode: 'kr' } } });
+    /* 4) 미국 목록·통계: 직전 미국 마감 기준 */
+    var ue = etParts(), ud = new Date(Date.UTC(ue.y, ue.m - 1, ue.d)), usClose = null;
+    for (var b = 0; b < 6 && !usClose; b++) {
+      var dd = new Date(ud.getTime() - b * 864e5), w = dd.getUTCDay(); if (w === 0 || w === 6) continue;
+      var off = (function () { var t = Date.UTC(dd.getUTCFullYear(), dd.getUTCMonth(), dd.getUTCDate(), 21, 0); var f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', hour12: false }).format(new Date(t)); return (+f % 24) === 16 ? 21 : 20; })();   // EST=21시 UTC, EDT=20시 UTC
+      var closeMs = Date.UTC(dd.getUTCFullYear(), dd.getUTCMonth(), dd.getUTCDate(), off, 0);
+      if (closeMs - 20 * 60000 <= now) usClose = closeMs;
+    }
+    if (usClose) {
+      push('미국 종목 목록', '미국 마감 20분 전(' + hm(usClose - 20 * 60000) + ')', { run: true, E: usClose - 20 * 60000, G: 8, A: SU && ts(SU.updated), err: !SU && '읽기 실패', wf: { wf: 'stocks.yml', label: '종목 목록 다시 실행' } });
+      push('미국 분석통계', '미국 마감 10분 전(' + hm(usClose - 10 * 60000) + ')', { run: true, E: usClose - 10 * 60000, G: 8, A: SS && SS.meta && SS.meta.us && ts(SS.meta.us.at), err: !SS && '읽기 실패', wf: { wf: 'screen.yml', label: '분석통계 다시 실행', inputs: { mode: 'us' } } });
+    }
+    /* 5) 아침 브리핑 06:03 (약속: 07:00 이전) */
+    var bd = BR && String(BR.date || '').slice(0, 10), bm = BR && /(\d{1,2}):(\d{2})/.exec(BR.asof || ''), bA = bd && bm ? at(pad(+bm[1]) + ':' + bm[2], bd) : null;
+    push('아침 브리핑', '평일 06:03 시작 · 07:00 이전', { run: isWd && now >= at('06:03'), E: at('06:03'), G: 57, A: bA, err: !BR && '읽기 실패', idle: '평일 아님/예정 전' });
+    /* 6) 마감 브리핑 15:38 (약속: 16:00 이전) */
+    var cd = CL && String(CL.date || '').slice(0, 10), cA = cd && CL.asof ? at(String(CL.asof).slice(0, 5), cd) : null;
+    push('마감 브리핑', '평일 15:38 시작 · 16:00 이전', { run: isWd, E: at('15:38'), G: 22, A: cA, err: !CL && '읽기 실패' });
+    /* 7) 장중 시황 뉴스 줄: 매시 26분(09~15시) */
+    var lines = (LV && LV.date === today && Array.isArray(LV.lines)) ? LV.lines : [], lA = null;
+    lines.forEach(function (x) { var t = /^(\d{2}):(\d{2})$/.test(x.a || '') ? at(x.a) : null; if (t && (!lA || t > lA)) lA = t; });
+    var slot = null; if (isWd) for (var h = 15; h >= 9; h--) { var e = at(pad(h) + ':26'); if (e <= now) { slot = e; break; } }
+    push('장중 시황 뉴스 줄', '평일 09~15시 매시 26분', { run: isWd && slot && now <= at('16:30'), E: slot || 0, G: 20, A: lA, err: !LV && '읽기 실패', idle: '장 마감/휴장' });
+    /* 8) 야간선물 마감값 */
+    var nE = null; for (var k = 0; k < 6 && !nE; k++) { var dn = new Date(kn.getTime() - k * 864e5), wn = dn.getUTCDay(); if (wn >= 2 && wn <= 6) { var t6 = at('06:20', ymd(dn)); if (t6 <= now) nE = ymd(dn); } }
+    add({ n: '야간선물 마감값', rule: '화~토 06:00 마감 → 당일 반영', st: !NG ? 'bad' : NG.closed >= nE ? 'ok' : 'warn', txt: !NG ? '읽기 실패' : NG.closed >= nE ? '정상' : '지연', note: NG ? '최근 마감 ' + NG.closed + ' ' + (NG.at || '') + ' · 기준 ' + nE : '' });
+    /* 9) 분석 장부(종가배팅 기록) */
+    var lgLast = LG && LG.days && LG.days.length ? LG.days[LG.days.length - 1].d : null, expD = expectedKrAsof();
+    add({ n: '분석 장부(종가배팅 기록)', rule: '평일 15:10 후 오늘 기록 추가', st: !LG ? 'bad' : lgLast >= expD ? 'ok' : 'warn', txt: !LG ? '읽기 실패' : lgLast >= expD ? '정상' : '미반영', note: lgLast ? '마지막 기록일 ' + lgLast + ' · 기준 ' + expD : '' });
+    /* 10) 경제지표(PPI) */
+    var pA = PP && ts(PP.updated); add({ n: '경제지표(PPI·CPI)', rule: '매일 09:20 확인', st: !PP ? 'bad' : (now - pA) <= 36 * 3600e3 ? 'ok' : 'warn', txt: !PP ? '읽기 실패' : (now - pA) <= 36 * 3600e3 ? '정상' : '오래됨', note: pA ? '마지막 확인 ' + hmd(pA) : '' });
+
+    var c = { ok: 0, warn: 0, bad: 0, idle: 0, wait: 0 }; rows.forEach(function (r) { c[r.st] = (c[r.st] || 0) + 1; });
+    var findings = rows.filter(function (r) { return r.st === 'bad' || r.st === 'warn'; }).map(function (r) { return fnd(r.st, '예약', r.n + ': ' + r.txt, r.note, '', r.wf ? { wf: r.wf.wf, label: r.wf.label, inputs: r.wf.inputs } : null); });
+    return { at: now, kind: 'sched', rows: rows, cnt: c, findings: findings, score: Math.max(0, 100 - c.bad * 18 - c.warn * 6), sum: { bad: c.bad, warn: c.warn, ok: c.ok, info: c.idle + c.wait } };
+  }
+
   /* ---------- 조치: 워크플로 실행 / 클로드 요청문 ---------- */
   function dispatch(wf, token, inputs) {
     var body = { ref: 'main' }; if (inputs && Object.keys(inputs).length) body.inputs = inputs;
@@ -393,5 +473,5 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports.AdminAudit = undefined;
-  root.AdminAudit = { auditAnalysis: auditAnalysis, auditOps: auditOps, dispatch: dispatch, report: report, fmtAge: fmtAge, fmtT: fmtT, _t: { expectedKrAsof: expectedKrAsof, expectedUsAsof: expectedUsAsof, selfTest: selfTest, synth: synth, score: score } };
+  root.AdminAudit = { auditAnalysis: auditAnalysis, auditOps: auditOps, auditSched: auditSched, dispatch: dispatch, report: report, fmtAge: fmtAge, fmtT: fmtT, _t: { expectedKrAsof: expectedKrAsof, expectedUsAsof: expectedUsAsof, selfTest: selfTest, synth: synth, score: score } };
 })(typeof window !== 'undefined' ? window : this);

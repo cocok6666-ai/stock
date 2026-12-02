@@ -13,9 +13,11 @@ const A = require(path.join(__dirname, '..', 'admin-audit.js')).AdminAudit;
   const out = {};
   if (kind === 'ana' || kind === 'all') out.ana = await A.auditAnalysis({});
   if (kind === 'ops' || kind === 'all') out.ops = await A.auditOps({ noProbe: true });
+  if (kind === 'sched' || kind === 'all') out.sched = await A.auditSched({});
   if (asJson) { console.log(JSON.stringify(out, null, 1)); return; }
   for (const k of Object.keys(out)) {
     const r = out[k];
+    if (k === 'sched') { console.log('[예약 점검] 점수 ' + r.score + ' · 정상 ' + r.cnt.ok + ' · 주의/문제 ' + (r.cnt.warn + r.cnt.bad) + ' · 대기/해당없음 ' + (r.cnt.idle + r.cnt.wait)); r.rows.forEach(x => console.log('  ' + ({ ok: '✔', warn: '⚠', bad: '✖', idle: '·', wait: '⏳' }[x.st]) + ' ' + x.n + ' — ' + x.txt + (x.note ? ' (' + x.note + ')' : ''))); console.log(); continue; }
     console.log(A.report(r, k === 'ana' ? '분석점검' : '운영점검').split('\n\n위 점검 결과에서')[0]);
     console.log('  (정상 ' + r.sum.ok + ' · 참고 ' + r.sum.info + ')\n');
   }

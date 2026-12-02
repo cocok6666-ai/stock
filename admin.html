@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#0e1117">
 <link rel="manifest" href="admin.webmanifest">
@@ -11,6 +11,7 @@
 <style>
 :root{--bg:#0b0e14;--bg2:#121722;--card:#171d2a;--card2:#1d2536;--line:#2a3347;--tx:#e8ecf5;--mut:#98a2b8;--acc:#f5b13d;--acc2:#ffcf75;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--info:#7dd3fc}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{touch-action:pan-x pan-y;overscroll-behavior-x:none}
 body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,#1b2438,var(--bg) 60%) fixed;color:var(--tx);font:14px/1.55 -apple-system,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;padding:0 0 70px}
 .wrap{max-width:720px;margin:0 auto;padding:0 14px}
 .top{position:sticky;top:0;z-index:30;background:rgba(11,14,20,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -40,17 +41,25 @@ body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,#1b2438,var(
 .tabs button[data-t=appr]{--t1:#0f3d36;--t2:#165a4c;--tb:#2b7a68;--tg:rgba(52,211,153,.55);--ta:#6ee7b7}
 .tabs button[data-t=code]{--t1:#262b37;--t2:#454d62;--tb:#7f89a0;--tg:rgba(203,213,235,.45);--ta:#e2e8f6}
 .tabs button[data-t=ana]{--t1:#3a1634;--t2:#6b2554;--tb:#a14b4b;--tg:rgba(161,75,75,.55);--ta:#c96a6a}
+.tabs button[data-t=sch]{--t1:#0e2f45;--t2:#1d5d7d;--tb:#3f8fb5;--tg:rgba(86,180,220,.55);--ta:#7dd3fc}
+.tabs button[data-t=sch]{background:linear-gradient(145deg,var(--t1),var(--t2))!important}
 .tabs button[data-t=ops]{--t1:#3e1d10;--t2:#7a3d20;--tb:#b06a3e;--tg:rgba(232,140,84,.55);--ta:#f5b183}
-/* 4개 탭: 작게 한 줄 배열 */
-.tabs{grid-template-columns:repeat(4,1fr);gap:7px;padding:2px 10px 0!important}
+/* 5개 탭: 작게 한 줄 배열 */
+.tabs{grid-template-columns:repeat(5,1fr);gap:6px;padding:2px 8px 0!important}
 .tabs button{min-height:56px;padding:0;border-radius:13px;align-items:center;justify-content:center;gap:0;text-align:center;box-shadow:0 5px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);background:linear-gradient(180deg,color-mix(in srgb,var(--t1) 20%,transparent) 0,color-mix(in srgb,var(--t1) 62%,transparent) 50%,color-mix(in srgb,var(--t1) 25%,transparent) 100%),var(--bgi) center/cover no-repeat,linear-gradient(145deg,var(--t1),var(--t2))}
 .tabs button::after{display:none}
 .tabs button i{display:none}
 .tabs button>span{position:relative;z-index:1;width:100%;padding:0 2px;text-align:center}
-.tabs button b{font-size:19px;line-height:1.12;letter-spacing:.32em;padding-left:.32em;text-indent:0;white-space:nowrap;text-align:center;text-shadow:0 1px 5px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.6)}
+.tabs button b{font-size:17px;line-height:1.12;letter-spacing:.2em;padding-left:.2em;text-indent:0;white-space:nowrap;text-align:center;text-shadow:0 1px 5px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.6)}
 .tabs button small{display:none}
 .tabs button.on b::after{content:none}
 .tabs button[data-t=appr]{background:linear-gradient(180deg,rgba(15,61,54,.05) 0,rgba(15,61,54,.35) 50%,rgba(15,61,54,.1) 100%),var(--bgi) 100% 90%/auto 135% no-repeat,linear-gradient(145deg,var(--t1),var(--t2))}
+.sch-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}.sch-sum div{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 4px;text-align:center}.sch-sum b{display:block;font-size:20px;font-weight:900}.sch-sum span{font-size:11px;color:var(--mut)}
+.sch-i{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;margin:7px 0}.sch-i.ok{border-left-color:var(--ok)}.sch-i.warn{border-left-color:var(--warn)}.sch-i.bad{border-left-color:var(--bad)}.sch-i.wait{border-left-color:var(--info)}
+.sch-i .t{display:flex;justify-content:space-between;align-items:center;gap:8px}.sch-i .t b{font-size:14.5px}.sch-i .t .v{font-weight:900;font-size:13px;white-space:nowrap}
+.sch-i.ok .v{color:var(--ok)}.sch-i.warn .v{color:var(--warn)}.sch-i.bad .v{color:var(--bad)}.sch-i.wait .v{color:var(--info)}.sch-i.idle .v{color:var(--mut)}
+.sch-i .r{margin-top:3px;font-size:11.5px;color:var(--mut)}.sch-i .n{margin-top:2px;font-size:12.5px}
+.sch-i button{margin-top:7px;padding:6px 10px;font-size:12px}
 .pane{display:none;animation:fi .18s ease}.pane.on{display:block}@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
 h2{font-size:12px;letter-spacing:.6px;text-transform:none;color:var(--mut);font-weight:800;margin:20px 2px 8px;display:flex;align-items:center;gap:8px}
 h2:after{content:"";flex:1;height:1px;background:var(--line)}
@@ -230,7 +239,8 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(var(--g),.1
     <button data-t="appr" class="on"><i>🛡️</i><span><b>승인<br>관리</b><small>승인 모드 · 현황</small></span></button>
     <button data-t="code"><i>🔑</i><span><b>코드<br>관리</b><small>생성 · 목록 · 암호</small></span></button>
     <button data-t="ana"><i>📈</i><span><b>분석<br>점검</b><small>종목분석 엔진 점검</small></span></button>
-    <button data-t="ops"><i>🛠️</i><span><b>운영<br>점검</b><small>수집 · 예약 점검</small></span></button>
+    <button data-t="ops"><i>🛠️</i><span><b>운영<br>점검</b><small>수집 · 점검</small></span></button>
+    <button data-t="sch"><i>🗓️</i><span><b>예약<br>점검</b><small>게시 시각 점검</small></span></button>
   </nav>
   <div class="wrap">
   <div class="m" id="mm"></div>
@@ -290,6 +300,14 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(var(--g),.1
     <div id="opsRes"></div>
   </section>
 
+  <!-- ⑤ 예약점검 -->
+  <section class="pane" id="t-sch">
+    <div class="runw"><button class="runb" id="schRun" type="button"><span class="rl"><b>▶ 예약점검 실행</b><small>약속한 게시 시각과 실제 게시 시각 비교 · 하루 몇 번 확인</small></span></button>
+      <div class="prog" id="schProg"><i></i></div><div class="mut" id="schP"></div>
+    </div>
+    <div id="schRes"></div>
+  </section>
+
   <h2>수정 실행 현황</h2>
   <div class="card" id="fxCard">
     <div class="row"><div><b id="fxSt">불러오는 중…</b><div class="mut" id="fxSub"></div></div><button class="s" id="fxRef" type="button">새로고침</button></div>
@@ -306,7 +324,10 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(var(--g),.1
   </div>
 </div>
 <div id="toast"></div>
-<script src="admin-audit.js?v=2026-12-01.16"></script>
+<script src="admin-audit.js?v=2026-12-02.17"></script>
+<script>/* 두 손가락 확대 차단(손바닥 캡처 시 화면 확대·좌우 밀림 방지) */
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});</script>
 <script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 /* 관제실 배너: 한국시간 시계 · 승인 현황 */
@@ -314,7 +335,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-02.14',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-02.15',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -559,6 +580,30 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     try{var sv=JSON.parse(localStorage.getItem('ad_res_'+key)||'null');if(sv&&sv.findings){show(key,sv);btn.innerHTML=again(key)}}catch(e){}
   }
   runner('ana',AA.auditAnalysis);runner('ops',AA.auditOps);
+})();
+/* =================== 예약점검 탭 =================== */
+(function(){
+  var AA=window.AdminAudit;if(!AA||!AA.auditSched)return;
+  function toast(t,ms){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},ms||3000)}
+  var LAB={ok:'✔ 정상',warn:'⚠ ',bad:'✖ ',wait:'',idle:'· '};
+  function render(res){
+    var c=res.cnt;
+    var h='<div class="rs-ops"><div class="sch-sum"><div><b style="color:var(--ok)">'+c.ok+'</b><span>정상</span></div><div><b style="color:var(--warn)">'+c.warn+'</b><span>지연·주의</span></div><div><b style="color:var(--bad)">'+c.bad+'</b><span>미게시·정체</span></div><div><b style="color:var(--mut)">'+(c.idle+c.wait)+'</b><span>대기·해당없음</span></div></div>';
+    h+='<div class="mut" style="margin:2px 2px 6px">점수 <b>'+res.score+'</b>/100 · '+AA.fmtT(res.at)+' 기준 (한국시간). 평일이 아닌 날·공휴일은 \'대기·해당없음\'으로 표시돼요.</div>';
+    h+=res.rows.map(function(x,i){return '<div class="sch-i '+x.st+'"><div class="t"><b>'+esc(x.n)+'</b><span class="v">'+(x.st==='ok'||x.st==='warn'||x.st==='bad'?(LAB[x.st]):LAB[x.st])+(x.st==='ok'?'':esc(x.txt))+'</span></div><div class="r">약속 · '+esc(x.rule)+'</div>'+(x.note?'<div class="n">'+esc(x.note)+'</div>':'')+(x.wf&&(x.st==='warn'||x.st==='bad')?'<button class="s" type="button" data-sw="'+i+'">'+esc(x.wf.label)+'</button>':'')+'</div>'}).join('');
+    h+='<div class="last">예약점검은 데이터 파일에 적힌 게시 시각을 약속 시각과 비교한 결과예요. 클로드 예약 작업의 실행 기록은 클로드 앱의 예약 작업 화면에서 확인할 수 있어요.</div></div>';
+    $('schRes').innerHTML=h;$('schRes').onclick=function(e){var b=e.target.closest('button[data-sw]');if(!b)return;var w=res.rows[+b.getAttribute('data-sw')].wf,t=ls('ad_gh')||'';if(!w)return;if(!t){toast('아래 “자동 조치 연결”에서 GitHub 토큰을 먼저 저장해 주세요',4200);return}if(!confirm(w.label+' — 지금 실행할까요?'))return;b.disabled=true;AA.dispatch(w.wf,t,w.inputs).then(function(r){b.disabled=false;toast(r.ok?'실행을 요청했어요. 1~2분 뒤 다시 점검해 보세요.':'실행 실패: '+(r.status===401||r.status===403?'토큰 권한(Actions: write)을 확인하세요':(r.msg||r.status)),4200)}).catch(function(){b.disabled=false;toast('GitHub에 연결하지 못했어요')})};
+    try{localStorage.setItem('ad_res_sch',JSON.stringify(res))}catch(e){}
+  }
+  var RB='<span class="rl"><b>🔄 예약점검 다시하기</b><small>약속한 게시 시각과 실제 게시 시각 비교</small></span>';
+  function run(){
+    var btn=$('schRun'),pg=$('schProg'),pt=$('schP');if(btn.disabled)return;btn.disabled=true;pg.style.display='block';
+    AA.auditSched({progress:function(m){pt.textContent=m}}).then(function(res){render(res);pt.textContent=''}).catch(function(e){pt.textContent='점검 중 오류: '+(e&&e.message||e)}).finally(function(){btn.disabled=false;btn.innerHTML=RB;pg.style.display='none'})
+  }
+  $('schRun').onclick=run;
+  try{var sv=JSON.parse(localStorage.getItem('ad_res_sch')||'null');if(sv&&sv.rows){render(sv);$('schRun').innerHTML=RB}}catch(e){}
+  /* 탭을 열 때마다(5분 넘게 지났으면) 자동으로 한 번 점검 */
+  $('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.getAttribute('data-t')==='sch'){var sv=null;try{sv=JSON.parse(localStorage.getItem('ad_res_sch')||'null')}catch(x){}if(!sv||Date.now()-sv.at>5*60000)run()}});
 })();
 /* =================== 수정실행(예약 작업에 위임) =================== */
 (function(){
