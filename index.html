@@ -1147,7 +1147,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.13',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.14',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2341,21 +2341,19 @@ function simOpen(){
     if(!CH.s.length){B.innerHTML='<div class="chem big">아직 기록이 없어요<br><small>“NEW Try”에서 종목을 골라 시작해 보세요</small></div>';return}
     h+='<div class="chin">정산은 시각이 지나면 <b>자동</b>으로 채워져요. 앱을 닫아도 다음에 열 때 이어서 정산됩니다. 기록은 <b>이 기기에만</b> 저장돼요.</div>';
     CH.s.forEach(function(s){
-      var tot=sessTot(s),best=-1,bv=-1e18;
-      tot.forEach(function(t,i){if(t.all&&t.pnl>bv){bv=t.pnl;best=i}});
       var capAny=false;
       h+='<div class="chc"><div class="chch"><div><b>'+wk(s.d)+' '+esc(s.t)+' 진입</b><small>종목당 '+(s.amt/10000).toLocaleString('ko-KR')+'만원 · '+s.picks.length+'종목</small></div><button type="button" class="chdel'+(DEL===String(s.id)?' on':'')+'" data-del="'+s.id+'">'+(DEL===String(s.id)?'한 번 더 눌러 삭제':'✕')+'</button></div>';
-      h+='<table class="chtb"><thead><tr><th>종목</th>'+H.map(function(x,i){var t=tgt(s,x);if(t.cap)capAny=true;return '<th>'+(i===best?'🏅':'')+x.l+'<small>'+(t.cap?'종가*':t.hm)+'</small></th>'}).join('')+'</tr></thead><tbody>';
+      h+='<table class="chtb"><thead><tr><th>종목</th>'+H.map(function(x,i){var t=tgt(s,x);if(t.cap)capAny=true;return '<th>'+x.l+'<small>'+(t.cap?'종가*':t.hm)+'</small></th>'}).join('')+'</tr></thead><tbody>';
       s.picks.forEach(function(p){
         h+='<tr><td class="chtn"><b>'+(p.g==='acc'?'⚡ ':'🏆 ')+esc(p.n)+'</b><small>'+F(p.px)+'원 · +'+(+p.p0||0).toFixed(1)+'%'+(p.fp>0?' · 포착가보다 '+((p.px/p.fp-1)*100>=0?'+':'')+((p.px/p.fp-1)*100).toFixed(1)+'%':'')+'</small></td>';
         H.forEach(function(x){
           var c=cell(s,p,x);
-          if(c)h+='<td class="'+rc(c.pct)+'">'+p1(c.pct)+'<small>'+won(c.pnl)+'</small></td>';
+          if(c)h+='<td class="'+rc(c.pct)+'">'+p1(c.pct)+'</td>';
           else h+='<td class="chpd">'+(due(s,x)?'…':'⏳')+'</td>';
         });
         h+='</tr>';
       });
-      h+='<tr class="chtt"><td>합계 손익</td>'+tot.map(function(t){return t.n?'<td class="'+rc(t.pnl)+'">'+won(t.pnl)+'<small>'+(t.all?p1(t.pct):t.n+'/'+s.picks.length+'개')+'</small></td>':'<td class="chpd">–</td>'}).join('')+'</tr></tbody></table>';
+      h+='</tbody></table>';
       if(capAny)h+='<div class="chnote">* 장 마감(15:30)을 넘기는 시점은 종가로 정산했어요.</div>';
       h+='</div>';
     });
