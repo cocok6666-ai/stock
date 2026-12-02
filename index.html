@@ -1150,7 +1150,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.31',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.32',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1350,11 +1350,13 @@ async function pkRefresh(force){
 document.getElementById('refBtn').addEventListener('click',function(){
   loadQ(true);
   if(window.dataRefresh)window.dataRefresh();
+  try{Promise.all([loadBrief(),loadLive(),loadClose(),loadBS()]).then(paint)}catch(e){}   /* 마감 브리핑·아침 브리핑·실시간 자료도 함께 다시 받기 */
   /* 새 버전이 올라와 있으면 화면도 함께 새로고침(같은 버전이면 수치만 갱신) */
   fetch('ver.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.v&&j.v!==APP_VER&&window.doUpdate)window.doUpdate()}).catch(function(){})
 });
 (async function(){await loadBrief();loadLive();loadClose();loadBS();setInterval(function(){Promise.all([loadLive(),loadClose(),loadBS()]).then(paint)},300000);await loadNight();await loadPpi();await loadEcon();await loadQ(false);setInterval(function(){loadNight().then(function(){loadQ(false)})},20000)})();
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&BR)loadNight().then(function(){loadQ(false)})});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&BR){try{Promise.all([loadLive(),loadClose(),loadBS()]).then(paint)}catch(e){}}});
 /* ---------- 종목분석: Cloudflare Worker(네이버 조회 프록시) 경유 ---------- */
 var SA_DEFAULT_WORKER='https://kkaebi-naver.cocok6666.workers.dev';
 var saTok=0;
