@@ -459,6 +459,8 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 #chm{z-index:60}
 #jpB{padding-bottom:76px}
 .jptest{margin:0 0 6px;padding:6px 10px;border-radius:10px;text-align:center;font-size:12.5px;font-weight:800;letter-spacing:-.2px;color:#fff;background:linear-gradient(135deg,#ef3b3b,#c8101e);border:1px solid #ff8a8a;box-shadow:0 2px 8px rgba(200,16,30,.35)}
+.chrec{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;letter-spacing:-.2px;color:#fff;background:#d9531e;vertical-align:1px;white-space:nowrap}
+.chr.rec{box-shadow:inset 3px 0 0 #d9531e}
 .chfab{position:absolute;right:max(14px,calc(50% - 244px));bottom:calc(env(safe-area-inset-bottom) + 22px);height:48px;padding:0 16px 0 14px;border-radius:999px;border:2px solid #ffe08a;background:linear-gradient(135deg,#ff8a2a,#e11d2e 60%,#9c0d05);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,170,60,.28);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;cursor:pointer;z-index:3;white-space:nowrap;animation:chfp 2.4s ease-in-out infinite}
 .chfab .chfi{font-size:22px;line-height:1}
 .chfab .chtx{font-size:16px;font-weight:900;letter-spacing:-.2px;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.5)}
@@ -1145,7 +1147,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.6',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.7',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2301,12 +2303,13 @@ function simOpen(){
     var T=[['new','🚀','NEW Try'],['hist','📒','진행·기록'],['stat','📊','통계'],['led','🧪','장부']];
     TB.innerHTML=T.map(function(t){return '<button type="button" data-v="'+t[0]+'" class="'+(V===t[0]?'on':'')+'"><i>'+t[1]+'</i>'+t[2]+(t[0]==='hist'&&CH.s.length?'<em>'+CH.s.length+'</em>':'')+'</button>'}).join('');
   }
+  function inRec(c){var d=kst().d,n=0,last='';CH.s.forEach(function(s){if(s.d===d&&s.picks.some(function(p){return p.c===c})){n++;if(!last||s.t>last)last=s.t}});return n?{n:n,t:last}:null}
   function grp(title,icon,key,list){
     var sel=SEL[key],h='<div class="chg"><div class="chgh"><b>'+icon+' '+title+'</b><span class="'+(sel.length?'on':'')+'">'+sel.length+' / 3 선택</span></div>';
     if(!list.length)return h+'<div class="chem">지금은 포착 종목이 없어요</div></div>';
     h+=list.map(function(x){
       var on=sel.indexOf(x.c)>=0,v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억';
-      return '<div class="chr'+(on?' on':'')+'" role="button" tabindex="0" data-g="'+key+'" data-c="'+esc(x.c)+'"><span class="chk">'+(on?'✓':'')+'</span><div class="chn"><b>'+esc(x.n)+'</b><i>'+esc(x.at||'')+' 포착 · '+vs+'</i></div><em class="pu">+'+(+x.p).toFixed(1)+'%</em></div>';
+      var rec=inRec(x.c);return '<div class="chr'+(on?' on':'')+(rec?' rec':'')+'" role="button" tabindex="0" data-g="'+key+'" data-c="'+esc(x.c)+'"><span class="chk">'+(on?'✓':'')+'</span><div class="chn"><b>'+esc(x.n)+(rec?'<span class="chrec">📒 진행기록 '+(rec.n>1?rec.n+'회 · ':'')+esc(rec.t)+' 진입</span>':'')+'</b><i>'+esc(x.at||'')+' 포착 · '+vs+'</i></div><em class="pu">+'+(+x.p).toFixed(1)+'%</em></div>';
     }).join('')+'</div>';
     return h;
   }
