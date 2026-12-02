@@ -573,7 +573,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 </div>
 <div class="pkm" id="sim" role="dialog" aria-modal="true" aria-labelledby="siT">
   <div class="pkb sib">
-    <div class="sah"><h3 id="siT">🎮 5거래일 종가매매 시뮬레이터</h3><button class="sax" id="siX" type="button">창닫기</button></div>
+    <div class="sah"><h3 id="siT">🎮 Overnight Trading Simulator</h3><button class="sax" id="siX" type="button">창닫기</button></div>
     <div class="stl" id="siB"></div>
   </div>
 </div>
@@ -610,7 +610,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
       <ul><li>규칙 기반 참고 자료이며 수익을 보장하지 않습니다. 매수·매도 판단과 책임은 본인에게 있습니다.</li>
       <li>미국 종목은 외국인·기관 수급이 제공되지 않습니다. 시세는 지연·오류가 있을 수 있습니다.</li></ul>
     </div>
-    <div class="sarl" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><i class="swv l"><b></b></i><i class="swv r"><b></b></i>🎮 주식 거래 시뮬레이터 <small>5거래일 종가매매 · 종목당 1천만원 모의투자<br>종가매수 → 다음날 시가매도 · 재미로 해보기</small></button></div>
+    <div class="sarl" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><i class="swv l"><b></b></i><i class="swv r"><b></b></i>🎮 Overnight Trading Simulator <small>5거래일 종가매매 · 종목당 1천만원 모의투자<br>종가매수 → 다음날 시가매도 · 분석신뢰검증용</small></button></div>
   </div>
 </div>
 <div class="sam" id="sdm" role="dialog" aria-modal="true" aria-labelledby="sdT">
@@ -1147,7 +1147,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-02.15',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-02.16',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1972,7 +1972,7 @@ function simAuto(){
   return c.slice(0,5);
 }
 function simInfoBox(){
-  return '<div class="siw"><b>🎮 재미로 해보는 모의 시뮬레이션입니다.</b><br>실제 투자가 아니며 수익을 보장하지 않습니다. <b>매도 시점(시가·장중·종가)에 따라 결과가 완전히 달라질 수 있습니다.</b> 여기서는 “종가에 사서 다음 거래일 <b>선택한 시각</b>(기본 시가)에 파는” 경우만 계산합니다.</div>'
+  return '<div class="siw"><b>🎮 종목 분석 신뢰도를 가상 투자를 통해 확인해 보는 곳입니다.</b><br>실제 투자가 아니며 수익을 보장하지 않습니다. <b>매도 시점(시가·장중·종가)에 따라 결과가 완전히 달라질 수 있습니다.</b> 여기서는 “종가에 사서 다음 거래일 <b>선택한 시각</b>(기본 시가)에 파는” 경우만 계산합니다.</div>'
   +'<details class="stdet"><summary><span class="rq">필독</span><span>진행 방식 · 계산 기준<small>터치하여 꼭 읽어보세요</small></span></summary><div class="stg2"><ul>'
   +'<li><b>5거래일</b> 동안 매 거래일마다 <b>5종목</b>을 고르고, 종목당 <b>1,000만원</b>(1일 총 5,000만원)을 투자합니다. (국내 주식만)</li>'
   +'<li><b>종목 선정 방법 2가지:</b> ⭐별 많은 순 자동 선정(분석통계 단기(종가배팅) 단계가 높은 순 5종목) / ✋직접 5종목 선택.</li>'
