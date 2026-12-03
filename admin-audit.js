@@ -418,7 +418,10 @@
     if (Q) { var sg = Q.surge || {}, sa = sg.date === today && sg.t ? at(sg.t) : null; if (!mk) add({ n: 'CHASER 포착 엔진', rule: '장중 10분 이내 갱신', st: 'idle', txt: '장 마감/휴장', note: sa ? '마지막 ' + hm(sa) : '' }); else { var ag2 = sa ? (now - sa) / 60000 : 1e9; add({ n: 'CHASER 포착 엔진', rule: '장중 10분 이내 갱신', st: ag2 <= 10 ? 'ok' : ag2 <= 20 ? 'warn' : 'bad', txt: ag2 <= 10 ? '정상' : '정체', note: sa ? '마지막 ' + hm(sa) + ' (' + Math.round(ag2) + '분 전)' : '오늘 기록 없음' }); } }
 
     /* 2~3) 국내 종목 목록·분석통계 */
-    push('국내 종목 목록', '평일 15:00', { run: isWd, E: at('15:00'), G: 8, A: ST && ts(ST.updated), err: !ST && '읽기 실패', wf: { wf: 'stocks.yml', label: '종목 목록 다시 실행' } });
+    /* 종목 목록 파일은 미국 목록 실행 때도 다시 저장돼 시각이 덮이므로, 15:00 이후 갱신됐는지만 본다 */
+    var stA = ST && ts(ST.updated);
+    if (isWd && now >= at('15:00') && stA && stA >= at('15:00')) add({ n: '국내 종목 목록', rule: '평일 15:00', st: 'ok', txt: '정상', note: '15:00 이후 갱신됨 (마지막 저장 ' + hmd(stA) + ')' });
+    else push('국내 종목 목록', '평일 15:00', { run: isWd, E: at('15:00'), G: 8, A: stA, err: !ST && '읽기 실패', wf: { wf: 'stocks.yml', label: '종목 목록 다시 실행' } });
     push('국내 분석통계', '평일 15:10', { run: isWd, E: at('15:10'), G: 8, A: SS && SS.meta && SS.meta.kr && ts(SS.meta.kr.at), err: !SS && '읽기 실패', wf: { wf: 'screen.yml', label: '분석통계 다시 실행', inputs: { mode: 'kr' } } });
     /* 4) 미국 목록·통계: 직전 미국 마감 기준 */
     var ue = etParts(), ud = new Date(Date.UTC(ue.y, ue.m - 1, ue.d)), usClose = null;
@@ -453,7 +456,31 @@
     var pA = PP && ts(PP.updated); add({ n: '경제지표(PPI·CPI)', rule: '매일 09:20 확인', st: !PP ? 'bad' : (now - pA) <= 36 * 3600e3 ? 'ok' : 'warn', txt: !PP ? '읽기 실패' : (now - pA) <= 36 * 3600e3 ? '정상' : '오래됨', note: pA ? '마지막 확인 ' + hmd(pA) : '' });
 
     var c = { ok: 0, warn: 0, bad: 0, idle: 0, wait: 0 }; rows.forEach(function (r) { c[r.st] = (c[r.st] || 0) + 1; });
-    var findings = rows.filter(function (r) { return r.st === 'bad' || r.st === 'warn'; }).map(function (r) { return fnd(r.st, '예약', r.n + ': ' + r.txt, r.note, '', r.wf ? { wf: r.wf.wf, label: r.wf.label, inputs: r.wf.inputs } : null); });
+    /* 관리자 할 일: 담당(자동 수집=GitHub, 글 작성=클로드 예약 작업)과 자동 복구 여부에 따라 안내 */
+    var OWN = {
+      '시세 수집(5분 주기)': ['gh', '감시 기능이 15분 넘게 멈추면 자동으로 다시 실행해요.'],
+      'CHASER 포착 엔진': ['gh', '시세 수집과 함께 돌아요. 시세 수집이 정상이 되면 함께 풀려요.'],
+      '국내 종목 목록': ['gh', '감시 기능이 1분 안에 자동으로 다시 실행해요.'],
+      '국내 분석통계': ['gh', '감시 기능이 15:08:30에 미리 실행하고, 빠지면 1분 안에 다시 실행해요.'],
+      '미국 종목 목록': ['gh', '감시 기능이 자동으로 다시 실행해요.'],
+      '미국 분석통계': ['gh', '감시 기능이 자동으로 다시 실행해요.'],
+      '아침 브리핑': ['cl', '클로드 예약 작업이 작성해요. 06:41 점검·복구 작업이 자동으로 다시 시도해요.'],
+      '마감 브리핑': ['cl', '클로드 예약 작업이 작성해요. 15:49·15:55 점검·복구 작업이 자동으로 다시 시도해요.'],
+      '장중 시황 뉴스 줄': ['cl', '클로드 예약 작업(매시 26분)이 작성해요. 다음 정시 작업 때 다시 써져요.'],
+      '야간선물 마감값': ['gh', '06:00 이후 자동 수집이 1분마다 재시도해요. 끝내 없으면 앱이 입력창을 띄워요.'],
+      '분석 장부(종가배팅 기록)': ['gh', '15:10 분석과 함께 기록돼요. 분석통계를 다시 실행하면 함께 채워져요.'],
+      '경제지표(PPI·CPI)': ['gh', '매일 09:20 자동 확인이 다시 시도해요.']
+    };
+    rows.forEach(function (r) {
+      var o = OWN[r.n] || ['gh', ''];
+      r.own = o[0];
+      if (r.st !== 'bad' && r.st !== 'warn') return;
+      var late = r.st === 'bad';
+      r.todo = o[0] === 'cl'
+        ? o[1] + (late ? ' <b>복구 시각이 지났는데도 미게시면</b> 운영점검 탭 아래 🛠 수정실행 요청을 누르거나, 클로드 앱의 예약 작업 화면에서 해당 작업을 직접 실행하세요.' : ' <b>지금은 기다리면 돼요.</b>')
+        : o[1] + (r.wf ? (late ? ' <b>지금 바로 맞춰야 하면</b> 아래 ⚡ 버튼을 한 번 누르세요.' : ' <b>지금은 기다리면 돼요.</b> 급하면 ⚡ 버튼.') : (late ? ' 계속되면 운영점검 탭 아래 🛠 수정실행 요청을 누르세요.' : ' <b>지금은 기다리면 돼요.</b>'));
+    });
+    var findings = rows.filter(function (r) { return r.st === 'bad' || r.st === 'warn'; }).map(function (r) { return fnd(r.st, '예약', r.n + ': ' + r.txt, r.note, r.todo, r.wf ? { k: 'dispatch', wf: r.wf.wf, label: r.wf.label, inputs: r.wf.inputs } : null); });
     return { at: now, kind: 'sched', rows: rows, cnt: c, findings: findings, score: Math.max(0, 100 - c.bad * 18 - c.warn * 6), sum: { bad: c.bad, warn: c.warn, ok: c.ok, info: c.idle + c.wait } };
   }
 
