@@ -461,6 +461,8 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 /* ---- 급등주 추격 시뮬레이터 ---- */
 #chm{z-index:60}
 #jpB{padding-bottom:76px}
+.jvib{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:800;cursor:pointer}
+.jvib input{position:absolute;opacity:0;pointer-events:none}.jvib i{position:relative;flex:none;width:42px;height:24px;border-radius:12px;background:#666;transition:background .2s}.jvib i::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}.jvib input:checked+i{background:#ef3b3b}.jvib input:checked+i::after{left:21px}
 .jptest{margin:0 0 6px;padding:6px 10px;border-radius:10px;text-align:center;font-size:12.5px;font-weight:800;letter-spacing:-.2px;color:#fff;background:linear-gradient(135deg,#ef3b3b,#c8101e);border:1px solid #ff8a8a;box-shadow:0 2px 8px rgba(200,16,30,.35)}
 .chrec{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;letter-spacing:-.2px;color:#fff;background:#d9531e;vertical-align:1px;white-space:nowrap}
 .chr.rec{box-shadow:inset 3px 0 0 #d9531e}.chr.dis{opacity:.55;cursor:not-allowed;filter:grayscale(.35)}.chr.dis .chrec{background:#8a2a0a}
@@ -553,6 +555,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
   <div class="pkb stb">
     <div class="sah"><h3 id="jpT"></h3><button class="sax" id="jpX" type="button">창닫기</button></div>
     <div class="jptest">🧪 포착 로직 및 측정 장치 테스트 중</div>
+    <label class="jvib"><span>📳 새 종목 포착 시 진동</span><input type="checkbox" id="jvib"><i></i></label>
     <div class="stinfo" id="jpI"></div>
     <div class="stl" id="jpB"></div>
   </div>
@@ -1151,7 +1154,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-03.40',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-03.41',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2283,10 +2286,15 @@ function simOpen(){
     B.innerHTML=sec('⚡ 가속형','10~15분 급가속 (상위형 겹침 포함, 맨 위)',acc)+DESC;
   }
   /* 새로 포착된 종목이 있으면 버튼 모서리에 원 물결 배지(개수 표시)를 띄우고, 창을 열어 확인하면 물결만 멈춘다 */
-  var jb=document.getElementById('jpBtn'),SEEN=0,SD='';
+  var jb=document.getElementById('jpBtn'),SEEN=0,SD='',PREVN=-1;
+  /* 진동 모드(기본 켜짐): 포착 개수가 새로 늘면 짧게 두 번 진동. 안드로이드에서 앱이 열려 있을 때만 동작 */
+  var vb=document.getElementById('jvib');try{vb.checked=lsGet('jp_vib')!=='0'}catch(e){vb.checked=true}
+  vb.addEventListener('change',function(){lsSet('jp_vib',vb.checked?'1':'0');if(vb.checked&&navigator.vibrate)navigator.vibrate(120)});
+  function jpVib(){try{if(vb.checked&&!document.hidden&&navigator.vibrate)navigator.vibrate([180,120,180])}catch(e){}}
   function jpCount(){var r=items();return r.off||r.stale?0:(r.acc||[]).length+(r.top||[]).length}
   function jpBadge(){
     var n=0;try{n=jpCount()}catch(e){}var d=kst().d;if(SD!==d){SD=d;SEEN=0}
+    if(PREVN>=0&&n>PREVN)jpVib();PREVN=n;
     jb.setAttribute('data-n',n);jb.classList.toggle('jph',n>0);jb.classList.toggle('jpn',n>SEEN);
   }
   setInterval(jpBadge,10000);setTimeout(jpBadge,2500);setTimeout(jpBadge,9000);
