@@ -273,6 +273,15 @@ def build_hist(now):
     return h
 
 # 국내 4종목 정규장 행 보정: 프리마켓(평일 09:00 전)에는 네이버가 '오늘 정규장' 값(변동 0)을 주므로, 어제 정규장 종가·등락을 일봉에서 가져와 표시하고 프리마켓은 그 종가 대비로 계산
+def krx_close(code, d8):
+    """KRX 정규장 종가: 그날 1분봉 중 15:30 이전 마지막 가격(동시호가 체결가 포함)"""
+    mj = get(f"https://api.stock.naver.com/chart/domestic/item/{code}/minute?startDateTime={d8}1500&endDateTime={d8}1530")
+    bars = sorted(((str(x.get("localDateTime", ""))[:12], num(x.get("currentPrice") if x.get("currentPrice") is not None else x.get("closePrice")))
+                   for x in (mj if isinstance(mj, list) else [])), key=lambda t: t[0])
+    bars = [b for b in bars if b[0] <= d8 + "1530" and b[1]]
+    return bars[-1][1] if bars else None
+
+
 def fix_regular(code):
     now = datetime.now(KST)
     hm = now.strftime("%H:%M")
@@ -286,6 +295,19 @@ def fix_regular(code):
         rows = sorted(rows, key=lambda x: str(x.get("localTradedAt", "")), reverse=True)
         cur = num(RAWJ.get(code, {}).get("closePrice"))      # 네이버 basic의 정규장 종가(증권앱과 일치)
         past = [x for x in rows if str(x.get("localTradedAt", ""))[:10] < today]
+        # 1순위: KRX 1분봉의 15:30 종가(직전 두 거래일) — 네이버 일봉·현재가는 밤사이 NXT 애프터 마감가(20:00)로 바뀌어 정규장 종가와 다름
+        if len(past) >= 2:
+            k1 = krx_close(code, str(past[0]["localTradedAt"])[:10].replace("-", ""))
+            k0 = krx_close(code, str(past[1]["localTradedAt"])[:10].replace("-", ""))
+            if k1 and k0:
+                chg = k1 - k0
+                ds = str(past[0]["localTradedAt"])[:10]
+                it.update({"v": fmt(k1, 0), "p": sgn(chg / k0 * 100), "d": sgn(chg, 0), "t": ds[5:7] + "/" + ds[8:10] + " 종가"})
+                if code in RAWJ and code in KR_EXT:
+                    e = ext_info(RAWJ[code], True, k1)
+                    if e:
+                        it["e"] = e
+                return
         row = next((x for x in past if cur is not None and num(x.get("closePrice")) == cur), None)
         if row:
             price = num(row.get("closePrice"))
