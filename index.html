@@ -475,8 +475,9 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 .gcmp{width:100%;margin:6px 0 4px;font-size:11.5px}.gcmp td,.gcmp th{padding:4px 3px;text-align:center}.gcmp td:first-child{text-align:left;white-space:nowrap}
 .hrt{color:#ff2d55;font-weight:900;margin-right:3px;text-shadow:0 0 6px rgba(255,45,85,.45)}
 .jk.jnh{background:#ff3b30!important;color:#fff!important;margin-left:3px}
+.ftbox{margin:10px 0 4px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}.fth{font-weight:900;font-size:13.5px;margin-bottom:6px}.fth small{font-weight:700;color:var(--mut);margin-left:4px}.ftr{margin:7px 0}.ftl{display:flex;justify-content:space-between;font-size:12.5px}.ftl span{color:var(--mut)}.ftl span b{color:var(--tx)}.ftb{height:7px;border-radius:4px;background:rgba(127,127,127,.2);overflow:hidden;margin-top:3px}.ftb i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#e0683a)}.ftn{font-size:11.5px;color:var(--mut);line-height:1.5;margin-top:6px}
 .siblk{margin:10px 0 4px;padding:10px;border-radius:12px;border:1px solid var(--line)}.siblk.gap{border:1.5px solid #e0683a;background:rgba(224,104,58,.07)}.sibh{font-weight:900;font-size:14px;margin-bottom:6px}.sibh small{font-weight:700;color:var(--mut);margin-left:4px}.siblk.gap .sibh small b{color:#e0683a}
-.sinote{font-size:12px;line-height:1.5;padding:7px 9px;border-radius:9px;background:rgba(224,104,58,.13);margin-bottom:6px}.sibtn.gp{background:linear-gradient(135deg,#8a2a5c,#e0683a)!important;color:#fff!important}.sigh{font-weight:800;font-size:13px;margin:8px 0 4px;display:flex;justify-content:space-between}
+.sinote b{display:inline!important;padding:0!important;margin:0!important;background:none!important}.sinote{font-size:12px;line-height:1.5;padding:7px 9px;border-radius:9px;background:rgba(224,104,58,.13);margin-bottom:6px}.sibtn.gp{background:linear-gradient(135deg,#8a2a5c,#e0683a)!important;color:#fff!important}.sigh{font-weight:800;font-size:13px;margin:8px 0 4px;display:flex;justify-content:space-between}
 .jvib{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:800;cursor:pointer}
 .jvib input{position:absolute;opacity:0;pointer-events:none}.jvib i{position:relative;flex:none;width:42px;height:24px;border-radius:12px;background:#666;transition:background .2s}.jvib i::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}.jvib input:checked+i{background:#ef3b3b}.jvib input:checked+i::after{left:21px}
 .jptest{margin:0 0 6px;padding:6px 10px;border-radius:10px;text-align:center;font-size:12.5px;font-weight:800;letter-spacing:-.2px;color:#fff;background:linear-gradient(135deg,#ef3b3b,#c8101e);border:1px solid #ff8a8a;box-shadow:0 2px 8px rgba(200,16,30,.35)}
@@ -1170,7 +1171,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-03.58',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-03.59',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1960,6 +1961,14 @@ function stWarn(){
   +'<li>미국 종목은 시차·환율·거래시간이 달라 전 거래일(미국 현지) 종가 기준입니다.</li>'
   +'</ul></div></details>';
 }
+/* Forward Test(FT) 진행 현황: 매일 15:10 예측을 기록해 두고 다음 날 결과로 채점한 일수 (기본 표본량 20거래일) */
+function simFT(){
+  var ft=STD&&STD.meta&&STD.meta.ft,need=(ft&&ft.need)||20;
+  var row=function(ic,nm,o){var n=o?o.settled:0,p=Math.min(100,Math.round(n/need*100));return '<div class="ftr"><div class="ftl"><b>'+ic+' '+nm+'</b><span><b>'+n+'</b> / '+need+'거래일'+(n>=need?' ✅':'')+'</span></div><div class="ftb"><i style="width:'+p+'%"></i></div></div>'};
+  return '<div class="ftbox"><div class="fth">📊 Forward Test (FT) 진행 현황 <small>기본 표본량 '+need+'거래일</small></div>'
+   +row('⭐','오버나잇(분석 장부)',ft&&ft.ov)+row('🌅','Gap Rise-Pre',ft&&ft.gap)
+   +'<div class="ftn">FT = 결과를 모르는 상태에서 매일 15:10 예측을 먼저 기록하고, 다음 거래일 실제 결과로 채점하는 검증이에요. '+need+'거래일이 쌓이기 전에는 운의 영향이 커서 참고용으로만 보세요.'+(ft?'':' (현황은 다음 15:10 분석부터 표시)')+'</div></div>';
+}
 function stRows(m,k){
   var a=(STD&&STD[m])||[],b=m==='kr'?3:4,i=b+(k-1)*3,g={1:[],2:[],3:[],4:[],5:[]};
   a.forEach(function(x){var lv=x[i];if(lv==null||!g[lv])return;g[lv].push({ld:x[b+9]===1,id:x[0],name:m==='us'?(US_KO[x[2]]||x[1]):x[1],sym:m==='us'?x[2]:x[0],chg:x[b-1],p:x[i+1],t:x[i+2],r:x[i+2]?x[i+1]/x[i+2]:0})});
@@ -2112,7 +2121,7 @@ function simBoth(){var a=((STD&&STD.kr)||[]).filter(function(x){return x[3]!=nul
 function HRT(c,B){return (B||simBoth())[c]?'<span class="hrt" title="오버나잇 자동 5종목 + Gap Rise-Pre 겹침">♥</span>':''}
 function simGapAuto(){var os={};SIMSEL.slice(5).forEach(function(x){if(x)os[x.c]=1});return gapRows().filter(function(x){return !os[x.c]}).slice(0,5).map(function(x){return {c:x.c,n:x.n,lv:simLv(x.c),k:'gap'}})}
 function simInfoBox(){
-  return '<div class="siw"><b>🎮 종목 분석 신뢰도를 가상 투자를 통해 확인해 보는 곳입니다.</b><br>실제 투자가 아니며 수익을 보장하지 않습니다. <b>매도 시점(시가·장중·종가)에 따라 결과가 완전히 달라질 수 있습니다.</b> 여기서는 “종가에 사서 다음 거래일 <b>선택한 시각</b>(기본 시가)에 파는” 경우만 계산합니다.</div>'
+  return '<div class="siw"><b>🎮 분석 신뢰도를 가상 투자로 확인하는 곳</b><br>종가 매수 → 다음 거래일 매도 (🌅 Gap Rise-Pre 09:05 고정 · ⭐ 오버나잇 선택 시각). 실제 투자가 아니며 수익을 보장하지 않아요.</div>'
   +'<details class="stdet"><summary><span class="rq">필독</span><span>진행 방식 · 계산 기준<small>터치하여 꼭 읽어보세요</small></span></summary><div class="stg2"><ul>'
   +'<li><b>5거래일</b> 동안 매 거래일마다 <b>10종목</b>(🌅 Gap Rise-Pre 5 + ⭐ 오버나잇 5)을 고르고, 종목당 <b>1,000만원</b>(1일 총 1억원)을 투자합니다. (국내 주식만)</li>'
   +'<li><b>종목 선정:</b> 🌅 Gap Rise-Pre 블록은 갭상승 후보 점수 순 자동 5종목, ⭐ 오버나잇 블록은 분석통계 단기 단계가 높은 순 자동 5종목. 각 칸은 ✋직접 바꿀 수 있어요.</li><li><b>🌅 Gap Rise-Pre 매도는 다음 거래일 09:05 고정</b>입니다(시가 갭 직후 차익 실현 검증용). 오버나잇 5종목만 매도 시각을 고를 수 있어요.</li>'
@@ -2121,7 +2130,7 @@ function simInfoBox(){
   +'<li>종목 선정은 <b>거래일 장 마감 직전(15:10~15:20)</b>을 권장합니다. 주말·휴일에는 선정할 수 없습니다.</li>'
   +'<li><b>미반영:</b> 매매 수수료·세금, 호가 단위 체결 차이, 시가 단일가 체결 여부, 상·하한가 등. 실제 결과와 다릅니다.</li>'
   +'<li>종목 가격은 네이버 금융 공개 자료이며 오류·지연이 있을 수 있습니다. 기록은 이 폰의 앱 안에만 저장됩니다.</li>'
-  +'</ul></div></details>';
+  +'</ul></div></details>'+simFT();
 }
 function simHbCmp(days){
   var A={hb:[],gap:[],on:[]};(days||SIM.days).forEach(function(d){if(!d.res)return;d.res.rows.forEach(function(x){(x.hb?A.hb:x.k==='gap'?A.gap:A.on).push(x.pct)})});

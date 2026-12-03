@@ -331,7 +331,7 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(var(--g),.1
   </div>
 </div>
 <div id="toast"></div>
-<script src="admin-audit.js?v=2026-12-03.18"></script>
+<script src="admin-audit.js?v=2026-12-03.19"></script>
 <script>/* 두 손가락 확대 차단(손바닥 캡처 시 화면 확대·좌우 밀림 방지) */
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
 document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});</script>
@@ -342,7 +342,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-03.21',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-03.22',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -564,7 +564,7 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
   }
   function ledgerBox(res){
     if(!res.ledger)return '';
-    return '<h2>전진 검증(장부)</h2><div class="card"><div class="mut">기록 <b>'+res.ledger.days+'</b>일 · 정산 완료 <b>'+res.ledger.settled+'</b>일 — 매 영업일 15:10 선정 종목의 실제 다음날 시가 수익을 자동으로 채워 별점의 실효성을 검증합니다.</div></div>'
+    return '<h2>Forward Test (FT) · 장부</h2><div class="card"><div class="mut">기록 <b>'+res.ledger.days+'</b>일 · 정산 완료 <b>'+res.ledger.settled+'</b>일 — 매 영업일 15:10 선정 종목의 실제 다음날 시가 수익을 자동으로 채워 별점의 실효성을 검증합니다.</div></div>'
   }
   function ideasHTML(res){return res.ideas&&res.ideas.length?'<h2>성능 향상 제안 '+res.ideas.length+'</h2>'+res.ideas.map(function(x){return '<div class="fd info"><div class="h"><b>💡 '+esc(x.t)+'</b></div><div class="d">'+esc(x.d)+'</div></div>'}).join(''):''}
   function show(key,res){

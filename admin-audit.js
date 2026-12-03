@@ -186,13 +186,13 @@
       });
     }
 
-    // 4) 전진 검증 장부
-    P('전진 검증(장부) 점검…');
-    if (!led || !led.days) F.push(fnd('warn', '검증', '전진 검증 장부(ledger.json)를 읽지 못함', '', 'screen 워크플로 실행 후 다시 확인하세요.'));
+    // 4) Forward Test(FT) 장부
+    P('Forward Test(FT) 장부 점검…');
+    if (!led || !led.days) F.push(fnd('warn', '검증', 'Forward Test(FT) 장부(ledger.json)를 읽지 못함', '', 'screen 워크플로 실행 후 다시 확인하세요.'));
     else {
       var settled = led.days.filter(function (d) { return d.res && d.res.rows && d.res.rows.length; });
       ledRows = { days: led.days.length, settled: settled.length };
-      if (settled.length < 5) F.push(fnd('info', '검증', '전진 검증 표본 부족 — 정산 ' + settled.length + '일 / 기록 ' + led.days.length + '일', '별점이 실제 다음날 시가 수익을 잘 가리는지는 최소 20거래일 이상 쌓여야 판단할 수 있습니다.', '매 영업일 자동으로 쌓입니다. 20일 후 이 점검을 다시 실행하세요.'));
+      if (settled.length < 5) F.push(fnd('info', '검증', 'FT 표본 부족(기본 20거래일) — 정산 ' + settled.length + '일 / 기록 ' + led.days.length + '일', '별점이 실제 다음날 시가 수익을 잘 가리는지는 최소 20거래일 이상 쌓여야 판단할 수 있습니다.', '매 영업일 자동으로 쌓입니다. 20일 후 이 점검을 다시 실행하세요.'));
       else {
         var by = { 5: [], 4: [], 3: [] }, all = [];
         settled.forEach(function (d) {
@@ -204,7 +204,7 @@
         var a5 = avg(by[5]), a3 = avg(by[3]), hi = by[5].concat(by[4]), ah = avg(hi);
         if (hi.length >= 30 && ah < 0) F.push(fnd('bad', '검증', '최근 ★4 이상 선별의 다음날 시가 평균 수익이 마이너스(' + ah.toFixed(2) + '%)', line, '단기 기준 항목과 임계값을 재검증해야 합니다. 클로드에게 “분석 로직 재검증”을 요청하세요.'));
         else if (by[5].length >= 20 && by[3].length >= 20 && a5 < a3) F.push(fnd('warn', '검증', '★5 성과가 ★3보다 낮음(단계 역전)', line, '높은 별일수록 좋아야 하는데 역전됐습니다. 표본이 더 쌓인 뒤에도 지속되면 가중·기준을 재조정하세요.'));
-        else F.push(fnd('ok', '검증', '전진 검증 통과(정산 ' + settled.length + '일)', line));
+        else F.push(fnd('ok', '검증', 'FT 통과(정산 ' + settled.length + '일)', line));
       }
     }
 
@@ -228,7 +228,7 @@
     if (ih) F.push(/saComposite/.test(ih) ? fnd('ok', '설계', '종합 별점이 단기·중기·장기 가중평균 방식으로 계산됨') : fnd('warn', '설계', '종합 별점 계산이 기간별 점수와 분리되어 있을 수 있음', '', '종합 = 기간별 가중평균 방식으로 통일하는 것이 좋습니다.'));
 
     var ideas = [];
-    if (!ledRows || ledRows.settled < 20) ideas.push({ t: '전진 검증 20거래일 이상 누적', d: '매 영업일 자동 기록 중입니다. 20일이 쌓이면 ★별 단계의 실제 다음날 시가 수익으로 기준 항목·종합 가중치(25/35/40)를 근거 있게 재조정할 수 있습니다.' });
+    if (!ledRows || ledRows.settled < 20) ideas.push({ t: 'Forward Test(FT) 기본 표본량 20거래일 누적', d: '매 영업일 자동 기록 중입니다. 20일이 쌓이면 ★별 단계의 실제 다음날 시가 수익으로 기준 항목·종합 가중치(25/35/40)를 근거 있게 재조정할 수 있습니다.' });
     ideas.push({ t: '미국 종목 기준 재검증', d: '국내는 과거 자료로 항목 기준을 검증했지만 미국 종목은 같은 방식의 검증이 아직 없습니다. 미국 일봉 이력 데이터셋을 만들어 임계값을 재학습하는 작업을 권장합니다.' });
     ideas.push({ t: '15:10 스냅샷과 실제 종가 차이 보정', d: '15:10 기준 자료는 종가와 중앙값 0.36%(상위10% 1.05%) 차이가 있습니다. 장 마감 후 16:00 확정 종가로 한 번 더 재게시하면 복기·장부 정확도가 올라갑니다.' });
     ideas.push({ t: '주도주 표시 안정성 개선', d: '주도주 태그는 날짜별 변동이 커서 신뢰도가 낮습니다. 3일 연속 유지 같은 조건을 더하면 노이즈를 줄일 수 있습니다.' });

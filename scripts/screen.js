@@ -241,6 +241,12 @@ async function gapRise(u, r, asof, kr) {
     console.log('KR 완료', ok, '/', u.length);
     try { if (out.meta.kr.asof && ok > 100) await ledger(out.kr, out.meta.kr.asof); } catch (e) { console.log('장부 오류', e.message); }
     try { if (out.meta.kr.asof && ok > 100) out.gap = await gapRise(u, r, out.meta.kr.asof, out.kr); } catch (e) { console.log('Gap Rise-Pre 오류', e.message); }
+    /* Forward Test(FT) 진행 현황: 기본 표본량 20거래일 대비 정산된 일수 */
+    try {
+      const rd = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')).days || []; } catch (e) { return []; } };
+      const ov = rd('ledger.json'), gp = rd('gap_ledger.json');
+      out.meta.ft = { need: 20, ov: { days: ov.length, settled: ov.filter(x => x.res).length }, gap: { days: gp.length, settled: gp.filter(x => x.res).length } };
+    } catch (e) {}
   }
   if (MODE === 'us' || MODE === 'all') {
     let u = JSON.parse(fs.readFileSync('stocks_us.json', 'utf8')).us.filter(x => (x[4] === 'N' || x[4] === 'Y') && x[6] >= 5000);
