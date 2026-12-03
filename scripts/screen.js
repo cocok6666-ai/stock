@@ -115,7 +115,9 @@ function gapFactors(bs, pages, deal, disc) {
   const P = N(bs.closePrice), prev = H[H.length - 2];
   if (!(P > 0) || !(prev && prev.c > 0)) return null;
   const g = (P / prev.c - 1) * 100;
-  const vol = N(bs.accumulatedTradingVolume) / 0.95;                // 15:10 시점 ≈ 하루 거래량의 95%
+  let vol = N(bs.accumulatedTradingVolume);
+  if (!(vol > 0)) vol = last.v;                                     // basic에 거래량이 없으면 오늘 일봉 거래량(과거 봉과 같은 기준)
+  vol = vol / 0.95;                                                 // 15:10 시점 ≈ 하루 거래량의 95%
   const past = H.slice(-21, -1), av = past.reduce((s, x) => s + (x.v || 0), 0) / past.length;
   const vr = av > 0 ? vol / av : NaN, tv = vol * P / 1e8;
   const hi = Math.max(last.h || P, P), lo = Math.min(last.l || P, P), cs = hi > lo ? (P - lo) / (hi - lo) : 1;
@@ -193,6 +195,10 @@ async function gapRise(u, r, asof, kr) {
   let base = [];
   u.forEach((x, i) => { const v = r[i], f = v && v.gf; if (!f) return;
     if (f.g >= 2 && f.tv >= 50 && f.vr >= 1.5 && f.ab5 && !f.sev && f.cs >= 0.5) base.push({ c: x[0], n: x[1], f }); });
+  { const gs = r.filter(v => v && v.gf).map(v => v.gf);
+    console.log('Gap 진단: 요인계산', gs.length, '/ 상승2%↑', gs.filter(f => f.g >= 2).length, '/ 대금50억↑', gs.filter(f => f.g >= 2 && f.tv >= 50).length,
+      '/ 거래량1.5배↑', gs.filter(f => f.g >= 2 && f.tv >= 50 && f.vr >= 1.5).length, '/ 5일선↑', gs.filter(f => f.g >= 2 && f.tv >= 50 && f.vr >= 1.5 && f.ab5).length,
+      '/ 고가권', base.length, '예시', JSON.stringify(gs[0] || null)); }
   base.forEach(b => { b.pre = gapFlags(Object.assign({ nn: 0, nd: 0 }, b.f)); b.s0 = Object.keys(W).reduce((s, k) => s + (b.pre[k] ? W[k] : 0), 0); });
   base.sort((p, q) => q.s0 - p.s0); base = base.slice(0, 40);
   await pool(base, async b => { Object.assign(b.f, await newsInfo(b.c)); }, 8);
