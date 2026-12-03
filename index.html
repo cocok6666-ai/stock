@@ -1167,7 +1167,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-03.51',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-03.52',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2360,7 +2360,9 @@ function simOpen(){
   function jpCount(){var r=items();return r.off||r.stale?0:(r.acc||[]).length+(r.top||[]).length}
   function jpBadge(){
     var n=0;try{n=jpCount()}catch(e){}var d=kst().d;if(SD!==d){SD=d;SEEN=0}
-    if(PREVN>=0&&n>PREVN)jpVib();PREVN=n;
+    /* 진동: 개수가 아니라 '오늘 처음 보는 종목 코드'가 나타나면 울림(목록이 꽉 차 종목이 교체될 때도 감지) */
+    try{var r=items();if(!r.off&&!r.stale){var cs=(r.acc||[]).concat(r.top||[]).map(function(x){return x.c}),SK=lsGet('jp_seen')||'',sv=SK.slice(0,10)===d?SK.slice(11).split(','):[],nw=cs.filter(function(c){return c&&sv.indexOf(c)<0});
+      if(nw.length){if(PREVN>=0)jpVib();lsSet('jp_seen',d+'|'+sv.concat(nw).join(','))}PREVN=n}}catch(e){}
     jb.setAttribute('data-n',n);jb.classList.toggle('jph',n>0);jb.classList.toggle('jpn',n>SEEN);
   }
   setInterval(jpBadge,10000);setTimeout(jpBadge,2500);setTimeout(jpBadge,9000);
