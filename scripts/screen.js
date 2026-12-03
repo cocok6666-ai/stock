@@ -157,7 +157,8 @@ async function settleGL(L, asof) {
   for (const day of L.days) {
     if (day.res || day.d >= asof) continue;
     const from = day.d.replace(/-/g, ''), res = {}; let nd = '';
-    for (const c of day.cand) {
+    const list = day.cand.slice(); (day.on3 || []).forEach(c => { if (!list.some(x => x[0] === c)) list.push([c]); });
+    for (const c of list) {
       try {
         const a = await sise(c[0], from), i = a.findIndex(x => x.d === from);
         if (i < 0 || !a[i + 1]) continue;
@@ -177,9 +178,17 @@ function glSummary(L) {
   L.days.forEach(d => { if (!d.res) return; let any = false; d.picks.forEach(c => { const x = d.res[c]; if (x && x[1] != null) { r.push(x); any = true; } }); if (any) days++; });
   if (!r.length) return { days: 0, n: 0 };
   const win = r.filter(x => x[1] > FEE).length, avg = r.reduce((s, x) => s + x[1], 0) / r.length, gu = r.filter(x => x[0] > 0).length;
-  return { days, n: r.length, win: +(win / r.length * 100).toFixed(1), avg: +avg.toFixed(2), gapUp: +(gu / r.length * 100).toFixed(1), fee: FEE };
+  const out = { days, n: r.length, win: +(win / r.length * 100).toFixed(1), avg: +avg.toFixed(2), gapUp: +(gu / r.length * 100).toFixed(1), fee: FEE };
+  /* 비교: ♥(오버나잇 자동 3 ∩ Gap Rise-Pre) / Gap Rise-Pre만 / 오버나잇 자동 3만 — 09:05 매도 기준 */
+  const G = { hb: [], gap: [], on: [] };
+  L.days.forEach(d => { if (!d.res || !d.on3) return; const hb = new Set(d.hb || []);
+    d.picks.forEach(c => { const x = d.res[c]; if (x && x[1] != null) (hb.has(c) ? G.hb : G.gap).push(x); });
+    d.on3.forEach(c => { const x = d.res[c]; if (x && x[1] != null && !hb.has(c)) G.on.push(x); }); });
+  const st = a => a.length ? { n: a.length, win: +(a.filter(x => x[1] > FEE).length / a.length * 100).toFixed(1), avg: +(a.reduce((s, x) => s + x[1], 0) / a.length).toFixed(2), gap: +(a.reduce((s, x) => s + x[0], 0) / a.length).toFixed(2) } : { n: 0 };
+  out.cmp = { hb: st(G.hb), gap: st(G.gap), on: st(G.on) };
+  return out;
 }
-async function gapRise(u, r, asof) {
+async function gapRise(u, r, asof, kr) {
   const L = loadGL(), lw = learnW(L), W = lw.w, MAX = Object.values(W).reduce((s, x) => s + x, 0);
   let base = [];
   u.forEach((x, i) => { const v = r[i], f = v && v.gf; if (!f) return;
@@ -190,9 +199,13 @@ async function gapRise(u, r, asof) {
   base.forEach(b => { b.fl = Object.keys(W).filter(k => gapFlags(b.f)[k]); b.s = Math.round(b.fl.reduce((s, k) => s + W[k], 0) / MAX * 100); });
   base.sort((p, q) => q.s - p.s || q.f.vr - p.f.vr);
   const picks = base.filter(b => b.s >= 40).slice(0, 10);
+  /* 오버나잇 자동 3종목(앱 시뮬레이터와 같은 순서: 단기 단계 → 통과 비율 → 이름) */
+  const on3 = (kr || []).filter(x => x[3] != null).map(x => ({ c: x[0], n: x[1], lv: x[3], r: x[5] ? x[4] / x[5] : 0 }))
+    .sort((p, q) => q.lv - p.lv || q.r - p.r || (p.n < q.n ? -1 : 1)).slice(0, 3).map(x => x.c);
+  const hb = picks.map(b => b.c).filter(c => on3.includes(c));
   /* 장부: 후보 전체(최대 40) 요인 기록 + 지난 후보 정산 */
   L.days = L.days.filter(d => d.d !== asof);
-  L.days.push({ d: asof, picks: picks.map(b => b.c), cand: base.map(b => [b.c, b.n, b.s, b.fl, +b.f.g.toFixed(2), +b.f.vr.toFixed(1), Math.round(b.f.tv)]) });
+  L.days.push({ d: asof, on3, hb, picks: picks.map(b => b.c), cand: base.map(b => [b.c, b.n, b.s, b.fl, +b.f.g.toFixed(2), +b.f.vr.toFixed(1), Math.round(b.f.tv)]) });
   try { await settleGL(L, asof); } catch (e) { console.log('갭 장부 정산 실패', e.message); }
   L.days.sort((p, q) => p.d < q.d ? -1 : 1); L.days = L.days.slice(-90); L.w = lw;
   fs.writeFileSync('gap_ledger.json', JSON.stringify(L));
@@ -221,7 +234,7 @@ async function gapRise(u, r, asof) {
     out.meta.kr = { universe: u.length, ok, at: out.updated, asof: Object.keys(dates).sort().pop() || '' };
     console.log('KR 완료', ok, '/', u.length);
     try { if (out.meta.kr.asof && ok > 100) await ledger(out.kr, out.meta.kr.asof); } catch (e) { console.log('장부 오류', e.message); }
-    try { if (out.meta.kr.asof && ok > 100) out.gap = await gapRise(u, r, out.meta.kr.asof); } catch (e) { console.log('Gap Rise-Pre 오류', e.message); }
+    try { if (out.meta.kr.asof && ok > 100) out.gap = await gapRise(u, r, out.meta.kr.asof, out.kr); } catch (e) { console.log('Gap Rise-Pre 오류', e.message); }
   }
   if (MODE === 'us' || MODE === 'all') {
     let u = JSON.parse(fs.readFileSync('stocks_us.json', 'utf8')).us.filter(x => (x[4] === 'N' || x[4] === 'Y') && x[6] >= 5000);

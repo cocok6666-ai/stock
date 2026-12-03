@@ -465,6 +465,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 /* ---- 급등주 추격 시뮬레이터 ---- */
 #chm{z-index:60}
 #jpB{padding-bottom:76px}
+.gcmp{width:100%;margin:6px 0 4px;font-size:11.5px}.gcmp td,.gcmp th{padding:4px 3px;text-align:center}.gcmp td:first-child{text-align:left;white-space:nowrap}
 .hrt{color:#ff2d55;font-weight:900;margin-right:3px;text-shadow:0 0 6px rgba(255,45,85,.45)}
 .siblk{margin:10px 0 4px;padding:10px;border-radius:12px;border:1px solid var(--line)}.siblk.gap{border:1.5px solid #e0683a;background:rgba(224,104,58,.07)}.sibh{font-weight:900;font-size:14px;margin-bottom:6px}.sibh small{font-weight:700;color:var(--mut);margin-left:4px}.siblk.gap .sibh small b{color:#e0683a}
 .sinote{font-size:12px;line-height:1.5;padding:7px 9px;border-radius:9px;background:rgba(224,104,58,.13);margin-bottom:6px}.sibtn.gp{background:linear-gradient(135deg,#8a2a5c,#e0683a)!important;color:#fff!important}.sigh{font-weight:800;font-size:13px;margin:8px 0 4px;display:flex;justify-content:space-between}
@@ -1161,7 +1162,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-03.43',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-03.44',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1944,6 +1945,14 @@ function gapBlock(mt){
    +(G&&G.learned?' · 🧠 '+G.ln+'건으로 가중치 조정됨':'')+'</div>';
   if(!G||old||!a.length)h+='<div class="stg2" style="padding:10px 13px">'+(!G?'아직 Gap Rise-Pre 자료가 없어요. 평일 15:10 분석 때 처음 만들어집니다.':old?'오늘 분석 자료가 아직 없어요 (평일 15:10경 게시).':'오늘은 기준을 넘는 종목이 없어요.')+'</div>';
   var BH=simBoth(),bn=Object.keys(BH).length;
+  var cm=hit.cmp;
+  h+='<div class="gapi"><b>📊 ♥ 겹침 비교</b> (실측 장부 · 다음 거래일 09:05 매도 기준)'
+   +'<table class="stlt gcmp"><tr><th>구분</th><th>건수</th><th>평균 갭</th><th>09:05 평균</th><th>수익 비율</th></tr>'
+   +[['<span class="hrt">♥</span> 둘 다 뽑힘','hb'],['🌅 Gap Rise-Pre만','gap'],['⭐ 오버나잇 자동 3만','on']].map(function(t){var o=cm&&cm[t[1]];
+      if(!o||!o.n)return '<tr><td>'+t[0]+'</td><td colspan="4" style="color:var(--mut)">기록 없음</td></tr>';
+      var f=function(v){return '<b class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</b>'};
+      return '<tr><td>'+t[0]+'</td><td>'+o.n+'</td><td>'+f(o.gap)+'</td><td>'+f(o.avg)+'</td><td>'+o.win+'%</td></tr>'}).join('')
+   +'</table><small>수익 비율 = 09:05 매도 수익이 수수료 '+(hit.fee||0.25)+'%를 넘긴 비율. 건수가 수십 건 이상 쌓여야 의미가 있어요.</small></div>';
   if(bn&&!old)h+='<div class="gapi" style="padding-top:6px"><span class="hrt">♥</span> = 오버나잇(단기 별 순) 자동 상위 3종목에도 함께 뽑힌 종목 '+bn+'개</div>';
   if(!(!G||old||!a.length))h+=a.map(function(x){return '<div class="str" data-id="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><b>'+HRT(x.c,BH)+esc(x.n)+' <em class="gaps">'+x.s+'점</em></b><span>'+esc(x.c)+' <em class="'+(x.g>0?'pu':x.g<0?'pd':'')+'">'+(x.g>0?'+':'')+x.g.toFixed(2)+'%</em> · 거래량 '+x.vr+'배 · '+F(x.tv)+'억</span><span class="gapf">'+x.fl.map(function(k){return '<i>'+esc(L[k]||k)+'</i>'}).join('')+'</span></div>'}).join('');
   return h+'</div></details>';
@@ -2079,13 +2088,20 @@ function simInfoBox(){
   +'<li>종목 가격은 네이버 금융 공개 자료이며 오류·지연이 있을 수 있습니다. 기록은 이 폰의 앱 안에만 저장됩니다.</li>'
   +'</ul></div></details>';
 }
+function simHbCmp(days){
+  var A={hb:[],gap:[],on:[]};(days||SIM.days).forEach(function(d){if(!d.res)return;d.res.rows.forEach(function(x){(x.hb?A.hb:x.k==='gap'?A.gap:A.on).push(x.pct)})});
+  if(!A.hb.length)return '';
+  var t=function(l,a){if(!a.length)return '<tr><td>'+l+'</td><td colspan="3">—</td></tr>';var av=a.reduce(function(s,x){return s+x},0)/a.length,w=a.filter(function(x){return x>0}).length;return '<tr><td>'+l+'</td><td>'+a.length+'</td><td class="'+cc(av)+'">'+PCT(av)+'</td><td>'+Math.round(w/a.length*100)+'%</td></tr>'};
+  return '<div class="sid"><h5><span>📊 ♥ 겹침 종목 비교 (내 기록)</span></h5><div class="bd"><table class="sit"><thead><tr><th>구분</th><th>건수</th><th>평균</th><th>상승</th></tr></thead><tbody>'
+   +t('<span class="hrt">♥</span> 둘 다 뽑힘',A.hb)+t('🌅 갭만 (09:05)',A.gap)+t('⭐ 오버나잇만',A.on)+'</tbody></table></div></div>';
+}
 function simSumHtml(days){
   var inv=0,pnl=0,win=0,lose=0,n=0;
   (days||SIM.days).forEach(function(d){if(d.res){n++;inv+=d.res.inv;pnl+=d.res.pnl;if(d.res.pnl>0)win++;else if(d.res.pnl<0)lose++}});
   if(!n)return '';
   return '<div class="sisum"><div class="r"><span>정산 완료 '+n+'/5일</span><span>이익일 '+win+' · 손실일 '+lose+'</span></div>'
    +'<div class="r"><span>누적 손익</span><span class="big '+cc(pnl)+'" style="color:'+(pnl>0?'#ff6b73':pnl<0?'#7aa7ff':'#f4efe4')+'">'+WS(pnl)+'</span></div>'
-   +'<div class="r"><span>누적 수익률 (정산 투자금 '+W(inv)+' 기준)</span><span>'+PCT(inv?pnl/inv*100:0)+'</span></div></div>';
+   +'<div class="r"><span>누적 수익률 (정산 투자금 '+W(inv)+' 기준)</span><span>'+PCT(inv?pnl/inv*100:0)+'</span></div></div>'+simHbCmp(days);
 }
 function simAnalysis(res){
   var rows=res.rows,up=rows.filter(function(x){return x.pnl>0}),dn=rows.filter(function(x){return x.pnl<0}),fl=rows.length-up.length-dn.length;
