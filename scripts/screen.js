@@ -181,7 +181,7 @@ function glSummary(L) {
   if (!r.length) return { days: 0, n: 0 };
   const win = r.filter(x => x[1] > FEE).length, avg = r.reduce((s, x) => s + x[1], 0) / r.length, gu = r.filter(x => x[0] > 0).length;
   const out = { days, n: r.length, win: +(win / r.length * 100).toFixed(1), avg: +avg.toFixed(2), gapUp: +(gu / r.length * 100).toFixed(1), fee: FEE };
-  /* 비교: ♥(오버나잇 자동 3 ∩ Gap Rise-Pre) / Gap Rise-Pre만 / 오버나잇 자동 3만 — 09:05 매도 기준 */
+  /* 비교: ♥(오버나잇 자동 5 ∩ Gap Rise-Pre) / Gap Rise-Pre만 / 오버나잇 자동 3만 — 09:05 매도 기준 */
   const G = { hb: [], gap: [], on: [] };
   L.days.forEach(d => { if (!d.res || !d.on3) return; const hb = new Set(d.hb || []);
     d.picks.forEach(c => { const x = d.res[c]; if (x && x[1] != null) (hb.has(c) ? G.hb : G.gap).push(x); });
@@ -205,9 +205,9 @@ async function gapRise(u, r, asof, kr) {
   base.forEach(b => { b.fl = Object.keys(W).filter(k => gapFlags(b.f)[k]); b.s = Math.round(b.fl.reduce((s, k) => s + W[k], 0) / MAX * 100); });
   base.sort((p, q) => q.s - p.s || q.f.vr - p.f.vr);
   const picks = base.filter(b => b.s >= 40).slice(0, 10);
-  /* 오버나잇 자동 3종목(앱 시뮬레이터와 같은 순서: 단기 단계 → 통과 비율 → 이름) */
+  /* 오버나잇 자동 5종목(앱 시뮬레이터와 같은 순서: 단기 단계 → 통과 비율 → 이름) */
   const on3 = (kr || []).filter(x => x[3] != null).map(x => ({ c: x[0], n: x[1], lv: x[3], r: x[5] ? x[4] / x[5] : 0 }))
-    .sort((p, q) => q.lv - p.lv || q.r - p.r || (p.n < q.n ? -1 : 1)).slice(0, 3).map(x => x.c);
+    .sort((p, q) => q.lv - p.lv || q.r - p.r || (p.n < q.n ? -1 : 1)).slice(0, 5).map(x => x.c);
   const hb = picks.map(b => b.c).filter(c => on3.includes(c));
   /* 장부: 후보 전체(최대 40) 요인 기록 + 지난 후보 정산 */
   L.days = L.days.filter(d => d.d !== asof);

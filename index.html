@@ -1169,7 +1169,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-03.55',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-03.56',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1955,12 +1955,12 @@ function gapBlock(mt){
   var cm=hit.cmp;
   h+='<div class="gapi"><b>📊 ♥ 겹침 비교</b> (실측 장부 · 다음 거래일 09:05 매도 기준)'
    +'<table class="stlt gcmp"><tr><th>구분</th><th>건수</th><th>평균 갭</th><th>09:05 평균</th><th>수익 비율</th></tr>'
-   +[['<span class="hrt">♥</span> 둘 다 뽑힘','hb'],['🌅 Gap Rise-Pre만','gap'],['⭐ 오버나잇 자동 3만','on']].map(function(t){var o=cm&&cm[t[1]];
+   +[['<span class="hrt">♥</span> 둘 다 뽑힘','hb'],['🌅 Gap Rise-Pre만','gap'],['⭐ 오버나잇 자동 5만','on']].map(function(t){var o=cm&&cm[t[1]];
       if(!o||!o.n)return '<tr><td>'+t[0]+'</td><td colspan="4" style="color:var(--mut)">기록 없음</td></tr>';
       var f=function(v){return '<b class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</b>'};
       return '<tr><td>'+t[0]+'</td><td>'+o.n+'</td><td>'+f(o.gap)+'</td><td>'+f(o.avg)+'</td><td>'+o.win+'%</td></tr>'}).join('')
    +'</table><small>수익 비율 = 09:05 매도 수익이 수수료 '+(hit.fee||0.25)+'%를 넘긴 비율. 건수가 수십 건 이상 쌓여야 의미가 있어요.</small></div>';
-  if(bn&&!old)h+='<div class="gapi" style="padding-top:6px"><span class="hrt">♥</span> = 오버나잇(단기 별 순) 자동 상위 3종목에도 함께 뽑힌 종목 '+bn+'개</div>';
+  if(bn&&!old)h+='<div class="gapi" style="padding-top:6px"><span class="hrt">♥</span> = 오버나잇(단기 별 순) 자동 상위 5종목에도 함께 뽑힌 종목 '+bn+'개</div>';
   if(!(!G||old||!a.length))h+=a.map(function(x){return '<div class="str" data-id="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><b>'+HRT(x.c,BH)+esc(x.n)+' <em class="gaps">'+x.s+'점</em></b><span>'+esc(x.c)+' <em class="'+(x.g>0?'pu':x.g<0?'pd':'')+'">'+(x.g>0?'+':'')+x.g.toFixed(2)+'%</em> · 거래량 '+x.vr+'배 · '+F(x.tv)+'억</span><span class="gapf">'+x.fl.map(function(k){return '<i>'+esc(L[k]||k)+'</i>'}).join('')+'</span></div>'}).join('');
   return h+'</div></details>';
 }
@@ -2041,7 +2041,7 @@ function stClose(){saEl('stm').classList.remove('on')}
 
 
 /* ---------- 5거래일 종가매매 시뮬레이터 (재미용 · 국내주식) ---------- */
-var SIMK='sim_v1',SIM=null,SIMSEL=[null,null,null,null,null,null],SIMBUSY=false,SIMBUSYAT=0,SIMMSG='',SIMARK='sim_arch_v1',SIMVIEW='',SIMRST=false,SIMDEL='';
+var SIMK='sim_v1',SIM=null,SIMSEL=[null,null,null,null,null,null,null,null],SIMBUSY=false,SIMBUSYAT=0,SIMMSG='',SIMARK='sim_arch_v1',SIMVIEW='',SIMRST=false,SIMDEL='';
 var SIM_INV=10000000;
 var SIM_SELL=[['open','시가 09:00'],['0930','09:30'],['1000','10:00'],['1030','10:30'],['1100','11:00'],['1300','13:00'],['1500','15:00'],['close','종가']];
 var SIMSELL='open',SIMAUTO=false;
@@ -2049,7 +2049,7 @@ function simSellLbl(k){if(k==='close')return '종가';if(/^\d{4}$/.test(k||''))r
 var SIM_GAPK='0905';   /* Gap Rise-Pre 종목은 다음 거래일 09:05 매도 고정 */
 function simPk(d,p){return p&&p.k==='gap'?SIM_GAPK:(d.sell||'open')}
 function simSellOptHtml(){
-  return '<div style="margin-top:10px;font-weight:800;font-size:12.5px">⏰ 오버나잇 3종목 · 다음 거래일 매도 시간</div><div class="sisell" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'
+  return '<div style="margin-top:10px;font-weight:800;font-size:12.5px">⏰ 오버나잇 5종목 · 다음 거래일 매도 시간</div><div class="sisell" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'
    +SIM_SELL.map(function(o){var on=o[0]===SIMSELL;return '<button type="button" data-sim="sell" data-k="'+o[0]+'" style="height:34px;padding:0 11px;border-radius:17px;border:1.5px solid '+(on?'#ff9a3c':'rgba(128,128,128,.4)')+';background:'+(on?'#ff9a3c':'transparent')+';color:'+(on?'#4a2300':'inherit')+';font-weight:800;font-size:12.5px">'+o[1]+'</button>'}).join('')
    +'</div><div style="color:var(--mut);font-size:11.5px;margin-top:4px">선택한 시각의 1분봉 가격으로 매도한 것으로 계산해요. 선정 후에는 일차별로 고정됩니다.</div>';
 }
@@ -2078,18 +2078,18 @@ function simAuto(){
   var c=a.filter(function(x){return x[3]!=null}).map(function(x){return {c:x[0],n:x[1],lv:x[3],r:x[5]?x[4]/x[5]:0}});
   c.sort(function(p,q){return q.lv-p.lv||q.r-p.r||(p.n<q.n?-1:1)});
   var gs={};SIMSEL.slice(0,3).forEach(function(x){if(x)gs[x.c]=1});
-  return c.filter(function(x){return !gs[x.c]}).slice(0,3);
+  return c.filter(function(x){return !gs[x.c]}).slice(0,5);
 }
 /* 오버나잇 자동 상위 3종목이면서 Gap Rise-Pre 목록에도 있는 종목 → 이름 앞 하트 */
 function simBoth(){var a=((STD&&STD.kr)||[]).filter(function(x){return x[3]!=null}).map(function(x){return {c:x[0],n:x[1],lv:x[3],r:x[5]?x[4]/x[5]:0}});
-  a.sort(function(p,q){return q.lv-p.lv||q.r-p.r||(p.n<q.n?-1:1)});var g={},o={};gapRows().forEach(function(x){g[x.c]=1});a.slice(0,3).forEach(function(x){if(g[x.c])o[x.c]=1});return o}
-function HRT(c,B){return (B||simBoth())[c]?'<span class="hrt" title="오버나잇 자동 3종목 + Gap Rise-Pre 겹침">♥</span>':''}
+  a.sort(function(p,q){return q.lv-p.lv||q.r-p.r||(p.n<q.n?-1:1)});var g={},o={};gapRows().forEach(function(x){g[x.c]=1});a.slice(0,5).forEach(function(x){if(g[x.c])o[x.c]=1});return o}
+function HRT(c,B){return (B||simBoth())[c]?'<span class="hrt" title="오버나잇 자동 5종목 + Gap Rise-Pre 겹침">♥</span>':''}
 function simGapAuto(){var os={};SIMSEL.slice(3).forEach(function(x){if(x)os[x.c]=1});return gapRows().filter(function(x){return !os[x.c]}).slice(0,3).map(function(x){return {c:x.c,n:x.n,lv:simLv(x.c),k:'gap'}})}
 function simInfoBox(){
   return '<div class="siw"><b>🎮 종목 분석 신뢰도를 가상 투자를 통해 확인해 보는 곳입니다.</b><br>실제 투자가 아니며 수익을 보장하지 않습니다. <b>매도 시점(시가·장중·종가)에 따라 결과가 완전히 달라질 수 있습니다.</b> 여기서는 “종가에 사서 다음 거래일 <b>선택한 시각</b>(기본 시가)에 파는” 경우만 계산합니다.</div>'
   +'<details class="stdet"><summary><span class="rq">필독</span><span>진행 방식 · 계산 기준<small>터치하여 꼭 읽어보세요</small></span></summary><div class="stg2"><ul>'
-  +'<li><b>5거래일</b> 동안 매 거래일마다 <b>6종목</b>(🌅 Gap Rise-Pre 3 + ⭐ 오버나잇 3)을 고르고, 종목당 <b>1,000만원</b>(1일 총 6,000만원)을 투자합니다. (국내 주식만)</li>'
-  +'<li><b>종목 선정:</b> 🌅 Gap Rise-Pre 블록은 갭상승 후보 점수 순 자동 3종목, ⭐ 오버나잇 블록은 분석통계 단기 단계가 높은 순 자동 3종목. 각 칸은 ✋직접 바꿀 수 있어요.</li><li><b>🌅 Gap Rise-Pre 매도는 다음 거래일 09:05 고정</b>입니다(시가 갭 직후 차익 실현 검증용). 오버나잇 3종목만 매도 시각을 고를 수 있어요.</li>'
+  +'<li><b>5거래일</b> 동안 매 거래일마다 <b>8종목</b>(🌅 Gap Rise-Pre 3 + ⭐ 오버나잇 5)을 고르고, 종목당 <b>1,000만원</b>(1일 총 8,000만원)을 투자합니다. (국내 주식만)</li>'
+  +'<li><b>종목 선정:</b> 🌅 Gap Rise-Pre 블록은 갭상승 후보 점수 순 자동 3종목, ⭐ 오버나잇 블록은 분석통계 단기 단계가 높은 순 자동 5종목. 각 칸은 ✋직접 바꿀 수 있어요.</li><li><b>🌅 Gap Rise-Pre 매도는 다음 거래일 09:05 고정</b>입니다(시가 갭 직후 차익 실현 검증용). 오버나잇 5종목만 매도 시각을 고를 수 있어요.</li>'
   +'<li><b>매수:</b> 선정한 날의 <b>종가</b>, <b>매도:</b> 다음 거래일 <b>정규장 시가</b>(기본) 또는 선정 때 고른 시각(09:30~15:00·종가). 매수 수량은 1,000만원 ÷ 종가(소수점 버림)입니다.</li>'
   +'<li>1일차 결과는 그대로 두고, 다음 거래일에 아래로 2일차 종목을 새로 고르며 5일간 반복합니다. 정산은 다음 거래일 시가가 나온 뒤(오전 9시 이후) 가능합니다.</li>'
   +'<li>종목 선정은 <b>거래일 장 마감 직전(15:10~15:20)</b>을 권장합니다. 주말·휴일에는 선정할 수 없습니다.</li>'
@@ -2151,17 +2151,17 @@ function simSelHtml(){
     var slot=function(i){var s=SIMSEL[i];return '<div class="sisl"><i>'+(i<3?i+1:i-2)+'</i><button type="button" data-sim="slot" data-i="'+i+'" class="'+(s?'f':'')+'">'+(s?HRT(s.c,BH)+esc(s.n)+' ('+s.c+')':'+ 종목 선택')+'</button>'+(s?'<button type="button" class="x" data-sim="clr" data-i="'+i+'">✕</button>':'')+'</div>'};
     var BH=simBoth(),bn=Object.keys(BH).length;
     var gn=gapRows().length;
-    h+='<div style="color:var(--mut);font-size:12px">6종목을 정합니다. 종목당 1,000만원, 선정일 종가 매수.'+(bn?'<br><span class="hrt">♥</span> 표시는 오버나잇 자동 3종목과 Gap Rise-Pre에 <b>모두 뽑힌 종목</b>이에요 ('+bn+'개).':'')+'</div>';
+    h+='<div style="color:var(--mut);font-size:12px">8종목을 정합니다. 종목당 1,000만원, 선정일 종가 매수.'+(bn?'<br><span class="hrt">♥</span> 표시는 오버나잇 자동 5종목과 Gap Rise-Pre에 <b>모두 뽑힌 종목</b>이에요 ('+bn+'개).':'')+'</div>';
     h+='<div class="siblk gap"><div class="sibh">🌅 Gap Rise-Pre 3종목 <small>다음 거래일 <b>09:05 매도 고정</b></small></div>'
      +'<div class="sinote">⏰ 이 블록은 매도 시간을 고를 수 없어요. 다음 거래일 <b>오전 9시 5분</b> 1분봉 가격으로 자동 매도해 시가 갭상승 직후 차익을 검증합니다.</div>'
      +'<button class="sibtn go gp" type="button" data-sim="gauto"'+(gn?'':' disabled')+'>🌅 Gap Rise-Pre 점수 순 자동 선정 (3종목)'+(gn?'':' · 오늘 후보 없음')+'</button>';
     for(var i=0;i<3;i++)h+=slot(i);
-    h+='</div><div class="siblk"><div class="sibh">⭐ 오버나잇 3종목 <small>매도 시각 선택</small></div>'
-     +'<button class="sibtn go" type="button" data-sim="auto">⭐ 별 많은 순 자동 선정 (3종목)</button>';
-    for(var i2=3;i2<6;i2++)h+=slot(i2);
+    h+='</div><div class="siblk"><div class="sibh">⭐ 오버나잇 5종목 <small>매도 시각 선택</small></div>'
+     +'<button class="sibtn go" type="button" data-sim="auto">⭐ 별 많은 순 자동 선정 (5종목)</button>';
+    for(var i2=3;i2<8;i2++)h+=slot(i2);
     var full=SIMSEL.every(function(x){return x});
     h+=simSellOptHtml()+'</div>';
-    h+='<button class="sibtn" type="button" data-sim="ok"'+(full?'':' disabled')+'>'+(full?'✅ 6종목 확정 · 갭 09:05 / 오버나잇 '+simSellLbl(SIMSELL):'6종목을 모두 선택하면 확정할 수 있어요')+'</button>';
+    h+='<button class="sibtn" type="button" data-sim="ok"'+(full?'':' disabled')+'>'+(full?'✅ 8종목 확정 · 갭 09:05 / 오버나잇 '+simSellLbl(SIMSELL):'8종목을 모두 선택하면 확정할 수 있어요')+'</button>';
   }
   if(SIMMSG)h+='<div class="simsg">'+SIMMSG+'</div>';
   return h+'</div></div>';
@@ -2278,8 +2278,8 @@ function simConfirm(picks,mode){
   if(!t.wk){SIMMSG='주말에는 선정할 수 없어요.';simRender();return}
   var n=SIM.days.length;if(n&&SIM.days[n-1].date>=t.d){SIMMSG='오늘은 이미 선정했습니다.';simRender();return}
   var BH0=simBoth();
-  SIM.days.push({n:n+1,date:t.d,mode:mode,picks:picks.map(function(p,q){var o={c:p.c,n:p.n,lv:p.lv||simLv(p.c)||null};if(picks.length===6&&q<3)o.k='gap';if(BH0[p.c])o.hb=1;return o}),res:null,sell:SIMSELL});
-  simSave();SIMSEL=[null,null,null,null,null,null];SIMMSG='';simRender();
+  SIM.days.push({n:n+1,date:t.d,mode:mode,picks:picks.map(function(p,q){var o={c:p.c,n:p.n,lv:p.lv||simLv(p.c)||null};if(picks.length===8&&q<3)o.k='gap';if(BH0[p.c])o.hb=1;return o}),res:null,sell:SIMSELL});
+  simSave();SIMSEL=[null,null,null,null,null,null,null,null];SIMMSG='';simRender();
   var B=saEl('siB');setTimeout(function(){B.scrollTop=B.scrollHeight},50);
 }
 function simOpen(){
@@ -2292,7 +2292,7 @@ function simOpen(){
   saEl('siB').addEventListener('click',function(ev){
     var b=ev.target&&ev.target.closest&&ev.target.closest('[data-sim]');if(!b)return;
     var a=b.getAttribute('data-sim'),i=+b.getAttribute('data-i');
-    if(a==='auto'){var p=simAuto();if(p.length<3){SIMMSG='분석통계 자료가 부족해 자동 선정을 할 수 없어요. 직접 선택해 주세요.';simRender();return}p.forEach(function(x,q){SIMSEL[3+q]={c:x.c,n:x.n,lv:x.lv}});SIMMSG='';SIMAUTO=true;simRender()}
+    if(a==='auto'){var p=simAuto();if(p.length<5){SIMMSG='분석통계 자료가 부족해 자동 선정을 할 수 없어요. 직접 선택해 주세요.';simRender();return}p.forEach(function(x,q){SIMSEL[3+q]={c:x.c,n:x.n,lv:x.lv}});SIMMSG='';SIMAUTO=true;simRender()}
     else if(a==='gauto'){var gp=simGapAuto();if(!gp.length){SIMMSG='오늘 Gap Rise-Pre 후보가 없어요. 직접 선택해 주세요.';simRender();return}gp.forEach(function(x,q){SIMSEL[q]=x});SIMMSG=gp.length<3?'Gap Rise-Pre 후보가 '+gp.length+'개뿐이라 나머지는 직접 선택해 주세요.':'';SIMAUTO=true;simRender()}
     else if(a==='slot'){var smk={};SIMSEL.forEach(function(x,q){if(x){smk[String(x.c).toUpperCase()]=q+1;if(x.n)smk[String(x.n).toUpperCase()]=q+1}});
       pkPick('kr',function(it){
@@ -2307,7 +2307,7 @@ function simOpen(){
     else if(a==='rcancel'){SIMRST=false;simRender()}
     else if(a==='rsave'||a==='rnosave'){
       if(a==='rsave'){var st=simArchAdd(SIM.days);if(st==='fail'){SIMMSG='저장 공간이 부족해 저장하지 못했어요. 지우지 않았습니다. 오래된 저장 기록을 삭제한 뒤 다시 시도해 주세요.';SIMRST=false;simRender();return}}
-      SIM={v:1,days:[]};simSave();SIMSEL=[null,null,null,null,null,null];SIMRST=false;
+      SIM={v:1,days:[]};simSave();SIMSEL=[null,null,null,null,null,null,null,null];SIMRST=false;
       SIMMSG=a==='rsave'?'기록을 저장하고 새로 시작했어요. “저장된 과거 기록 보기”에서 볼 수 있어요.':'';simRender();saEl('siB').scrollTop=0}
     else if(a==='arch'){SIMVIEW='';SIMVIEW=null;SIMDEL='';simRender();saEl('siB').scrollTop=0}
     else if(a==='alist'){SIMVIEW=null;simRender();saEl('siB').scrollTop=0}
