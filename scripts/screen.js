@@ -43,7 +43,9 @@ async function one(us, id, usx) {
     deal: us ? [] : (ig.dealTrendInfos || []), annual: fa, quarter: fq,
     disc: Array.isArray(dc) ? dc : [], usx: us ? null : usx });
   const last = pages[0][0] && String(pages[0][0].localTradedAt || '').slice(0, 10);
-  return { meta: out.meta, last, lead: out.lead };
+  let gf = null;
+  if (!us) { try { gf = gapFactors(bs, pages, (ig.dealTrendInfos || []), Array.isArray(dc) ? dc : []); } catch (e) { gf = null; } }
+  return { meta: out.meta, last, lead: out.lead, gf };
 }
 async function pool(items, fn, n = 12) {
   const res = new Array(items.length); let i = 0, done = 0;
@@ -98,11 +100,113 @@ async function ledger(krRows, asof) {
 }
 const flat = m => m ? [m.lv, m.p, m.t] : [null, null, null];
 
+/* ================= Gap Rise-Pre: 15:10 기준 다음날 갭상승 후보 =================
+ * 당일 수급·거래량·거래대금·이슈 지속성 등을 점수화하고, 매일 장부(gap_ledger.json)에
+ * 후보 전체의 요인값과 다음날 09:05 수익을 기록 → 쌓인 결과로 요인별 가중치를 자동 조정한다. */
+const KST = () => new Date(Date.now() + 9 * 3600e3);
+const ymd8 = d => d.toISOString().slice(0, 10).replace(/-/g, '');
+const GW0 = { vr3: 2, vr2: 1, sd1: 2, sd3: 1, nw2: 1.5, nw3: 1, dpos: 1, hi20: 1.5, cs8: 1, up2: 0.5, g315: 1, lim: 1, tv300: 1 };
+const GLBL = { vr3: '거래량 3배↑', vr2: '거래량 2배↑', sd1: '오늘 외인·기관 순매수', sd3: '3일 외인·기관 순매수', nw2: '이슈 2일 이상 지속', nw3: '뉴스 3건↑', dpos: '호재 공시', hi20: '20일 고점 돌파', cs8: '고가권 마감', up2: '2일 연속 상승', g315: '상승률 3~15%', lim: '상한가권', tv300: '거래대금 300억↑' };
+function gapFactors(bs, pages, deal, disc) {
+  const T = SaPro._t, H = T.series(pages), kD = KST().toISOString().slice(0, 10);
+  if (H.length < 25) return null;
+  const last = H[H.length - 1];
+  if (last.d !== kD) return null;                                  // 오늘 봉이 없으면(휴장·정지) 제외
+  const P = N(bs.closePrice), prev = H[H.length - 2];
+  if (!(P > 0) || !(prev && prev.c > 0)) return null;
+  const g = (P / prev.c - 1) * 100;
+  const vol = N(bs.accumulatedTradingVolume) / 0.95;                // 15:10 시점 ≈ 하루 거래량의 95%
+  const past = H.slice(-21, -1), av = past.reduce((s, x) => s + (x.v || 0), 0) / past.length;
+  const vr = av > 0 ? vol / av : NaN, tv = vol * P / 1e8;
+  const hi = Math.max(last.h || P, P), lo = Math.min(last.l || P, P), cs = hi > lo ? (P - lo) / (hi - lo) : 1;
+  const c5 = H.slice(-5, -1).map(x => x.c).concat([P]), m5 = c5.reduce((s, x) => s + x, 0) / 5;
+  const hi20 = Math.max.apply(null, past.map(x => x.h || x.c));
+  const up2 = prev.c > (H[H.length - 3] || prev).c && g > 0;
+  const dz = deal.map(x => ({ d: String(x.bizdate || ''), fi: N(x.foreignerPureBuyQuant) + N(x.organPureBuyQuant) })).filter(x => isFinite(x.fi));
+  const today8 = kD.replace(/-/g, ''), dt = dz.find(x => x.d === today8), d3 = dz.slice(0, 3).reduce((s, x) => s + x.fi, 0);
+  const since = ymd8(new Date(Date.now() + 9 * 3600e3 - 3 * 864e5));
+  const dr = disc.filter(x => String(x.datetime || '').replace(/\D/g, '').slice(0, 8) >= since).map(x => T.discClass(x.title));
+  return { g, vr, tv, cs, P, ab5: P > m5, hi20: P >= hi20, up2, sdT: dt ? dt.fi : null, sd3: d3, sev: dr.includes('sev'), pos: dr.includes('pos') };
+}
+function gapFlags(f) {
+  return { vr3: f.vr >= 3, vr2: f.vr >= 2 && f.vr < 3, sd1: f.sdT != null && f.sdT > 0, sd3: f.sd3 > 0, nw2: f.nd >= 2, nw3: f.nn >= 3, dpos: !!f.pos,
+    hi20: !!f.hi20, cs8: f.cs >= 0.8, up2: !!f.up2, g315: f.g >= 3 && f.g <= 15, lim: f.g >= 25, tv300: f.tv >= 300 };
+}
+async function newsInfo(code) {
+  const j = await soft('https://m.stock.naver.com/api/news/stock/' + code + '?pageSize=15&page=1');
+  let it = []; (Array.isArray(j) ? j : []).forEach(x => { if (x && Array.isArray(x.items)) it = it.concat(x.items); else if (x) it.push(x); });
+  const since = ymd8(new Date(Date.now() + 9 * 3600e3 - 2 * 864e5)), days = new Set(); let n = 0;
+  it.forEach(x => { const d = String(x.datetime || '').replace(/\D/g, '').slice(0, 8); if (d && d >= since) { n++; days.add(d); } });
+  return { nn: n, nd: days.size };
+}
+function loadGL() { try { const L = JSON.parse(fs.readFileSync('gap_ledger.json', 'utf8')); if (L && Array.isArray(L.days)) return L; } catch (e) {} return { v: 1, w: null, days: [] }; }
+/* 쌓인 결과로 가중치 조정: 요인이 있을 때와 없을 때 09:05 평균 수익 차이만큼 기본 가중치를 0.3~2배로 */
+function learnW(L) {
+  const all = []; L.days.forEach(d => { if (d.res) d.cand.forEach(c => { const r = d.res[c[0]]; if (r && isFinite(r[1])) all.push({ fl: c[3], r: r[1] }); }); });
+  const w = Object.assign({}, GW0), info = {};
+  if (all.length < 40) return { w, n: all.length, learned: false, info };
+  for (const k of Object.keys(GW0)) {
+    const t = all.filter(x => x.fl.includes(k)).map(x => x.r), f = all.filter(x => !x.fl.includes(k)).map(x => x.r);
+    if (t.length < 10 || f.length < 10) continue;
+    const mt = t.reduce((s, x) => s + x, 0) / t.length, mf = f.reduce((s, x) => s + x, 0) / f.length;
+    w[k] = +(GW0[k] * Math.min(2, Math.max(0.3, 1 + (mt - mf)))).toFixed(2); info[k] = [t.length, +mt.toFixed(2), +mf.toFixed(2)];
+  }
+  return { w, n: all.length, learned: true, info };
+}
+async function settleGL(L, asof) {
+  for (const day of L.days) {
+    if (day.res || day.d >= asof) continue;
+    const from = day.d.replace(/-/g, ''), res = {}; let nd = '';
+    for (const c of day.cand) {
+      try {
+        const a = await sise(c[0], from), i = a.findIndex(x => x.d === from);
+        if (i < 0 || !a[i + 1]) continue;
+        const close = a[i].c, d1 = a[i + 1].d; nd = d1;
+        const mj = await soft('https://api.stock.naver.com/chart/domestic/item/' + c[0] + '/minute?startDateTime=' + d1 + '0900&endDateTime=' + d1 + '0905');
+        const bars = (Array.isArray(mj) ? mj : []).map(x => ({ t: String(x.localDateTime || '').slice(8, 12), o: N(x.openPrice), c: N(x.currentPrice != null ? x.currentPrice : x.closePrice) })).sort((p, q) => p.t < q.t ? -1 : 1);
+        const b0 = bars.find(x => x.t === '0900'), b5 = bars.find(x => x.t === '0905'), bp = bars.filter(x => x.t < '0905').pop();
+        const op = b0 && b0.o > 0 ? b0.o : a[i + 1].o, p5 = b5 && b5.o > 0 ? b5.o : bp && bp.c > 0 ? bp.c : NaN;
+        res[c[0]] = [+((op / close - 1) * 100).toFixed(2), isFinite(p5) ? +((p5 / close - 1) * 100).toFixed(2) : null, close, isFinite(p5) ? p5 : null];
+      } catch (e) {}
+    }
+    if (Object.keys(res).length) { day.res = res; day.nd = nd; }
+  }
+}
+function glSummary(L) {
+  const FEE = 0.25, r = []; let days = 0;
+  L.days.forEach(d => { if (!d.res) return; let any = false; d.picks.forEach(c => { const x = d.res[c]; if (x && x[1] != null) { r.push(x); any = true; } }); if (any) days++; });
+  if (!r.length) return { days: 0, n: 0 };
+  const win = r.filter(x => x[1] > FEE).length, avg = r.reduce((s, x) => s + x[1], 0) / r.length, gu = r.filter(x => x[0] > 0).length;
+  return { days, n: r.length, win: +(win / r.length * 100).toFixed(1), avg: +avg.toFixed(2), gapUp: +(gu / r.length * 100).toFixed(1), fee: FEE };
+}
+async function gapRise(u, r, asof) {
+  const L = loadGL(), lw = learnW(L), W = lw.w, MAX = Object.values(W).reduce((s, x) => s + x, 0);
+  let base = [];
+  u.forEach((x, i) => { const v = r[i], f = v && v.gf; if (!f) return;
+    if (f.g >= 2 && f.tv >= 50 && f.vr >= 1.5 && f.ab5 && !f.sev && f.cs >= 0.5) base.push({ c: x[0], n: x[1], f }); });
+  base.forEach(b => { b.pre = gapFlags(Object.assign({ nn: 0, nd: 0 }, b.f)); b.s0 = Object.keys(W).reduce((s, k) => s + (b.pre[k] ? W[k] : 0), 0); });
+  base.sort((p, q) => q.s0 - p.s0); base = base.slice(0, 40);
+  await pool(base, async b => { Object.assign(b.f, await newsInfo(b.c)); }, 8);
+  base.forEach(b => { b.fl = Object.keys(W).filter(k => gapFlags(b.f)[k]); b.s = Math.round(b.fl.reduce((s, k) => s + W[k], 0) / MAX * 100); });
+  base.sort((p, q) => q.s - p.s || q.f.vr - p.f.vr);
+  const picks = base.filter(b => b.s >= 40).slice(0, 10);
+  /* 장부: 후보 전체(최대 40) 요인 기록 + 지난 후보 정산 */
+  L.days = L.days.filter(d => d.d !== asof);
+  L.days.push({ d: asof, picks: picks.map(b => b.c), cand: base.map(b => [b.c, b.n, b.s, b.fl, +b.f.g.toFixed(2), +b.f.vr.toFixed(1), Math.round(b.f.tv)]) });
+  try { await settleGL(L, asof); } catch (e) { console.log('갭 장부 정산 실패', e.message); }
+  L.days.sort((p, q) => p.d < q.d ? -1 : 1); L.days = L.days.slice(-90); L.w = lw;
+  fs.writeFileSync('gap_ledger.json', JSON.stringify(L));
+  const sm = glSummary(L);
+  console.log('Gap Rise-Pre', picks.length, '/', base.length, '장부', L.days.length, '일', JSON.stringify(sm));
+  return { asof, n: picks.length, learned: lw.learned, ln: lw.n, hit: sm, lbl: GLBL,
+    rows: picks.map(b => [b.c, b.n, +b.f.g.toFixed(2), b.s, b.fl, +b.f.vr.toFixed(1), Math.round(b.f.tv)]) };
+}
+
 (async () => {
   const t0 = Date.now();
   let cur = {};
   try { cur = JSON.parse(fs.readFileSync('stats.json', 'utf8')); } catch (e) {}
-  const out = { updated: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00', kr: cur.kr || [], us: cur.us || [], meta: cur.meta || {} };
+  const out = { updated: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00', kr: cur.kr || [], us: cur.us || [], meta: cur.meta || {}, gap: cur.gap || null };
   const dates = {};
   if (MODE === 'kr' || MODE === 'all') {
     let u = JSON.parse(fs.readFileSync('stocks.json', 'utf8')).kr.filter(x => (x[2] === 'P' || x[2] === 'D') && x[4] >= 5 && !/스팩|SPAC/i.test(x[1]));
@@ -117,6 +221,7 @@ const flat = m => m ? [m.lv, m.p, m.t] : [null, null, null];
     out.meta.kr = { universe: u.length, ok, at: out.updated, asof: Object.keys(dates).sort().pop() || '' };
     console.log('KR 완료', ok, '/', u.length);
     try { if (out.meta.kr.asof && ok > 100) await ledger(out.kr, out.meta.kr.asof); } catch (e) { console.log('장부 오류', e.message); }
+    try { if (out.meta.kr.asof && ok > 100) out.gap = await gapRise(u, r, out.meta.kr.asof); } catch (e) { console.log('Gap Rise-Pre 오류', e.message); }
   }
   if (MODE === 'us' || MODE === 'all') {
     let u = JSON.parse(fs.readFileSync('stocks_us.json', 'utf8')).us.filter(x => (x[4] === 'N' || x[4] === 'Y') && x[6] >= 5000);

@@ -466,6 +466,6 @@
     return out;
   }
 
-  var api = { build: build, LV: LV, level: level, _t: { num: num, series: series, stats: stats, rsi: rsi, macd: macd, atr: atr, cagr: cagr, frame: frame } };
+  var api = { build: build, LV: LV, level: level, _t: { discClass: discClass, num: num, series: series, stats: stats, rsi: rsi, macd: macd, atr: atr, cagr: cagr, frame: frame } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SaPro = api;
 })(typeof window !== 'undefined' ? window : this);
