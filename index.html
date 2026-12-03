@@ -473,6 +473,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 #jpB{padding-bottom:76px}
 .gcmp{width:100%;margin:6px 0 4px;font-size:11.5px}.gcmp td,.gcmp th{padding:4px 3px;text-align:center}.gcmp td:first-child{text-align:left;white-space:nowrap}
 .hrt{color:#ff2d55;font-weight:900;margin-right:3px;text-shadow:0 0 6px rgba(255,45,85,.45)}
+.jk.jnh{background:#ff3b30!important;color:#fff!important;margin-left:3px}
 .siblk{margin:10px 0 4px;padding:10px;border-radius:12px;border:1px solid var(--line)}.siblk.gap{border:1.5px solid #e0683a;background:rgba(224,104,58,.07)}.sibh{font-weight:900;font-size:14px;margin-bottom:6px}.sibh small{font-weight:700;color:var(--mut);margin-left:4px}.siblk.gap .sibh small b{color:#e0683a}
 .sinote{font-size:12px;line-height:1.5;padding:7px 9px;border-radius:9px;background:rgba(224,104,58,.13);margin-bottom:6px}.sibtn.gp{background:linear-gradient(135deg,#8a2a5c,#e0683a)!important;color:#fff!important}.sigh{font-weight:800;font-size:13px;margin:8px 0 4px;display:flex;justify-content:space-between}
 .jvib{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:800;cursor:pointer}
@@ -1168,7 +1169,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-03.54',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-03.55',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2328,8 +2329,8 @@ function simOpen(){
   }
   window.JPITEMS=items;window.JPLED=function(){return Q&&Q.surge&&Q.surge.led||null};
   (function(){var PC=['#ffb3ba','#ffd6a5','#fff3a8','#bdf2c0','#9fe8ff','#a9c4ff','#d9b8ff'];document.getElementById('jpT').innerHTML='<span class="jpe">🚀</span>'+Array.from('실시간 CHASER LIST').map(function(c,i){return c===' '?' ':'<span style="color:'+PC[i%7]+'">'+c+'</span>'}).join('')})();
-  var DESC='<div class="jd"><h5>📌 CHASER 포착이란?</h5><p>평일 정규장(09:00~15:30) 동안 약 1분마다 코스피·코스닥 전 종목(ETF 제외)의 등락률과 거래대금을 자동으로 살펴, 아래 두 기준에 걸린 종목을 이 창에 모아 보여줍니다.</p>'
-    +'<h5>⚡ 가속형 — 막 힘이 붙기 시작한 종목</h5><ul><li>최근 약 10~15분 사이 등락률이 <b>+3%p 이상</b> 오르고, 현재 <b>+2% 이상</b></li><li>같은 구간의 분당 거래대금과 분당 거래량이 모두 오늘 평균의 <b>3배 이상</b>(거래대금 증가분 10억 원 이상)</li><li>이미 많이 오른 종목보다 "지금 속도가 붙는 종목"을 잡는 기준입니다.</li></ul>'
+  var DESC='<div class="jd"><h5>📌 CHASER 포착이란?</h5><p>평일 <b>09:10~10:30</b> 동안 약 1분마다 코스피·코스닥 전 종목(ETF 제외)의 등락률과 거래대금을 자동으로 살펴, 아래 기준에 걸린 종목을 이 창에 모아 보여줍니다. (2026-12-03 장부 2차 판정 기준, 12/04부터 시험)</p>'
+    +'<h5>⚡ 가속형 — 막 힘이 붙기 시작한 종목</h5><ul><li>최근 약 10~15분 사이 등락률이 <b>+3%p 이상</b> 오르고, 현재 <b>+2% 이상</b></li><li>같은 구간의 분당 거래대금과 분당 거래량이 모두 오늘 평균의 <b>3배 이상</b>(거래대금 증가분 10억 원 이상)</li><li><b>제외</b>: 거래대금 1~20위 대형주, 포착 순간 등락률 <b>8~11%</b> 구간(장부상 모든 매도 시점 손실)</li><li><b>📈 신고</b> 표시: 최근 18분 고점을 경신 중인 종목 — 맨 위에 둡니다.</li><li>운영 시간 <b>09:10~10:30</b> (밖의 시간 신호는 장부에만 기록)</li></ul>'
     +'<h5>🔎 보는 법</h5><ul><li>포착 시각은 조건을 <b>처음 충족한 시각</b>, 등락률·거래대금·거래량은 <b>현재값</b>입니다.</li><li>거래대금·거래량은 <b>정규장(KRX) 기준</b>이라, 대체거래소(NXT) 체결분이 합쳐진 네이버 금융 숫자보다 작게(약 1.6배) 보일 수 있습니다.</li><li>이미 <b>15%를 넘게 오른 종목</b>(상한가 근접·도달)은 추격 매수 부담이 커서 제외합니다.</li><li>한 번 잡힌 종목은 기준을 마지막으로 충족한 뒤 30분간 목록에 남고, 1분마다 현재 시세로 갱신되며 <b>지금 기준을 충족 중인 종목이 위에</b> 오도록 다시 정렬되고, 가속형·상위형 각 최대 7종목까지 보입니다.</li><li>종목명을 누르면 종목분석 화면으로 이동하고, 닫으면 이 창으로 돌아옵니다.</li></ul>'
     +'<h5>⚠️ 유의</h5><ul><li>시세 수집이 늦어지면 포착도 늦어질 수 있습니다(위쪽 기준 시각 확인).</li><li>단발성 큰 거래나 상한가 근접 종목은 다음 날 시가가 크게 흔들릴 수 있어, 마감 무렵(15:20 이후)에도 유지되는지 함께 확인하세요.</li><li>참고용 정보이며 매매 권유가 아닙니다. 투자 판단과 책임은 본인에게 있습니다.</li></ul></div>';
   function slot(n){return '<div class="jr jre" aria-hidden="true"><div class="jn"><b>'+n+'</b></div><div class="jp"><em>—</em></div></div>'}
@@ -2339,17 +2340,17 @@ function simOpen(){
     if(r.off){
       msg=(w==='Sat'||w==='Sun')?'휴장일(주말) — 다음 영업일 장 시작 후 약 09:10부터 게시':(t.hm<'09:00'?'장 시작 전 — 오늘 09:00 개장 후 약 09:10부터 게시':'오늘 정규장 종료(15:30) — 다음 영업일 약 09:10부터 게시')
     }else if(r.stale){msg='시세 갱신 지연 — 자료가 들어오면 바로 게시 (정규장 09:00 이후 약 09:10부터)'}
-    else if(r.warm){msg='개장 직후(09:30 전)는 동시호가·갭 때문에 판정이 흐려져 목록에 올리지 않아요 — <b>09:30부터</b> 포착 · '+esc(r.t||'')+' 기준'}
-    else if(r.cut){msg='12:00 이후는 <b>추격 금지 시간대</b>예요 — 장부 결과 이 시간대 신호는 손실이 컸습니다 · '+esc(r.t||'')+' 기준'}
+    else if(r.warm){msg='개장 직후(09:10 전)는 동시호가·갭 때문에 판정이 흐려져 목록에 올리지 않아요 — <b>09:10부터</b> 포착 · '+esc(r.t||'')+' 기준'}
+    else if(r.cut){msg='10:30 이후는 <b>추격 금지 시간대</b>예요 — 장부 결과 이 시간대 신호는 손실이 컸습니다 · '+esc(r.t||'')+' 기준'}
     else if(!acc.length&&!top.length){msg='아직 기준에 맞는 종목이 없어요 — 장 시작 후 약 09:10부터 게시, 포착되면 즉시 표시 · '+esc(r.t||'')+' 기준'}
-    else{msg='가속형 +3%p↑·거래대금·거래량 3배↑ · 추격 허용 09:30~12:00 · '+esc(r.t||'')+' 기준'}
+    else{msg='가속형 +3%p↑·거래 3배↑ · 대형주·8~11% 제외 · 추격 허용 09:10~10:30 · '+esc(r.t||'')+' 기준'}
     I.innerHTML=msg;
     function rows(L){var h=L.map(function(x){
       var v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억',k=(x.k||[]).map(function(a){return a+'형'}).join('·'),q=+x.q||0;if(q)vs+='/'+(q>=10000?(q/10000).toFixed(1)+'억':q.toLocaleString('ko-KR')+'만')+'주';
-      return '<div class="jr" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+esc(x.n)+'</b><span class="jk">'+esc(k.replace(/형/g,''))+'</span><i>'+esc(x.at||'')+' · '+vs+'</i></div><div class="jp"><em>+'+(+x.p).toFixed(1)+'%</em></div></div>';
+      return '<div class="jr" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+esc(x.n)+'</b><span class="jk">'+esc(k.replace(/형/g,''))+'</span>'+(x.nh?'<span class="jk jnh">📈신고</span>':'')+'<i>'+esc(x.at||'')+' · '+vs+'</i></div><div class="jp"><em>+'+(+x.p).toFixed(1)+'%</em></div></div>';
     }).join('');for(var n=L.length+1;n<=7;n++)h+=slot(n);return h}
     function sec(t,sub,L){return '<div class="jh">'+t+' <small>'+sub+' · '+L.length+'/7종목</small></div>'+rows(L)}
-    if(r.cut){B.innerHTML='<div class="jnc"><img src="img/no-chase.png" alt="추격 금지 시간대"><p>12:00 이후는 장부상 손실이 컸던 시간대예요.<br>내일 09:30~12:00에 다시 포착합니다.</p></div>'+DESC;return}
+    if(r.cut){B.innerHTML='<div class="jnc"><img src="img/no-chase.png" alt="추격 금지 시간대"><p>10:30 이후는 장부상 손실이 컸던 시간대예요.<br>내일 09:10~10:30에 다시 포착합니다.</p></div>'+DESC;return}
     B.innerHTML=sec('⚡ 가속형','10~15분 급가속 (상위형 겹침 포함, 맨 위)',acc)+DESC;
   }
   /* 새로 포착된 종목이 있으면 버튼 모서리에 원 물결 배지(개수 표시)를 띄우고, 창을 열어 확인하면 물결만 멈춘다 */
@@ -2379,7 +2380,7 @@ function simOpen(){
 /* ---------- 급등주 추격 시뮬레이터: 포착 종목(가속형 최대 3 + 상위형 최대 3)을 지금 사서 30분·1시간·2시간·4시간·종가에 팔았다면? (결과는 이 기기에만 저장) ---------- */
 (function(){
   var CHK='chase_v1',FEE=0.25;
-  var H=[{k:'10',l:'10분',m:10},{k:'30',l:'30분',m:30},{k:'60',l:'1시간',m:60},{k:'120',l:'2시간',m:120},{k:'240',l:'4시간',m:240}];
+  var H=[{k:'5',l:'5분',m:5},{k:'10',l:'10분',m:10},{k:'20',l:'20분',m:20},{k:'30',l:'30분',m:30},{k:'60',l:'1시간',m:60},{k:'120',l:'2시간',m:120}];
   var AMTS=[[1000000,'100만원'],[5000000,'500만원'],[10000000,'1,000만원']];
   var m=document.getElementById('chm'),B=document.getElementById('chB'),TB=document.getElementById('chTabs');
   var CH=load(),V='new',SEL={acc:[],top:[]},BUSY=false,MSG='',DEL='',CLR='',WHY='',STARTING=false;
@@ -2459,10 +2460,10 @@ function simOpen(){
   }
   function renderNew(){
     var r=window.JPITEMS?window.JPITEMS():{off:true},h='';
-    h+='<div class="chin">포착된 종목을 <b>지금 가격에 매수</b>했다고 가정하고, <b>10분·30분·1시간·2시간·4시간 뒤</b>에 팔았다면 얼마가 됐을지 자동으로 기록합니다. 가속형·강세 상위(참고)에서 각각 최대 3종목, 총 6종목까지 고를 수 있어요. 개장 직후(09:20 전)에는 목록이 비어 있고, 강세 상위는 이미 오른 종목이라 비교용으로만 쓰세요.</div>';
+    h+='<div class="chin">포착된 종목을 <b>지금 가격에 매수</b>했다고 가정하고, <b>5분·10분·20분·30분·1시간·2시간 뒤</b>에 팔았다면 얼마가 됐을지 자동으로 기록합니다. 가속형·강세 상위(참고)에서 각각 최대 3종목, 총 6종목까지 고를 수 있어요. 목록은 <b>09:10~10:30</b>에만 운영되고, 강세 상위는 이미 오른 종목이라 비교용으로만 쓰세요.</div>';
     var ok=!(r.off||r.stale);
-    if(ok&&r.warm)h+='<div class="chw">개장 직후(09:30 전)는 판정이 흐려 후보를 올리지 않아요. 09:30 이후에 시작해 주세요.</div>';
-    if(ok&&r.cut)h+='<div class="chw">12:00 이후는 추격 금지 시간대예요(장부 기준 손실 구간). 내일 오전 09:30~12:00에 시작해 주세요.</div>';
+    if(ok&&r.warm)h+='<div class="chw">개장 직후(09:10 전)는 판정이 흐려 후보를 올리지 않아요. 09:10 이후에 시작해 주세요.</div>';
+    if(ok&&r.cut)h+='<div class="chw">10:30 이후는 추격 금지 시간대예요(장부 2차 판정). 내일 오전 09:10~10:30에 시작해 주세요.</div>';
     if(!ok)h+='<div class="chw">'+(r.off?'지금은 정규장(평일 09:00~15:30)이 아니에요. 장중에 포착 종목이 있을 때 시작할 수 있어요.':'시세 갱신이 지연되고 있어요. 자료가 들어오면 종목을 고를 수 있어요.')+'</div>';
     var A=ok?r.acc||[]:[],T=ok?r.top||[]:[];
     SEL.acc=SEL.acc.filter(function(c){var rc0=inRec(c);return !(rc0&&rc0.act)&&A.some(function(x){return x.c===c})});
@@ -2504,7 +2505,7 @@ function simOpen(){
     var rows=[],H5=H.map(function(){return []});
     CH.s.forEach(function(s){s.picks.forEach(function(p){H.forEach(function(h,i){var c=cell(s,p,h);if(c)H5[i].push({g:p.g,pct:c.pct,pnl:c.pnl,inv:c.inv})})})});
     var n=H5.reduce(function(a,x){return a+x.length},0);
-    if(!n){B.innerHTML='<div class="chem big">정산된 기록이 아직 없어요<br><small>첫 시점(30분 뒤)이 지나면 통계가 쌓입니다</small></div>';return}
+    if(!n){B.innerHTML='<div class="chem big">정산된 기록이 아직 없어요<br><small>첫 시점(5분 뒤)이 지나면 통계가 쌓입니다</small></div>';return}
     function agg(a){var k=a.length,w=a.filter(function(x){return x.pct>0}).length,sp=a.reduce(function(s,x){return s+x.pct},0),pn=a.reduce(function(s,x){return s+x.pnl},0);return {n:k,win:k?w/k*100:0,avg:k?sp/k:0,pnl:pn}}
     var S=H5.map(agg),best=-1,bv=-1e18;
     S.forEach(function(t,i){if(t.n&&t.avg>bv){bv=t.avg;best=i}});
@@ -2517,20 +2518,20 @@ function simOpen(){
     B.innerHTML=h;
   }
   var LBS='p';
-  var VL={acc:'⚡ 가속형',fast:'🐇 빠른가속',nh:'📈 고점경신',pb:'🔁 눌림재상승',top:'🏆 강세상위',ctl:'⚪ 대조군'},VD={acc:'현재 목록 기준(10~15분 +3%p·거래 3배)',fast:'더 이른 포착(약 5분 +2%p)',nh:'가속형 + 최근 최고치 경신 중',pb:'포착 후 1.5%p 눌린 뒤 0.7%p 재상승',top:'이미 +8%↑ 오른 거래대금 상위',ctl:'비교용: 처음 +5% 돌파한 거래대금 상위'};
+  var VL={v2:'🎯 2차 목록',acc:'⚡ 가속형(1차)',fast:'🐇 빠른가속',nh:'📈 고점경신',pb:'🔁 눌림재상승',top:'🏆 강세상위',ctl:'⚪ 대조군'},VD={v2:'지금 목록 규칙(09:10~10:30 · 대형주·8~11% 제외)',acc:'1차 기준 전체(10~15분 +3%p·거래 3배, 필터 전)',fast:'더 이른 포착(약 5분 +2%p)',nh:'가속형 + 최근 최고치 경신 중',pb:'포착 후 1.5%p 눌린 뒤 0.7%p 재상승',top:'이미 +8%↑ 오른 거래대금 상위',ctl:'비교용: 처음 +5% 돌파한 거래대금 상위'};
   function renderLed(){
     var L=window.JPLED?window.JPLED():null,h='';
-    h+='<div class="chin">포착 신호가 뜬 <b>모든 종목</b>의 이후 가격을 서버가 자동으로 기록해 매도 시점(10분·30분·1시간·2시간·4시간)별 성과를 계산합니다(내 추격 기록과 별개). 규칙별 성과를 비교해 기준을 정하기 위한 <b>검증 장부</b>예요.</div>';
+    h+='<div class="chin">포착 신호가 뜬 <b>모든 종목</b>의 이후 가격을 서버가 자동으로 기록해 매도 시점(5분·10분·20분·30분·1시간·2시간)별 성과를 계산합니다(내 추격 기록과 별개). 규칙별 성과를 비교해 기준을 정하기 위한 <b>검증 장부</b>예요.</div>';
     if(!L||!L.rows||!L.rows.length){B.innerHTML=h+'<div class="chem big">아직 쌓인 기록이 없어요<br><small>장중에 신호가 포착되면 자동으로 쌓입니다 (매 영업일 누적, 최근 10일)</small></div>';return}
     h+='<div class="chseg" style="margin-top:8px"><button type="button" data-lb="p" class="'+(LBS==='p'?'on':'')+'">포착가 기준</button><button type="button" data-lb="s" class="'+(LBS==='s'?'on':'')+'">3분 늦게 진입</button></div>';
-    var cols=[['10','10분'],['30','30분'],['60','1시간'],['120','2시간'],['240','4시간']];
+    var cols=[['5','5분'],['10','10분'],['20','20분'],['30','30분'],['60','1시간'],['120','2시간']];
     h+='<table class="chtb chst"><thead><tr><th>규칙</th>'+cols.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+'</tr></thead><tbody>';
-    var order=['acc','fast','nh','pb','top','ctl'];
+    var order=['v2','acc','nh','fast','top','pb','ctl'];
     L.rows.slice().sort(function(a,b){return order.indexOf(a.k)-order.indexOf(b.k)||(a.b>b.b?1:-1)}).forEach(function(r){
       var src=LBS==='p'?r.h:r.s;
-      h+='<tr><td class="chtn"><b>'+(VL[r.k]||esc(r.k))+'</b><small>'+({A:'09:30 전',B:'09:30~10:30',C:'10:30~12:00',D:'12:00~13:30',F:'13:30 이후'}[r.b]||r.b)+'</small></td>'+cols.map(function(c){var v=src[c[0]];return v?'<td class="'+rc(v[0])+'">'+p1(v[0])+'<small>승률 '+v[1]+'%<br>'+v[2]+'건</small></td>':'<td class="chpd">–</td>'}).join('')+'</tr>';
+      h+='<tr><td class="chtn"><b>'+(VL[r.k]||esc(r.k))+'</b><small>'+({A:'09:10 전',B:'09:10~09:30',C:'09:30~10:00',D:'10:00~10:30',E:'10:30~12:00',F:'12:00 이후'}[r.b]||r.b)+'</small></td>'+cols.map(function(c){var v=src[c[0]];return v?'<td class="'+rc(v[0])+'">'+p1(v[0])+'<small>승률 '+v[1]+'%<br>'+v[2]+'건</small></td>':'<td class="chpd">–</td>'}).join('')+'</tr>';
     });
-    h+='</tbody></table><div class="chnote" style="margin-top:10px">'+order.map(function(k){return '<b>'+VL[k]+'</b> '+VD[k]}).join('<br>')+'</div><div class="chnote" style="margin-top:8px">수익률은 왕복 비용 0.25%를 뺀 평균입니다. '+(L.days||0)+'일치 기록이라 <b>표본이 적으면 참고만</b> 하세요(수십 건 이상 쌓인 뒤 판단 권장). “3분 늦게 진입”은 신호가 화면에 뜨고 직접 누르는 시간을 가정한 값입니다.</div>';
+    h+='</tbody></table><div class="chnote" style="margin-top:10px">'+order.filter(function(k){return k!=='pb'}).map(function(k){return '<b>'+VL[k]+'</b> '+VD[k]}).join('<br>')+'<br><b>'+VL.pb+'</b> 2차 판정으로 기록 중단'+'</div><div class="chnote" style="margin-top:8px">수익률은 왕복 비용 0.25%를 뺀 평균입니다. '+(L.days||0)+'일치 기록이라 <b>표본이 적으면 참고만</b> 하세요(수십 건 이상 쌓인 뒤 판단 권장). “3분 늦게 진입”은 신호가 화면에 뜨고 직접 누르는 시간을 가정한 값입니다.</div>';
     B.innerHTML=h;
   }
   function render(){tabs();if(V==='new')renderNew();else if(V==='hist')renderHist();else if(V==='led')renderLed();else renderStat()}
