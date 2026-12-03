@@ -30,9 +30,9 @@ jobs:
             d=$(TZ=Asia/Seoul date +%u); hm=$(TZ=Asia/Seoul date +%H%M); hm=$((10#$hm))
             [ "$d" -eq 1 ] && [ "$hm" -ge 550 ] && [ "$hm" -lt 650 ]
           }
-          core() {  # 정규장 시간대는 촘촘히, 그 밖(NXT·프리·애프터)은 느슨하게
+          core() {  # 국내 NXT 프리마켓~정규장~애프터마켓(08:00~20:00)은 촘촘히, 그 밖은 느슨하게
             d=$(TZ=Asia/Seoul date +%u); hm=$(TZ=Asia/Seoul date +%H%M); hm=$((10#$hm))
-            if [ "$d" -le 5 ] && [ "$hm" -ge 850 ] && [ "$hm" -le 1545 ]; then return 0; fi
+            if [ "$d" -le 5 ] && [ "$hm" -ge 755 ] && [ "$hm" -le 2005 ]; then return 0; fi
             if [ "$d" -le 5 ] && [ "$hm" -ge 2220 ]; then return 0; fi
             if [ "$d" -ge 2 ] && [ "$d" -le 6 ] && [ "$hm" -le 610 ]; then return 0; fi
             return 1
