@@ -280,6 +280,7 @@ html[data-theme=light] .evr em{background:#eef1f7}html[data-theme=light] .evr.so
 .stdet>summary::after{content:'열기';margin-left:auto;flex:none;min-width:60px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:17px;background:linear-gradient(145deg,#f3d98a,#c9a24a);color:#3d2c08;font-size:14px;font-weight:900;padding:0 14px;box-shadow:0 2px 5px rgba(120,84,10,.3),inset 0 1px 0 rgba(255,255,255,.6)}.stdet[open]>summary::after{content:'닫기';background:linear-gradient(145deg,#2b2519,#14110b);color:#f3d98a;box-shadow:0 2px 5px rgba(0,0,0,.3)}
 .stdet>.stg2{border-top:1.5px dashed #d9bd75}
 .stgb{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:74px;height:34px;border-radius:17px;background:#1d1a14;color:#f4efe4;font-size:13px;font-weight:800;font-style:normal;padding:0 12px}
+.simt{display:block;font-size:19px;font-weight:900;letter-spacing:.5px;line-height:1.2;text-shadow:0 2px 4px rgba(0,0,0,.45)}
 .stg1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stsim{margin:14px 12px 10px}
 .stgen{margin:8px 12px 6px;padding:8px 11px;border-radius:10px;border:1px solid rgba(201,162,74,.55);background:rgba(201,162,74,.12);font-size:12.5px;line-height:1.5;color:inherit}.stgen b{font-weight:800}.stgen span{opacity:.75}
 .stgb::before{content:'펼치기 ▾'}.stg[open]>summary .stgb{background:linear-gradient(145deg,#f3d98a,#c9a24a);color:#3d2c08}.stg[open]>summary .stgb::before{content:'접기 ▴'}
@@ -627,7 +628,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
       <ul><li>규칙 기반 참고 자료이며 수익을 보장하지 않습니다. 매수·매도 판단과 책임은 본인에게 있습니다.</li>
       <li>미국 종목은 외국인·기관 수급이 제공되지 않습니다. 시세는 지연·오류가 있을 수 있습니다.</li></ul>
     </div>
-    <div class="sarl" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><i class="swv l"><b></b></i><i class="swv r"><b></b></i>🎮 Overnight Trading Simulator <small>5거래일 종가매매 · 종목당 1천만원 모의투자<br>종가매수 → 다음날 시가매도 · 분석신뢰검증용</small></button></div>
+    <div class="sarl" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">🎮 TRADING SIMULATOR</span><small>Overnight, Gap-Rise-Pre Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>
   </div>
 </div>
 <div class="sam" id="sdm" role="dialog" aria-modal="true" aria-labelledby="sdT">
@@ -1165,7 +1166,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-03.46',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-03.47',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1979,7 +1980,7 @@ function stRender(){
     h+='<details class="stg" data-l="'+l+'"><summary><span class="stn"><span class="ico">'+v[0]+'</span>'+STARS(l)+'</span><em class="l'+l+'">'+a.length+'개</em><i class="stgb"></i></summary><div class="stb2" data-l="'+l+'">'
       +(a.length?a.slice(0,30).map(function(x){return stRow(x)}).join('')+(a.length>30?'<div class="stmore" data-l="'+l+'">+ '+(a.length-30)+'개 더 보기</div>':''):'<div class="stg2" style="padding:10px 13px">해당 종목 없음</div>')+'</div></details>';
   });
-  if(STM==='kr'&&STK===1)h+='<div class="sarl stsim"><button type="button" class="sast sasim" id="stSimB"><i class="swv l"><b></b></i><i class="swv r"><b></b></i>🎮 Overnight Trading Simulator <small>5거래일 종가매매 · 종목당 1천만원 모의투자<br>종가매수 → 다음날 시가매도 · 분석신뢰검증용</small></button></div>';
+  if(STM==='kr'&&STK===1)h+='<div class="sarl stsim"><button type="button" class="sast sasim" id="stSimB"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">🎮 TRADING SIMULATOR</span><small>Overnight, Gap-Rise-Pre Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>';
   L.innerHTML=h+stGuide(STM)+stWarn();
   STX=g;L.scrollTop=0;
 }
