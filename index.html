@@ -433,10 +433,10 @@ html[data-theme=light] .safab{background:linear-gradient(rgba(255,255,255,0),rgb
 .rb#jpBtn{margin-left:0;width:auto;padding:0 9px}
 #jpBtn,html[data-theme=light] #jpBtn{background:var(--card) url(img/btn-jump.png?v=2) center/cover no-repeat!important;border:1px solid var(--line)!important;color:#fff!important;box-shadow:none!important;text-shadow:0 1px 3px #000,0 0 6px rgba(255,40,30,.9)}
 html[data-theme=light] #jpBtn{background:#fff url(img/btn-jump-l.png?v=2) center/cover no-repeat!important;color:#8a0c04!important;box-shadow:0 1px 3px rgba(20,30,60,.12)!important;text-shadow:0 0 4px #fff,0 0 8px #fff}
-#refBtn,#jpBtn{width:64px!important;height:40px!important;padding:0!important;box-sizing:border-box;border:1.5px solid #fff!important}
+#refBtn,#jpBtn{width:52px!important;height:40px!important;padding:0!important;box-sizing:border-box;border:1.5px solid #fff!important}
 html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn{border:1.5px solid #000!important}
 #refBtn .lb2,#jpBtn .lb2{font-size:9.5px!important;letter-spacing:-.3px}#refBtn .ic{font-size:15px!important}#jpBtn .lb2{white-space:nowrap;font-size:10.5px;font-weight:900;letter-spacing:.3px;transform:translateY(8.7px)}#jpBtn .ic{font-size:17px}
-#jpBtn{position:relative;overflow:visible}
+#jpBtn{position:relative;overflow:visible}#refBtn .lb2{font-size:9px!important;letter-spacing:-.5px}#jpBtn .lb2{font-size:10px!important;letter-spacing:0!important}.hd{gap:6px!important}
 #jpBtn.jph::before{content:attr(data-n);position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#ff3b30;color:#fff;font-size:10.5px;font-weight:900;line-height:17px;text-align:center;border:1.5px solid #fff;text-shadow:none;transform:none;z-index:3}
 #jpBtn.jpn::after{content:"";position:absolute;right:-5px;top:-6px;width:17px;height:17px;border-radius:50%;border:2px solid rgba(255,59,48,.95);box-sizing:border-box;pointer-events:none;animation:jpw 1.5s ease-out infinite;z-index:2}
 @keyframes jpw{0%{transform:scale(1);opacity:.95}100%{transform:scale(3.2);opacity:0}}
@@ -536,7 +536,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
 <body>
-<header><div class="hd"><div class="logo" id="logo">M</div><div class="ttl"><b id="ttl">주식딸랑이</b><em id="verN" class="vern"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc">⚡</span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="lb2">CHASER 포착</span></button></div><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div></header>
+<header><div class="hd"><div class="logo" id="logo">M</div><div class="ttl"><b id="ttl">주식딸랑이</b><em id="verN" class="vern"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc">⚡</span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="lb2">CHASER</span></button></div><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div></header>
 <div class="wrap" id="app"></div>
 <div class="nfm" id="nfm" role="dialog" aria-modal="true" aria-labelledby="nfT">
   <div class="nfb">
@@ -1168,7 +1168,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-03.53',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-03.54',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
