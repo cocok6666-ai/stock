@@ -1171,7 +1171,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-03.60',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-03.61',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1876,7 +1876,7 @@ function pkClose(){document.getElementById('pkm').classList.remove('on');PKC=nul
 function STARS(n){n=Math.max(0,Math.min(5,n|0));return '<span class="stars">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>'}
 var STD=null,STP=null,STT=0,STM='kr',STK=1,SA_TAB=0,STX={},SAMAIN=false;
 var STLV={5:['🚀','강력 우호','통과율 84%↑'],4:['📈','우호','67%↑'],3:['⚖️','중립','40%↑'],2:['⚠️','주의','20%↑'],1:['🚨','위험','20% 미만']};
-var STKS=[[1,'단기','1거래일 · 종가매수→익일 시가매도','종가강도·거래량·수급·오버나이트 갭 통계','종가배팅 등'],[2,'중기','3~6개월 스윙','추세·모멘텀·실적·목표가','3~6개월'],[3,'장기','3년 이상 장기','재무·밸류에이션·성장·배당','3년이상']];
+var STKS=[[1,'단기','1거래일 · 종가매수→익일 시가매도','종가강도·거래량·수급·오버나이트 갭 통계','Overnight, Gap'],[2,'중기','3~6개월 스윙','추세·모멘텀·실적·목표가','3~6개월'],[3,'장기','3년 이상 장기','재무·밸류에이션·성장·배당','3년이상']];
 /* 분석통계·종목목록 자료를 다시 받아 옴. 창이 열려 있고 자료가 바뀌었으면 화면도 바로 갱신 */
 var STSYNC=0;
 function stSync(){
