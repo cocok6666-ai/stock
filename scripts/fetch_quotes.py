@@ -320,8 +320,28 @@ def fix_regular(code):
             if e:
                 it["e"] = e
     elif hm >= "15:30":
-        # 정규장 마감 후(NXT 애프터 포함)에도 정규장 행은 '종가'로 표기
+        # 정규장 마감 후: 15:40부터 네이버 현재가는 NXT 애프터 체결가로 바뀌므로, KRX 1분봉의 15:30 이전 마지막 가격으로 정규장 종가를 고정
         it["t"] = now.strftime("%m/%d") + " 종가"
+        if hm < "15:40":
+            return
+        cur, dd = num(it.get("v")), num(it.get("d"))
+        if cur is None or dd is None:
+            return
+        prev = cur - dd                                       # 전일 종가(네이버 등락 기준)
+        d8 = now.strftime("%Y%m%d")
+        mj = get(f"https://api.stock.naver.com/chart/domestic/item/{code}/minute?startDateTime={d8}1500&endDateTime={d8}1530")
+        bars = sorted(((str(x.get("localDateTime", ""))[:12], num(x.get("currentPrice") if x.get("currentPrice") is not None else x.get("closePrice")))
+                       for x in (mj if isinstance(mj, list) else [])), key=lambda t: t[0])
+        bars = [b for b in bars if b[0] <= d8 + "1530" and b[1]]
+        if not bars or not prev:
+            return
+        price = bars[-1][1]
+        chg = price - prev
+        it.update({"v": fmt(price, 0), "p": sgn(chg / prev * 100), "d": sgn(chg, 0)})
+        if code in RAWJ and code in KR_EXT:
+            e = ext_info(RAWJ[code], True, price)
+            if e:
+                it["e"] = e
 
 
 for _c in ("069500", "395160", "005930", "000660"):
