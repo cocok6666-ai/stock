@@ -255,9 +255,7 @@ def build_hist(now):
     day, hm = now.strftime("%Y-%m-%d"), now.strftime("%H:%M")
     h = {"d": day, "KOSPI": [], "KOSDAQ": []}
     try:
-        r = urllib.request.urlopen(urllib.request.Request(
-            "https://raw.githubusercontent.com/cocok6666-ai/stock/data/quotes.json?_=%d" % int(time.time()), headers=UA), timeout=15)
-        old = json.loads(r.read().decode("utf-8")).get("hist") or {}
+        old = old_quotes().get("hist") or {}
         if old.get("d") == day:
             h = {"d": day, "KOSPI": old.get("KOSPI", []), "KOSDAQ": old.get("KOSDAQ", [])}
     except Exception:
@@ -270,28 +268,62 @@ def build_hist(now):
                 if not h[k] or h[k][-1][0] != hm:
                     h[k].append([hm, v])
             h[k] = h[k][-120:]
+    kc = dict(((old_quotes().get("hist") or {}).get("krc")) or {})
+    for d8, m in KRC.items():
+        kc.setdefault(d8, {}).update(m)
+    h["krc"] = {d8: kc[d8] for d8 in sorted(kc)[-12:]}      # 최근 12거래일 KRX 종가 보관
     return h
 
 # 국내 4종목 정규장 행 보정: 프리마켓(평일 09:00 전)에는 네이버가 '오늘 정규장' 값(변동 0)을 주므로, 어제 정규장 종가·등락을 일봉에서 가져와 표시하고 프리마켓은 그 종가 대비로 계산
+_OLDQ = None
+
+
+def old_quotes():
+    """직전 게시본(data 브랜치 quotes.json) — 장중 이력·KRX 종가 저장소"""
+    global _OLDQ
+    if _OLDQ is None:
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(
+                "https://raw.githubusercontent.com/cocok6666-ai/stock/data/quotes.json?_=%d" % int(time.time()), headers=UA), timeout=15)
+            _OLDQ = json.loads(r.read().decode("utf-8")) or {}
+        except Exception:
+            _OLDQ = {}
+    return _OLDQ
+
+
+KRC = {}          # {YYYYMMDD: {code: KRX 종가}} — 저장해 두고 연휴로 1분봉이 사라져도 계속 사용
+
+
 def krx_close(code, d8):
-    """KRX 정규장 종가: 그날 1분봉 중 15:30 이전 마지막 가격(동시호가 체결가 포함)"""
+    """KRX 정규장 종가: 저장된 값 우선, 없으면 그날 1분봉 중 15:30 이전 마지막 가격(동시호가 체결가 포함)"""
+    if not KRC:
+        KRC.update(((old_quotes().get("hist") or {}).get("krc")) or {})
+    v = (KRC.get(d8) or {}).get(code)
+    if v:
+        return v
     mj = get(f"https://api.stock.naver.com/chart/domestic/item/{code}/minute?startDateTime={d8}1500&endDateTime={d8}1530")
     bars = sorted(((str(x.get("localDateTime", ""))[:12], num(x.get("currentPrice") if x.get("currentPrice") is not None else x.get("closePrice")))
                    for x in (mj if isinstance(mj, list) else [])), key=lambda t: t[0])
     bars = [b for b in bars if b[0] <= d8 + "1530" and b[1]]
-    return bars[-1][1] if bars else None
+    if not bars:
+        return None
+    if datetime.now(KST).strftime("%Y%m%d%H%M") >= d8 + "1531":     # 확정된 종가만 저장
+        KRC.setdefault(d8, {})[code] = bars[-1][1]
+    return bars[-1][1]
 
 
 def fix_regular(code):
     now = datetime.now(KST)
     hm = now.strftime("%H:%M")
     it = items.get(code)
-    if not it or now.weekday() > 4:
+    if not it:
         return
     today = now.strftime("%Y-%m-%d")
-    if hm < "09:00":
-        j = get(f"{M}/stock/{code}/price?pageSize=4&page=1")
-        rows = j if isinstance(j, list) else (j.get("priceInfos") or [])
+    j = get(f"{M}/stock/{code}/price?pageSize=4&page=1")
+    rows = j if isinstance(j, list) else (j.get("priceInfos") or [])
+    traded_today = any(str(x.get("localTradedAt", ""))[:10] == today for x in rows)
+    # 장 시작 전·주말·휴일(오늘 일봉 없음)은 모두 '직전 거래일 정규장 종가' 구간 — 시간대가 아니라 실제 거래 여부로 판단
+    if hm < "09:00" or now.weekday() > 4 or not traded_today:
         rows = sorted(rows, key=lambda x: str(x.get("localTradedAt", "")), reverse=True)
         cur = num(RAWJ.get(code, {}).get("closePrice"))      # 네이버 basic의 정규장 종가(증권앱과 일치)
         past = [x for x in rows if str(x.get("localTradedAt", ""))[:10] < today]
@@ -345,19 +377,16 @@ def fix_regular(code):
         # 정규장 마감 후: 15:40부터 네이버 현재가는 NXT 애프터 체결가로 바뀌므로, KRX 1분봉의 15:30 이전 마지막 가격으로 정규장 종가를 고정
         it["t"] = now.strftime("%m/%d") + " 종가"
         if hm < "15:40":
+            if hm >= "15:31":
+                krx_close(code, now.strftime("%Y%m%d"))       # 확정 종가 미리 저장
             return
         cur, dd = num(it.get("v")), num(it.get("d"))
         if cur is None or dd is None:
             return
         prev = cur - dd                                       # 전일 종가(네이버 등락 기준)
-        d8 = now.strftime("%Y%m%d")
-        mj = get(f"https://api.stock.naver.com/chart/domestic/item/{code}/minute?startDateTime={d8}1500&endDateTime={d8}1530")
-        bars = sorted(((str(x.get("localDateTime", ""))[:12], num(x.get("currentPrice") if x.get("currentPrice") is not None else x.get("closePrice")))
-                       for x in (mj if isinstance(mj, list) else [])), key=lambda t: t[0])
-        bars = [b for b in bars if b[0] <= d8 + "1530" and b[1]]
-        if not bars or not prev:
+        price = krx_close(code, now.strftime("%Y%m%d"))
+        if not price or not prev:
             return
-        price = bars[-1][1]
         chg = price - prev
         it.update({"v": fmt(price, 0), "p": sgn(chg / prev * 100), "d": sgn(chg, 0)})
         if code in RAWJ and code in KR_EXT:

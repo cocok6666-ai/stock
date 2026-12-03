@@ -1171,7 +1171,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.64',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.65',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1301,8 +1301,9 @@ async function pkQuote(k,p){
     catch(e){if(e&&e.message==='NOWORKER')throw e;var j=await saGet('https://polling.finance.naver.com/api/realtime/domestic/stock/'+p.code),d=(j.datas||[])[0];if(!d)throw 0;o=pkParse(d,true,0);if(!p.name&&d.stockName)p.name=d.stockName}
     try{
       var ks=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}),kd=ks.slice(0,10),kh=ks.slice(11,16),kw=new Date(kd+'T12:00:00+09:00').getUTCDay();
-      if(kw>0&&kw<6&&kh<'09:00'){   /* 프리마켓: 오늘 정규장 값은 변동 0이라 어제 종가·등락을 일봉에서 가져온다 */
-        var rows0=await saGet('https://m.stock.naver.com/api/stock/'+p.code+'/price?pageSize=4&page=1'),pd=(Array.isArray(rows0)?rows0:[]).map(function(x){return String(x.localTradedAt||'').slice(0,10)}).filter(function(x){return x&&x<kd}).sort().reverse();
+      var rows0=await saGet('https://m.stock.naver.com/api/stock/'+p.code+'/price?pageSize=4&page=1'),tdy=(Array.isArray(rows0)?rows0:[]).some(function(x){return String(x.localTradedAt||'').slice(0,10)===kd});
+      if(kh<'09:00'||kw===0||kw===6||!tdy){   /* 장 시작 전·주말·휴일(오늘 일봉 없음): 직전 거래일 KRX 정규장 종가 — 시간대가 아니라 실제 거래 여부로 판단 */
+        var pd=(Array.isArray(rows0)?rows0:[]).map(function(x){return String(x.localTradedAt||'').slice(0,10)}).filter(function(x){return x&&x<kd}).sort().reverse();
         /* 1순위: KRX 1분봉 15:30 종가(직전 두 거래일) — 네이버 일봉·현재가는 밤사이 NXT 애프터 마감가로 바뀜 */
         var kc=async function(d){var d8=d.replace(/-/g,''),m=await saGet('https://api.stock.naver.com/chart/domestic/item/'+p.code+'/minute?startDateTime='+d8+'1500&endDateTime='+d8+'1530');var b=(Array.isArray(m)?m:[]).map(function(x){return {t:String(x.localDateTime||'').slice(0,12),c:parseFloat(String(x.currentPrice!=null?x.currentPrice:x.closePrice).replace(/[,+]/g,''))}}).filter(function(x){return x.t<=d8+'1530'&&x.c>0}).sort(function(a,b){return a.t<b.t?-1:1});return b.length?b[b.length-1].c:NaN};
         var k1=NaN,k0=NaN;if(pd.length>=2){try{k1=await kc(pd[0]);k0=await kc(pd[1])}catch(e){if(e&&e.message==='NOWORKER')throw e}}
@@ -1316,7 +1317,7 @@ async function pkQuote(k,p){
             if(base){var sx=function(x,n){return (x>0?'+':x<0?'-':'')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n})},dd=String(rw.localTradedAt).slice(0,10);
               o.p=sx(cc/base*100,2);o.d=sx(cc,0);o.t=dd.slice(5,7)+'/'+dd.slice(8,10)+' 종가'}}}
               }
-      }else if(kw>0&&kw<6&&kh>='15:30'){o.t=kd.slice(5,7)+'/'+kd.slice(8,10)+' 종가';
+      }else if(kh>='15:30'){o.t=kd.slice(5,7)+'/'+kd.slice(8,10)+' 종가';
         if(kh>='15:40'){   /* 15:40부터 네이버 현재가는 NXT 애프터 체결가 → KRX 1분봉 15:30 이전 마지막 가격으로 정규장 종가 고정 */
           var d8k=kd.replace(/-/g,''),mb=await saGet('https://api.stock.naver.com/chart/domestic/item/'+p.code+'/minute?startDateTime='+d8k+'1500&endDateTime='+d8k+'1530');
           var q2=function(v){return parseFloat(String(v).replace(/[,+]/g,''))},bb=(Array.isArray(mb)?mb:[]).map(function(x){return {t:String(x.localDateTime||'').slice(0,12),c:q2(x.currentPrice!=null?x.currentPrice:x.closePrice)}}).filter(function(x){return x.t<=d8k+'1530'&&x.c>0}).sort(function(a,b){return a.t<b.t?-1:1});
