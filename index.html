@@ -283,6 +283,7 @@ html[data-theme=light] .evr em{background:#eef1f7}html[data-theme=light] .evr.so
 .simt{display:block;font-size:19px;font-weight:900;letter-spacing:.5px;line-height:1.2;text-shadow:0 2px 4px rgba(0,0,0,.45)}
 #siT{font-size:clamp(20px,6.4vw,25px)!important;font-weight:900!important;letter-spacing:-.8px!important;white-space:nowrap;margin:0;transform:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;font-family:inherit!important;background:linear-gradient(90deg,#f97316,#ec4899 55%,#be185d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ec4899!important;filter:drop-shadow(0 1px 0 rgba(0,0,0,.08))}#siT .saE{-webkit-text-fill-color:initial}
 #stT{font-size:clamp(21px,6.6vw,26px);font-weight:900;letter-spacing:-.6px;white-space:nowrap;margin:0}
+.stToast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;background:linear-gradient(135deg,#8a2a5c,#e0683a);color:#fff;font-weight:900;font-size:14px;padding:11px 16px;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap}
 .stg1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stsim{margin:14px 12px 10px}
 .stgen{margin:8px 12px 6px;padding:8px 11px;border-radius:10px;border:1px solid rgba(201,162,74,.55);background:rgba(201,162,74,.12);font-size:12.5px;line-height:1.5;color:inherit}.stgen b{font-weight:800}.stgen span{opacity:.75}
 .stgb::before{content:'펼치기 ▾'}.stg[open]>summary .stgb{background:linear-gradient(145deg,#f3d98a,#c9a24a);color:#3d2c08}.stg[open]>summary .stgb::before{content:'접기 ▴'}
@@ -650,7 +651,7 @@ var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
   var MAINF=['stocks.json','stocks_us.json','stats.json','brief.json','brief_status.json','night.json','ppi.json','close.json','live.json'];
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
   var dev=ls('gt_dev');if(!dev||!/^[0-9a-f]{32}$/.test(dev)){dev='';var a=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(a);for(var i=0;i<16;i++)dev+=('0'+a[i].toString(16)).slice(-2);ls('gt_dev',dev)}
-  var ENF=ls('gt_enf')==='1';
+  var ENF=ls('gt_enf')==='1';window.GATE_ENF=function(){return ENF};
   var of=window.fetch.bind(window);
   function code(){return ls('gt_code')||''}
   function hdr(h){h=new Headers(h||{});var c=code();if(c){h.set('X-Code',c);h.set('X-Dev',dev)}return h}
@@ -1169,7 +1170,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-03.56',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-03.57',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1884,10 +1885,35 @@ function stSync(){
 window.dataRefresh=function(){stSync();try{SLP={}}catch(e){}};
 setInterval(function(){var d=document.getElementById('stm');if(!document.hidden&&d&&d.classList.contains('on'))stSync()},180000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-STSYNC>120000)window.dataRefresh()});
+/* ===== 15:10 국내 분석(Gap Rise-Pre 포함) 즉시 표시 =====
+   평일 15:09:30~15:40, 오늘 자료가 아직 없으면 30초마다 확인. 웹페이지 캐시(최대 수 분)를 거치지 않도록
+   GitHub 원본을 직접 읽고(승인 모드면 승인 서버 경유), 오늘 자료가 오면 바로 화면에 반영하고 알린다. */
+var STW={busy:false,n:0,done:''};
+function stKrToday(j){var m=j&&j.meta&&j.meta.kr;return !!(m&&m.asof===kst().d)}
+function stWatch(){
+  var t=kst(),w=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Seoul',weekday:'short'});
+  if(w==='Sat'||w==='Sun'||document.hidden||STW.busy||STW.done===t.d)return;
+  var ks=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(11,19);
+  if(ks<'15:09:30'||ks>'15:40:00')return;
+  if(STD&&stKrToday(STD)){STW.done=t.d;return}
+  STW.busy=true;STW.n++;
+  var enf=window.GATE_ENF&&window.GATE_ENF();
+  var p=(!enf&&STW.n<60)?fetch('https://api.github.com/repos/cocok6666-ai/stock/contents/stats.json?ref=main&_='+Date.now(),{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch('stats.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})})
+    :fetch('stats.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null});
+  p.then(function(j){
+    if(!j||!stKrToday(j))return;
+    STD=j;STT=Date.now();STP=Promise.resolve(j);STW.done=t.d;
+    var d=document.getElementById('stm');if(d&&d.classList.contains('on'))stRender();
+    var g=j.gap&&j.gap.asof===t.d?(j.gap.rows||[]).length:0;
+    try{var e=document.getElementById('toast')||null;var m='🌅 15:10 분석 게시 · Gap Rise-Pre '+g+'종목';if(window.showToast)window.showToast(m);else{var x=document.createElement('div');x.className='stToast';x.textContent=m;document.body.appendChild(x);setTimeout(function(){x.remove()},5000)}}catch(e){}
+    try{if(navigator.vibrate&&(lsGet('jp_vib')!=='0'))navigator.vibrate([180,120,180])}catch(e){}
+  }).catch(function(){}).then(function(){STW.busy=false});
+}
+setInterval(stWatch,30000);setTimeout(stWatch,3000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(stWatch,500)});
 function stLoad(){
   if(STP&&Date.now()-STT<180000)return STP;   /* 3분이 지나면 다시 받아 옴(앱을 켜 둔 채로 두어도 오래된 자료가 남지 않게) */
   STT=Date.now();
-  STP=fetch('stats.json?_='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){STD=j;try{var m=j.meta||{},k=document.getElementById('stUk'),u=document.getElementById('stUu');if(k&&m.kr&&m.kr.universe)k.textContent=m.kr.universe;if(u&&m.us&&m.us.universe)u.textContent=m.us.universe}catch(e){};return fetch('ledger.json?_='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(l){window.STL=l}).catch(function(){})}).catch(function(){STP=null;STT=0});
+  STP=fetch('stats.json?_='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){STD=j;try{var m=j.meta||{},k=document.getElementById('stUk'),u=document.getElementById('stUu');if(k&&m.kr&&m.kr.universe)k.textContent=m.kr.universe;if(u&&m.us&&m.us.universe)u.textContent=m.us.universe}catch(e){};return fetch('ledger.json?_='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(l){window.STL=l}).catch(function(){})}).catch(function(){STP=null;STT=0});
   return STP;
 }
 function stV2(){
@@ -1950,7 +1976,7 @@ function gapBlock(mt){
   h+='<div class="gapi">15:10까지의 <b>당일 수급·거래량·거래대금·이슈 지속성</b>으로 다음 날 갭상승 가능성이 높은 종목을 점수(0~100) 순으로 골랐습니다. 매일 후보 전체의 결과(다음 날 시가·09:05)를 장부에 쌓아 요인별 가중치를 자동으로 조정합니다.'
    +'<br>📒 '+(hit.n?'실측 <b>'+hit.days+'일 · '+hit.n+'건</b> · 09:05 매도 수익(수수료 '+hit.fee+'% 초과) <b>'+hit.win+'%</b> · 평균 <b class="'+(hit.avg>0?'pu':hit.avg<0?'pd':'')+'">'+(hit.avg>0?'+':'')+hit.avg+'%</b> · 시가 갭상승 '+hit.gapUp+'%':'실측 장부를 쌓는 중이에요 (다음 거래일부터 결과 표시)')
    +(G&&G.learned?' · 🧠 '+G.ln+'건으로 가중치 조정됨':'')+'</div>';
-  if(!G||old||!a.length)h+='<div class="stg2" style="padding:10px 13px">'+(!G?'아직 Gap Rise-Pre 자료가 없어요. 평일 15:10 분석 때 처음 만들어집니다.':old?'오늘 분석 자료가 아직 없어요 (평일 15:10경 게시).':'오늘은 기준을 넘는 종목이 없어요.')+'</div>';
+  if(!G||old||!a.length)h+='<div class="stg2" style="padding:10px 13px">'+(!G?'아직 Gap Rise-Pre 자료가 없어요. 평일 15:10 분석 때 처음 만들어집니다.':old?'⏳ 오늘 분석은 <b>평일 15:10</b>에 게시돼요. 이 화면을 열어 두면 게시되는 즉시 자동으로 표시하고 진동으로 알려요.':'오늘은 기준을 넘는 종목이 없어요.')+'</div>';
   var BH=simBoth(),bn=Object.keys(BH).length;
   var cm=hit.cmp;
   h+='<div class="gapi"><b>📊 ♥ 겹침 비교</b> (실측 장부 · 다음 거래일 09:05 매도 기준)'

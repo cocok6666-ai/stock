@@ -59,8 +59,9 @@ if wd:
     list_ok = bool(up and up >= t15)
     if now >= t15 + timedelta(seconds=20) and not list_ok:
         dispatch("stocks.yml", "종목 목록 15:00 미갱신")
-    if now >= t1510 and list_ok and (not at or at < t1510):
-        dispatch("screen.yml", "국내 분석통계 15:10 미갱신", "kr")
+    # 15:08:30부터 미리 실행해 두면 작업이 15:10:00까지 기다렸다가 바로 계산한다(러너 준비 시간만큼 앞당김)
+    if now >= t1510 - timedelta(seconds=90) and list_ok and (not at or at < t1510):
+        dispatch("screen.yml", "국내 분석통계 15:10 게시(사전 대기 실행)", "kr")
 
 # ---- 미국: 마감 20분 전 목록 → 10분 전 통계 (정시에 맞춰 즉시 실행) ----
 e = now.astimezone(ET)
