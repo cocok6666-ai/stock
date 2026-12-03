@@ -281,6 +281,7 @@ html[data-theme=light] .evr em{background:#eef1f7}html[data-theme=light] .evr.so
 .stdet>.stg2{border-top:1.5px dashed #d9bd75}
 .stgb{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:74px;height:34px;border-radius:17px;background:#1d1a14;color:#f4efe4;font-size:13px;font-weight:800;font-style:normal;padding:0 12px}
 .simt{display:block;font-size:19px;font-weight:900;letter-spacing:.5px;line-height:1.2;text-shadow:0 2px 4px rgba(0,0,0,.45)}
+#siT{transform:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;color:var(--tx)!important;font-weight:900!important;letter-spacing:.5px!important}
 .stg1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stsim{margin:14px 12px 10px}
 .stgen{margin:8px 12px 6px;padding:8px 11px;border-radius:10px;border:1px solid rgba(201,162,74,.55);background:rgba(201,162,74,.12);font-size:12.5px;line-height:1.5;color:inherit}.stgen b{font-weight:800}.stgen span{opacity:.75}
 .stgb::before{content:'펼치기 ▾'}.stg[open]>summary .stgb{background:linear-gradient(145deg,#f3d98a,#c9a24a);color:#3d2c08}.stg[open]>summary .stgb::before{content:'접기 ▴'}
@@ -591,7 +592,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 </div>
 <div class="pkm" id="sim" role="dialog" aria-modal="true" aria-labelledby="siT">
   <div class="pkb sib">
-    <div class="sah"><h3 id="siT">🎮 O-G SIMULATOR</h3><button class="sax" id="siX" type="button">창닫기</button></div>
+    <div class="sah"><h3 id="siT">🌅 O-G SIMULATOR</h3><button class="sax" id="siX" type="button">창닫기</button></div>
     <div class="stl" id="siB"></div>
   </div>
 </div>
@@ -1166,7 +1167,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-03.48',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-03.49',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
