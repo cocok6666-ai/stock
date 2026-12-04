@@ -78,6 +78,11 @@ background:radial-gradient(120% 70% at 50% 0%,#12305e 0%,#0b1630 55%,#070d1c 100
 .card h2{margin:0;padding:12px 14px;font-size:15px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
 .card h2 i{font-style:normal;background:var(--acc);color:#06231d;border-radius:6px;font-size:11px;font-weight:800;padding:2px 7px}
 .cu2{font-size:.68em;font-weight:500;margin-left:2px;color:#8b93a3!important;opacity:.7;white-space:nowrap}.tile .val .cu2{font-size:10px;display:inline-block;letter-spacing:-.3px;margin-left:1px}
+.aic{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.32em;object-fit:contain;border-radius:22%;flex:none}
+.card h2 .h2i{width:26px;height:26px;vertical-align:middle;margin-left:-2px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+.rb .ic img{display:block;width:22px;height:22px;margin:0 auto 1px;border-radius:6px}
+.sah h3 .aic,.saE .aic{width:1.15em;height:1.15em;vertical-align:-.18em;margin-right:2px}
+.lvc>b .aic,.gbh .aic{width:18px;height:18px;vertical-align:-4px;margin-right:3px}
 .card h2 small{margin-left:auto;color:var(--mut);font-weight:500;font-size:11.5px}
 .sum{padding:14px}
 .card.csum{background:linear-gradient(135deg,#4a3f2e 0%,#3a3124 55%,#2e281e 100%);border:1px solid rgba(190,158,96,.5);box-shadow:0 4px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,236,190,.12)}
@@ -578,7 +583,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
 <body>
-<header><div class="hd"><div class="logo" id="logo" title="사용자 이름 변경"></div><div class="ttl"><b id="ttl" role="button" aria-label="아르비스 소개 보기"><span class="arK">아르비스</span><span class="arBy" id="arBy"></span></b><span class="arE" aria-label="ARgus + VISion"><b>AR</b>gus<em>+</em><b>VIS</b>ion</span><em id="verN" class="vern"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc">⚡</span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="lb2">CHASER</span></button></div><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div></header>
+<header><div class="hd"><div class="logo" id="logo" title="사용자 이름 변경"></div><div class="ttl"><b id="ttl" role="button" aria-label="아르비스 소개 보기"><span class="arK">아르비스</span><span class="arBy" id="arBy"></span></b><span class="arE" aria-label="ARgus + VISion"><b>AR</b>gus<em>+</em><b>VIS</b>ion</span><em id="verN" class="vern"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc"><img class="aic" src="img/arvis/icons/bolt-up.png" alt=""></span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="lb2">CHASER</span></button></div><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div></header>
 <div class="wrap" id="app"></div>
 <div class="nfm" id="nfm" role="dialog" aria-modal="true" aria-labelledby="nfT">
   <div class="nfb">
@@ -633,14 +638,14 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 </div>
 <div class="pkm" id="chm" role="dialog" aria-modal="true" aria-labelledby="chT">
   <div class="pkb chb">
-    <div class="sah"><h3 id="chT">🏃 CHASER SIMULATOR</h3><button class="sax" id="chX" type="button">창닫기</button></div>
+    <div class="sah"><h3 id="chT"><img class="aic" src="img/arvis/icons/radar.png" alt=""> CHASER SIMULATOR</h3><button class="sax" id="chX" type="button">창닫기</button></div>
     <div class="cht" id="chTabs"></div>
     <div class="stl" id="chB"></div>
   </div>
 </div>
 <div class="pkm" id="stm" role="dialog" aria-modal="true" aria-labelledby="stT">
   <div class="pkb stb">
-    <div class="sah"><h3 id="stT">📊 핵심종목 분석통계</h3><button class="sax" id="stX" type="button">창닫기</button></div>
+    <div class="sah"><h3 id="stT"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심종목 분석통계</h3><button class="sax" id="stX" type="button">창닫기</button></div>
     <div class="pkfl" id="stM"></div>
     <div class="stt c1" id="stS"></div>
     <div class="stinfo" id="stI"></div>
@@ -649,7 +654,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 </div>
 <div class="pkm" id="sim" role="dialog" aria-modal="true" aria-labelledby="siT">
   <div class="pkb sib">
-    <div class="sah"><h3 id="siT"><span class="saE">📈</span> O-G SIMULATOR</h3><button class="sax" id="siX" type="button">창닫기</button></div>
+    <div class="sah"><h3 id="siT"><span class="saE"><img class="aic" src="img/arvis/icons/hex-up.png" alt=""></span> O-G SIMULATOR</h3><button class="sax" id="siX" type="button">창닫기</button></div>
     <div class="stl" id="siB"></div>
   </div>
 </div>
@@ -667,17 +672,17 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 <button class="pgdn" id="pgDn" type="button" aria-label="아래로 이동">아래에 더 있어요 <i>⌄</i></button>
 <div class="sam" id="sam" role="dialog" aria-modal="true" aria-labelledby="saT">
   <div class="sab">
-    <div class="sah"><h3 id="saT"><span class="saE">📊</span> 종목분석</h3><span id="saCfg" aria-live="polite"></span><button class="sax" id="saX" type="button" aria-label="닫기">창닫기</button></div>
+    <div class="sah"><h3 id="saT"><span class="saE"><img class="aic" src="img/arvis/icons/magnifier-candle.png" alt=""></span> 종목분석</h3><span id="saCfg" aria-live="polite"></span><button class="sax" id="saX" type="button" aria-label="닫기">창닫기</button></div>
     <div class="sar"><input id="saI" type="text" placeholder="예: 삼성전자 또는 005930" autocomplete="off" enterkeyhint="search" aria-label="종목명 또는 종목코드"><button id="saGo" type="button">분석</button></div>
     <div class="sarl" style="display:flex;gap:8px"><button id="saPick" type="button" class="sapk kr"><i>₩</i>국내주식 찾기</button><button id="saPickUs" type="button" class="sapk us"><i>$</i>미국주식 찾기</button></div>
     <div class="sahelp" id="saHelp">
-      <b>🔎 종목 선택 방법</b>
+      <b><img class="aic" src="img/arvis/icons/magnifier-candle.png" alt=""> 종목 선택 방법</b>
       <ol><li>위 <u>찾기</u> 버튼으로 선택, 또는 종목명·코드 입력 후 <u>분석</u></li>
       <li>아래 <u>핵심 투자 종목 분석 자료 보기</u>에서 별 많은 종목 선택</li></ol>
     </div>
-    <div class="sarl"><button id="saStat" type="button" class="sast"><span class="sttl" id="stTtl">📊 핵심 투자 종목 분석 자료 보기 <b class="stgo">›</b></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
+    <div class="sarl"><button id="saStat" type="button" class="sast"><span class="sttl" id="stTtl"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심 투자 종목 분석 자료 보기 <b class="stgo">›</b></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
     <div class="sahelp" id="saHelp2">
-      <b>📊 핵심 투자 종목 분석 자료는 이렇게 만들어져요</b>
+      <b><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심 투자 종목 분석 자료는 이렇게 만들어져요</b>
       <ul><li><b>대상</b> 시가총액·거래대금이 큰 국내 약 <span id="stUk">420</span>종목, 미국 약 <span id="stUu">500</span>종목 (스팩 제외, 거래대금 국내 50억원·미국 500만달러 이상)</li>
       <li><b>자료</b> 네이버 금융 공개 시세·재무·수급·컨센서스를 전 종목에 같은 규칙으로 계산, 평일 1회 자동 갱신</li>
       <li><b>세 가지 투자방식</b> 단기=거래량·추세·고점·갭 / 중기=추세·모멘텀·실적·목표가 / 장기=재무·밸류에이션·성장·배당</li>
@@ -686,7 +691,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
       <ul><li>규칙 기반 참고 자료이며 수익을 보장하지 않습니다. 매수·매도 판단과 책임은 본인에게 있습니다.</li>
       <li>미국 종목은 외국인·기관 수급이 제공되지 않습니다. 시세는 지연·오류가 있을 수 있습니다.</li></ul>
     </div>
-    <div class="sarl" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">🎮 TRADING SIMULATOR</span><small>Overnight, Gap-Rise-Pre Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>
+    <div class="sarl" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt"><img class="aic" src="img/arvis/icons/hex-up.png" alt=""> TRADING SIMULATOR</span><small>Overnight, Gap-Rise-Pre Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>
   </div>
 </div>
 <div class="sam" id="sdm" role="dialog" aria-modal="true" aria-labelledby="sdT">
@@ -731,7 +736,7 @@ var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
       document.head.appendChild(st);
       box=document.createElement('div');box.id='gtL';document.body.appendChild(box);
     }
-    var h='<div class="c"><h2>🔒 승인된 분만 사용할 수 있어요</h2><p>앱 사용은 <b style=\"color:#f4efe4\">무료</b>이지만, <b style=\"color:#f4efe4\">앱 개발자의 사용 승인</b>이 있어야 합니다.<br>승인 코드가 없으면 <b style=\"color:#f4efe4\">개발자에게 승인 코드를 요청</b>하신 뒤, <b style=\"color:#f4efe4\">이름과 받은 코드</b>를 입력해 주세요.<br><span style=\"font-size:12px\">(코드 1개로 기기 2대까지 사용)</span></p>'
+    var h='<div class="c"><h2><img class="aic" src="img/arvis/icons/star-shield.png" alt=""> 승인된 분만 사용할 수 있어요</h2><p>앱 사용은 <b style=\"color:#f4efe4\">무료</b>이지만, <b style=\"color:#f4efe4\">앱 개발자의 사용 승인</b>이 있어야 합니다.<br>승인 코드가 없으면 <b style=\"color:#f4efe4\">개발자에게 승인 코드를 요청</b>하신 뒤, <b style=\"color:#f4efe4\">이름과 받은 코드</b>를 입력해 주세요.<br><span style=\"font-size:12px\">(코드 1개로 기기 2대까지 사용)</span></p>'
      +'<input id="gtN" type="text" autocomplete="name" maxlength="4" placeholder="이름 (한글 4자 이내)" value="'+esc(ls('gt_name')||'')+'" style="font-size:17px;letter-spacing:0;text-transform:none;margin-bottom:10px">'
      +'<input id="gtI" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX" value="'+esc(tryCode||'')+'">'
      +'<button class="go" id="gtB" type="button">확인</button><div class="m" id="gtM">'+esc(msg||'')+'</div>';
@@ -832,8 +837,8 @@ function render(B){
   var gapBox=WK?'<div class="gap flat"><b>'+DT.tag+'</b>'+DT.gap+'</div>':STALE?'<div class="gap flat">'+STM+'</div>':(!LC&&g.dir&&kst().hm<'09:00')?'<div class="gap bsm '+esc(g.tone||'flat')+'"><span class="bst"><b>'+esc(g.dir)+'</b>'+esc(B.short||String(B.headline||'').split(' — ')[0])+'</span><span class="bsr">📋 자세한 수치·근거는 아래 <u>아침 브리핑</u>을 참고하세요</span></div>':'';
   h+='<div class="card csum"><div class="sum">'
     +(WK?'<div class="hl">'+DT.hl+'</div>':'')
-    +LC+gapBox+((!WK&&!LC&&!gapBox)?'<div class="gap flat lvc"><b>🗣 장중 시황</b>'+(kst().hm<'09:30'?'장 시작 후 9시 30분경부터 게시됩니다.':'다음 장중 시황을 준비하고 있습니다. 시세는 아래 시장지표를 확인하세요.')+'</div>':'')+'</div></div>';
-  h+='<div class="card c1"><h2><i>1</i>시장지표<button class="thm" id="thmBtn" type="button" aria-label="화면 밝기 전환">'+thmInner()+'</button></h2>';
+    +LC+gapBox+((!WK&&!LC&&!gapBox)?'<div class="gap flat lvc"><b><img class="aic" src="img/arvis/icons/eye-orbit.png" alt="">장중 시황</b>'+(kst().hm<'09:30'?'장 시작 후 9시 30분경부터 게시됩니다.':'다음 장중 시황을 준비하고 있습니다. 시세는 아래 시장지표를 확인하세요.')+'</div>':'')+'</div></div>';
+  h+='<div class="card c1"><h2><i>1</i><img class="aic h2i" src="img/arvis/icons/gauge.png" alt="">시장지표<button class="thm" id="thmBtn" type="button" aria-label="화면 밝기 전환">'+thmInner()+'</button></h2>';
   (B.market||[]).forEach(function(grp,gi){
     var LN='';(grp.items||[]).forEach(function(it){if(it.ln&&String(it.v||'').trim()){var l0=sign(it.p),lc=(grp.inv||it.i)?(l0==='up'?'dn':l0==='dn'?'up':l0):l0;LN='<span class="ppil">'+esc(it.n)+' <b>'+esc(it.v)+'%</b> <i class="'+lc+'">'+pct(it.p)+'</i> <small>월 1회</small></span>'}});
     h+='<div class="mg mg'+(gi%2)+'"><div class="sec'+((grp.nf&&B.nfBtn)||LN?' secr':'')+'"><span>'+esc(grp.g)+'</span>'+LN+(grp.nf&&B.nfBtn?'<button class="nfchip sm" id="nfOpen" type="button">'+esc(B.nfBtn)+'</button>':'')+'</div>';
@@ -847,7 +852,7 @@ function render(B){
   });
   h+=schedBox((B.market||[]).length)+'</div>';
   h+=pkCard('kr',B)+pkCard('us',B);
-  h+='<div class="card c4"><h2><i>4</i>오늘의 시황 브리핑</h2><div class="memo">';
+  h+='<div class="card c4"><h2><i>4</i><img class="aic h2i" src="img/arvis/icons/eye-pulse.png" alt="">오늘의 시황 브리핑</h2><div class="memo">';
   if(WK){h+='<div class="fact" style="border:0"><i>'+DT.ic+'</i><p><b>'+DT.b+'</b>'+DT.p+'</p></div></div></div>';}else if(STALE){h+='<p class="empty" style="margin:0">'+STM+'</p>'+closeBox(true)+'</div></div>';}else{
   var MB='<p style="margin:0;font-weight:700">'+esc(B.headline||'')+'</p>'+(g.dir?'<p style="margin:4px 0 0"><b>'+esc(g.dir)+'</b> '+esc(g.why||'')+'</p>':'');
   MB+='<h3>핵심 3가지</h3>';
@@ -1075,7 +1080,7 @@ function liveComment(){
     });
   }
   if(!rows.length)return '';
-  return '<div class="gap flat lvc"><b>🗣 장중 시황</b>'+rows.map(function(r){return '<div class="lr"><span class="lt">'+(r[0]||'')+(r[1]?' '+r[1]:'')+'</span> '+r[2]+'</div>'}).join('')+'</div>';
+  return '<div class="gap flat lvc"><b><img class="aic" src="img/arvis/icons/eye-orbit.png" alt="">장중 시황</b>'+rows.map(function(r){return '<div class="lr"><span class="lt">'+(r[0]||'')+(r[1]?' '+r[1]:'')+'</span> '+r[2]+'</div>'}).join('')+'</div>';
 }
 var DMT={we:{sub:'주말 · 시황분석 없음',hl:'📅 주말(토·일)에는 시황분석을 하지 않습니다',tag:'주말 휴장',gap:'월요일 오전 7시까지 새 시황분석을 게시합니다. 아래 시세는 직전 거래일(금요일) 종가 기준입니다.',ic:'📅',b:'주말(토·일)에는 시황분석을 하지 않습니다.',p:'주말에는 새 자료가 없어 지난 금요일 분석을 보여드리지 않습니다. 월요일 오전 7시 브리핑부터 다시 게시됩니다. (시장지표의 시세는 금요일 종가입니다.)'},
  mp:{sub:'월요일 새벽 · 오전 7시까지 게시 예정',hl:'⏳ 월요일 오전 7시까지 시황분석을 게시합니다',tag:'준비중',gap:'시장지표 등 분석자료를 준비해 오전 7시까지 게시합니다. 시장지표는 수집되는 대로 아래에 표시됩니다.',ic:'⏳',b:'월요일 새벽에는 분석자료를 준비하고 있습니다.',p:'시장지표 등 분석자료를 정리해 오전 7시까지 게시합니다. 게시되면 새로고침 시 오늘의 브리핑이 나타납니다. (그 전에는 지난 금요일 분석을 보여드리지 않습니다.)'}};
@@ -1234,7 +1239,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.81',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.82',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1280,7 +1285,7 @@ function pkRows(k){
   });
 }
 function pkCard(k,B){
-  var kr=k==='kr',mk=mktHours(kr),h='<div class="card" id="pk-'+k+'"><h2><i>'+(kr?'2':'3')+'</i>'+'<span class="h2t"><b>'+(kr?'국내 주식':'미국 주식'+(mk.dst?'<u class="dst">☀ 서머타임 적용</u>':'<u class="dst">서머타임 미적용</u>'))+'</b><em class="h2a">'+esc(kr?B.krAsof:B.usAsof)+'</em></span><small class="mh">'+mk.l.map(function(x){return '<span>'+x+'</span>'}).join('')+'</small></h2>';
+  var kr=k==='kr',mk=mktHours(kr),h='<div class="card" id="pk-'+k+'"><h2><i>'+(kr?'2':'3')+'</i>'+(kr?'<img class="aic h2i" src="img/arvis/icons/bars-up.png" alt="">':'<img class="aic h2i" src="img/arvis/icons/star-chart.png" alt="">')+'<span class="h2t"><b>'+(kr?'국내 주식':'미국 주식'+(mk.dst?'<u class="dst">☀ 서머타임 적용</u>':'<u class="dst">서머타임 미적용</u>'))+'</b><em class="h2a">'+esc(kr?B.krAsof:B.usAsof)+'</em></span><small class="mh">'+mk.l.map(function(x){return '<span>'+x+'</span>'}).join('')+'</small></h2>';
   h+='<div class="dly">ⓘ 시세는 1분 안팎 지연될 수 있어요</div>';
   if(pkEditing(k)){
     var sl=pkSlots(k);
@@ -2080,7 +2085,7 @@ function gapBlock(mt){
   /* 기준 B(실험·매일 자동 개선) — A 목록 아래에 붙임 */
   var GBH='';
   var GB=G&&G.b,GN=G&&G.bnext,ab=hit.ab,fm=function(o){return o&&o.n?'<b class="'+(o.avg>0?'pu':o.avg<0?'pd':'')+'">'+(o.avg>0?'+':'')+o.avg.toFixed(2)+'%</b> · 수익 '+o.win+'% · '+o.n+'건':'기록 없음'};
-  GBH+='<div class="gapb"><div class="gbh">🧪 기준 B <small>실험 · 매일 자동 개선 · 위 목록(기준 A)은 20일 고정</small></div>';
+  GBH+='<div class="gapb"><div class="gbh"><img class="aic" src="img/arvis/icons/eye-tri.png" alt="">기준 B <small>실험 · 매일 자동 개선 · 위 목록(기준 A)은 20일 고정</small></div>';
   if(GB&&!old){
     GBH+='<div class="gbr">오늘 적용: <b>'+esc(GB.desc)+'</b></div>'
      +'<div class="gbl">'+(GB.rows.length?GB.rows.map(function(x){return '<span class="str gbc" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'">'+HRT(x[0],BH)+esc(x[1])+' <em>'+x[3]+'</em></span>'}).join(''):'<span class="gbn">오늘은 B 조건을 넘는 종목이 없어요</span>')+'</div>';
@@ -2113,7 +2118,7 @@ function stRender(){
     h+='<details class="stg" data-l="'+l+'"><summary><span class="stn"><span class="ico">'+v[0]+'</span>'+STARS(l)+'</span><em class="l'+l+'">'+a.length+'개</em><i class="stgb"></i></summary><div class="stb2" data-l="'+l+'">'
       +(a.length?a.slice(0,30).map(function(x){return stRow(x)}).join('')+(a.length>30?'<div class="stmore" data-l="'+l+'">+ '+(a.length-30)+'개 더 보기</div>':''):'<div class="stg2" style="padding:10px 13px">해당 종목 없음</div>')+'</div></details>';
   });
-  if(STM==='kr'&&STK===1)h+='<div class="sarl stsim"><button type="button" class="sast sasim" id="stSimB"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">🎮 TRADING SIMULATOR</span><small>Overnight, Gap-Rise-Pre Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>';
+  if(STM==='kr'&&STK===1)h+='<div class="sarl stsim"><button type="button" class="sast sasim" id="stSimB"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt"><img class="aic" src="img/arvis/icons/hex-up.png" alt=""> TRADING SIMULATOR</span><small>Overnight, Gap-Rise-Pre Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>';
   L.innerHTML=h+stGuide(STM)+stWarn();
   STX=g;L.scrollTop=0;
 }
