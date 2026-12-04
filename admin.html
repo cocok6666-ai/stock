@@ -11,7 +11,9 @@
 <style>
 :root{--bg:#0b0e14;--bg2:#121722;--card:#171d2a;--card2:#1d2536;--line:#2a3347;--tx:#e8ecf5;--mut:#98a2b8;--acc:#f5b13d;--acc2:#ffcf75;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--info:#7dd3fc}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden;width:100%;max-width:100vw}
 html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
+.bridge{overflow:hidden!important;contain:paint}
 body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,#1b2438,var(--bg) 60%) fixed;color:var(--tx);font:14px/1.55 -apple-system,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;padding:0 0 70px}
 .wrap{max-width:720px;margin:0 auto;padding:0 14px}
 .top{position:sticky;top:0;z-index:30;background:rgba(11,14,20,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -343,7 +345,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-04.24',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-04.25',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
