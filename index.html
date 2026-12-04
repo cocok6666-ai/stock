@@ -597,14 +597,16 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 .chtools{display:flex;gap:8px;margin:12px 10px 0}.chtools button{flex:1;height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:800;color:var(--tx);cursor:pointer;padding:0}.chtools button.on{background:#c2261f;border-color:#c2261f;color:#fff}
 .chhero{display:flex;gap:8px;margin:0 10px}.chhero div{flex:1;padding:12px;border-radius:14px;background:linear-gradient(145deg,#2a2218,#1d1a14);color:#f4efe4;text-align:center}.chhero small{display:block;font-size:11px;color:#cfc6b0;margin-bottom:3px}.chhero b{font-size:20px;color:#ffe08a;font-weight:900}
 
-/* ===== 헤더 두 버튼 통일(v99): 같은 틀 · 업로드 아이콘 · 같은 글씨 ===== */
-#refBtn,#jpBtn,html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn{width:54px!important;height:46px!important;padding:3px 0 2px!important;box-sizing:border-box;border-radius:12px!important;
-background:linear-gradient(180deg,#14284a,#0a1630)!important;border:1.5px solid rgba(94,234,255,.6)!important;box-shadow:0 0 8px rgba(34,211,238,.25),inset 0 1px 0 rgba(255,255,255,.08)!important;
-color:#e6fbff!important;text-shadow:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important}
-#refBtn .ic,#jpBtn .ic{display:block;font-size:0!important;line-height:0}
-#refBtn .ic img,#jpBtn .ic img{display:block;width:24px!important;height:24px!important;margin:0 auto!important;border-radius:6px}
-#refBtn .lb2,#jpBtn .lb2{display:block;font-size:9.5px!important;font-weight:700!important;letter-spacing:-.3px!important;line-height:1.1;transform:none!important;white-space:nowrap;color:#e6fbff!important;text-shadow:none!important}
-#refBtn .ic.spin img{animation:sp 1s linear infinite}#refBtn .ic.spin{animation:none}
+/* ===== 헤더 두 버튼 통일(v100): 아이콘이 버튼 배경, 그 위에 글씨 ===== */
+#refBtn,#jpBtn,html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn{position:relative!important;overflow:hidden!important;width:54px!important;height:46px!important;padding:0!important;box-sizing:border-box;border-radius:12px!important;
+background:#0a1630!important;border:1.5px solid rgba(94,234,255,.6)!important;box-shadow:0 0 8px rgba(34,211,238,.25)!important;
+color:#fff!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:0!important}
+#jpBtn{overflow:visible!important}
+#refBtn .ic,#jpBtn .ic{position:absolute!important;inset:0;display:block;font-size:0!important;line-height:0;border-radius:10.5px;overflow:hidden;z-index:0}
+#refBtn .ic img,#jpBtn .ic img{display:block;width:100%!important;height:100%!important;object-fit:cover;border-radius:0;transform:scale(1.12)}
+#refBtn .lb2,#jpBtn .lb2{position:relative;z-index:1;display:block;width:100%;padding:2px 0 3px;font-size:9.5px!important;font-weight:700!important;letter-spacing:-.3px!important;line-height:1.1;transform:none!important;white-space:nowrap;text-align:center;color:#fff!important;
+background:linear-gradient(180deg,rgba(5,12,28,0),rgba(5,12,28,.75) 45%,rgba(5,12,28,.85));border-radius:0 0 10.5px 10.5px;text-shadow:0 1px 2px #000,0 0 4px #000!important}
+#refBtn .ic.spin{animation:none}#refBtn .ic.spin img{animation:sp 1s linear infinite}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1270,7 +1272,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.99',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.100',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
