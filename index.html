@@ -7,12 +7,12 @@
 <meta name="theme-color" content="#0b1220">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="주식딸랑이">
+<meta name="apple-mobile-web-app-title" content="아르비스">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=4">
-<link rel="icon" href="icons/icon-192.png?v=4">
-<title>주식딸랑이</title>
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=5">
+<link rel="icon" href="icons/icon-192.png?v=5">
+<title>아르비스</title>
 <script>try{if(localStorage.getItem('thm')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>
 :root{--bg:#0b1220;--card:#121b2e;--tile:#0e1626;--line:#1f2b44;--tx:#e8edf7;--mut:#8b98b3;--up:#ff5a62;--dn:#4d8dff;--acc:#2dd4a7}
@@ -38,6 +38,41 @@ text-shadow:0 1px 2px rgba(90,45,0,.35)}
 .ttl span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ttl b span{display:inline;overflow:visible;font-size:inherit}
 .ttl span{font-size:11.5px;color:var(--mut)}
+/* ---------- ARVIS 정식 헤더: 로고 · 아르비스 by 이름 · ARgus + VISion ---------- */
+.logo{width:50px!important;height:50px!important;border-radius:14px!important;border:0!important;background:#0a162e url(img/arvis/logo-96.png) center/cover no-repeat!important;color:transparent!important;-webkit-text-stroke:0!important;font-size:0!important;
+box-shadow:0 0 0 1.5px rgba(94,234,255,.55),0 0 14px rgba(34,211,238,.45),0 4px 10px rgba(0,0,0,.45)!important;text-shadow:none!important}
+.logo::before{display:none!important}
+.logo::after{background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%)!important;animation-duration:5s!important}
+.ttl b#ttl{display:flex!important;align-items:baseline;gap:6px;overflow:visible!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ttl .arK{display:inline-block!important;font-size:clamp(21px,6.8vw,27px)!important;font-weight:900;letter-spacing:-.5px;line-height:1.05;overflow:visible!important;
+background:linear-gradient(180deg,#ffffff 0%,#e6fbff 45%,#7fe9ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 0 6px rgba(34,211,238,.45))}
+#ttl .arBy{display:inline-block!important;font-size:12px!important;font-weight:800;font-style:italic;color:#ffd36a!important;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+#ttl .arBy i{font-style:normal;font-weight:600;color:#c9a54a;margin-right:2px}
+.ttl .arE{display:block!important;margin-top:1px;font-size:10px!important;font-weight:600;color:#7c8aa6!important;letter-spacing:.3px;line-height:1.25;white-space:nowrap}
+.ttl .arE b{display:inline!important;font-size:12.5px!important;font-weight:900;letter-spacing:.6px;background:linear-gradient(180deg,#fff2b8,#ffc93c 55%,#e09a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ttl .arE em{font-style:normal;margin:0 3px;color:#5eeaff}
+html[data-theme=light] #ttl .arK{background:linear-gradient(180deg,#0b2a5b,#0e7490);-webkit-background-clip:text;background-clip:text;filter:none}
+html[data-theme=light] #ttl .arBy{color:#a86d00!important}html[data-theme=light] #ttl .arBy i{color:#a88a3a}
+html[data-theme=light] .ttl .arE b{background:linear-gradient(180deg,#c98a00,#8a5a00);-webkit-background-clip:text;background-clip:text}
+/* ---------- ARVIS 소개 팝업 ---------- */
+.arvm{position:fixed;inset:0;z-index:60;background:rgba(3,7,16,.78);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
+.arvm.on{display:flex;animation:arvIn .22s ease-out}
+@keyframes arvIn{from{opacity:0}to{opacity:1}}
+.arvb{position:relative;width:100%;max-width:400px;max-height:calc(var(--vvh,100vh) - 32px);overflow:auto;border-radius:22px;padding:0 0 14px;
+background:radial-gradient(120% 70% at 50% 0%,#12305e 0%,#0b1630 55%,#070d1c 100%);border:1px solid rgba(94,234,255,.35);box-shadow:0 0 0 1px rgba(255,211,106,.12),0 18px 50px rgba(0,0,0,.6),0 0 30px rgba(34,211,238,.18)}
+.arvh{display:flex;align-items:center;gap:12px;padding:16px 16px 10px}
+.arvh img{width:76px;height:76px;border-radius:18px;flex:none;box-shadow:0 0 0 1.5px rgba(94,234,255,.6),0 0 18px rgba(34,211,238,.5)}
+.arvh .n{font-size:28px;font-weight:900;letter-spacing:1px;line-height:1;background:linear-gradient(180deg,#fff,#7fe9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.arvh .k{font-size:13px;font-weight:800;color:#ffd36a;margin-top:4px}
+.arvh .e{font-size:11px;color:#7c8aa6;font-weight:600;margin-top:3px;letter-spacing:.3px}.arvh .e b{font-size:13px;color:#ffc93c;font-weight:900}
+.arvp{margin:4px 14px 0;border-radius:16px;overflow:hidden;background:#fff;aspect-ratio:480/300}
+.arvp img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.arvl{list-style:none;margin:12px 14px 0;padding:0;display:grid;gap:7px}
+.arvl li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid rgba(94,234,255,.14);font-size:13px;line-height:1.4;color:#dbe7ff;word-break:keep-all}
+.arvl li img{width:34px;height:34px;flex:none;border-radius:9px}
+.arvl li b{color:#7fe9ff;font-weight:900}.arvl li u{text-decoration:none;color:#ffd36a;font-weight:900}
+.arvt{margin:12px 10px 0;text-align:center;white-space:nowrap;font-size:clamp(11px,3.5vw,14.5px);font-weight:900;font-style:italic;letter-spacing:.2px;background:linear-gradient(90deg,#7fe9ff,#ffffff,#ffd36a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.arvx{display:block;margin:12px auto 0;padding:9px 34px;border-radius:999px;border:1px solid rgba(94,234,255,.45);background:rgba(34,211,238,.12);color:#cffaff;font-size:14px;font-weight:800}
 .wrap{max-width:520px;margin:0 auto;padding:12px 12px 56px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
 .card h2{margin:0;padding:12px 14px;font-size:15px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
@@ -388,7 +423,7 @@ html[data-theme=light] .csum .hl .up{color:#d11f2c}html[data-theme=light] .csum 
 html[data-theme=light] .csum .lvh{color:#7a6535}
 html[data-theme=light] .lt{background:#f3e3b8;color:#6b5420}
 html[data-theme=light] .gap{background:#f0f3fa}
-html[data-theme=light] #ttl span{filter:brightness(.6) saturate(2.4)}html[data-theme=light] .stat.err{color:#c0392b}html[data-theme=light] .rb{box-shadow:0 1px 3px rgba(20,30,60,.12)}
+html[data-theme=light] .stat.err{color:#c0392b}html[data-theme=light] .rb{box-shadow:0 1px 3px rgba(20,30,60,.12)}
 html[data-theme=light] .pgdn{background:rgba(255,255,255,.96);border:1.5px solid #0f9d7a;color:#0b6e56;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 4px 14px rgba(15,157,122,.28),0 1px 3px rgba(20,30,60,.12)}
 html[data-theme=light] .pgdn.show{opacity:.96}
 html[data-theme=light] .safab{background:linear-gradient(180deg,#14b38c,#0c8a69);color:#fff;box-shadow:0 5px 16px rgba(12,138,105,.38)}
@@ -543,7 +578,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
 <body>
-<header><div class="hd"><div class="logo" id="logo">M</div><div class="ttl"><b id="ttl">주식딸랑이</b><em id="verN" class="vern"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc">⚡</span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="lb2">CHASER</span></button></div><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div></header>
+<header><div class="hd"><div class="logo" id="logo" title="사용자 이름 변경"></div><div class="ttl"><b id="ttl" role="button" aria-label="아르비스 소개 보기"><span class="arK">아르비스</span><span class="arBy" id="arBy"></span></b><span class="arE" aria-label="ARgus + VISion"><b>AR</b>gus<em>+</em><b>VIS</b>ion</span><em id="verN" class="vern"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc">⚡</span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="lb2">CHASER</span></button></div><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div></header>
 <div class="wrap" id="app"></div>
 <div class="nfm" id="nfm" role="dialog" aria-modal="true" aria-labelledby="nfT">
   <div class="nfb">
@@ -562,10 +597,24 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 <div class="nfm" id="unm" role="dialog" aria-modal="true" aria-labelledby="unT">
   <div class="nfb">
     <h3 id="unT">사용자 이름</h3>
-    <p>한글 4자 이내로 입력하세요. 첫 글자는 큰 원형 로고에, 나머지 글자는 제목(“○○주식딸랑이”)에 쓰입니다.<br>예: 홍길동 → 로고 “홍”, 제목 “길동주식딸랑이”</p>
+    <p>한글 4자 이내로 입력하세요. 제목 옆에 <b>by 이름</b>으로 표시됩니다.<br>예: 홍길동 → “아르비스 <i>by</i> 홍길동”</p>
     <input class="unin" id="unI" type="text" maxlength="4" autocomplete="off" placeholder="홍길동" aria-label="사용자 이름 한글 4자 이내">
     <div class="unmsg" id="unE"></div>
     <div class="nfa"><button class="ok" id="unOk" type="button">적용</button><button id="unCx" type="button">닫기</button></div>
+  </div>
+</div>
+<div class="arvm" id="arvm" role="dialog" aria-modal="true" aria-label="아르비스 소개">
+  <div class="arvb">
+    <div class="arvh"><img src="img/arvis/logo-192.png" alt=""><div><div class="n">ARVIS</div><div class="k">아르비스 · 종목 분석 전문 System</div><div class="e"><b>AR</b>gus + <b>VIS</b>ion</div></div></div>
+    <div class="arvp"><img src="img/arvis/hero-ko.jpg" alt="아르비스 캐릭터" loading="lazy"></div>
+    <ul class="arvl">
+      <li><img src="img/arvis/icons/hundred-eyes.png" alt=""><span>신화 속 백 개의 눈 <b>Argus</b>에서 온 종목 분석 전문 <b>System</b></span></li>
+      <li><img src="img/arvis/icons/magnifier-candle.png" alt=""><span>매일 수백 종목을 <b>Scan</b>해 핵심 종목을 <u>★</u>표 <b>Rating</b></span></li>
+      <li><img src="img/arvis/icons/radar.png" alt=""><span><b>Real-time</b> 감시로 급등 순간을 <b>Catch</b>하는 <u>Chaser</u> 탑재</span></li>
+      <li><img src="img/arvis/icons/eye-pulse.png" alt=""><span><b>Forward Test</b>로 스스로 정확도를 높여가는 진화형 <b>Engine</b></span></li>
+    </ul>
+    <div class="arvt">Eyes that never miss, Vision beyond the market</div>
+    <button class="arvx" id="arvX" type="button">닫기</button>
   </div>
 </div>
 <div class="exm" id="exm" role="dialog" aria-modal="true">
@@ -1157,12 +1206,10 @@ async function loadBrief(){
 
 /* ---------- 사용자 이름(한글 4자 이내): 첫 글자=로고, 나머지=제목 ---------- */
 function userName(){var n=lsGet('user_name')||'';if(/^[가-힣]{1,4}$/.test(n))return n;n=lsGet('gt_name')||'';return /^[가-힣]{1,4}$/.test(n)?n:''}
-function titleText(){var n=userName();return n.length>1?n.slice(1)+'주식딸랑이':'주식딸랑이'}
+function titleText(){return '아르비스'}
 function applyName(){
   var n=userName();
-  document.getElementById('logo').textContent=n?n.charAt(0):'M';
-  var PC=['#ffb3ba','#ffd6a5','#fff3a8','#bdf2c0','#9fe8ff','#a9c4ff','#d9b8ff'];
-  document.getElementById('ttl').innerHTML=Array.from(titleText()).map(function(c,i){return '<span style="color:'+PC[i%7]+'">'+esc(c)+'</span>'}).join('');
+  var by=document.getElementById('arBy');if(by)by.innerHTML=n?'<i>by</i>'+esc(n):'';
   document.title=titleText();
 }
 function unOpen(){var e=document.getElementById('unI');e.value=userName();document.getElementById('unE').textContent='';document.getElementById('unm').classList.add('on')}
@@ -1177,12 +1224,17 @@ function unApply(){
   document.getElementById('unOk').addEventListener('click',unApply);
   document.getElementById('unCx').addEventListener('click',unClose);
   document.getElementById('unI').addEventListener('keydown',function(ev){if(ev.key==='Enter')unApply()});
+  /* 제목(아르비스) 터치 → 소개 팝업 */
+  var am=document.getElementById('arvm');
+  document.getElementById('ttl').addEventListener('click',function(){am.classList.add('on')});
+  document.getElementById('arvX').addEventListener('click',function(){am.classList.remove('on')});
+  am.addEventListener('click',function(e){if(e.target===am)am.classList.remove('on')});
   applyName();
 })();
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.75',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.76',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2689,7 +2741,7 @@ function simOpen(){
    기록 구조: [base, main, 팝업1, 팝업2 …]. 새로고침·복귀 등으로 기록이 어긋나도 ②가 깨지지 않도록
    첫 화면으로 돌아올 때마다 main 가드를 다시 쌓는다. */
 (function(){
-  var PS=[],ign=0,ignT=0,IDS=['sam','pkm','stm','sdm','sim','nfm','unm','jpm','chm'];
+  var PS=[],ign=0,ignT=0,IDS=['sam','pkm','stm','sdm','sim','nfm','unm','jpm','chm','arvm'];
   function el(i){return document.getElementById(i)}
   function st(){try{return history.state&&history.state.r}catch(e){return null}}
   function si(){try{return (history.state&&history.state.i)||0}catch(e){return 0}}
