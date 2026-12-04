@@ -62,6 +62,11 @@ if wd:
     # 15:08:30부터 미리 실행해 두면 작업이 15:10:00까지 기다렸다가 바로 계산한다(러너 준비 시간만큼 앞당김)
     if now >= t1510 - timedelta(seconds=90) and list_ok and (not at or at < t1510):
         dispatch("screen.yml", "국내 분석통계 15:10 게시(사전 대기 실행)", "kr")
+    # FT 정산: 09:06 이후 바로(어제 선정분의 오늘 시가·09:05 결과) — 15:10까지 기다리지 않음
+    t906 = d.replace(hour=9, minute=6)
+    ftat = parse(((stats.get("meta") or {}).get("ft") or {}).get("at", ""))
+    if t906 <= now < t15 and (not ftat or ftat < t906):
+        dispatch("screen.yml", "FT 정산(09:06)", "settle")
 
 # ---- 미국: 마감 20분 전 목록 → 10분 전 통계 (정시에 맞춰 즉시 실행) ----
 e = now.astimezone(ET)

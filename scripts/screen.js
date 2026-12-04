@@ -94,6 +94,13 @@ async function ledger(krRows, asof) {
   const ds = asof.replace(/-/g, '');
   const picks = krRows.filter(r => r[3] >= 3).map(r => [r[0], r[1], r[3], r[4], r[5], r[12] || 0]);   /* [코드, 이름, 단계, 통과, 항목수, 주도주] */
   L.days = L.days.filter(x => x.d !== asof); L.days.push({ d: asof, picks });
+  await settleOV(L, asof);
+  L.days.sort((p, q) => p.d < q.d ? -1 : 1); L.days = L.days.slice(-120);
+  fs.writeFileSync('ledger.json', JSON.stringify(L));
+  console.log('장부', L.days.length, '일, 정산', L.days.filter(x => x.res).length);
+}
+/* Overnight 장부 정산: 선정일 종가 → 다음 거래일 시가(09:00 이후면 바로 가능) */
+async function settleOV(L, asof) {
   for (const day of L.days) {
     if (day.res || day.d >= asof) continue;
     const from = day.d.replace(/-/g, '');
@@ -110,9 +117,13 @@ async function ledger(krRows, asof) {
       day.res = { nd: rows[0] ? rows[0][4] : '', rows: rows.map(r => r.slice(0, 4)), bm };
     } catch (e) { console.log('장부 정산 실패', day.d, e.message); }
   }
-  L.days.sort((p, q) => p.d < q.d ? -1 : 1); L.days = L.days.slice(-120);
-  fs.writeFileSync('ledger.json', JSON.stringify(L));
-  console.log('장부', L.days.length, '일, 정산', L.days.filter(x => x.res).length);
+}
+/* FT 진행 현황 */
+function ftMeta() {
+  const rd = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')).days || []; } catch (e) { return []; } };
+  const ov = rd('ledger.json'), gp = rd('gap_ledger.json');
+  return { need: 20, at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00',
+    ov: { days: ov.length, settled: ov.filter(x => x.res).length }, gap: { days: gp.length, settled: gp.filter(x => x.res).length } };
 }
 const flat = m => m ? [m.lv, m.p, m.t] : [null, null, null];
 
@@ -241,6 +252,21 @@ async function gapRise(u, r, asof, kr) {
   const t0 = Date.now();
   let cur = {};
   try { cur = JSON.parse(fs.readFileSync('stats.json', 'utf8')); } catch (e) {}
+  /* FT 정산만: 평일 09:06 이후 — 장 마감(15:10)까지 기다리지 않고 어제 선정분 결과(시가·09:05)를 바로 반영 */
+  if (MODE === 'settle') {
+    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    let L = { v: 1, days: [] }; try { L = JSON.parse(fs.readFileSync('ledger.json', 'utf8')); } catch (e) {}
+    const b1 = L.days.filter(x => x.res).length;
+    await settleOV(L, today); fs.writeFileSync('ledger.json', JSON.stringify(L));
+    const G = loadGL(), b2 = G.days.filter(x => x.res).length;
+    try { await settleGL(G, today); } catch (e) { console.log('갭 장부 정산 실패', e.message); }
+    fs.writeFileSync('gap_ledger.json', JSON.stringify(G));
+    cur.meta = cur.meta || {}; cur.meta.ft = ftMeta();
+    if (cur.gap) { try { cur.gap.hit = glSummary(G); } catch (e) {} }
+    fs.writeFileSync('stats.json', JSON.stringify(cur));
+    console.log('FT 정산', 'Overnight', b1, '→', L.days.filter(x => x.res).length, '· Gap', b2, '→', G.days.filter(x => x.res).length, JSON.stringify(cur.meta.ft));
+    return;
+  }
   const out = { updated: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00', kr: cur.kr || [], us: cur.us || [], meta: cur.meta || {}, gap: cur.gap || null };
   const dates = {};
   if (MODE === 'kr' || MODE === 'all') {
@@ -258,11 +284,7 @@ async function gapRise(u, r, asof, kr) {
     try { if (out.meta.kr.asof && ok > 100) await ledger(out.kr, out.meta.kr.asof); } catch (e) { console.log('장부 오류', e.message); }
     try { if (out.meta.kr.asof && ok > 100) out.gap = await gapRise(u, r, out.meta.kr.asof, out.kr); } catch (e) { console.log('Gap Rise-Pre 오류', e.message); }
     /* Forward Test(FT) 진행 현황: 기본 표본량 20거래일 대비 정산된 일수 */
-    try {
-      const rd = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')).days || []; } catch (e) { return []; } };
-      const ov = rd('ledger.json'), gp = rd('gap_ledger.json');
-      out.meta.ft = { need: 20, ov: { days: ov.length, settled: ov.filter(x => x.res).length }, gap: { days: gp.length, settled: gp.filter(x => x.res).length } };
-    } catch (e) {}
+    try { out.meta.ft = ftMeta(); } catch (e) {}
   }
   if (MODE === 'us' || MODE === 'all') {
     let u = JSON.parse(fs.readFileSync('stocks_us.json', 'utf8')).us.filter(x => (x[4] === 'N' || x[4] === 'Y') && x[6] >= 5000);

@@ -2,12 +2,13 @@ name: screen
 on:
   schedule:
     - cron: '10 6 * * 1-5'    # 평일 15:10 KST — 국내 분석통계 게시
+    - cron: '7 0 * * 1-5'     # 평일 09:07 KST — FT 정산만(어제 선정분 시가·09:05 결과)
     - cron: '50 20 * * 1-5'   # 미국 마감 10분 전 (겨울 05:50 KST, EST)
     - cron: '50 19 * * 1-5'   # 미국 마감 10분 전 (여름 04:50 KST, EDT)
   workflow_dispatch:
     inputs:
       mode:
-        description: 'kr | us | all'
+        description: 'kr | us | all | settle(FT 정산만)'
         default: 'all'
       limit:
         description: '시장별 종목 수 제한(시험용, 0=전체)'
@@ -54,7 +55,7 @@ jobs:
         run: |
           MODE="${{ github.event.inputs.mode }}"
           if [ -z "$MODE" ]; then
-            if [ "${{ github.event.schedule }}" = "10 6 * * 1-5" ]; then MODE=kr; elif [ -n "${{ github.event.schedule }}" ]; then MODE=us; else MODE=all; fi
+            if [ "${{ github.event.schedule }}" = "10 6 * * 1-5" ]; then MODE=kr; elif [ "${{ github.event.schedule }}" = "7 0 * * 1-5" ]; then MODE=settle; elif [ -n "${{ github.event.schedule }}" ]; then MODE=us; else MODE=all; fi
           fi
           echo "mode=$MODE"
           node scripts/screen.js "$MODE"
