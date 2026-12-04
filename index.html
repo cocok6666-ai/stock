@@ -13,6 +13,8 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=6">
 <link rel="icon" href="icons/icon-192.png?v=6">
 <title>아르비스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
 <script>try{if(localStorage.getItem('thm')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>
 :root{--bg:#0b1220;--card:#121b2e;--tile:#0e1626;--line:#1f2b44;--tx:#e8edf7;--mut:#8b98b3;--up:#ff5a62;--dn:#4d8dff;--acc:#2dd4a7}
@@ -47,7 +49,8 @@ box-shadow:0 0 0 1.5px rgba(94,234,255,.55),0 0 14px rgba(34,211,238,.45),0 4px 
 .ttl b#ttl{display:flex!important;align-items:baseline;gap:6px;overflow:visible!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #ttl .arK{display:inline-block!important;flex:none;font-size:clamp(20px,6.4vw,27px)!important;font-weight:900;letter-spacing:-.5px;line-height:1.05;overflow:visible!important;
 background:linear-gradient(180deg,#ffffff 0%,#e6fbff 45%,#7fe9ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 0 6px rgba(34,211,238,.45))}
-#ttl .arBy{display:inline-block!important;flex:none;min-width:5.6em;font-size:12px!important;font-weight:800;font-style:normal!important;color:#ffd36a!important;letter-spacing:0;white-space:nowrap;overflow:visible!important}
+#ttl .arBy .arNm{font-family:"Nanum Pen Script","Nanum Brush Script",cursive;font-size:22px;font-weight:400;letter-spacing:.5px;line-height:1}
+#ttl .arBy{display:inline-block!important;flex:none;min-width:0;font-size:12px!important;font-weight:800;font-style:normal!important;color:#ffd36a!important;letter-spacing:0;white-space:nowrap;overflow:visible!important}
 #ttl .arBy i{font-style:normal;font-weight:700;color:#c9a54a;margin-right:3px}
 .ttl .arE{display:block!important;margin-top:1px;font-size:10px!important;font-weight:600;color:#7c8aa6!important;letter-spacing:.3px;line-height:1.25;white-space:nowrap}
 .ttl .arE b{display:inline!important;font-size:12.5px!important;font-weight:900;letter-spacing:.6px;background:linear-gradient(180deg,#fff2b8,#ffc93c 55%,#e09a00);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -1227,9 +1230,13 @@ function userName(){var n=lsGet('user_name')||'';if(/^[가-힣]{1,4}$/.test(n))r
 function titleText(){return '아르비스'}
 function applyName(){
   var n=userName();
-  var by=document.getElementById('arBy');if(by)by.innerHTML=n?'<i>by</i>'+esc(n):'';
+  var by=document.getElementById('arBy');if(by)by.innerHTML=n?'<i>by</i><span class="arNm">'+esc(n)+'</span>':'';fitBy();
   document.title=titleText();
 }
+/* 필기체 이름: 헤더 버튼과 겹치지 않을 만큼만 크게 (글꼴이 늦게 와도 다시 맞춤) */
+function fitBy(){var m=document.querySelector('#arBy .arNm'),t=document.querySelector('.ttl'),bt=document.getElementById('refBtn');if(!m||!t)return;var fs=22;m.style.fontSize=fs+'px';
+  var lim=(bt?bt.getBoundingClientRect().left:t.getBoundingClientRect().right)-4;while(fs>12&&m.getBoundingClientRect().right>lim){fs-=1;m.style.fontSize=fs+'px'}}
+try{document.fonts&&document.fonts.ready.then(fitBy);document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',fitBy)}catch(e){}addEventListener('resize',fitBy);
 function unOpen(){var e=document.getElementById('unI');e.value=userName();document.getElementById('unE').textContent='';document.getElementById('unm').classList.add('on')}
 function unClose(){document.getElementById('unm').classList.remove('on')}
 function unApply(){
@@ -1252,7 +1259,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.93',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.94',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
