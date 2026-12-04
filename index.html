@@ -471,7 +471,11 @@ html .safab,html[data-theme=light] .safab{width:80px;height:80px;padding:0;borde
 html[data-theme=light] .safab{background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.06)),url(img/btn-fab-l.png?v=3) center/cover no-repeat,#fff4f2!important;border-color:#d9a82e!important;box-shadow:0 0 0 1.5px #f3dc9a,0 0 12px rgba(217,168,46,.55),0 5px 14px rgba(120,20,10,.28)!important;color:#a30f06!important;text-shadow:0 0 4px #fff,0 0 8px #fff,0 1px 2px rgba(255,255,255,.9)!important}
 .safab::before,.safab::after,.safab i.sfr{border-color:rgba(255,80,60,.95)}.safab::before{background:radial-gradient(circle,#fff 0 28%,#ff7a6e 30% 100%);box-shadow:0 0 6px rgba(255,60,50,.9)}
 html .safab,html[data-theme=light] .safab{background:#06121f url(img/arvis/fab-eye.jpg?v=1) center/cover no-repeat!important;border:2px solid #5eeaff!important;box-shadow:0 0 0 1.5px #0b3b52,0 0 14px rgba(34,211,238,.6),0 6px 16px rgba(0,0,0,.5)!important;color:#fff!important;font-size:20px!important;font-weight:900!important;letter-spacing:1px;line-height:1.15!important;gap:0;-webkit-text-stroke:1px #04121e;paint-order:stroke fill;text-shadow:0 0 4px #000,0 0 8px #000,0 1px 3px rgba(0,0,0,.95)!important}
-.safab::before,.safab::after,.safab i.sfr{border-color:rgba(94,234,255,.95)!important}.safab::before{background:radial-gradient(circle,#fff 0 28%,#5eeaff 30% 100%)!important;box-shadow:0 0 6px rgba(34,211,238,.9)!important}
+.safab i.sfr{display:none!important}
+.safab::before,.safab::after{left:-2px!important;top:-2px!important;width:calc(100% + 4px)!important;height:calc(100% + 4px)!important;margin:0!important;border-radius:50%!important;background:none!important;box-shadow:0 0 6px rgba(34,211,238,.7)!important;border:2px solid rgba(94,234,255,.9)!important;animation:fabw 2.2s ease-out infinite!important}
+.safab::after{animation-delay:1.1s!important}
+@keyframes fabw{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.32);opacity:0}}
+@media (prefers-reduced-motion:reduce){.safab::before,.safab::after{animation:none!important;opacity:0}}
 .sarl #saSim,
 .sarl #stSimB{background:linear-gradient(100deg,rgba(107,66,22,.92) 0%,rgba(138,90,31,.80) 46%,rgba(168,116,47,.42) 100%),url(img/btn-sim.jpg?v=1) center/cover no-repeat!important;box-shadow:0 5px 14px rgba(107,66,22,.45),inset 0 1.5px 0 rgba(255,236,180,.45),inset 0 0 0 1.5px rgba(232,184,74,.55)!important}
 .rb#jpBtn{margin-left:0;width:auto;padding:0 9px}
@@ -1247,7 +1251,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.87',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.88',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
