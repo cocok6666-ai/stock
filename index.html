@@ -642,6 +642,15 @@ filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px r
 .c1 h2 .h2t b,#pk-kr h2 .h2t b,#pk-us h2 .h2t b{font-size:18px!important}
 .c4 h2{font-size:18px!important}
 
+/* 증시 뉴스(v112): 상단 브리핑 요약 박스 안 4줄 */
+.nwx{margin-top:8px;padding-top:7px;border-top:1px dashed rgba(255,255,255,.18)}
+html[data-theme=light] .nwx{border-top-color:rgba(0,0,0,.15)}
+.nwhd{display:flex;align-items:baseline;gap:7px;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.35}
+.nwhd b{font-size:13.5px;font-weight:900;white-space:nowrap}.nwhd span{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.nwhd i{margin-left:auto;font-style:normal;font-weight:900;opacity:.7}
+.nw1{display:flex;align-items:baseline;gap:6px;min-width:0;line-height:1.45;font-size:13px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.nw1 b{flex:none;font-size:11.5px;font-weight:800;color:#5eeaff}html[data-theme=light] .nw1 b{color:#0e7490}
+.nw1 u{flex:none;text-decoration:none;font-size:10px;font-weight:800;color:#fff;background:#e3262f;border-radius:4px;padding:0 4px;line-height:15px}
+.nw1 span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 /* 증시 뉴스(v111) */
 .c5 h2 .h2ic{font-size:26px;line-height:1;width:36px;text-align:center;margin:-5px 0 -5px -4px}
 .c5 h2 .h2t b{font-size:18px!important}
@@ -926,7 +935,7 @@ function render(B){
   var gapBox=WK?'<div class="gap flat"><b>'+DT.tag+'</b>'+DT.gap+'</div>':STALE?'<div class="gap flat">'+STM+'</div>':(!LC&&g.dir&&kst().hm<'09:00')?'<div class="gap bsm '+esc(g.tone||'flat')+'"><span class="bst"><b>'+esc(g.dir)+'</b>'+esc(B.short||String(B.headline||'').split(' — ')[0])+'</span><span class="bsr">📋 자세한 수치·근거는 아래 <u>아침 브리핑</u>을 참고하세요</span></div>':'';
   h+='<div class="card csum"><div class="sum">'
     +(WK?'<div class="hl">'+DT.hl+'</div>':'')
-    +LC+gapBox+((!WK&&!LC&&!gapBox)?'<div class="gap flat lvc"><b><img class="aic" src="img/arvis/icons/eye-orbit.png" alt="">장중 시황</b>'+(kst().hm<'09:30'?'장 시작 후 9시 30분경부터 게시됩니다.':'다음 장중 시황을 준비하고 있습니다. 시세는 아래 시장지표를 확인하세요.')+'</div>':'')+'</div></div>';
+    +LC+gapBox+((!WK&&!LC&&!gapBox)?'<div class="gap flat lvc"><b><img class="aic" src="img/arvis/icons/eye-orbit.png" alt="">장중 시황</b>'+(kst().hm<'09:30'?'장 시작 후 9시 30분경부터 게시됩니다.':'다음 장중 시황을 준비하고 있습니다. 시세는 아래 시장지표를 확인하세요.')+'</div>':'')+'<div class="nwx" id="nwc"><div class="nwhd" id="nwMore"><b>📰 증시 뉴스</b><span id="nwAt">불러오는 중…</span><i>›</i></div><div id="nwL"></div></div></div></div>';
   h+='<div class="card c1"><h2><img class="aic h2i" src="img/arvis/icons/gauge.png" alt=""><span class="h2t"><b id="miOpen" role="button" tabindex="0" class="mih2b">시장지표</b><em class="h2a mih2">항목별 제목 눌러 상세정보 열람</em></span><button class="thm" id="thmBtn" type="button" aria-label="화면 밝기 전환">'+thmInner()+'</button></h2>';
   (B.market||[]).forEach(function(grp,gi){
     var LN='';(grp.items||[]).forEach(function(it){if(it.ln&&String(it.v||'').trim()){var l0=sign(it.p),lc=(grp.inv||it.i)?(l0==='up'?'dn':l0==='dn'?'up':l0):l0;LN='<span class="ppil">'+esc(it.n)+' <b>'+esc(it.v)+'%</b> <i class="'+lc+'">'+pct(it.p)+'</i> <small>월 1회</small></span>'}});
@@ -952,7 +961,6 @@ function render(B){
   (B.sources||[]).forEach(function(s){if(/^https?:\/\//.test(s.u||''))MB+='· <a href="'+esc(s.u)+'" target="_blank" rel="noopener">'+esc(s.t||s.u)+'</a><br>'});
   MB+='</div>';
   h+=bsec('m','🌅 아침 브리핑'+((/\d{1,2}:\d{2}/.exec(B.asof||'')||[''])[0]?' · '+/\d{1,2}:\d{2}/.exec(B.asof)[0]:''),MB)+closeBox(false)+'</div></div>';}
-  h+='<div class="card c5" id="nwc"><h2><span class="h2ic">📰</span><span class="h2t"><b>증시 뉴스</b><em class="h2a" id="nwAt">불러오는 중…</em></span></h2><div class="nwl" id="nwL"></div></div>';
   h+='<div class="note" style="text-align:center">참고용 정보이며 투자 판단의 근거 자료가 아닙니다.<br>투자 책임은 본인에게 있습니다.</div>';
   document.getElementById('app').innerHTML=h;
   nwPaint();
@@ -963,11 +971,12 @@ function nwHm(dt){return dt.slice(8,10)+':'+dt.slice(10,12)}
 function nwDay(dt){return dt.slice(0,4)+'-'+dt.slice(4,6)+'-'+dt.slice(6,8)}
 function nwToday(){var L=(NW&&NW.items)||[];if(!L.length)return {d:'',L:[]};var td=kst().d.replace(/-/g,''),T=L.filter(function(x){return x.dt.slice(0,8)===td});
   if(T.length)return {d:kst().d,L:T};var d0=L[0].dt.slice(0,8);return {d:nwDay(L[0].dt),L:L.filter(function(x){return x.dt.slice(0,8)===d0})}}
-function nwRow(x,big){return '<a class="nwr'+(big?' big':'')+'" href="#" data-nw="'+esc(x.id)+'"><span class="nwm"><b>'+nwHm(x.dt)+'</b>'+esc(x.s)+(x.k==='속보'?'<u>속보</u>':'')+'</span><span class="nwt">'+esc(x.t)+'</span></a>'}
+function nwRow(x,big){if(!big)return '<a class="nw1" href="#" data-nw="'+esc(x.id)+'"><b>'+nwHm(x.dt)+'</b>'+(x.k==='속보'?'<u>속보</u>':'')+'<span>'+esc(x.t)+'</span></a>';
+  return '<a class="nwr big" href="#" data-nw="'+esc(x.id)+'"><span class="nwm"><b>'+nwHm(x.dt)+'</b>'+esc(x.s)+(x.k==='속보'?'<u>속보</u>':'')+'</span><span class="nwt">'+esc(x.t)+'</span></a>'}
 function nwPaint(){var L=document.getElementById('nwL'),A=document.getElementById('nwAt');if(!L)return;
-  if(!NW||!(NW.items||[]).length){L.innerHTML='<p class="empty" style="margin:10px 14px">'+(NW?'아직 수집된 뉴스가 없어요.':'뉴스를 불러오는 중이에요.')+'</p>';return}
-  var t=nwToday();A.textContent=(t.d===kst().d?'오늘':t.d)+' '+t.L.length+'건 · '+String(NW.at||'').slice(11)+' 갱신';
-  L.innerHTML=t.L.slice(0,3).map(function(x){return nwRow(x,false)}).join('')+'<button class="nwmore" type="button" id="nwMore">오늘 뉴스 전체 보기 ('+t.L.length+'건) ›</button>'}
+  if(!NW||!(NW.items||[]).length){A.textContent=NW?'수집된 뉴스 없음':'불러오는 중…';L.innerHTML='';return}
+  var t=nwToday();A.textContent=(t.d===kst().d?'':t.d.slice(5).replace('-','/')+' ')+t.L.length+'건 · '+String(NW.at||'').slice(11)+' 갱신';
+  L.innerHTML=t.L.slice(0,3).map(function(x){return nwRow(x,false)}).join('')}
 function nwList(){var t=nwToday();document.getElementById('nwT').textContent='📰 증시 뉴스 · '+(t.d===kst().d?'오늘':t.d);
   document.getElementById('nwI').textContent=t.L.length+'건 · 최신순 · '+String((NW&&NW.at)||'').slice(11)+' 갱신 · 제목을 누르면 기사가 열려요';
   var h='',ph='';t.L.forEach(function(x){var hh=x.dt.slice(8,10);if(hh!==ph){h+='<div class="nwh">'+hh+'시</div>';ph=hh}h+=nwRow(x,true)});
@@ -1391,7 +1400,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-05.111',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-05.112',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
