@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="아르비스">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=5">
-<link rel="icon" href="icons/icon-192.png?v=5">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=6">
+<link rel="icon" href="icons/icon-192.png?v=6">
 <title>아르비스</title>
 <script>try{if(localStorage.getItem('thm')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>
@@ -39,7 +39,7 @@ text-shadow:0 1px 2px rgba(90,45,0,.35)}
 .ttl b span{display:inline;overflow:visible;font-size:inherit}
 .ttl span{font-size:11.5px;color:var(--mut)}
 /* ---------- ARVIS 정식 헤더: 로고 · 아르비스 by 이름 · ARgus + VISion ---------- */
-.logo{width:50px!important;height:50px!important;border-radius:14px!important;border:0!important;background:#0a162e url(img/arvis/logo-96.png) center/cover no-repeat!important;color:transparent!important;-webkit-text-stroke:0!important;font-size:0!important;
+.logo{width:50px!important;height:50px!important;border-radius:14px!important;border:0!important;background:#0a162e url(img/arvis/logo-96.png?v=2) center/cover no-repeat!important;color:transparent!important;-webkit-text-stroke:0!important;font-size:0!important;
 box-shadow:0 0 0 1.5px rgba(94,234,255,.55),0 0 14px rgba(34,211,238,.45),0 4px 10px rgba(0,0,0,.45)!important;text-shadow:none!important}
 .logo::before{display:none!important}
 .logo::after{background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%)!important;animation-duration:5s!important}
@@ -605,7 +605,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 </div>
 <div class="arvm" id="arvm" role="dialog" aria-modal="true" aria-label="아르비스 소개">
   <div class="arvb">
-    <div class="arvh"><img src="img/arvis/logo-192.png" alt=""><div><div class="n">ARVIS</div><div class="k">아르비스 · 종목 분석 전문 System</div><div class="e"><b>AR</b>gus + <b>VIS</b>ion</div></div></div>
+    <div class="arvh"><img src="img/arvis/logo-192.png?v=2" alt=""><div><div class="n">ARVIS</div><div class="k">아르비스 · 종목 분석 전문 System</div><div class="e"><b>AR</b>gus + <b>VIS</b>ion</div></div></div>
     <div class="arvp"><img src="img/arvis/hero-ko.jpg" alt="아르비스 캐릭터" loading="lazy"></div>
     <ul class="arvl">
       <li><img src="img/arvis/icons/hundred-eyes.png" alt=""><span>신화 속 백 개의 눈 <b>Argus</b>에서 온 종목 분석 전문 <b>System</b></span></li>
@@ -1234,7 +1234,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.77',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.78',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);

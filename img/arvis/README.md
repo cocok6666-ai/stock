@@ -1,7 +1,7 @@
 # ARVIS 브랜드 자산 (2026-12-04)
 
-- `logo-96/192/512.png` — 앱 로고(눈 + 상승 화살표 + 금별). 메인 헤더·소개 팝업·앱 설치 아이콘 원본
-- `admin-logo-96/192/512.png` — 관리 센터 로고(날개 달린 눈 + 금별)
+- `logo-96/192/512.png` — 앱 로고(날개 달린 눈 + 금별 + 위 화살표). 메인 헤더·소개 팝업·앱 설치 아이콘 원본
+- `admin-logo-96/192/512.png` — 관리 센터 로고(눈 + 상승 화살표 + 금별)
 - `hero-ko.jpg` — 소개 팝업용 대표 캐릭터(엄지척 + ARVIS 로고)
 - `icons/` — 후보 아이콘 17종(배경 제거, 256px): hundred-eyes, magnifier-candle, radar, eye-pulse, star-gold, eye-scan 등
 - `char/` — 캐릭터: hero·scan·rating·catch·learning·vision(영문 말풍선 6컷), sheet-en/ko(원본 시트), robot-peace·owl-magnifier·owl-goggles(배경 제거 PNG)
