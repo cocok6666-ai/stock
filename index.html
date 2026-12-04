@@ -473,6 +473,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 /* ---- 급등주 추격 시뮬레이터 ---- */
 #chm{z-index:60}
 #jpB{padding-bottom:76px}
+.gapb{margin:8px 10px 10px;padding:9px 11px;border-radius:12px;border:1.5px dashed #8a5cf6;background:rgba(138,92,246,.07);font-size:12px;line-height:1.5}.gbh{font-weight:900;font-size:13.5px}.gbh small{font-weight:700;color:var(--mut);margin-left:4px;font-size:10.5px}.gbr{margin-top:4px}.gbl{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.gbc{display:inline-block!important;padding:3px 8px!important;border-radius:9px;border:1px solid rgba(138,92,246,.45)!important;background:var(--card);font-weight:800;cursor:pointer}.gbc em{font-style:normal;color:#8a5cf6;font-size:10.5px}.gbn{color:var(--mut);font-size:11px}
 .gcmp{width:100%;margin:6px 0 4px;font-size:11.5px}.gcmp td,.gcmp th{padding:4px 3px;text-align:center}.gcmp td:first-child{text-align:left;white-space:nowrap}
 .hrt{color:#ff2d55;font-weight:900;margin-right:3px;text-shadow:0 0 6px rgba(255,45,85,.45)}
 .jk.jnh{background:#ff3b30!important;color:#fff!important;margin-left:3px}
@@ -1181,7 +1182,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.74',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.75',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2024,9 +2025,22 @@ function gapBlock(mt){
       var f=function(v){return '<b class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</b>'};
       return '<tr><td>'+t[0]+'</td><td>'+o.n+'</td><td>'+f(o.gap)+'</td><td>'+f(o.avg)+'</td><td>'+o.win+'%</td></tr>'}).join('')
    +'</table><small>수익 비율 = 09:05 매도 수익이 수수료 '+(hit.fee||0.25)+'%를 넘긴 비율. 건수가 수십 건 이상 쌓여야 의미가 있어요.</small></div>';
+  /* 기준 B(실험·매일 자동 개선) — A 목록 아래에 붙임 */
+  var GBH='';
+  var GB=G&&G.b,GN=G&&G.bnext,ab=hit.ab,fm=function(o){return o&&o.n?'<b class="'+(o.avg>0?'pu':o.avg<0?'pd':'')+'">'+(o.avg>0?'+':'')+o.avg.toFixed(2)+'%</b> · 수익 '+o.win+'% · '+o.n+'건':'기록 없음'};
+  GBH+='<div class="gapb"><div class="gbh">🧪 기준 B <small>실험 · 매일 자동 개선 · 위 목록(기준 A)은 20일 고정</small></div>';
+  if(GB&&!old){
+    GBH+='<div class="gbr">오늘 적용: <b>'+esc(GB.desc)+'</b></div>'
+     +'<div class="gbl">'+(GB.rows.length?GB.rows.map(function(x){return '<span class="str gbc" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'">'+HRT(x[0],BH)+esc(x[1])+' <em>'+x[3]+'</em></span>'}).join(''):'<span class="gbn">오늘은 B 조건을 넘는 종목이 없어요</span>')+'</div>';
+  }else GBH+='<div class="gbr">'+(GN?'다음 15:10 분석부터 적용: <b>'+esc(GN.desc)+'</b>':'다음 정산(평일 09:06) 뒤 첫 기준이 정해져요.')+'</div>';
+  var bt=(GN||GB||{}).bt,bta=(GN||GB||{}).btA;
+  if(bt&&bt.n)GBH+='<table class="stlt gcmp"><tr><th></th><th>지난 장부 재적용(09:05)</th></tr><tr><td>기준 A</td><td>'+fm(bta)+'</td></tr><tr><td>기준 B</td><td>'+fm(bt)+'</td></tr>'
+     +(ab&&ab.b&&ab.b.n?'<tr><th></th><th>실제 함께 운영한 날</th></tr><tr><td>기준 A</td><td>'+fm(ab.a)+'</td></tr><tr><td>기준 B</td><td>'+fm(ab.b)+'</td></tr>':'')+'</table>';
+  if(GN&&GB&&GN.desc!==GB.desc&&!old)GBH+='<div class="gbr">↻ 오늘 아침 정산 뒤 조정된 B(다음 15:10부터): '+esc(GN.desc)+'</div>';
+  GBH+='<div class="gbn">B는 매일 아침 정산 뒤 장부 전체에 7,776개 조합을 다시 적용해 가장 성적이 좋은 조합으로 바뀝니다. 장부가 짧을 때는 우연에 맞춰질 수 있어, 며칠 연속 A보다 나을 때만 A로 올립니다.</div></div>';
   if(bn&&!old)h+='<div class="gapi" style="padding-top:6px"><span class="hrt">♥</span> = Overnight(단기 별 순) 자동 상위 5종목에도 함께 뽑힌 종목 '+bn+'개</div>';
   if(!(!G||old||!a.length))h+=a.map(function(x){return '<div class="str" data-id="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><b>'+HRT(x.c,BH)+esc(x.n)+' <em class="gaps">'+x.s+'점</em></b><span>'+esc(x.c)+' <em class="'+(x.g>0?'pu':x.g<0?'pd':'')+'">'+(x.g>0?'+':'')+x.g.toFixed(2)+'%</em> · 거래량 '+x.vr+'배 · '+F(x.tv)+'억</span><span class="gapf">'+x.fl.map(function(k){return '<i>'+esc(L[k]||k)+'</i>'}).join('')+'</span></div>'}).join('');
-  return h+'</div></details>';
+  return h+GBH+'</div></details>';
 }
 function stRender(){
   var L=saEl('stL'),M=saEl('stM'),S=saEl('stS'),I=saEl('stI');
