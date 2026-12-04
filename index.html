@@ -641,6 +641,20 @@ filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px r
 /* 첫 화면 카드 제목 키움(v110) */
 .c1 h2 .h2t b,#pk-kr h2 .h2t b,#pk-us h2 .h2t b{font-size:18px!important}
 .c4 h2{font-size:18px!important}
+
+/* 증시 뉴스(v111) */
+.c5 h2 .h2ic{font-size:26px;line-height:1;width:36px;text-align:center;margin:-5px 0 -5px -4px}
+.c5 h2 .h2t b{font-size:18px!important}
+.nwl{padding:4px 0 6px}
+.nwr{display:block;padding:9px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--tx);-webkit-tap-highlight-color:transparent}
+.nwr:last-of-type{border-bottom:0}
+.nwm{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);margin-bottom:2px}
+.nwm b{color:#5eeaff;font-weight:800}.nwm u{text-decoration:none;font-size:10px;font-weight:800;color:#fff;background:#e3262f;border-radius:4px;padding:0 4px}
+html[data-theme=light] .nwm b{color:#0e7490}
+.nwt{display:block;font-size:14px;font-weight:700;line-height:1.4;word-break:keep-all}
+.nwmore{display:block;width:calc(100% - 28px);margin:6px 14px 4px;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(94,234,255,.06);color:var(--tx);font:inherit;font-size:12.5px;font-weight:700}
+#nwB .nwr{color:#1b2333;border-bottom-color:rgba(0,0,0,.08)}#nwB .nwm{color:#6b7280}#nwB .nwm b{color:#0b4a7a}
+#nwB .nwh{position:sticky;top:0;z-index:1;margin:0;padding:6px 14px;font-size:12px;font-weight:900;color:#9a4b00;background:#f6efe1;border-bottom:1px solid rgba(0,0,0,.06)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -688,6 +702,13 @@ filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px r
   <div class="pkb stb">
     <div class="sah"><h3 id="miT">지표 설명</h3><button class="sax" id="miX" type="button">창닫기</button></div>
     <div class="stl" id="miB"></div>
+  </div>
+</div>
+<div class="pkm" id="nwm" role="dialog" aria-modal="true" aria-labelledby="nwT">
+  <div class="pkb stb">
+    <div class="sah"><h3 id="nwT">📰 증시 뉴스</h3><button class="sax" id="nwX" type="button">창닫기</button></div>
+    <div class="stinfo" id="nwI"></div>
+    <div class="stl" id="nwB"></div>
   </div>
 </div>
 <div class="exm" id="exm" role="dialog" aria-modal="true">
@@ -931,9 +952,34 @@ function render(B){
   (B.sources||[]).forEach(function(s){if(/^https?:\/\//.test(s.u||''))MB+='· <a href="'+esc(s.u)+'" target="_blank" rel="noopener">'+esc(s.t||s.u)+'</a><br>'});
   MB+='</div>';
   h+=bsec('m','🌅 아침 브리핑'+((/\d{1,2}:\d{2}/.exec(B.asof||'')||[''])[0]?' · '+/\d{1,2}:\d{2}/.exec(B.asof)[0]:''),MB)+closeBox(false)+'</div></div>';}
+  h+='<div class="card c5" id="nwc"><h2><span class="h2ic">📰</span><span class="h2t"><b>증시 뉴스</b><em class="h2a" id="nwAt">불러오는 중…</em></span></h2><div class="nwl" id="nwL"></div></div>';
   h+='<div class="note" style="text-align:center">참고용 정보이며 투자 판단의 근거 자료가 아닙니다.<br>투자 책임은 본인에게 있습니다.</div>';
   document.getElementById('app').innerHTML=h;
+  nwPaint();
 }
+/* ===== 증시 뉴스(v111): 서버가 5분마다 네이버 증권 주요뉴스·속보를 모아 data/news.json에 누적 ===== */
+var NW=null,NWT=0;
+function nwHm(dt){return dt.slice(8,10)+':'+dt.slice(10,12)}
+function nwDay(dt){return dt.slice(0,4)+'-'+dt.slice(4,6)+'-'+dt.slice(6,8)}
+function nwToday(){var L=(NW&&NW.items)||[];if(!L.length)return {d:'',L:[]};var td=kst().d.replace(/-/g,''),T=L.filter(function(x){return x.dt.slice(0,8)===td});
+  if(T.length)return {d:kst().d,L:T};var d0=L[0].dt.slice(0,8);return {d:nwDay(L[0].dt),L:L.filter(function(x){return x.dt.slice(0,8)===d0})}}
+function nwRow(x,big){return '<a class="nwr'+(big?' big':'')+'" href="#" data-nw="'+esc(x.id)+'"><span class="nwm"><b>'+nwHm(x.dt)+'</b>'+esc(x.s)+(x.k==='속보'?'<u>속보</u>':'')+'</span><span class="nwt">'+esc(x.t)+'</span></a>'}
+function nwPaint(){var L=document.getElementById('nwL'),A=document.getElementById('nwAt');if(!L)return;
+  if(!NW||!(NW.items||[]).length){L.innerHTML='<p class="empty" style="margin:10px 14px">'+(NW?'아직 수집된 뉴스가 없어요.':'뉴스를 불러오는 중이에요.')+'</p>';return}
+  var t=nwToday();A.textContent=(t.d===kst().d?'오늘':t.d)+' '+t.L.length+'건 · '+String(NW.at||'').slice(11)+' 갱신';
+  L.innerHTML=t.L.slice(0,3).map(function(x){return nwRow(x,false)}).join('')+'<button class="nwmore" type="button" id="nwMore">오늘 뉴스 전체 보기 ('+t.L.length+'건) ›</button>'}
+function nwList(){var t=nwToday();document.getElementById('nwT').textContent='📰 증시 뉴스 · '+(t.d===kst().d?'오늘':t.d);
+  document.getElementById('nwI').textContent=t.L.length+'건 · 최신순 · '+String((NW&&NW.at)||'').slice(11)+' 갱신 · 제목을 누르면 기사가 열려요';
+  var h='',ph='';t.L.forEach(function(x){var hh=x.dt.slice(8,10);if(hh!==ph){h+='<div class="nwh">'+hh+'시</div>';ph=hh}h+=nwRow(x,true)});
+  document.getElementById('nwB').innerHTML=h||'<p class="empty">뉴스가 없어요.</p>';document.getElementById('nwm').classList.add('on');document.getElementById('nwB').scrollTop=0}
+async function nwLoad(force){if(!force&&Date.now()-NWT<120000)return;NWT=Date.now();
+  try{var r=await fetch('https://raw.githubusercontent.com/cocok6666-ai/stock/data/news.json?_='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)throw 0;NW=await r.json()}catch(e){if(!NW)NW={items:[]}}
+  nwPaint();var m=document.getElementById('nwm');if(m&&m.classList.contains('on'))nwList()}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-nw]');
+  if(a){e.preventDefault();var id=a.getAttribute('data-nw'),x=((NW&&NW.items)||[]).filter(function(y){return y.id===id})[0];
+    if(a.closest('#nwB')){if(x)window.open(x.u,'_blank','noopener')}else nwList();return}
+  if(e.target.closest&&e.target.closest('#nwMore'))nwList()});
+setInterval(function(){if(!document.hidden)nwLoad(true)},180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)nwLoad(false)});setTimeout(function(){nwLoad(true)},800);
 /* ---------- 시세: GitHub Actions가 5분마다 저장한 quotes.json을 읽음 ---------- */
 var QURL='https://raw.githubusercontent.com/cocok6666-ai/stock/data/quotes.json';
 var STRUCT={
@@ -1260,6 +1306,8 @@ function nfCheck(){
   nfEl('nfSkip').addEventListener('click',function(){lsSet('nf_skip',nfExpected());nfClose()});
   nfEl('nfClr').addEventListener('click',function(){lsSet('nf_manual',null);nfClose();paint()});
   document.getElementById('app').addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('#nfOpen'))nfOpen();if(ev.target.closest&&ev.target.closest('#miOpen'))miOpen()});
+  document.getElementById('nwX').addEventListener('click',function(){document.getElementById('nwm').classList.remove('on')});
+  document.getElementById('nwm').addEventListener('click',function(e){if(e.target.id==='nwm')e.currentTarget.classList.remove('on')});
   document.getElementById('miX').addEventListener('click',function(){document.getElementById('mim').classList.remove('on')});
   document.getElementById('mim').addEventListener('click',function(e){if(e.target.id==='mim')e.currentTarget.classList.remove('on')});
 })();
@@ -1343,7 +1391,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-05.110',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-05.111',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2856,7 +2904,7 @@ function simOpen(){
    기록 구조: [base, main, 팝업1, 팝업2 …]. 새로고침·복귀 등으로 기록이 어긋나도 ②가 깨지지 않도록
    첫 화면으로 돌아올 때마다 main 가드를 다시 쌓는다. */
 (function(){
-  var PS=[],ign=0,ignT=0,IDS=['sam','pkm','stm','sdm','sim','nfm','unm','jpm','chm','arvm','mim'];
+  var PS=[],ign=0,ignT=0,IDS=['sam','pkm','stm','sdm','sim','nfm','unm','jpm','chm','arvm','mim','nwm'];
   function el(i){return document.getElementById(i)}
   function st(){try{return history.state&&history.state.r}catch(e){return null}}
   function si(){try{return (history.state&&history.state.i)||0}catch(e){return 0}}

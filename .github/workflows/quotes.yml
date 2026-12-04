@@ -41,7 +41,7 @@ jobs:
             mkdir -p /tmp/keep
             cp /tmp/quotes.json "/tmp/keep/q$(( $(date +%s) / 15 )).json"
             ls -1t /tmp/keep | tail -n +9 | while read f; do rm -f "/tmp/keep/$f"; done
-            rm -rf /tmp/out && mkdir /tmp/out && cp /tmp/keep/*.json /tmp/out/ && cp /tmp/quotes.json /tmp/out/quotes.json && { [ -s /tmp/rt.json ] && cp /tmp/rt.json /tmp/out/rt.json; true; } && { [ -s /tmp/surge_hist.json ] && cp /tmp/surge_hist.json /tmp/out/surge_hist.json; true; } && { [ -s /tmp/surge_ledger.json ] && cp /tmp/surge_ledger.json /tmp/out/surge_ledger.json; true; } && cd /tmp/out
+            rm -rf /tmp/out && mkdir /tmp/out && cp /tmp/keep/*.json /tmp/out/ && cp /tmp/quotes.json /tmp/out/quotes.json && { [ -s /tmp/rt.json ] && cp /tmp/rt.json /tmp/out/rt.json; true; } && { [ -s /tmp/surge_hist.json ] && cp /tmp/surge_hist.json /tmp/out/surge_hist.json; true; } && { [ -s /tmp/surge_ledger.json ] && cp /tmp/surge_ledger.json /tmp/out/surge_ledger.json; true; } && { [ -s /tmp/news.json ] && cp /tmp/news.json /tmp/out/news.json; true; } && cd /tmp/out
             git init -q -b data
             git config user.name "quotes-bot"; git config user.email "quotes-bot@users.noreply.github.com"
             git add . && git commit -q -m "quotes $(date -u +%FT%TZ)"
@@ -61,6 +61,10 @@ jobs:
               fi
             fi
           }
+          news_try() {  # 증시 뉴스: 요일·시간 관계없이 5분마다(주말 포함) 그날 목록에 누적
+            if [ -s /tmp/news.json ] && [ $(( $(date +%s) - $(stat -c %Y /tmp/news.json) )) -lt 290 ]; then return 0; fi
+            timeout 40 python3 scripts/fetch_news.py /tmp/news.json || touch /tmp/news.json
+          }
           kr_kick() {  # 모든 자동 갱신 점검(국내 15:00/15:10, 미국 마감 20분·10분 전 등)을 1분마다 즉시 확인·재실행
             if [ -f /tmp/kick.at ] && [ $(( $(date +%s) - $(cat /tmp/kick.at) )) -lt 55 ]; then return 0; fi
             date +%s > /tmp/kick.at
@@ -71,6 +75,9 @@ jobs:
           [ -s /tmp/surge_hist.json ] || timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/data/surge_hist.json" -o /tmp/surge_hist.json || rm -f /tmp/surge_hist.json
           # 급등 포착 성과 장부 복원(날짜를 넘겨 누적)
           [ -s /tmp/surge_ledger.json ] || timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/data/surge_ledger.json" -o /tmp/surge_ledger.json || rm -f /tmp/surge_ledger.json
+          # 증시 뉴스 누적 목록 복원
+          [ -s /tmp/news.json ] || timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/data/news.json" -o /tmp/news.json || rm -f /tmp/news.json
+          [ -s /tmp/news.json ] && touch -d '10 minutes ago' /tmp/news.json
           LIMIT=$((SECONDS+270))
           while true; do
             timeout 90 python3 scripts/fetch_quotes.py /tmp/quotes.json || true
@@ -81,6 +88,7 @@ jobs:
               [ -s /tmp/rt_full.json ] && { timeout 30 python3 scripts/surge.py calc /tmp/rt_full.json /tmp/surge_hist.json /tmp/surge.json /tmp/surge_ledger.json || true; }
             fi
             [ -s /tmp/surge.json ] && [ -s /tmp/quotes.json ] && { timeout 10 python3 scripts/surge.py merge /tmp/surge.json /tmp/quotes.json || true; }
+            news_try
             [ -s /tmp/quotes.json ] && publish
             night_try
             kr_kick
