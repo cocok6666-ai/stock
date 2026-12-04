@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/icon-192.png?v=6">
 <title>아르비스</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeon+Sung&display=swap">
 <script>try{if(localStorage.getItem('thm')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>
 :root{--bg:#0b1220;--card:#121b2e;--tile:#0e1626;--line:#1f2b44;--tx:#e8edf7;--mut:#8b98b3;--up:#ff5a62;--dn:#4d8dff;--acc:#2dd4a7}
@@ -49,7 +49,7 @@ box-shadow:0 0 0 1.5px rgba(94,234,255,.55),0 0 14px rgba(34,211,238,.45),0 4px 
 .ttl b#ttl{display:flex!important;align-items:baseline;gap:6px;overflow:visible!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #ttl .arK{display:inline-block!important;flex:none;font-size:clamp(20px,6.4vw,27px)!important;font-weight:900;letter-spacing:-.5px;line-height:1.05;overflow:visible!important;
 background:linear-gradient(180deg,#ffffff 0%,#e6fbff 45%,#7fe9ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 0 6px rgba(34,211,238,.45))}
-#ttl .arBy .arNm{font-family:"Nanum Brush Script",cursive;font-size:22px;font-weight:400;letter-spacing:1px;line-height:1;padding-right:2px;background:linear-gradient(100deg,#ffc2e2 0%,#e7b8ff 55%,#a9c8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 0 4px rgba(231,184,255,.45))}
+#ttl .arBy .arNm{font-family:"Yeon Sung",cursive;font-size:22px;font-weight:400;letter-spacing:1px;line-height:1;padding-right:2px;background:linear-gradient(100deg,#ffc2e2 0%,#e7b8ff 55%,#a9c8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 0 4px rgba(231,184,255,.45))}
 html[data-theme=light] #ttl .arBy .arNm{background:linear-gradient(100deg,#c2185b,#7b1fa2);-webkit-background-clip:text;background-clip:text;filter:none}
 #ttl .arBy{display:inline-block!important;flex:none;min-width:0;font-size:12px!important;font-weight:800;font-style:normal!important;color:#ffd36a!important;letter-spacing:0;white-space:nowrap;overflow:visible!important}
 #ttl .arBy i{font-style:normal;font-weight:700;color:#c9a54a;margin-right:3px}
@@ -1260,7 +1260,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.95',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.96',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
