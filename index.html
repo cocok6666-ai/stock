@@ -608,6 +608,15 @@ color:#fff!important;display:flex!important;flex-direction:column!important;alig
 background:linear-gradient(180deg,rgba(5,12,28,0),rgba(5,12,28,.75) 45%,rgba(5,12,28,.85));border-radius:0 0 10.5px 10.5px;text-shadow:0 1px 2px #000,0 0 4px #000!important}
 #refBtn .ic.spin{animation:none}#refBtn .ic.spin img{animation:sp 1s linear infinite}
 #jpBtn .ic img{transform:scale(1.02) translateY(2px)}
+
+/* ===== 밝은 화면용 아이콘 4종(v103): 남색 바탕 → 밝은 바탕, 네온 → 진한 청록 ===== */
+html[data-theme=light] .logo{background:#e9f1fb url(img/arvis/logo-96-l.png?v=1) center/cover no-repeat!important;box-shadow:0 0 0 1.5px rgba(14,116,144,.45),0 3px 8px rgba(20,40,80,.18)!important}
+html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn{background:#e9f1fb!important;border:1.5px solid rgba(14,116,144,.5)!important;box-shadow:0 2px 6px rgba(20,40,80,.15)!important}
+html[data-theme=light] #refBtn .ic img{content:url(img/arvis/icons/radar-l.png?v=1)}
+html[data-theme=light] #jpBtn .ic img{content:url(img/arvis/icons/arrow-star-l.png?v=1)}
+html[data-theme=light] #refBtn .lb2,html[data-theme=light] #jpBtn .lb2{color:#0b2a4a!important;background:linear-gradient(180deg,rgba(233,241,251,0),rgba(233,241,251,.85) 45%,rgba(233,241,251,.95))!important;text-shadow:0 0 3px #fff,0 0 6px #fff!important}
+html[data-theme=light] .safab{background:#e9f1fb url(img/arvis/fab-eye-l.jpg?v=1) calc(50% + .5px) calc(50% + .5px)/cover no-repeat!important;border-color:rgba(14,116,144,.6)!important;box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 4px 12px rgba(14,116,144,.3)!important;color:#0b2a4a!important;-webkit-text-stroke:1px #fff!important;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff!important}
+html[data-theme=light] .safab::before,html[data-theme=light] .safab::after{border-color:rgba(14,116,144,.75)!important;box-shadow:0 0 5px rgba(14,116,144,.35)!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1273,7 +1282,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.102',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.103',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
