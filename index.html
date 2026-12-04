@@ -596,11 +596,20 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 .chnote{margin:6px 12px 8px;color:var(--mut);font-size:11.5px;line-height:1.45}
 .chtools{display:flex;gap:8px;margin:12px 10px 0}.chtools button{flex:1;height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:800;color:var(--tx);cursor:pointer;padding:0}.chtools button.on{background:#c2261f;border-color:#c2261f;color:#fff}
 .chhero{display:flex;gap:8px;margin:0 10px}.chhero div{flex:1;padding:12px;border-radius:14px;background:linear-gradient(145deg,#2a2218,#1d1a14);color:#f4efe4;text-align:center}.chhero small{display:block;font-size:11px;color:#cfc6b0;margin-bottom:3px}.chhero b{font-size:20px;color:#ffe08a;font-weight:900}
+
+/* ===== 헤더 두 버튼 통일(v99): 같은 틀 · 업로드 아이콘 · 같은 글씨 ===== */
+#refBtn,#jpBtn,html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn{width:54px!important;height:46px!important;padding:3px 0 2px!important;box-sizing:border-box;border-radius:12px!important;
+background:linear-gradient(180deg,#14284a,#0a1630)!important;border:1.5px solid rgba(94,234,255,.6)!important;box-shadow:0 0 8px rgba(34,211,238,.25),inset 0 1px 0 rgba(255,255,255,.08)!important;
+color:#e6fbff!important;text-shadow:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important}
+#refBtn .ic,#jpBtn .ic{display:block;font-size:0!important;line-height:0}
+#refBtn .ic img,#jpBtn .ic img{display:block;width:24px!important;height:24px!important;margin:0 auto!important;border-radius:6px}
+#refBtn .lb2,#jpBtn .lb2{display:block;font-size:9.5px!important;font-weight:700!important;letter-spacing:-.3px!important;line-height:1.1;transform:none!important;white-space:nowrap;color:#e6fbff!important;text-shadow:none!important}
+#refBtn .ic.spin img{animation:sp 1s linear infinite}#refBtn .ic.spin{animation:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
 <body>
-<header><div class="hd"><div class="logo" id="logo" title="사용자 이름 변경"></div><div class="ttl"><b id="ttl" role="button" aria-label="아르비스 소개 보기"><span class="arK">아르비스</span><span class="arBy" id="arBy"></span></b><span class="arE" aria-label="ARgus + VISion"><b>AR</b>gus<em>+</em><b>VIS</b>ion</span><em id="verN" class="vern"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc"><img class="aic" src="img/arvis/icons/bolt-up.png" alt=""></span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="lb2">CHASER</span></button></div></header><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div>
+<header><div class="hd"><div class="logo" id="logo" title="사용자 이름 변경"></div><div class="ttl"><b id="ttl" role="button" aria-label="아르비스 소개 보기"><span class="arK">아르비스</span><span class="arBy" id="arBy"></span></b><span class="arE" aria-label="ARgus + VISion"><b>AR</b>gus<em>+</em><b>VIS</b>ion</span><em id="verN" class="vern"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc"><img class="aic" src="img/arvis/icons/bolt-up.png" alt=""></span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="ic"><img src="img/arvis/icons/radar.png" alt=""></span><span class="lb2">CHASER</span></button></div></header><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div>
 <div class="wrap" id="app"></div>
 <div class="nfm" id="nfm" role="dialog" aria-modal="true" aria-labelledby="nfT">
   <div class="nfb">
@@ -1261,7 +1270,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.98',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.99',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
