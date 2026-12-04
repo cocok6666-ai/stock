@@ -1179,7 +1179,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.71',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.72',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2085,6 +2085,11 @@ function stClose(){saEl('stm').classList.remove('on')}
     return null;
   }
   ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
+  /* 남아 있는 확대 배율 자동 1배 복귀(관리센터와 동일) */
+  (function(){var v=window.visualViewport,m=document.querySelector('meta[name=viewport]'),C=m&&m.getAttribute('content');
+    function fix(){if(!v||!m)return;if(v.scale>1.01||v.offsetLeft>0.5){m.setAttribute('content',C.replace('initial-scale=1','initial-scale=1.0001'));setTimeout(function(){m.setAttribute('content',C);if(window.scrollX)window.scrollTo(0,window.scrollY)},60)}}
+    addEventListener('load',fix);addEventListener('pageshow',fix);if(v)v.addEventListener('resize',function(){setTimeout(fix,250)});
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(fix,200)});})();
   document.addEventListener('touchstart',function(e){
     if(e.touches.length!==1){sc=null;lock=false;return}
     y0=e.touches[0].clientY;sc=scroller(e.target);
