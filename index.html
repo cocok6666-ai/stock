@@ -65,7 +65,7 @@ background:radial-gradient(120% 70% at 50% 0%,#12305e 0%,#0b1630 55%,#070d1c 100
 .arvh .n{font-size:28px;font-weight:900;letter-spacing:1px;line-height:1;background:linear-gradient(180deg,#fff,#7fe9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .arvh .k{font-size:13px;font-weight:800;color:#ffd36a;margin-top:4px}
 .arvh .e{font-size:11px;color:#7c8aa6;font-weight:600;margin-top:3px;letter-spacing:.3px}.arvh .e b{font-size:13px;color:#ffc93c;font-weight:900}
-.arvp{margin:4px 14px 0;border-radius:16px;overflow:hidden;background:#fff;aspect-ratio:480/300}
+.arvp{margin:4px 14px 0;border-radius:16px;overflow:hidden;background:transparent;aspect-ratio:480/300}
 .arvp img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 50%}
 .arvl{list-style:none;margin:12px 14px 0;padding:0;display:grid;gap:7px}
 .arvl li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid rgba(94,234,255,.14);font-size:13px;line-height:1.4;color:#dbe7ff;word-break:keep-all}
@@ -606,7 +606,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 <div class="arvm" id="arvm" role="dialog" aria-modal="true" aria-label="아르비스 소개">
   <div class="arvb">
     <div class="arvh"><img src="img/arvis/logo-192.png?v=2" alt=""><div><div class="n">ARVIS</div><div class="k">아르비스 · 종목 분석 전문 System</div><div class="e"><b>AR</b>gus + <b>VIS</b>ion</div></div></div>
-    <div class="arvp"><img src="img/arvis/hero-ko.jpg?v=2" alt="아르비스 캐릭터" loading="lazy"></div>
+    <div class="arvp"><img src="img/arvis/hero-ko.png?v=1" alt="아르비스 캐릭터" loading="lazy"></div>
     <ul class="arvl">
       <li><img src="img/arvis/icons/hundred-eyes.png" alt=""><span>신화 속 백 개의 눈 <b>Argus</b>에서 온 종목 분석 전문 <b>System</b></span></li>
       <li><img src="img/arvis/icons/magnifier-candle.png" alt=""><span>매일 수백 종목을 <b>Scan</b>해 핵심 종목을 <u>★</u>표 <b>Rating</b></span></li>
@@ -1234,7 +1234,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.79',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.80',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
