@@ -617,6 +617,13 @@ html[data-theme=light] #jpBtn .ic img{content:url(img/arvis/icons/arrow-star-l.p
 html[data-theme=light] #refBtn .lb2,html[data-theme=light] #jpBtn .lb2{color:#0b2a4a!important;background:linear-gradient(180deg,rgba(233,241,251,0),rgba(233,241,251,.85) 45%,rgba(233,241,251,.95))!important;text-shadow:0 0 3px #fff,0 0 6px #fff!important}
 html[data-theme=light] .safab{background:#e9f1fb url(img/arvis/fab-eye-l.jpg?v=1) calc(50% + .5px) calc(50% + .5px)/cover no-repeat!important;border-color:rgba(14,116,144,.6)!important;box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 4px 12px rgba(14,116,144,.3)!important;color:#0b2a4a!important;-webkit-text-stroke:1px #fff!important;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff!important}
 html[data-theme=light] .safab::before,html[data-theme=light] .safab::after{border-color:rgba(14,116,144,.75)!important;box-shadow:0 0 5px rgba(14,116,144,.35)!important}
+
+/* 종목분석 버튼 글씨(v105): 어두운 화면 금색, 밝은 화면 제목과 같은 붉은 그라데이션 */
+.safab .sft{display:block;position:relative;z-index:1;background:linear-gradient(180deg,#fff6c8 0%,#ffd54a 45%,#e09a00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;
+filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px rgba(0,0,0,.9))}
+html .safab,html[data-theme=light] .safab{-webkit-text-stroke:0!important;text-shadow:none!important}
+html[data-theme=light] .safab .sft{background:linear-gradient(180deg,#ff6a3d 0%,#e3262f 55%,#a3122a 100%);-webkit-background-clip:text;background-clip:text;
+filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px rgba(255,255,255,.9))}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -706,7 +713,7 @@ html[data-theme=light] .safab::before,html[data-theme=light] .safab::after{borde
     <div class="pkl" id="pkL"></div>
   </div>
 </div>
-<button class="safab" id="saFab" type="button">종 목<br>분 석<i class="sfr"></i></button>
+<button class="safab" id="saFab" type="button"><span class="sft">종 목<br>분 석</span><i class="sfr"></i></button>
 <button class="pgdn" id="pgDn" type="button" aria-label="아래로 이동">아래에 더 있어요 <i>⌄</i></button>
 <div class="sam" id="sam" role="dialog" aria-modal="true" aria-labelledby="saT">
   <div class="sab">
@@ -1282,7 +1289,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.104',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.105',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
