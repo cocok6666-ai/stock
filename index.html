@@ -1251,7 +1251,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.90',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.91',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2000,23 +2000,25 @@ function stWatch(){
   if(ks<'15:09:30'||ks>'15:40:00')return;
   if(STD&&stKrToday(STD)){STW.done=t.d;return}
   STW.busy=true;STW.n++;
-  var enf=window.GATE_ENF&&window.GATE_ENF();
-  var p=(!enf&&STW.n<60)?fetch('https://api.github.com/repos/cocok6666-ai/stock/contents/stats.json?ref=main&_='+Date.now(),{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch('stats.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})})
+  /* 승인 모드에서도 GitHub 원본(API)을 먼저 읽는다 — 승인 서버 경유 원본(raw)은 GitHub 쪽 캐시로 최대 5분 늦게 보여서 15:16에야 뜨던 문제의 원인 */
+  var p=(STW.n<80)?fetch('https://api.github.com/repos/cocok6666-ai/stock/contents/stats.json?ref=main&_='+Date.now(),{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch('stats.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})})
     :fetch('stats.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null});
   p.then(function(j){
     if(!j||!stKrToday(j))return;
     STD=j;STT=Date.now();STP=Promise.resolve(j);STW.done=t.d;
     var d=document.getElementById('stm');if(d&&d.classList.contains('on'))stRender();
+    try{var sm=document.getElementById('sim');if(sm&&sm.classList.contains('on')&&!SIMBUSY)simRender()}catch(e){}
     var g=j.gap&&j.gap.asof===t.d?(j.gap.rows||[]).length:0;
     try{var e=document.getElementById('toast')||null;var m='🌅 15:10 분석 게시 · Gap Rise-Pre '+g+'종목';if(window.showToast)window.showToast(m);else{var x=document.createElement('div');x.className='stToast';x.textContent=m;document.body.appendChild(x);setTimeout(function(){x.remove()},5000)}}catch(e){}
     try{if(navigator.vibrate&&(lsGet('jp_vib')!=='0'))navigator.vibrate([180,120,180])}catch(e){}
   }).catch(function(){}).then(function(){STW.busy=false});
 }
-setInterval(stWatch,30000);setTimeout(stWatch,3000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(stWatch,500)});
+setInterval(stWatch,20000);setTimeout(stWatch,3000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(stWatch,500)});
 function stLoad(){
   if(STP&&Date.now()-STT<180000)return STP;   /* 3분이 지나면 다시 받아 옴(앱을 켜 둔 채로 두어도 오래된 자료가 남지 않게) */
   STT=Date.now();
   STP=fetch('stats.json?_='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){STD=j;try{var m=j.meta||{},k=document.getElementById('stUk'),u=document.getElementById('stUu');if(k&&m.kr&&m.kr.universe)k.textContent=m.kr.universe;if(u&&m.us&&m.us.universe)u.textContent=m.us.universe}catch(e){};return fetch('ledger.json?_='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(l){window.STL=l}).catch(function(){})}).catch(function(){STP=null;STT=0});
+  STP.then(function(){setTimeout(stWatch,0)},function(){setTimeout(stWatch,0)});
   return STP;
 }
 function stV2(){
@@ -2289,7 +2291,8 @@ function simDayHtml(d,i,ro){
      +'<div class="sian">'+simAnalysis(d.res)+'</div>';
   }else{
     b+='<div style="margin-top:6px;color:var(--mut)">정산 대기 중 — 다음 거래일 매도 시각('+(hasG?'갭 09:05 · Overnight ':'')+simSellLbl(d.sell||'open')+')이 지난 뒤 정산할 수 있습니다.</div>'
-     +(ro?'':'<button class="sibtn alt" type="button" data-sim="settle" data-i="'+i+'"'+(SIMBUSY?' disabled':'')+'>'+(SIMBUSY?'확인 중…':'정산 확인')+'</button>');
+     +(ro?'':'<button class="sibtn alt" type="button" data-sim="settle" data-i="'+i+'"'+(SIMBUSY?' disabled':'')+'>'+(SIMBUSY?'확인 중…':'정산 확인')+'</button>')
+     +(!ro&&i===SIM.days.length-1&&d.date===simToday().d?'<button class="sibtn alt" type="button" data-sim="redo" style="margin-top:8px;color:#c2261f">↺ 오늘 선정 지우고 다시 설정</button>':'');
   }
   return '<div class="sid"><h5><span>'+ttl+'</span><small>'+(d.res?'정산 완료':'대기')+'</small></h5><div class="bd">'+b+'</div></div>';
 }
@@ -2304,7 +2307,7 @@ function simSelHtml(){
     var slot=function(i){var s=SIMSEL[i];return '<div class="sisl"><i>'+(i<5?i+1:i-4)+'</i><button type="button" data-sim="slot" data-i="'+i+'" class="'+(s?'f':'')+'">'+(s?HRT(s.c,BH)+esc(s.n)+' ('+s.c+')':'+ 종목 선택')+'</button>'+(s?'<button type="button" class="x" data-sim="clr" data-i="'+i+'">✕</button>':'')+'</div>'};
     var BH=simBoth(),bn=Object.keys(BH).length;
     var gn=gapRows().length;
-    h+='<div style="color:var(--mut);font-size:12px">10종목을 정합니다. 종목당 1,000만원, 선정일 종가 매수.'+(bn?'<br><span class="hrt">♥</span> 표시는 Overnight 자동 5종목과 Gap Rise-Pre에 <b>모두 뽑힌 종목</b>이에요 ('+bn+'개).':'')+'</div>';
+    h+='<div style="color:var(--mut);font-size:12px">블록마다 <b>0~5종목</b>을 자유롭게 정합니다(합계 1종목 이상). 종목당 1,000만원, 선정일 종가 매수.'+(bn?'<br><span class="hrt">♥</span> 표시는 Overnight 자동 5종목과 Gap Rise-Pre에 <b>모두 뽑힌 종목</b>이에요 ('+bn+'개).':'')+'</div>';
     h+='<div class="siblk gap"><div class="sibh">🌅 Gap Rise-Pre 5종목 <small>다음 거래일 <b>09:05 매도 고정</b></small></div>'
      +'<div class="sinote">⏰ 이 블록은 매도 시간을 고를 수 없어요. 다음 거래일 <b>오전 9시 5분</b> 1분봉 가격으로 자동 매도해 시가 갭상승 직후 차익을 검증합니다.</div>'
      +'<button class="sibtn go gp" type="button" data-sim="gauto"'+(gn?'':' disabled')+'>🌅 Gap Rise-Pre 점수 순 자동 선정 (5종목)'+(gn?'':' · 오늘 후보 없음')+'</button>';
@@ -2312,9 +2315,9 @@ function simSelHtml(){
     h+='</div><div class="siblk"><div class="sibh">⭐ Overnight Trading 5종목 <small>매도 시각 선택</small></div>'
      +'<button class="sibtn go" type="button" data-sim="auto">⭐ 별 많은 순 자동 선정 (5종목)</button>';
     for(var i2=5;i2<10;i2++)h+=slot(i2);
-    var full=SIMSEL.every(function(x){return x});
+    var gN=SIMSEL.slice(0,5).filter(function(x){return x}).length,oN=SIMSEL.slice(5).filter(function(x){return x}).length,full=gN+oN>0;
     h+=simSellOptHtml()+'</div>';
-    h+='<button class="sibtn" type="button" data-sim="ok"'+(full?'':' disabled')+'>'+(full?'✅ 10종목 확정 · 갭 09:05 / Overnight '+simSellLbl(SIMSELL):'10종목을 모두 선택하면 확정할 수 있어요')+'</button>';
+    h+='<button class="sibtn" type="button" data-sim="ok"'+(full?'':' disabled')+'>'+(full?'✅ 확정 · 갭 '+gN+'종목(09:05) / Overnight '+oN+'종목('+simSellLbl(SIMSELL)+')':'1종목 이상 선택하면 확정할 수 있어요')+'</button>';
   }
   if(SIMMSG)h+='<div class="simsg">'+SIMMSG+'</div>';
   return h+'</div></div>';
@@ -2441,7 +2444,9 @@ function simConfirm(picks,mode){
   if(!t.wk){SIMMSG='주말에는 선정할 수 없어요.';simRender();return}
   var n=SIM.days.length;if(n&&SIM.days[n-1].date>=t.d){SIMMSG='오늘은 이미 선정했습니다.';simRender();return}
   var BH0=simBoth();
-  SIM.days.push({n:n+1,date:t.d,mode:mode,picks:picks.map(function(p,q){var o={c:p.c,n:p.n,lv:p.lv||simLv(p.c)||null};if(picks.length===10&&q<5)o.k='gap';if(BH0[p.c])o.hb=1;return o}),res:null,sell:SIMSELL});
+  var pk=[];picks.forEach(function(p,q){if(!p)return;var o={c:p.c,n:p.n,lv:p.lv||simLv(p.c)||null};if(q<5)o.k='gap';if(BH0[p.c])o.hb=1;pk.push(o)});
+  if(!pk.length){SIMMSG='1종목 이상 선택해 주세요.';simRender();return}
+  SIM.days.push({n:n+1,date:t.d,mode:mode,picks:pk,res:null,sell:SIMSELL});
   simSave();SIMSEL=[null,null,null,null,null,null,null,null,null,null];SIMMSG='';simRender();
   var B=saEl('siB');setTimeout(function(){B.scrollTop=B.scrollHeight},50);
 }
@@ -2455,8 +2460,8 @@ function simOpen(){
   saEl('siB').addEventListener('click',function(ev){
     var b=ev.target&&ev.target.closest&&ev.target.closest('[data-sim]');if(!b)return;
     var a=b.getAttribute('data-sim'),i=+b.getAttribute('data-i');
-    if(a==='auto'){var p=simAuto();if(p.length<5){SIMMSG='분석통계 자료가 부족해 자동 선정을 할 수 없어요. 직접 선택해 주세요.';simRender();return}p.forEach(function(x,q){SIMSEL[5+q]={c:x.c,n:x.n,lv:x.lv}});SIMMSG='';SIMAUTO=true;simRender()}
-    else if(a==='gauto'){var gp=simGapAuto();if(!gp.length){SIMMSG='오늘 Gap Rise-Pre 후보가 없어요. 직접 선택해 주세요.';simRender();return}gp.forEach(function(x,q){SIMSEL[q]=x});SIMMSG=gp.length<5?'Gap Rise-Pre 후보가 '+gp.length+'개뿐이라 나머지는 직접 선택해 주세요.':'';SIMAUTO=true;simRender()}
+    if(a==='auto'){var p=simAuto();if(!p.length){SIMMSG='분석통계 자료가 없어 자동 선정을 할 수 없어요. 직접 선택해 주세요.';simRender();return}for(var q0=5;q0<10;q0++)SIMSEL[q0]=null;p.forEach(function(x,q){SIMSEL[5+q]={c:x.c,n:x.n,lv:x.lv}});SIMMSG=p.length<5?'자동 후보가 '+p.length+'개예요.':'';SIMAUTO=true;simRender()}
+    else if(a==='gauto'){var gp=simGapAuto();if(!gp.length){SIMMSG='오늘 Gap Rise-Pre 후보가 없어요. 직접 선택해 주세요.';simRender();return}for(var q1=0;q1<5;q1++)SIMSEL[q1]=null;gp.forEach(function(x,q){SIMSEL[q]=x});SIMMSG=gp.length<5?'Gap Rise-Pre 후보가 '+gp.length+'개예요.':'';SIMAUTO=true;simRender()}
     else if(a==='slot'){var smk={};SIMSEL.forEach(function(x,q){if(x){smk[String(x.c).toUpperCase()]=q+1;if(x.n)smk[String(x.n).toUpperCase()]=q+1}});
       pkPick('kr',function(it){
         if(SIMSEL.some(function(s,q){return s&&s.c===it.code&&q!==i})){SIMMSG='이미 선택한 종목입니다.';pkClose();simRender();return}
@@ -2464,7 +2469,8 @@ function simOpen(){
         {marks:smk,cur:i+1,title:'시뮬레이터 종목 선택 · '+(i<5?'🌅 갭 ':'⭐ Overnight ')+(i<5?i+1:i-4)+'번 칸'})}
     else if(a==='clr'){SIMSEL[i]=null;SIMAUTO=false;simRender()}
     else if(a==='sell'){SIMSELL=b.getAttribute('data-k')||'open';simRender()}
-    else if(a==='ok'){if(SIMSEL.every(function(x){return x}))simConfirm(SIMSEL,SIMAUTO?'auto':'manual');SIMAUTO=false}
+    else if(a==='ok'){if(SIMSEL.some(function(x){return x}))simConfirm(SIMSEL,SIMAUTO?'auto':'manual');SIMAUTO=false}
+    else if(a==='redo'){var L=SIM.days.length-1,dd=SIM.days[L];if(L>=0&&dd&&!dd.res&&dd.date===simToday().d){SIMSEL=[null,null,null,null,null,null,null,null,null,null];var gi=0,oi=5;dd.picks.forEach(function(p){var o={c:p.c,n:p.n,lv:p.lv};if(p.k==='gap'){if(gi<5){o.k='gap';SIMSEL[gi++]=o}}else if(oi<10)SIMSEL[oi++]=o});SIMSELL=dd.sell||SIMSELL;SIM.days.pop();simSave();SIMMSG='오늘 선정을 취소했어요. 종목을 고친 뒤 다시 확정하세요.';simRender()}}
     else if(a==='settle'){simSettleAll(i)}
     else if(a==='reset'){SIMRST=true;simRender();var BB=saEl('siB');setTimeout(function(){BB.scrollTop=BB.scrollHeight},30)}
     else if(a==='rcancel'){SIMRST=false;simRender()}
