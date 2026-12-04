@@ -235,6 +235,11 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(var(--g),.1
 .bst b{display:block;font-size:14.5px;font-weight:900;color:var(--acc2);margin:0;white-space:nowrap}
 .bst b.on{color:#4ade80}.bst b.off{color:#fca5a5}
 @media (prefers-reduced-motion:reduce){.bridge .bg,.bridge .scan::after,.bridge .bcl i{animation:none}}
+
+/* 관제 상태 3칸(admin v35): 이름 윗줄 · 값 아랫줄, 말줄임 없이 같은 크기 */
+.bst div{flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:6px 4px!important;min-height:52px;box-sizing:border-box;text-align:center}
+.bst span{overflow:visible!important;text-overflow:clip!important;white-space:nowrap;font-size:11px!important;line-height:1.2}
+.bst b{font-size:clamp(13px,4.1vw,16px)!important;line-height:1.15;white-space:nowrap}
 </style></head><body>
 <header class="top"><div class="wrap"><div class="brand"><div class="logo" aria-hidden="true"></div><div><b>아르비스 관리 센터</b><div id="ver"></div></div></div><span class="pill" id="conn">로그인 전</span><button class="rfb" id="rfb" type="button" aria-label="새로고침"><i>↻</i><span>새로고침</span></button></div></header>
 <section class="bridge" id="bridge" aria-label="관제 센터"><div class="bg"></div><div class="scan"></div><i class="rp l"><b></b></i><i class="rp r"><b></b></i><div class="bi"><div><div class="kick"><span class="arvk"><i style="color:#ffd36a">AR</i><i style="color:#7fe9ff">VIS</i></span><span>OPERATIONS</span></div><p class="bcl"><i></i><span id="bclk">시스템 대기 중</span></p></div><div class="bst"><div><span>승인 모드</span><b id="bs1">—</b></div><div><span>사용 중 코드</span><b id="bs2">—</b></div><div><span>연결 기기</span><b id="bs3">—</b></div></div></div></section>
@@ -355,7 +360,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-04.34',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-04.35',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
