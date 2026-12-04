@@ -284,6 +284,7 @@ html[data-theme=light] .evr em{background:#eef1f7}html[data-theme=light] .evr.so
 #siT{font-size:clamp(20px,6.4vw,25px)!important;font-weight:900!important;letter-spacing:-.8px!important;white-space:nowrap;margin:0;transform:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;font-family:inherit!important;background:linear-gradient(90deg,#f97316,#ec4899 55%,#be185d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ec4899!important;filter:drop-shadow(0 1px 0 rgba(0,0,0,.08))}#siT .saE{-webkit-text-fill-color:initial}
 #stT{font-size:clamp(21px,6.6vw,26px);font-weight:900;letter-spacing:-.6px;white-space:nowrap;margin:0}
 .stToast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;background:linear-gradient(135deg,#8a2a5c,#e0683a);color:#fff;font-weight:900;font-size:14px;padding:11px 16px;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap}
+.dly{font-size:11.5px;color:var(--mut);padding:6px 16px 0;opacity:.85}
 .stg1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stsim{margin:14px 12px 10px}
 .stgen{margin:8px 12px 6px;padding:8px 11px;border-radius:10px;border:1px solid rgba(201,162,74,.55);background:rgba(201,162,74,.12);font-size:12.5px;line-height:1.5;color:inherit}.stgen b{font-weight:800}.stgen span{opacity:.75}
 .stgb::before{content:'펼치기 ▾'}.stg[open]>summary .stgb{background:linear-gradient(145deg,#f3d98a,#c9a24a);color:#3d2c08}.stg[open]>summary .stgb::before{content:'접기 ▴'}
@@ -757,7 +758,7 @@ function rtLbl(t,xr){var m=/^(.*?)(\d{2}):(\d{2}) 현재$/.exec(String(t||''));i
   var ref=Q&&Q.updated?new Date(Q.updated):new Date(),rs=ref.toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(11,16);
   for(var k in CQ)if(CQ[k]&&CQ[k]._at>ref.getTime()){ref=new Date(CQ[k]._at);rs=ref.toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(11,16)}
   var d=(+rs.slice(0,2)*60+ +rs.slice(3))-(+m[2]*60+ +m[3]);if(d<-720)d+=1440;
-  return m[1]+(d>3?m[2]+':'+m[3]+' · 지연':(xr?'거래 중':'장중'))}
+  return m[1]+(d>3?m[2]+':'+m[3]+' · 지연':(xr?'거래 중':'장중 시세'))}
 function stocks(arr,vol){
   if(!arr||!arr.length)return '<div class="memo empty">데이터 없음</div>';
   return arr.map(function(it){
@@ -1178,7 +1179,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.68',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.69',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -1225,6 +1226,7 @@ function pkRows(k){
 }
 function pkCard(k,B){
   var kr=k==='kr',mk=mktHours(kr),h='<div class="card" id="pk-'+k+'"><h2><i>'+(kr?'2':'3')+'</i>'+'<span class="h2t"><b>'+(kr?'국내 주식':'미국 주식'+(mk.dst?'<u class="dst">☀ 서머타임 적용</u>':'<u class="dst">서머타임 미적용</u>'))+'</b><em class="h2a">'+esc(kr?B.krAsof:B.usAsof)+'</em></span><small class="mh">'+mk.l.map(function(x){return '<span>'+x+'</span>'}).join('')+'</small></h2>';
+  h+='<div class="dly">ⓘ 시세는 1분 안팎 지연될 수 있어요</div>';
   if(pkEditing(k)){
     var sl=pkSlots(k);
     h+='<div class="pke"><p class="pkh">'+'칸을 눌러 종목을 고르면 창이 자동으로 닫혀요. 다음 칸을 눌러 이어서 고르세요. (최대 5개)'+'</p>';
