@@ -67,5 +67,16 @@ jobs:
           [ -f gap_ledger.json ] && git add gap_ledger.json
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git commit -qm "stats.json 갱신(종목 3관점 스크리닝)"
-          git pull -q --rebase origin main
-          git push -q origin HEAD:main
+          # 동시에 다른 갱신이 올라와 충돌해도 실패하지 않게: 이번에 만든 파일을 보관 → 최신 main 위에 다시 올려 push (최대 5회)
+          mkdir -p /tmp/keep && cp stats.json ledger.json gap_ledger.json /tmp/keep/ 2>/dev/null || true
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/keep/* . && git add stats.json ledger.json gap_ledger.json 2>/dev/null || true
+            git diff --cached --quiet && { echo "최신 main 과 같음"; exit 0; }
+            git commit -qm "stats.json 갱신(종목 3관점 스크리닝)" || true
+            git push -q origin HEAD:main && exit 0
+            sleep $((i*3))
+          done
+          exit 1

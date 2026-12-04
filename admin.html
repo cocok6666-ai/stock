@@ -56,6 +56,7 @@ body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,#1b2438,var(
 .tabs button[data-t=appr]{background:linear-gradient(180deg,rgba(15,61,54,.05) 0,rgba(15,61,54,.35) 50%,rgba(15,61,54,.1) 100%),var(--bgi) 100% 90%/auto 135% no-repeat,linear-gradient(145deg,var(--t1),var(--t2))}
 .rs-sch{--t1:#0e2f45;--tb:#3f8fb5;--ac:#7dd3fc;--c:#38bdf8;--c1:#0284c7;--c2:#bae6fd;--hbg:url(img/res-ops.jpg?v=1)}
 .rs-sch .hbx{background-position:92% 22%;background-size:300% auto}
+.wfw{margin:10px 0;padding:11px 13px;border-radius:12px;border:1px solid var(--line);font-size:13px;line-height:1.55}.wfw b{display:block;margin-bottom:3px}.wfw.run{border-color:#38bdf8;background:rgba(56,189,248,.1)}.wfw.ok{border-color:var(--ok);background:rgba(52,211,153,.1)}.wfw.bad{border-color:var(--bad);background:rgba(239,68,68,.1)}.wfw .lk{margin-top:5px}.wfw a{color:#7dd3fc}
 .rs-sch h2{color:var(--ac)}.rs-sch .scx b{color:var(--ac)}
 #schRun{background:linear-gradient(180deg,#4fa8cf 0,#2a7ba3 55%,#1d5d7d 100%);color:#fff;border:1px solid #7dd3fc;box-shadow:0 6px 16px rgba(56,189,248,.28),inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 1px 4px rgba(0,0,0,.45)}
 #schProg i{background:linear-gradient(90deg,transparent,#38bdf8,transparent)}
@@ -342,7 +343,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-03.22',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-04.23',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -502,7 +503,7 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     if(!todo.length)return '<div class="scx"><b>관리자 할 일</b> 없음 — 수집·게시는 예약 작업이 자동으로 처리하고 있어요. 점검은 확인용이니 평소에는 안 눌러도 돼요.</div>';
     h+='<div class="scx"><b>관리자 할 일</b> 점수를 깎은 항목별로 정리했어요.<ul>';
     todo.forEach(function(f){
-      var auto=/정상입니다|휴장|전이거나|이후|곧/.test(f.detail||''),how=auto?'<b>대부분 자동 해소</b> — 정해진 게시 시각이 지나거나 휴장일이면 다음 자동 실행 때 정상이 돼요.'+(f.act?' 지금 꼭 맞춰야 하면 아래 ⚡ 버튼을 한 번 누르세요.':' 시간이 지난 뒤 다시하기로 확인해 보세요.'):f.act?'<b>관리자가 직접</b> — 아래 ⚡ 버튼 한 번이면 바로 해결돼요(자동으로는 안 풀려요).':'<b>자동으로 안 풀려요</b> — 아래 🛠 수정실행 요청으로 클로드에게 맡기세요.';
+      var auto=/정상입니다|휴장|전이거나|이후|곧/.test(f.detail||''),how=auto?'<b>대부분 자동 해소</b> — 정해진 게시 시각이 지나거나 휴장일이면 다음 자동 실행 때 정상이 돼요.'+(f.act?' 지금 꼭 맞춰야 하면 아래 ⚡ 버튼을 한 번 누르세요.':' 시간이 지난 뒤 다시하기로 확인해 보세요.'):f.act?'<b>관리자가 직접</b> — 아래 ⚡ 버튼을 한 번 누르세요. 실행이 끝나면 <b>자동으로 다시 점검</b>해 해결 여부를 알려 드려요(다시하기 누를 필요 없음). 그래도 안 풀리면 이유와 다음 조치가 함께 나와요.':'<b>자동으로 안 풀려요</b> — 아래 🛠 수정실행 요청으로 클로드에게 맡기세요.';
       h+='<li>'+(f.sev==='bad'?'🔴 ':'🟠 ')+esc(f.title)+'<br>→ '+how+'</li>'});
     return h+'</ul></div>'
   }
@@ -532,7 +533,7 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
       var b=e.target.closest('button[data-a]');if(!b)return;var f=RES[key].findings[+b.getAttribute('data-a')],a=f&&f.act;if(!a)return;
       if(!tok()){toast('운영점검 맨 아래에서 GitHub 토큰을 먼저 저장해 주세요',3600);return}
       if(!confirm(a.label+' — 지금 실행할까요?'))return;b.disabled=true;
-      AA.dispatch(a.wf,tok(),a.inputs).then(function(r){b.disabled=false;toast(r.ok?'실행을 요청했어요. 1~2분 뒤 다시 점검해 보세요.':'실행 실패: '+(r.status===401||r.status===403?'토큰 권한(Actions: write)을 확인하세요':(r.msg||r.status)),4200)}).catch(function(){b.disabled=false;toast('GitHub에 연결하지 못했어요',3000)})
+      AA.dispatch(a.wf,tok(),a.inputs).then(function(r){b.disabled=false;if(r.ok){wfWatch(key,a,f.title);return}toast(r.ok?'':'실행 실패: '+(r.status===401||r.status===403?'토큰 권한(Actions: write)을 확인하세요':(r.msg||r.status)),4200)}).catch(function(){b.disabled=false;toast('GitHub에 연결하지 못했어요',3000)})
     };
     var c=$('cp_'+key);if(c)c.onclick=function(){
       var t=AA.report(RES[key],key==='ana'?'분석점검':'운영점검');
@@ -576,6 +577,53 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     try{localStorage.setItem('ad_res_'+key,JSON.stringify(res))}catch(e){}   /* 다시 실행할 때까지 결과를 그대로 보관 */
   }
   function again(key){return RL(key,'🔄 '+(key==='ana'?'분석점검':'운영점검')+' 다시하기')}
+  /* ⚡ 실행 후 따라가기: GitHub 실행 상태를 15초마다 확인 → 끝나면 자동 재점검 → 그대로면 이유와 다음 조치를 보여준다 */
+  var WFW={};
+  function wfBox(key,cls,html){var r=$(key+'Res'),b=$('wfw_'+key);if(!b){b=document.createElement('div');b.id='wfw_'+key;r.parentNode.insertBefore(b,r)}b.className='wfw '+cls;b.innerHTML=html}
+  function wfApi(p){return fetch('https://api.github.com/repos/cocok6666-ai/stock'+p,{headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json'},cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('GitHub '+r.status);return r.json()})}
+  function fmtS(ms){var s=Math.round(ms/1000);return (s>=60?Math.floor(s/60)+'분 ':'')+(s%60)+'초'}
+  function wfWatch(key,a,title){
+    var W=WFW[key]={a:a,title:title,t0:Date.now(),run:null,tries:0};
+    var tick=function(){
+      if(WFW[key]!==W)return;
+      var el=Date.now()-W.t0;
+      if(el>15*60000){wfBox(key,'bad','<b>⏱ '+esc(a.label)+' — 15분이 지나도 끝나지 않았어요</b><div>GitHub 쪽 대기열이 밀렸거나 작업이 멈춘 것 같아요. 아래 운영점검의 🛠 수정실행 요청을 눌러 주세요.</div>');return}
+      wfApi('/actions/workflows/'+a.wf+'/runs?per_page=5').then(function(j){
+        var rs=(j.workflow_runs||[]).filter(function(x){return Date.parse(x.created_at)>=W.t0-90000});
+        var r=rs[rs.length-1]||null;   /* 이번 클릭으로 생긴 실행(가장 먼저 생긴 것) */
+        if(!r){wfBox(key,'run','<b>⚡ '+esc(a.label)+' — 실행 대기 중 · '+fmtS(el)+'</b><div>GitHub가 작업을 배정하는 중이에요. 끝나면 <b>자동으로 다시 점검</b>하니 이 화면을 그대로 두세요.</div>');setTimeout(tick,15000);return}
+        W.run=r;
+        if(r.status!=='completed'){wfBox(key,'run','<b>⚡ '+esc(a.label)+' — '+(r.status==='queued'?'대기열':'실행 중')+' · '+fmtS(el)+'</b><div>끝나면 <b>자동으로 운영점검을 다시 돌려</b> 결과를 바꿔 보여드려요. "다시하기"를 누를 필요 없어요.</div>');setTimeout(tick,15000);return}
+        if(r.conclusion==='success'){wfBox(key,'run','<b>✅ '+esc(a.label)+' 완료 ('+fmtS(Date.parse(r.updated_at)-Date.parse(r.run_started_at||r.created_at))+') — 다시 점검하는 중…</b>');reaudit(key,W);return}
+        /* 실패: 어느 단계에서 왜 실패했는지 */
+        wfApi('/actions/runs/'+r.id+'/jobs').then(function(jj){
+          var st=null;(jj.jobs||[]).forEach(function(jb){(jb.steps||[]).forEach(function(s){if(!st&&s.conclusion==='failure')st=s.name})});
+          wfBox(key,'bad','<b>❌ '+esc(a.label)+' 실행이 실패했어요'+(st?' — 단계: '+esc(st):'')+'</b><div>'+wfWhy(st,r.conclusion)+'</div><div class="lk"><a href="'+esc(r.html_url)+'" target="_blank" rel="noopener">GitHub 실행 기록 보기 ↗</a></div>');
+        }).catch(function(){wfBox(key,'bad','<b>❌ '+esc(a.label)+' 실행이 실패했어요 ('+esc(r.conclusion)+')</b><div>'+wfWhy(null,r.conclusion)+'</div><div class="lk"><a href="'+esc(r.html_url)+'" target="_blank" rel="noopener">GitHub 실행 기록 보기 ↗</a></div>')});
+      }).catch(function(e){wfBox(key,'bad','<b>GitHub 상태를 읽지 못했어요</b><div>'+esc(e.message||e)+' — 토큰 권한(Actions: read)을 확인하거나 잠시 뒤 운영점검을 다시 해 주세요.</div>')});
+    };
+    wfBox(key,'run','<b>⚡ '+esc(a.label)+' — 실행 요청 보냄</b><div>끝나면 자동으로 다시 점검합니다.</div>');setTimeout(tick,8000);
+  }
+  function wfWhy(step,concl){
+    if(concl==='cancelled')return '다른 실행이 이어 받으면서 취소됐을 수 있어요(같은 작업이 겹치면 하나만 돌아요). 1~2분 뒤 운영점검을 다시 하면 대개 정상으로 바뀝니다.';
+    if(concl==='timed_out')return '시간 제한을 넘겼어요. 네이버 응답이 느릴 때 생겨요. 잠시 뒤 ⚡을 한 번 더 누르고, 반복되면 🛠 수정실행 요청을 눌러 주세요.';
+    if(step&&/push|commit|git|갱신|저장/i.test(step))return '계산은 끝났지만 저장(push) 단계에서 실패했어요. 다른 자동 갱신과 동시에 저장하다 충돌한 경우가 많아요 — 충돌 시 자동으로 다시 올리도록 고쳐 두었으니 ⚡을 한 번 더 눌러 보세요. 반복되면 🛠 수정실행 요청.';
+    if(step&&/python|node|fetch|계산|수집|run /i.test(step))return '자료를 받거나 계산하는 단계에서 실패했어요. 네이버 응답 오류·형식 변경일 수 있어요. 잠시 뒤 ⚡을 한 번 더 누르고, 반복되면 🛠 수정실행 요청을 눌러 주세요(자동으로 고칠 수 없는 경우예요).';
+    return '자동으로 풀리지 않는 실패예요. 아래 실행 기록을 보거나 🛠 수정실행 요청을 눌러 주세요.';
+  }
+  function reaudit(key,W){
+    var btn=$(key+'Run');if(btn.disabled){setTimeout(function(){reaudit(key,W)},3000);return}
+    var done=function(){
+      var res=null;try{res=JSON.parse(localStorage.getItem('ad_res_'+key)||'null')}catch(e){}res=res||RES[key];var still=res&&(res.findings||[]).filter(function(x){return x.title===W.title&&(x.sev==='bad'||x.sev==='warn')})[0];
+      if(!still){wfBox(key,'ok','<b>✅ 해결됐어요 — '+esc(W.title)+'</b><div>'+esc(W.a.label)+' 실행 후 다시 점검한 결과, 이 항목이 사라졌어요. 위 건강도 점수도 새로 계산됐어요.</div>');return}
+      W.tries++;
+      if(W.tries<2){wfBox(key,'run','<b>⏳ 실행은 성공했지만 점검 결과에 아직 반영되지 않았어요</b><div>GitHub가 새 파일·실행 기록을 반영하는 데 1~3분 걸릴 때가 있어요. <b>2분 뒤 자동으로 한 번 더 점검</b>합니다.</div>');setTimeout(function(){reaudit(key,W)},120000);return}
+      wfBox(key,'bad','<b>⚠ 실행은 성공했는데 여전히 같은 결과예요 — '+esc(W.title)+'</b><div>이 항목은 ⚡ 재실행으로 풀리는 문제가 아니에요. 가능한 이유: ① 원본(네이버 등) 자료 자체가 아직 갱신 전이거나 형식이 바뀜 ② 점검 기준 시각이 아직 지나지 않음 ③ 코드 오류. 아래 운영점검의 🛠 수정실행 요청을 누르면 클로드가 원인을 찾아 고칩니다.</div>'+(W.run?'<div class="lk"><a href="'+esc(W.run.html_url)+'" target="_blank" rel="noopener">이번 실행 기록 보기 ↗</a></div>':''));
+    };
+    var obs=new MutationObserver(function(){if(!btn.disabled){obs.disconnect();setTimeout(done,50)}});obs.observe(btn,{attributes:true,attributeFilter:['disabled']});
+    btn.click();
+  }
+  window.__wfWatch=wfWatch;
   function runner(key,fn){
     var btn=$(key+'Run'),pg=$(key+'Prog'),pt=$(key+'P');
     btn.onclick=function(){
@@ -604,7 +652,7 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     h+='<h2>항목별 게시 현황 '+res.rows.length+'</h2>';
     h+=res.rows.map(function(x,i){return '<div class="sch-i '+x.st+'"><div class="t"><b>'+esc(x.n)+' <small class="own">'+(x.own==='cl'?'클로드 작성':'자동 수집')+'</small></b><span class="v">'+(x.st==='ok'||x.st==='warn'||x.st==='bad'?(LAB[x.st]):LAB[x.st])+(x.st==='ok'?'':esc(x.txt))+'</span></div><div class="r">약속 · '+esc(x.rule)+'</div>'+(x.note?'<div class="n">'+esc(x.note)+'</div>':'')+(x.wf&&(x.st==='warn'||x.st==='bad')?'<button class="s" type="button" data-sw="'+i+'">'+esc(x.wf.label)+'</button>':'')+'</div>'}).join('');
     h+='<div class="last">예약점검은 데이터 파일에 적힌 게시 시각을 약속 시각과 비교한 결과예요. 클로드 예약 작업의 실행 기록은 클로드 앱의 예약 작업 화면에서 확인할 수 있어요.</div></div>';
-    $('schRes').innerHTML=h;$('schRes').onclick=function(e){var b=e.target.closest('button[data-sw]');if(!b)return;var w=res.rows[+b.getAttribute('data-sw')].wf,t=ls('ad_gh')||'';if(!w)return;if(!t){toast('아래 “자동 조치 연결”에서 GitHub 토큰을 먼저 저장해 주세요',4200);return}if(!confirm(w.label+' — 지금 실행할까요?'))return;b.disabled=true;AA.dispatch(w.wf,t,w.inputs).then(function(r){b.disabled=false;toast(r.ok?'실행을 요청했어요. 1~2분 뒤 다시 점검해 보세요.':'실행 실패: '+(r.status===401||r.status===403?'토큰 권한(Actions: write)을 확인하세요':(r.msg||r.status)),4200)}).catch(function(){b.disabled=false;toast('GitHub에 연결하지 못했어요')})};
+    $('schRes').innerHTML=h;$('schRes').onclick=function(e){var b=e.target.closest('button[data-sw]');if(!b)return;var w=res.rows[+b.getAttribute('data-sw')].wf,t=ls('ad_gh')||'';if(!w)return;if(!t){toast('아래 “자동 조치 연결”에서 GitHub 토큰을 먼저 저장해 주세요',4200);return}if(!confirm(w.label+' — 지금 실행할까요?'))return;b.disabled=true;AA.dispatch(w.wf,t,w.inputs).then(function(r){b.disabled=false;var rw=res.rows[+b.getAttribute('data-sw')];if(r.ok&&window.__wfWatch){window.__wfWatch('sch',w,rw.n+': '+rw.txt);return}toast(r.ok?'':'실행 실패: '+(r.status===401||r.status===403?'토큰 권한(Actions: write)을 확인하세요':(r.msg||r.status)),4200)}).catch(function(){b.disabled=false;toast('GitHub에 연결하지 못했어요')})};
     try{localStorage.setItem('ad_res_sch',JSON.stringify(res))}catch(e){}
   }
   var RB='<span class="rl"><b>🔄 예약점검 다시하기</b><small>약속한 게시 시각과 실제 게시 시각 비교</small></span>';
