@@ -477,6 +477,8 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 .hrt{color:#ff2d55;font-weight:900;margin-right:3px;text-shadow:0 0 6px rgba(255,45,85,.45)}
 .jk.jnh{background:#ff3b30!important;color:#fff!important;margin-left:3px}
 .ftl1{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(160,120,40,.35);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ftl1 b{font-weight:800}
+.fit1,.sibh,.sibtn,.sid h5>span,.ftl1{white-space:nowrap;overflow:hidden}
+.sibh small{font-size:.82em!important;margin-left:4px!important}.sibh small b{font-size:1em!important;display:inline!important;margin:0!important;padding:0!important}
 .siblk{margin:10px 0 4px;padding:10px;border-radius:12px;border:1px solid var(--line)}.siblk.gap{border:1.5px solid #e0683a;background:rgba(224,104,58,.07)}.sibh{font-weight:900;font-size:14px;margin-bottom:6px}.sibh small{font-weight:700;color:var(--mut);margin-left:4px}.siblk.gap .sibh small b{color:#e0683a}
 .sinote b{display:inline!important;padding:0!important;margin:0!important;background:none!important}.sinote{font-size:12px;line-height:1.5;padding:7px 9px;border-radius:9px;background:rgba(224,104,58,.13);margin-bottom:6px}.sibtn.gp{background:linear-gradient(135deg,#8a2a5c,#e0683a)!important;color:#fff!important}.sigh{font-weight:800;font-size:13px;margin:8px 0 4px;display:flex;justify-content:space-between}
 .jvib{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:800;cursor:pointer}
@@ -1179,7 +1181,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.73',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.74',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2253,6 +2255,16 @@ function simViewHtml(){
      +'<button class="sibtn alt" type="button" data-sim="adel" data-id="'+r.id+'" style="flex:none;width:96px;height:38px;font-size:13px'+(SIMDEL===String(r.id)?';color:#c2261f':'')+'">'+(SIMDEL===String(r.id)?'정말 삭제':'삭제')+'</button></div></div></div>'});
   return h+'</div></div>';
 }
+/* 한 줄 맞춤: 넘치면 글자 사이를 먼저 줄이고, 그래도 넘치면 글자 크기를 조금씩 줄여 한 줄로 */
+var FIT1='.fit1,.sibh,.sibtn,.sid h5>span,.ftl1,.stsim .simt';
+function fit1(root){(root||document).querySelectorAll(FIT1).forEach(function(e){
+  e.style.letterSpacing='';e.style.fontSize='';if(e.scrollWidth<=e.clientWidth+1)return;
+  var cs=getComputedStyle(e),fs=parseFloat(cs.fontSize),ls=0;
+  while(e.scrollWidth>e.clientWidth+1&&ls>-0.4){ls-=0.2;e.style.letterSpacing=ls+'px'}   /* 자간은 조금만(겹치지 않게) */
+  while(e.scrollWidth>e.clientWidth+1&&fs>10){fs-=0.5;e.style.fontSize=fs+'px'}
+})}
+addEventListener('resize',function(){fit1()});
+(function(){var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){fit1()},60)}).observe(document.body,{childList:true,subtree:true})})();
 function simRender(){
   var B=saEl('siB');
   if(!SIM)SIM=simLoad();
