@@ -758,7 +758,7 @@ function rtLbl(t,xr){var m=/^(.*?)(\d{2}):(\d{2}) 현재$/.exec(String(t||''));i
   var ref=Q&&Q.updated?new Date(Q.updated):new Date(),rs=ref.toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(11,16);
   for(var k in CQ)if(CQ[k]&&CQ[k]._at>ref.getTime()){ref=new Date(CQ[k]._at);rs=ref.toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(11,16)}
   var d=(+rs.slice(0,2)*60+ +rs.slice(3))-(+m[2]*60+ +m[3]);if(d<-720)d+=1440;
-  return m[1]+(d>3?m[2]+':'+m[3]+' · 지연':(xr?'거래 중':'장중 시세'))}
+  return m[1]+(d>3?m[2]+':'+m[3]+' · 지연':(xr?'거래 중':'정규장 시세'))}
 function stocks(arr,vol){
   if(!arr||!arr.length)return '<div class="memo empty">데이터 없음</div>';
   return arr.map(function(it){
@@ -1179,7 +1179,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.69',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.70',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
