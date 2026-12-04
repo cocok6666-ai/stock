@@ -401,13 +401,13 @@
         var d = Math.round((A - E) / 60000);
         if (A - E > 3 * 3600e3) return { st: 'ok', txt: '정상', note: '이후 다시 갱신됨 ' + hmd(A) };
         if (A - E <= G) return { st: 'ok', txt: '정상', note: '게시 ' + hmd(A) + ' · 예정 대비 +' + Math.max(d, 0) + '분' };
-        if (A - E <= G * 4) return { st: 'warn', txt: '지연', note: '게시 ' + hmd(A) + ' · 예정 대비 +' + d + '분' };
-        return { st: 'warn', txt: '많이 지연', note: '게시 ' + hmd(A) + ' · 예정 대비 +' + d + '분' };
+        if (A - E <= G * 4) return { st: 'warn', posted: 1, txt: '지연(게시됨)', note: '게시 ' + hmd(A) + ' · 예정 대비 +' + d + '분' };
+        return { st: 'warn', posted: 1, txt: '많이 지연(게시됨)', note: '게시 ' + hmd(A) + ' · 예정 대비 +' + d + '분' };
       }
       var late = Math.round((now - E) / 60000);
       return { st: now - E > G * 3 ? 'bad' : 'warn', txt: '미게시', note: '예정 ' + hm(E) + ' 후 ' + late + '분 경과 · 마지막 게시 ' + hmd(A) };
     }
-    function push(name, rule, o) { var j = judge(o); add({ n: name, rule: rule, st: j.st, txt: j.txt, note: j.note, wf: o.wf || null }); }
+    function push(name, rule, o) { var j = judge(o); add({ n: name, rule: rule, st: j.st, txt: j.txt, note: j.note, posted: j.posted || 0, wf: j.posted ? null : (o.wf || null) }); }
 
     /* 1) 시세 수집 — 장중 10분 이상 정체 */
     var qa = Q && ts(Q.updated), mk = isWd && now >= at('09:00') && now <= at('15:40');
@@ -476,6 +476,7 @@
       r.own = o[0];
       if (r.st !== 'bad' && r.st !== 'warn') return;
       var late = r.st === 'bad';
+      if (r.posted) { r.todo = '이미 게시됐어요(약속보다 늦게). <b>지금 할 일은 없어요.</b> 다시 실행할 필요도 없어요. 며칠 계속 늦으면 운영점검 탭 아래 🛠 수정실행 요청으로 원인을 고치게 하세요.'; return; }
       r.todo = o[0] === 'cl'
         ? o[1] + (late ? ' <b>복구 시각이 지났는데도 미게시면</b> 운영점검 탭 아래 🛠 수정실행 요청을 누르거나, 클로드 앱의 예약 작업 화면에서 해당 작업을 직접 실행하세요.' : ' <b>지금은 기다리면 돼요.</b>')
         : o[1] + (r.wf ? (late ? ' <b>지금 바로 맞춰야 하면</b> 아래 ⚡ 버튼을 한 번 누르세요.' : ' <b>지금은 기다리면 돼요.</b> 급하면 ⚡ 버튼.') : (late ? ' 계속되면 운영점검 탭 아래 🛠 수정실행 요청을 누르세요.' : ' <b>지금은 기다리면 돼요.</b>'));

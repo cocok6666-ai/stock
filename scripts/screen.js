@@ -29,6 +29,7 @@ async function usIdx(sym) {
   }
   return a;
 }
+let SYN = 0;   // 미국 오늘 봉 보완 개수(로그용)
 async function one(us, id, usx) {
   const B = us ? 'https://api.stock.naver.com/stock/' + encodeURIComponent(id) : 'https://m.stock.naver.com/api/stock/' + encodeURIComponent(id);
   const [bs, it, p1, p2, p3, fa, fq, dc] = await Promise.all([
@@ -39,6 +40,21 @@ async function one(us, id, usx) {
   const pages = [p1, p2, p3].filter(Array.isArray);
   if (!bs || pages.length < 2) return null;
   const ig = us ? { totalInfos: bs.stockItemTotalInfos || [], consensusInfo: (it && it.consensusInfo) || {} } : (it || {});
+  /* 미국: 마감 10분 전에는 네이버 일봉에 '오늘' 봉이 아직 없어 하루 전 자료로 분석되던 문제 → 현재 시세로 오늘 봉을 만들어 맨 앞에 붙인다 */
+  if (us) {
+    try {
+      const td = String(bs.localTradedAt || '').slice(0, 10), top = pages[0][0], lastD = top && String(top.localTradedAt || '').slice(0, 10);
+      const px = N(bs.closePrice);
+      if (td && lastD && td > lastD && px > 0) {
+        const ti = {}; (ig.totalInfos || []).forEach(x => { ti[x.code] = x.value; });
+        const pc = N(top.closePrice), op = N(ti.openPrice), hi = N(ti.highPrice), lo = N(ti.lowPrice), vo = N(ti.accumulatedTradingVolume);
+        const o = op > 0 ? op : pc > 0 ? pc : px;
+        SYN++;
+        pages[0].unshift({ localTradedAt: td + 'T00:00:00', openPrice: String(o), highPrice: String(Math.max(hi > 0 ? hi : px, px, o)),
+          lowPrice: String(Math.min(lo > 0 ? lo : px, px, o)), closePrice: String(px), accumulatedTradingVolume: String(vo > 0 ? Math.round(vo / 0.97) : (N(top.accumulatedTradingVolume) || 0)) });
+      }
+    } catch (e) {}
+  }
   const out = SaPro.build({ us, price: N(bs.closePrice), totalInfos: ig.totalInfos || [], hist: pages, cons: ig.consensusInfo || {},
     deal: us ? [] : (ig.dealTrendInfos || []), annual: fa, quarter: fq,
     disc: Array.isArray(dc) ? dc : [], usx: us ? null : usx });
@@ -257,7 +273,7 @@ async function gapRise(u, r, asof, kr) {
     u.forEach((x, i) => { const v = r[i]; if (!v) return; ok++; d2[v.last] = (d2[v.last] || 0) + 1;
       out.us.push([x[0], x[2], x[1], x[5]].concat(flat(v.meta[0]), flat(v.meta[1]), flat(v.meta[2]), [ldu[i] || 0])); });
     out.meta.us = { universe: u.length, ok, at: out.updated, asof: Object.keys(d2).sort().pop() || '' };
-    console.log('US 완료', ok, '/', u.length);
+    console.log('US 완료', ok, '/', u.length, '· 오늘 봉 보완', SYN, '종목');
   }
   fs.writeFileSync('stats.json', JSON.stringify(out));
   console.log('저장', Math.round((Date.now() - t0) / 1000) + '초', 'kr', out.kr.length, 'us', out.us.length);
