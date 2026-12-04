@@ -752,18 +752,18 @@ function bare(s){return String(s||'').replace(/^[+\-−▲▼\s]+/,'').replace('
 function pct(p){var c=sign(p);return String(p||'').trim()?arrow(c)+bare(p)+'%':'—'}
 function dif(d,c){var s=String(d||'').trim();return s?arrow(c)+bare(s):''}
 function nl(n){return '<a href="https://search.naver.com/search.naver?query='+encodeURIComponent(n)+'" target="_blank" rel="noopener">'+esc(n)+'</a>'}
-/* 종목별 시각은 헤더(수집 시각) 하나로 통일: 'HH:MM 현재'는 '실시간'으로, 헤더보다 3분 넘게 늦은 체결만 'HH:MM · 지연'으로 */
-function rtLbl(t){var m=/^(.*?)(\d{2}):(\d{2}) 현재$/.exec(String(t||''));if(!m)return t;
+/* 종목별 시각은 헤더(수집 시각) 하나로 통일: 'HH:MM 현재'는 '장중'(시간외 행은 '거래 중')으로, 헤더보다 3분 넘게 늦은 체결만 'HH:MM · 지연'으로 */
+function rtLbl(t,xr){var m=/^(.*?)(\d{2}):(\d{2}) 현재$/.exec(String(t||''));if(!m)return t;
   var ref=Q&&Q.updated?new Date(Q.updated):new Date(),rs=ref.toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(11,16);
   for(var k in CQ)if(CQ[k]&&CQ[k]._at>ref.getTime()){ref=new Date(CQ[k]._at);rs=ref.toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(11,16)}
   var d=(+rs.slice(0,2)*60+ +rs.slice(3))-(+m[2]*60+ +m[3]);if(d<-720)d+=1440;
-  return m[1]+(d>3?m[2]+':'+m[3]+' · 지연':'실시간')}
+  return m[1]+(d>3?m[2]+':'+m[3]+' · 지연':(xr?'거래 중':'장중'))}
 function stocks(arr,vol){
   if(!arr||!arr.length)return '<div class="memo empty">데이터 없음</div>';
   return arr.map(function(it){
     var c=sign(it.p);
     var sub=esc(rtLbl(it.s||''))+(vol&&it.x?' · 정규장 거래량 '+esc(it.x):'');
-    var ex=it.e?'<div class="rowx"><span class="xl">'+esc(it.e.l)+'</span><b class="'+sign(it.e.p)+'">'+esc(it.e.v)+'</b><span class="'+sign(it.e.p)+'">'+pct(it.e.p)+'</span><i>'+esc(rtLbl(it.e.t))+'</i></div>':'';
+    var ex=it.e?'<div class="rowx"><span class="xl">'+esc(it.e.l)+'</span><b class="'+sign(it.e.p)+'">'+esc(it.e.v)+'</b><span class="'+sign(it.e.p)+'">'+pct(it.e.p)+'</span><i>'+esc(rtLbl(it.e.t,1))+'</i></div>':'';
     return '<div class="rowg"><div class="row"><div class="nm"><b>'+(it.k?'<a class="sal" role="button" tabindex="0" data-k="'+it.k+'" data-sac="'+esc(it.c||'')+'" data-saq="'+esc(it.q||'')+'" data-san="'+esc(it.n)+'">'+esc(it.n)+'</a>':nl(it.n))+'</b><span>'+sub+'</span></div><div class="px"><b class="'+c+'">'+esc(it.v)+(it.u?'<small class="cu2">'+it.u+'</small>':'')+'</b><span class="'+c+'">'+pct(it.p)+' '+dif(it.d,c)+'</span></div></div>'+ex+'</div>';
   }).join('');
 }
@@ -1178,7 +1178,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.67',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.68',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
