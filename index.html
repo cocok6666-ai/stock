@@ -44,10 +44,10 @@ box-shadow:0 0 0 1.5px rgba(94,234,255,.55),0 0 14px rgba(34,211,238,.45),0 4px 
 .logo::before{display:none!important}
 .logo::after{background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%)!important;animation-duration:5s!important}
 .ttl b#ttl{display:flex!important;align-items:baseline;gap:6px;overflow:visible!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#ttl .arK{display:inline-block!important;font-size:clamp(21px,6.8vw,27px)!important;font-weight:900;letter-spacing:-.5px;line-height:1.05;overflow:visible!important;
+#ttl .arK{display:inline-block!important;flex:none;font-size:clamp(20px,6.4vw,27px)!important;font-weight:900;letter-spacing:-.5px;line-height:1.05;overflow:visible!important;
 background:linear-gradient(180deg,#ffffff 0%,#e6fbff 45%,#7fe9ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 0 6px rgba(34,211,238,.45))}
-#ttl .arBy{display:inline-block!important;font-size:12px!important;font-weight:800;font-style:italic;color:#ffd36a!important;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
-#ttl .arBy i{font-style:normal;font-weight:600;color:#c9a54a;margin-right:2px}
+#ttl .arBy{display:inline-block!important;flex:none;min-width:5.6em;font-size:12px!important;font-weight:800;font-style:normal!important;color:#ffd36a!important;letter-spacing:0;white-space:nowrap;overflow:visible!important}
+#ttl .arBy i{font-style:normal;font-weight:700;color:#c9a54a;margin-right:3px}
 .ttl .arE{display:block!important;margin-top:1px;font-size:10px!important;font-weight:600;color:#7c8aa6!important;letter-spacing:.3px;line-height:1.25;white-space:nowrap}
 .ttl .arE b{display:inline!important;font-size:12.5px!important;font-weight:900;letter-spacing:.6px;background:linear-gradient(180deg,#fff2b8,#ffc93c 55%,#e09a00);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ttl .arE em{font-style:normal;margin:0 3px;color:#5eeaff}
@@ -1234,7 +1234,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.76',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.77',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
