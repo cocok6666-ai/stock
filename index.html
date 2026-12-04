@@ -49,7 +49,7 @@ box-shadow:0 0 0 1.5px rgba(94,234,255,.55),0 0 14px rgba(34,211,238,.45),0 4px 
 .ttl b#ttl{display:flex!important;align-items:baseline;gap:6px;overflow:visible!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #ttl .arK{display:inline-block!important;flex:none;font-size:clamp(20px,6.4vw,27px)!important;font-weight:900;letter-spacing:-.5px;line-height:1.05;overflow:visible!important;
 background:linear-gradient(180deg,#ffffff 0%,#e6fbff 45%,#7fe9ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 0 6px rgba(34,211,238,.45))}
-#ttl .arBy .arNm{font-family:"Yeon Sung",cursive;font-size:22px;font-weight:400;letter-spacing:1px;line-height:1;padding-right:2px;background:linear-gradient(100deg,#ffc2e2 0%,#e7b8ff 55%,#a9c8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 0 4px rgba(231,184,255,.45))}
+#ttl .arBy .arNm{font-family:"Yeon Sung",cursive;font-size:15px;font-weight:400;letter-spacing:1px;line-height:1;padding-right:2px;background:linear-gradient(100deg,#ffc2e2 0%,#e7b8ff 55%,#a9c8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 0 4px rgba(231,184,255,.45))}
 html[data-theme=light] #ttl .arBy .arNm{background:linear-gradient(100deg,#c2185b,#7b1fa2);-webkit-background-clip:text;background-clip:text;filter:none}
 #ttl .arBy{display:inline-block!important;flex:none;min-width:0;font-size:12px!important;font-weight:800;font-style:normal!important;color:#ffd36a!important;letter-spacing:0;white-space:nowrap;overflow:visible!important}
 #ttl .arBy i{font-style:normal;font-weight:700;color:#c9a54a;margin-right:3px}
@@ -1235,7 +1235,7 @@ function applyName(){
   document.title=titleText();
 }
 /* 필기체 이름: 헤더 버튼과 겹치지 않을 만큼만 크게 (글꼴이 늦게 와도 다시 맞춤) */
-function fitBy(){var m=document.querySelector('#arBy .arNm'),t=document.querySelector('.ttl'),bt=document.getElementById('refBtn');if(!m||!t)return;var fs=22;m.style.fontSize=fs+'px';
+function fitBy(){var m=document.querySelector('#arBy .arNm'),t=document.querySelector('.ttl'),bt=document.getElementById('refBtn');if(!m||!t)return;var fs=15;m.style.fontSize=fs+'px';
   var lim=(bt?bt.getBoundingClientRect().left:t.getBoundingClientRect().right)-4;while(fs>12&&m.getBoundingClientRect().right>lim){fs-=1;m.style.fontSize=fs+'px'}}
 try{document.fonts&&document.fonts.ready.then(fitBy);document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',fitBy)}catch(e){}addEventListener('resize',fitBy);
 function unOpen(){var e=document.getElementById('unI');e.value=userName();document.getElementById('unE').textContent='';document.getElementById('unm').classList.add('on')}
@@ -1260,7 +1260,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-04.96',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-04.97',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
