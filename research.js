@@ -215,7 +215,7 @@
       }
       var h20 = hiN(H, 20), fromH20 = fin(h20) ? (P / h20 - 1) * 100 : NaN;
       var h60 = hiN(H, 60), fromH60 = fin(h60) ? (P / h60 - 1) * 100 : NaN;
-      /* 오버나이트 갭 = 다음날 시가 / 오늘 종가. 국내는 마지막 봉의 시가가 NXT 합산값이라 제외 */
+      /* Overnight 갭 = 다음날 시가 / 오늘 종가. 국내는 마지막 봉의 시가가 NXT 합산값이라 제외 */
       var gaps = [], gStr = [], gUp = [], gapIdx = [];
       for (var i = Math.max(0, N - 61); i < N - 1; i++) {
         if (!us && i + 1 === N - 1) continue;
@@ -234,7 +234,7 @@
       add(fin(m5) ? P >= m5 : null, '종가 ' + PR(P) + ' vs 5일선 ' + PR(m5) + ' (기준: 상회)');
       add(fin(fromH20) ? fromH20 >= -3 : null, '20일 고점 대비 ' + (fin(fromH20) ? S(fromH20, 1) + '%' : '—') + ' (기준 -3% 이내)');
       add(fin(fromH60) ? fromH60 >= -0.5 : null, '60일 고점 대비 ' + (fin(fromH60) ? S(fromH60, 1) + '%' : '—') + ' (기준 -0.5% 이내·돌파 = 주도주 신호)');
-      add(sA.n >= 20 ? sA.win >= 55 : null, '60일 오버나이트 승률 ' + (sA.n ? sA.win.toFixed(0) + '%' : '—') + ' (기준 ≥55%)');
+      add(sA.n >= 20 ? sA.win >= 55 : null, '60일 Overnight 승률 ' + (sA.n ? sA.win.toFixed(0) + '%' : '—') + ' (기준 ≥55%)');
       add(sA.n >= 20 ? sA.mean >= 0.15 : null, '60일 평균 갭 ' + (sA.n ? S(sA.mean, 2) + '%' : '—') + ' (기준 ≥+0.15%)');
       var scored = tot;
       /* ② 참고 항목(점수 제외 — 검증에서 다음날 갭과 뚜렷한 관계 없음/검증 불가) */
@@ -274,13 +274,13 @@
         }
       }
 
-      var sub = '1거래일 · 오버나이트 · 기준일 ' + (last ? last.d : '—') + (o.live || partial ? ' (장중 값 포함)' : '') + (volAdj !== 1 ? ' · 15시대 거래량 보정' : '');
+      var sub = '1거래일 · Overnight · 기준일 ' + (last ? last.d : '—') + (o.live || partial ? ' (장중 값 포함)' : '') + (volAdj !== 1 ? ' · 15시대 거래량 보정' : '');
       var h = head('단기 · 종가매수 → 익일 시가매도', sub, pass, tot, cap);
       h += kv([
         ['종가', PR(P)], ['당일 등락', PC(chg, 2)], ['거래량 배수', fin(vx) ? vx.toFixed(2) + '배' : '—'],
         ['20일 고점 대비', PC(fromH20, 1)], ['60일 고점 대비', PC(fromH60, 1)], ['ATR(14)', fin(A) ? PR(A) + ' (' + atrp.toFixed(2) + '%)' : '—']
       ]);
-      h += sec('오버나이트 갭 통계 (최근 ' + sA.n + '거래일, 다음날 시가÷오늘 종가)',
+      h += sec('Overnight 갭 통계 (최근 ' + sA.n + '거래일, 다음날 시가÷오늘 종가)',
         tbl(['조건', '표본', '승률', '평균', '손익비'], [
           ['전체', sA.n, sA.n ? sA.win.toFixed(0) + '%' : '—', PC(sA.mean, 2), fin(sA.pf) ? (isFinite(sA.pf) ? sA.pf.toFixed(2) : '∞') : '—'],
           ['종가강도 ≥70% 마감', sB.n, sB.n ? sB.win.toFixed(0) + '%' : '—', PC(sB.mean, 2), fin(sB.pf) ? (isFinite(sB.pf) ? sB.pf.toFixed(2) : '∞') : '—'],
@@ -298,7 +298,7 @@
         h += sec('최근 공시 (종가 후 공시는 다음날 시가에 반영)', '<div class="rnw" style="background:transparent;border:0;padding:0"><ul>' + show + '</ul></div>');
       }
       h += sec('체크리스트 (점수 ' + pass + '/' + scored + ')', chk(items));
-      var cm = sA.n >= 10 ? '최근 ' + sA.n + '거래일 오버나이트 갭 평균 <b>' + S(sA.mean, 2) + '%</b>, 승률 <b>' + sA.win.toFixed(0) + '%</b>, 갭 σ ' + sA.sd.toFixed(2) + '%.' +
+      var cm = sA.n >= 10 ? '최근 ' + sA.n + '거래일 Overnight 갭 평균 <b>' + S(sA.mean, 2) + '%</b>, 승률 <b>' + sA.win.toFixed(0) + '%</b>, 갭 σ ' + sA.sd.toFixed(2) + '%.' +
         (sB.n >= 5 ? ' 종가강도 70% 이상으로 마감한 날(n=' + sB.n + ')에는 평균 ' + S(sB.mean, 2) + '%, 승률 ' + sB.win.toFixed(0) + '%.' : '') : '이력이 부족해 갭 통계를 산출하지 못했습니다.';
       if (volFix) cm += ' (당일 거래량은 정규장 기준으로 보정)';
       h += cmt(cm);
