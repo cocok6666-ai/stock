@@ -961,7 +961,7 @@ function render(B){
   });
   h+=schedBox((B.market||[]).length)+'</div>';
   h+=pkCard('kr',B)+pkCard('us',B);
-  h+='<div class="card c4"><h2><img class="aic h2i" src="img/arvis/icons/eye-pulse.png" alt=""><span class="h2t"><b>오늘의 시황 브리핑</b><em class="h2a">평일 게시 · 아침 07:00 · 장후 16:00</em></span></h2><div class="memo">';
+  h+='<div class="card c4"><h2><img class="aic h2i" src="img/arvis/icons/eye-pulse.png" alt=""><span class="h2t"><b>오늘의 시황 브리핑</b><em class="h2a">평일 게시 · 아침 7시 이전 · 장후 4시 즈음</em></span></h2><div class="memo">';
   if(WK){h+='<div class="fact" style="border:0"><i>'+DT.ic+'</i><p><b>'+DT.b+'</b>'+DT.p+'</p></div></div></div>';}else if(STALE){h+='<p class="empty" style="margin:0">'+STM+'</p>'+closeBox(true)+'</div></div>';}else{
   var MB='<p style="margin:0;font-weight:700">'+esc(B.headline||'')+'</p>'+(g.dir?'<p style="margin:4px 0 0"><b>'+esc(g.dir)+'</b> '+esc(g.why||'')+'</p>':'');
   MB+='<h3>핵심 3가지</h3>';
@@ -1415,7 +1415,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-05.118',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-05.119',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
