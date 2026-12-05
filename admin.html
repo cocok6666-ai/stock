@@ -373,7 +373,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-06.36',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-06.37',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -544,7 +544,7 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
   function list(res,key){
     var bad=res.findings.filter(function(f){return f.sev==='bad'||f.sev==='warn'}),inf=res.findings.filter(function(f){return f.sev==='info'}),ok=res.findings.filter(function(f){return f.sev==='ok'});
     var idx=function(f){return res.findings.indexOf(f)},h='';
-    if(bad.length)h+='<h2>조치가 필요한 항목 '+bad.length+'</h2>'+bad.map(function(f){return findingHTML(f,idx(f))}).join('');
+    if(bad.length)h+='<h2>조치가 필요한 항목 '+bad.length+'</h2>'+bad.map(function(f){return findingHTML(f,idx(f))}).join('')+actions(key);   /* 수정실행 요청은 조치 항목 바로 아래 */
     if(inf.length)h+='<h2>참고 사항 '+inf.length+'</h2>'+inf.map(function(f){return findingHTML(f,idx(f))}).join('');
     if(ok.length)h+='<details class="okgrp"><summary>🟢 정상 항목 '+ok.length+'개 보기 ▾</summary>'+ok.map(function(f){return findingHTML(f,idx(f))}).join('')+'</details>';
     return h
@@ -601,7 +601,7 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
   function show(key,res){
     RES[key]=res;var label=key==='ana'?'종목분석 엔진':'수집·예약 운영',h=head(res,label,key)+list(res,key);
     if(key==='ana')h+=dist(res)+selftest(res)+ledgerBox(res);else h+=wfTable(res)+fileTable(res)+probeTable(res);
-    h+=ideasHTML(res)+actions(key)+'<div class="last">'+(key==='ana'?'분석점검은 장 마감 후 게시된 통계 기준 · ':'운영점검은 지금 이 순간의 수집·예약 상태 기준 · ')+AA.fmtT(res.at)+' (한국시간)</div>';
+    h+=ideasHTML(res)+(res.findings.some(function(f){return f.sev==='bad'||f.sev==='warn'})?'':actions(key))+'<div class="last">'+(key==='ana'?'분석점검은 장 마감 후 게시된 통계 기준 · ':'운영점검은 지금 이 순간의 수집·예약 상태 기준 · ')+AA.fmtT(res.at)+' (한국시간)</div>';
     $(key+'Res').innerHTML='<div class="rs-'+key+'">'+h+'</div>';bindFind(key);
     try{localStorage.setItem('ad_last_'+key,JSON.stringify({at:res.at,score:res.score,sum:res.sum}))}catch(e){}
     try{localStorage.setItem('ad_res_'+key,JSON.stringify(res))}catch(e){}   /* 다시 실행할 때까지 결과를 그대로 보관 */
