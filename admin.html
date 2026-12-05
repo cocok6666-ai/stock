@@ -373,7 +373,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-06.37',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-06.38',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -602,7 +602,7 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     RES[key]=res;var label=key==='ana'?'종목분석 엔진':'수집·예약 운영',h=head(res,label,key)+list(res,key);
     if(key==='ana')h+=dist(res)+selftest(res)+ledgerBox(res);else h+=wfTable(res)+fileTable(res)+probeTable(res);
     h+=ideasHTML(res)+(res.findings.some(function(f){return f.sev==='bad'||f.sev==='warn'})?'':actions(key))+'<div class="last">'+(key==='ana'?'분석점검은 장 마감 후 게시된 통계 기준 · ':'운영점검은 지금 이 순간의 수집·예약 상태 기준 · ')+AA.fmtT(res.at)+' (한국시간)</div>';
-    $(key+'Res').innerHTML='<div class="rs-'+key+'">'+h+'</div>';bindFind(key);
+    $(key+'Res').innerHTML='<div class="rs-'+key+'">'+h+'</div>';bindFind(key);try{window.__fxPaint&&window.__fxPaint()}catch(e){}
     try{localStorage.setItem('ad_last_'+key,JSON.stringify({at:res.at,score:res.score,sum:res.sum}))}catch(e){}
     try{localStorage.setItem('ad_res_'+key,JSON.stringify(res))}catch(e){}   /* 다시 실행할 때까지 결과를 그대로 보관 */
   }
@@ -751,7 +751,7 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     Promise.allSettled([rdT('fixreq.json'),rdT('fixlog.json')]).then(function(r){var ps=FX.q&&FX.q.status+FX.q.id+(FX.q.step||'');if(r[0].status==='fulfilled')FX.q=r[0].value;if(ps!==(FX.q&&FX.q.status+FX.q.id+(FX.q.step||'')))load();if(r[1].status==='fulfilled')FX.lg=r[1].value;fxPaint();fxAuto();
       var act=FX.q&&(FX.q.status==='pending'||FX.q.status==='working');FX.t=setTimeout(fxPoll,document.hidden?120000:(act?(tok()?20000:90000):180000))})}
   window.__fxPoll=fxPoll;document.addEventListener('visibilitychange',function(){if(!document.hidden)fxPoll()});
-  new MutationObserver(function(){if(FX.q&&document.querySelector('.fxtr:empty'))fxPaint()}).observe(document.body,{childList:true,subtree:true});
+  window.__fxPaint=fxPaint;   /* 점검 결과가 다시 그려질 때 show()에서 호출 (MutationObserver로 감시하면 서로 다시 그리며 무한 반복 → 화면 먹통) */
   $('fxCan').onclick=function(){if(!tok()){toast('GitHub 토큰을 먼저 저장해 주세요');return}if(!confirm('대기 중인 수정 요청을 취소할까요?'))return;AA.dispatch('fixreq.yml',tok(),{kind:'cancel',report:''}).then(function(r){toast(r.ok?'취소를 요청했어요. 잠시 뒤 새로고침하세요.':'실패: '+(r.msg||r.status));setTimeout(load,4000)})};
   /* 점검 화면의 "수정실행 요청" 버튼 (결과 영역이 다시 그려져도 동작하도록 위임) */
   document.addEventListener('click',function(e){
