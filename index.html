@@ -672,6 +672,9 @@ html[data-theme=light] .nwm b{color:#0e7490}
 .c1 h2{padding-top:6px!important;padding-bottom:6px!important}
 
 .stat.rest{color:var(--mut)}
+
+/* 첫 화면 4개 카드 헤드 높이 통일(v117): 시장지표 헤드 높이(51px) 기준 */
+.c1 h2,#pk-kr h2,#pk-us h2,.c4 h2{box-sizing:border-box;height:51px!important;min-height:51px!important;padding-top:0!important;padding-bottom:0!important;align-items:center!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1412,7 +1415,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-05.116',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-05.117',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
