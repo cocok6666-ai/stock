@@ -639,7 +639,8 @@ filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px r
 #miB .mis{font-size:12.5px;line-height:1.55;color:var(--mut);margin:0 0 10px}
 
 /* 첫 화면 카드 제목 키움(v110) */
-.c1 h2 .h2t b,#pk-kr h2 .h2t b,#pk-us h2 .h2t b{font-size:18px!important}
+.c1 h2 .h2t b,#pk-kr h2 .h2t b,#pk-us h2 .h2t b,.c4 h2 .h2t b{font-size:18px!important}
+.c4 h2 .h2t .h2a{font-size:11px!important}
 .c4 h2{font-size:18px!important}
 
 /* 증시 뉴스(v112): 상단 브리핑 요약 박스 안 4줄 */
@@ -1415,7 +1416,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-05.119',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-05.120',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
