@@ -184,6 +184,19 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)
 @media (prefers-reduced-motion:reduce){.hbx .hring{animation:none}}
 .hbx .hring.hr-w{--c:#fbbf24;--c1:#d97706;--c2:#fde68a}.hbx .hring.hr-b{--c:#f87171;--c1:#b91c1c;--c2:#fca5a5}
 .rs-ana{--hbg:url(img/res-ana.jpg?v=1);--c:#e0707f;--c1:#b8485a;--c2:#ffb3d0}.rs-ops{--hbg:url(img/res-ops.jpg?v=1);--c:#f59a4a;--c1:#d9631c;--c2:#ffd49a}
+.fxtr:empty{display:none}.fxtr{margin-top:10px;border:1px solid rgba(94,234,255,.35);border-radius:12px;padding:10px 12px;background:rgba(34,211,238,.06)}
+.fxtr .tt{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px;margin-bottom:6px}.fxtr .tt .sp{width:12px;height:12px;border:2px solid #5eeaff;border-top-color:transparent;border-radius:50%;animation:fxsp .9s linear infinite;flex:none}
+@keyframes fxsp{to{transform:rotate(360deg)}}
+.fxst{list-style:none;margin:0;padding:0}.fxst li{position:relative;padding:0 0 9px 24px;font-size:12.5px;line-height:1.45;color:var(--mut)}
+.fxst li::before{content:"";position:absolute;left:5px;top:3px;width:10px;height:10px;border-radius:50%;border:2px solid #475569;background:transparent;box-sizing:border-box}
+.fxst li::after{content:"";position:absolute;left:9px;top:15px;bottom:0;width:2px;background:#334155}.fxst li:last-child::after{display:none}
+.fxst li.ok{color:var(--tx)}.fxst li.ok::before{background:#34d399;border-color:#34d399}
+.fxst li.on{color:var(--tx);font-weight:700}.fxst li.on::before{border-color:#5eeaff;background:#5eeaff;box-shadow:0 0 0 3px rgba(94,234,255,.25);animation:fxpl 1.4s ease-in-out infinite}
+.fxst li.bad::before{background:#ef4444;border-color:#ef4444}
+@keyframes fxpl{50%{box-shadow:0 0 0 6px rgba(94,234,255,0)}}
+.fxst li b{color:var(--tx)}.fxst li .s2{display:block;font-weight:500;color:var(--mut);font-size:11.5px;margin-top:1px}
+.fxst .pg{margin:3px 0 0;padding:0;list-style:none}.fxst .pg div{font-size:11.5px;color:var(--mut);font-weight:500}.fxst .pg div i{font-style:normal;color:#5eeaff;margin-right:4px}
+.fxsc{display:inline-block;font-weight:900;color:#34d399}.fxsc.dn{color:#ef4444}
 .fxd{padding:0}.fxd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 11px}.fxd>summary::-webkit-details-marker{display:none}
 .fxd>summary::before{content:"▸";color:var(--mut);font-size:12px;flex:none}.fxd[open]>summary::before{content:"▾"}
 .fxd>summary b{flex:none;font-size:13px}.fxd .fxs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--mut)}.fxd[open] .fxs{display:none}.fxd>summary .ar{margin-left:auto;flex:none}
@@ -360,7 +373,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-04.35',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-06.36',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -540,7 +553,7 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     var A=key==='ana'
       ?{h:'📈 분석 보완 요청',m:'별점·통계가 이상하거나 분석 자료가 틀어졌을 때는 <b>수정실행 요청</b>으로 클로드에게 분석 엔진 점검과 재배포를 맡길 수 있어요. 직접 대화로 요청하려면 요청문을 복사해 붙여넣으세요.',f:'수정실행(분석): 분석 엔진·통계 파일을 점검 → 수정 → 배포 → 재점검까지 처리해요.'}
       :{h:'🛠️ 운영 보완 요청',m:'자료가 갱신되지 않거나 예약 작업이 멈췄을 때는 <b>수정실행 요청</b>으로 클로드에게 수집 경로·예약 설정 복구를 맡길 수 있어요. 직접 대화로 요청하려면 요청문을 복사해 붙여넣으세요.',f:'수정실행(운영): 수집 스크립트·예약 실행을 점검 → 복구 → 배포 → 재점검까지 처리해요.'};
-    return '<h2>'+A.h+'</h2><div class="card"><div class="mut">'+A.m+'</div><div class="row" style="margin-top:10px"><button data-fx="'+key+'" type="button">🛠 수정실행 요청</button><button class="s" id="cp_'+key+'" type="button">📋 요청문 복사</button></div><div class="mut" style="margin-top:6px">'+A.f+'</div></div>'
+    return '<h2>'+A.h+'</h2><div class="card"><div class="mut">'+A.m+'</div><div class="row" style="margin-top:10px"><button data-fx="'+key+'" type="button">🛠 수정실행 요청</button><button class="s" id="cp_'+key+'" type="button">📋 요청문 복사</button></div><div class="mut" style="margin-top:6px">'+A.f+'</div><div class="fxtr" data-fxt="'+key+'"></div></div>'
   }
 
   var RES=window.__RES={ana:null,ops:null};
@@ -701,6 +714,44 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     })
   }
   $('fxRef').onclick=load;
+  /* ---- 수정실행 진행 추적: 요청 → 대기 → 진행 → 완료 기록 → 점검 결과 반영 ---- */
+  var FX={q:null,lg:null,t:null};
+  function fxKey(){try{return JSON.parse(localStorage.getItem('ad_fx')||'null')}catch(e){return null}}
+  function hm(t){var d=new Date(t);return isFinite(d)?d.toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}):''}
+  function nextRun(from){var d=new Date(from||Date.now()),k=new Date(d.getTime()+9*3600e3),h=k.getUTCHours(),m=k.getUTCMinutes(),add;
+    if(h<7)add=(7-h)*60+(23-m);else if(m<23&&h<=23)add=23-m;else if(h<23)add=60-m+23;else add=(24-h+7)*60-m+23;return new Date(d.getTime()+add*60000)}
+  function trackHTML(q,lg,key){
+    var st=q.status,k=q.kind||(fxKey()||{}).kind||'all',L=(lg.runs||[]).filter(function(x){return x.id===q.id})[0];
+    if(k!=='all'&&k!==key)return '';
+    var me=fxKey()||{},done=st==='done'||st==='failed';
+    if(!q.id||st==='none'||st==='cancelled')return '';
+    if(done&&(Date.now()-Date.parse(q.done_at||q.at)>12*3600e3))return '';
+    var nr=nextRun(),mins=Math.max(0,Math.round((nr-Date.now())/60000));
+    var cls=function(i,cur){return i<cur?'ok':i===cur?'on':''},cur=st==='pending'?1:st==='working'?2:done?(me.after!=null&&me.id===q.id?5:4):0;
+    if(st==='failed')cur=3;
+    var pg=(q.progress||[]).slice(-6).map(function(x){return '<div><i>'+esc(hm(x.at))+'</i>'+esc(x.t)+'</div>'}).join('');
+    var before=me.id===q.id||me.at&&Date.parse(me.at)<=Date.parse(q.at)+120000?me.before:null;
+    var h='<div class="tt">'+(done?'':'<span class="sp"></span>')+(st==='pending'?'⏳ 수정 대기 중':st==='working'?'🔧 클로드가 수정 중':st==='failed'?'⚠️ 수정 실패':'✅ 수정 완료')+'<span class="mut" style="font-weight:600;font-size:11px;margin-left:auto">'+esc(q.id||'')+'</span></div><ul class="fxst">';
+    h+='<li class="'+cls(0,cur)+'"><b>① 요청 접수</b><span class="s2">'+esc(hm(q.at))+' 요청 · '+(k==='ana'?'분석점검':k==='ops'?'운영점검':'분석·운영')+' 결과 '+(before!=null?'(점수 '+before+'점)':'')+' 전달됨</span></li>';
+    h+='<li class="'+cls(1,cur)+'"><b>② 처리 대기</b><span class="s2">'+(st==='pending'?'클로드 예약 작업이 <b>'+hm(nr)+'</b>에 요청을 가져가요 (약 '+mins+'분 뒤)':(q.started_at?'시작 '+esc(hm(q.started_at)):'처리 시작됨'))+'</span></li>';
+    h+='<li class="'+(st==='failed'?'bad':cls(2,cur))+'"><b>③ 재점검·수정·배포</b><span class="s2">'+(st==='working'?'진행 중'+(q.step?' — '+esc(q.step):'')+' · 보통 10~30분':done?'끝남 '+esc(hm(q.done_at||'')):'대기')+'</span>'+(pg?'<div class="pg">'+pg+'</div>':'')+'</li>';
+    h+='<li class="'+cls(3,cur)+'"><b>④ 처리 결과</b><span class="s2">'+(L?esc((LB[L.status]||['기록'])[0])+' — '+esc(L.summary||'')+(L.verify?'<br>재점검: '+esc(L.verify):''):done?'기록을 불러오는 중…':'완료되면 결과가 여기에 표시돼요')+'</span></li>';
+    var aft=me.id===q.id?me.after:null;
+    h+='<li class="'+cls(4,cur)+'"><b>⑤ '+(key==='ops'?'운영':'분석')+'점검 결과 반영</b><span class="s2">'+(aft!=null?'자동 재점검 완료 · 점수 '+(before!=null?before+' → ':'')+'<span class="fxsc'+(before!=null&&aft<before?' dn':'')+'">'+aft+'점</span> (아래 결과가 새 점검 결과예요)':done?'자동으로 다시 점검하는 중…':'완료되면 자동으로 다시 점검해 아래 결과를 바꿔요')+'</span></li></ul>';
+    return h}
+  function fxPaint(){if(!FX.q)return;[].forEach.call(document.querySelectorAll('.fxtr'),function(el){el.innerHTML=trackHTML(FX.q,FX.lg||{runs:[]},el.getAttribute('data-fxt'))})}
+  function fxAuto(){var q=FX.q,me=fxKey()||{};if(!q||!(q.status==='done'||q.status==='failed')||me.id===q.id&&me.after!=null)return;
+    if(me.ran===q.id)return;var k=q.kind||me.kind||'ana';if(k==='all')k='ana';
+    if(Date.now()-Date.parse(q.done_at||q.at)>12*3600e3)return;
+    me.ran=q.id;me.id=q.id;localStorage.setItem('ad_fx',JSON.stringify(me));
+    var btn=$(k+'Run');if(!btn)return;var obs=new MutationObserver(function(){if(!btn.disabled){obs.disconnect();var r=window.__RES&&window.__RES[k];var m2=fxKey()||{};m2.after=r?r.score:null;localStorage.setItem('ad_fx',JSON.stringify(m2));fxPaint();toast('수정 결과를 반영해 '+(k==='ana'?'분석':'운영')+'점검을 다시 했어요',4000)}});
+    obs.observe(btn,{attributes:true,attributeFilter:['disabled']});setTimeout(function(){btn.click()},300)}
+  function rdT(name){var t=tok();if(!t)return rd(name);return fetch(API+name+'?ref=main&_='+Date.now(),{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){var b=atob(String(j.content).replace(/\n/g,'')),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return JSON.parse(new TextDecoder().decode(u))})}
+  function fxPoll(){clearTimeout(FX.t);
+    Promise.allSettled([rdT('fixreq.json'),rdT('fixlog.json')]).then(function(r){var ps=FX.q&&FX.q.status+FX.q.id+(FX.q.step||'');if(r[0].status==='fulfilled')FX.q=r[0].value;if(ps!==(FX.q&&FX.q.status+FX.q.id+(FX.q.step||'')))load();if(r[1].status==='fulfilled')FX.lg=r[1].value;fxPaint();fxAuto();
+      var act=FX.q&&(FX.q.status==='pending'||FX.q.status==='working');FX.t=setTimeout(fxPoll,document.hidden?120000:(act?(tok()?20000:90000):180000))})}
+  window.__fxPoll=fxPoll;document.addEventListener('visibilitychange',function(){if(!document.hidden)fxPoll()});
+  new MutationObserver(function(){if(FX.q&&document.querySelector('.fxtr:empty'))fxPaint()}).observe(document.body,{childList:true,subtree:true});
   $('fxCan').onclick=function(){if(!tok()){toast('GitHub 토큰을 먼저 저장해 주세요');return}if(!confirm('대기 중인 수정 요청을 취소할까요?'))return;AA.dispatch('fixreq.yml',tok(),{kind:'cancel',report:''}).then(function(r){toast(r.ok?'취소를 요청했어요. 잠시 뒤 새로고침하세요.':'실패: '+(r.msg||r.status));setTimeout(load,4000)})};
   /* 점검 화면의 "수정실행 요청" 버튼 (결과 영역이 다시 그려져도 동작하도록 위임) */
   document.addEventListener('click',function(e){
@@ -710,8 +761,9 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     var n=res.findings.filter(function(f){return f.sev==='bad'||f.sev==='warn'}).length;
     if(!confirm((n?'문제·주의 '+n+'건을':'성능 향상 제안 위주로')+' 클로드에게 맡겨 수정할까요?\n\n· 다음 정시(매시 23분, 07~23시)에 클로드가 직접 다시 점검하고 코드를 고쳐 배포합니다.\n· 확실하지 않은 변경은 하지 않고 기록만 남깁니다.\n· 결과는 “수정 실행 현황”에 표시됩니다.'))return;
     b.disabled=true;var rep=AA.report(res,key==='ana'?'분석점검':'운영점검').slice(0,20000);
-    AA.dispatch('fixreq.yml',tok(),{kind:key,report:rep}).then(function(r){b.disabled=false;toast(r.ok?'수정 요청을 보냈어요. 1분 뒤 현황에서 확인하세요.':'실패: '+(r.status===401||r.status===403?'토큰 권한(Actions: write)을 확인하세요':(r.msg||r.status)),4200);if(r.ok)setTimeout(load,6000)}).catch(function(){b.disabled=false;toast('GitHub에 연결하지 못했어요')})
+    try{localStorage.setItem('ad_fx',JSON.stringify({kind:key,before:res.score,at:new Date().toISOString()}))}catch(e){}
+    AA.dispatch('fixreq.yml',tok(),{kind:key,report:rep}).then(function(r){b.disabled=false;if(r.ok){FX.q={status:'pending',id:'',at:new Date().toISOString(),kind:key};[].forEach.call(document.querySelectorAll('.fxtr[data-fxt="'+key+'"]'),function(el){el.innerHTML='<div class="tt"><span class="sp"></span>요청 보내는 중…</div><div class="mut">GitHub에 요청을 기록하고 있어요(약 30초).</div>'});setTimeout(fxPoll,25000)}toast(r.ok?'수정 요청을 보냈어요. 아래 진행 상황에서 단계별로 확인할 수 있어요.':'실패: '+(r.status===401||r.status===403?'토큰 권한(Actions: write)을 확인하세요':(r.msg||r.status)),4200);if(r.ok)setTimeout(load,6000)}).catch(function(){b.disabled=false;toast('GitHub에 연결하지 못했어요')})
   });
-  var t0=setInterval(function(){if($('main').style.display==='block'){clearInterval(t0);load()}},500);
+  var t0=setInterval(function(){if($('main').style.display==='block'){clearInterval(t0);load();fxPoll()}},500);
 })();
 </script></body></html>
