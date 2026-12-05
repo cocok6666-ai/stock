@@ -670,6 +670,8 @@ html[data-theme=light] .nwm b{color:#0e7490}
 .csum .nwhd b,.csum .nwhd span,.csum .nw1 b,.csum .nw1 span{line-height:21px!important}
 .csum .nw1 u{line-height:15px}
 .c1 h2{padding-top:6px!important;padding-bottom:6px!important}
+
+.stat.rest{color:var(--mut)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1330,12 +1332,16 @@ var STX={t:'',c:''},SUBT='';
 function renderStat(){var e=document.getElementById('stat');document.getElementById('stTx').textContent=STX.t||SUBT||'—';e.className='stat '+(STX.t?STX.c:'')}
 function setStat(t,c){STX.t=String(t||'').replace(/<[^>]*>/g,'');STX.c=c||'';renderStat()}
 function setSub(t){SUBT=t;renderStat()}
+/* 서버 시세 수집 운영 시간: 월 06:50 ~ 토 06:50(국내·미국 프리·정규·애프터 포함). 이 밖(주말)은 수집을 일부러 쉬므로 '지연'이 아님 */
+function qWin(){var w=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Seoul',weekday:'short'}),hm=kst().hm;
+  if(w==='Sun')return false;if(w==='Sat')return hm<'07:05';if(w==='Mon')return hm>='07:05';return true}
 function ageMin(){if(!Q||!Q.updated)return null;return (Date.now()-new Date(Q.updated).getTime())/60000}
 function paint(force){
   var B=build();if(force||!pkBusy())render(B);
   setSub((Q&&Q.updated?Q.updated.slice(5,10).replace('-','/')+' '+Q.updated.slice(11,16)+' 시세 · ':'시세 없음 · ')+(dayMode()?DMT[dayMode()].sub:'브리핑 평일 07:00·16:00 게시'));
   var a=ageMin();
   if(a==null)setStat('⚠️ 시세를 아직 받지 못했어요','err');
+  else if(a>20&&!qWin())setStat('🌙 주말 휴장 · 시세 수집 쉬는 중 · 마지막 '+Q.updated.slice(5,10).replace('-','/')+' '+Q.updated.slice(11,16),'rest');
   else if(a>20)setStat('⚠️ 시세가 '+Math.round(a)+'분 전 데이터예요 · 수집 지연 중','err');
   else setStat('','');
   nfCheck();
@@ -1406,7 +1412,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-05.114',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-05.115',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
