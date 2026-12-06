@@ -728,6 +728,10 @@ html[data-theme=light] .tzn{color:#0e7490}
 .untz b{font-size:13px}.untz span{font-size:12px;opacity:.85}.untz small{font-size:11px;opacity:.7;line-height:1.4}
 .untz select{font:inherit;font-size:13px;padding:7px 8px;border-radius:8px;border:1px solid rgba(127,233,255,.4);background:#0b1628;color:#e6fbff}
 html[data-theme=light] .untz select{background:#fff;color:#0b2a4a}
+
+/* v131: 주도점수 표시 */
+#ldB .lds{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:4px 7px!important;min-width:0}
+#ldB .lds small{font-size:9px;font-weight:700;color:#a0524a}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1499,7 +1503,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-06.130',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-06.131',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2406,9 +2410,9 @@ function stClose(){saEl('stm').classList.remove('on')}
     if(!L||!L.rows){I.textContent='';B.innerHTML='<p class="empty" style="margin:14px">아직 주도주 자료가 없어요. 평일 15:10 분석 때 함께 만들어져요.</p>';return}
     L.rows=L.rows.slice(0,10);saEl('ldT').textContent='🔥 오늘의 주도주 TOP'+L.rows.length;ldBtnTxt();
     if(!L.rows.length){I.textContent=(L.asof||'')+' 종가 기준';B.innerHTML='<p class="empty" style="margin:14px">오늘은 조건(정배열·5일 평균 거래대금 1,000억↑·60일 고점 85%↑·20일 상승)을 모두 만족한 종목이 없어요.</p>';return}
-    I.innerHTML='<b>'+esc(L.asof||'')+'</b> 종가 기준 · '+esc(String(L.at||'').slice(11,16))+' 생성 · 국내 분석 대상 전체에서 <b>60일·20일 상승률, 5일 평균 거래대금, 60일 고점 근접도</b>를 순위로 합산(정배열·5일 평균 거래대금 1,000억↑·고점 85%↑만). 종목을 누르면 종목분석이 열려요.';
+    I.innerHTML='<b>'+esc(L.asof||'')+'</b> 종가 기준 · '+esc(String(L.at||'').slice(11,16))+' 생성 · 국내 분석 대상 전체에서 <b>60일·20일 상승률, 5일 평균 거래대금, 60일 고점 근접도</b>를 순위로 합산(정배열·5일 평균 거래대금 1,000억↑·고점 85%↑만). 오른쪽 <b>주도점수</b>(100점 만점)는 후보 종목들 사이에서의 상대 순위 점수로, 높을수록 추세·거래대금·고점권이 모두 강하다는 뜻이에요. 종목을 누르면 종목분석이 열려요.';
     var f=function(v){return '<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(1)+'%</em>'};
-    B.innerHTML=L.rows.map(function(x,i){return '<div class="ldr str" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'"><i class="ldk'+(i<3?' t3':'')+'">'+(i+1)+'</i><div class="ldc"><b>'+esc(x[1])+'<small>'+esc(x[0])+'</small>'+(x[9]!=null?' '+f(x[9]):'')+'</b><span>20일 '+f(x[4])+' · 60일 '+f(x[5])+'</span><span>5일 평균 대금 '+(x[6]>=10000?(x[6]/10000).toFixed(1)+'조':x[6].toLocaleString()+'억')+' · 60일 고점의 '+x[7]+'%</span></div><em class="lds">'+Math.round(x[2])+'</em></div>'}).join('')+'<div class="note" style="margin:10px 14px">주도주는 최근 강했던 종목이며 앞으로의 상승을 보장하지 않습니다. 고점권 종목은 변동성이 커요.</div>'}
+    B.innerHTML=L.rows.map(function(x,i){return '<div class="ldr str" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'"><i class="ldk'+(i<3?' t3':'')+'">'+(i+1)+'</i><div class="ldc"><b>'+esc(x[1])+'<small>'+esc(x[0])+'</small>'+(x[9]!=null?' '+f(x[9]):'')+'</b><span>20일 '+f(x[4])+' · 60일 '+f(x[5])+'</span><span>5일평균 대금 '+(x[6]>=10000?(x[6]/10000).toFixed(1)+'조':x[6].toLocaleString()+'억')+' · 고점의 '+x[7]+'%</span></div><em class="lds"><small>주도점수</small>'+Math.round(x[2])+'<small>/100</small></em></div>'}).join('')+'<div class="note" style="margin:10px 14px">주도주는 최근 강했던 종목이며 앞으로의 상승을 보장하지 않습니다. 고점권 종목은 변동성이 커요.</div>'}
   saEl('ldBtn').addEventListener('click',function(){saEl('ldm').classList.add('on');saEl('ldB').innerHTML='<div class="stg2">⏳ 불러오는 중…</div>';stLoad().then(ldRender).catch(ldRender)});
   saEl('ldX').addEventListener('click',function(){saEl('ldm').classList.remove('on')});
   saEl('ldB').addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.ldr');if(!r)return;STM='kr';STK=1;   /* 주도주 목록은 닫지 않고 그 위에 종목분석을 띄움 → 창닫기 하면 목록으로 돌아옴 */stPick(r.getAttribute('data-id'),r.getAttribute('data-n'))});
