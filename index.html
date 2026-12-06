@@ -714,11 +714,12 @@ html body .sab .sarl #saStat .tapf{display:none}
 #ldBtn.ldbtn{width:auto!important;max-width:100%;margin:0 auto;padding:9px 18px!important}
 .sarl:has(> #ldBtn){display:flex;justify-content:center}
 
-/* v128: 핵심투자종목(분석통계 보기) 버튼 테두리 물결 번짐 — box-shadow 는 !important 라 애니메이션이 안 먹으므로 outline 으로 */
-@keyframes stwave{0%{outline-offset:0;outline-color:rgba(63,191,134,.85)}100%{outline-offset:12px;outline-color:rgba(63,191,134,0)}}
-html body .sab .sarl #saStat{outline:2px solid rgba(63,191,134,0);animation:stwave 2s ease-out infinite!important}
-.sab .sarl:has(> #saStat){overflow:visible}
-@media (prefers-reduced-motion:reduce){html body .sab .sarl #saStat{animation:none!important}}
+/* v129: 제목 뒤 › 대신 원 모양 물결 아이콘 */
+html body .sab .sarl #saStat .sttl .st2 .stgo{display:inline-block;position:relative!important;width:12px;height:12px;margin-left:10px;vertical-align:2px;border-radius:50%;background:#ffd36a;font-size:0!important;color:transparent!important;overflow:visible}
+html body .sab .sarl #saStat .sttl .st2 .stgo::before,html body .sab .sarl #saStat .sttl .st2 .stgo::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,211,106,.9);animation:stgw 1.8s ease-out infinite}
+html body .sab .sarl #saStat .sttl .st2 .stgo::after{animation-delay:.9s}
+@keyframes stgw{0%{transform:scale(1);opacity:1}100%{transform:scale(2.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){html body .sab .sarl #saStat .sttl .st2 .stgo::before,html body .sab .sarl #saStat .sttl .st2 .stgo::after{animation:none;opacity:0}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1467,7 +1468,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-06.128',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-06.129',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
