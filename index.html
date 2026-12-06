@@ -1052,7 +1052,7 @@ function render(B){
   MB+='<h3>반도체 · 미국↔국내 연동</h3><p style="margin:0">'+esc(B.semi||'')+'</p>';
   MB+='<h3>기간별 투자 참고</h3><p style="margin:0">단기·중기·장기별 자세한 투자 내용은 <b>📊 종목분석</b>에서 종목별 분석을 참고해 보세요.</p>';
   MB+='<h3>출처</h3><div class="src">';
-  (B.sources||[]).forEach(function(s){if(/^https?:\/\//.test(s.u||''))MB+='· <a href="'+esc(s.u)+'" target="_blank" rel="noopener">'+esc(s.t||s.u)+'</a><br>'});
+  MB+=srcHtml(B.sources);
   MB+='</div>';
   h+=bsec('m','🌅 아침 브리핑'+((/\d{1,2}:\d{2}/.exec(B.asof||'')||[''])[0]?' · '+/\d{1,2}:\d{2}/.exec(B.asof)[0]:''),MB)+closeBox(false)+'</div></div>';}
   h+='<div class="note" style="text-align:center">참고용 정보이며 투자 판단의 근거 자료가 아닙니다.<br>투자 책임은 본인에게 있습니다.</div>';
@@ -1135,6 +1135,12 @@ var MINFO=[
 function miOpen(){document.getElementById('miT').textContent='📖 시장지표 세부 설명';
   document.getElementById('miB').innerHTML='<div class="mib">'+MINFO.map(function(g){return '<div class="mig"><div class="migt">'+esc(g.t)+'</div><p class="mis">'+esc(g.s)+'</p>'+g.it.map(function(a){return '<div class="mii"><h4>'+esc(a[0])+'</h4><p>'+esc(a[1])+'</p><p class="tip">💡 '+esc(a[2])+'</p></div>'}).join('')+'</div>'}).join('')+'</div>';
   document.getElementById('mim').classList.add('on');document.getElementById('miB').scrollTop=0}
+/* 출처 목록: 앱 자체 수집 자료(GitHub 저장소 링크)는 저장소 화면이 열리지 않게 네이버 증권 원출처로 바꾸거나 링크 없이 표시 */
+function srcHtml(L){var h='';(L||[]).forEach(function(s){var u=String(s.u||''),t=String(s.t||u).replace(/[,·]?\s*저장소\s*data\s*브랜치/,'').replace(/\((night|quotes)\.json,?\s*/,'(');
+  if(/github\.(com|io)|githubusercontent/i.test(u)){
+    if(/quotes|data/.test(u))h+='· <a href="https://m.stock.naver.com/" target="_blank" rel="noopener">'+esc(t.replace(/\(\s*\)/,''))+'</a> <small style="opacity:.6">(아르비스 자동 수집)</small><br>';
+    else h+='· '+esc(t)+' <small style="opacity:.6">(아르비스 자동 수집)</small><br>';return}
+  if(/^https?:\/\//.test(u))h+='· <a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+'</a><br>'});return h}
 function build(){
   var B={date:BR.date,asof:BR.asof,headline:BR.headline,short:BR.short,gap:BR.gap,facts:BR.facts,semi:BR.semi,picks:BR.picks,sources:BR.sources};
   B.market=STRUCT.market.map(function(g){return {g:g.g,nf:g.nf,inv:g.inv,items:g.items.map(function(a){var x=q(a[1]);return {n:a[0],v:x.v||'',p:x.p||'',t:x.t||'',u:a[2]||'',d:x.d||'',i:/\binv\b/.test(a[3]||'')?1:0,pos:/\bpos\b/.test(a[3]||'')?1:0,ln:/\bline\b/.test(a[3]||'')?1:0,rw:/\braw\b/.test(a[3]||'')?1:0,br:/\bbrd\b/.test(a[3]||'')?1:0,rs:/%p/.test(a[3]||'')?'%p':''}})}});
@@ -1262,7 +1268,7 @@ function closeBox(solo){
   (CB.facts||[]).slice(0,3).forEach(function(f,i){h+='<div class="fact"><i>'+(i+1)+'</i><p><b>'+esc(f.h)+'</b>'+esc(f.b)+'</p></div>'});
   if(CB.semi)h+='<p style="margin:6px 0 0"><b>반도체</b> '+esc(CB.semi)+'</p>';
   if(CB.next)h+='<p style="margin:6px 0 0"><b>내일 체크</b> '+esc(CB.next)+'</p>';
-  var sr='';(CB.sources||[]).forEach(function(s){if(/^https?:\/\//.test(s.u||''))sr+='· <a href="'+esc(s.u)+'" target="_blank" rel="noopener">'+esc(s.t||s.u)+'</a><br>'});
+  var sr=srcHtml(CB.sources);
   if(sr)h+='<div class="src" style="margin-top:6px">'+sr+'</div>';
   return bsec('c',title,h,solo);
 }
@@ -1513,7 +1519,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-06.136',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.137',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
