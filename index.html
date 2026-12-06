@@ -720,11 +720,19 @@ html body .sab .sarl #saStat .sttl .st2 .stgo::before,html body .sab .sarl #saSt
 html body .sab .sarl #saStat .sttl .st2 .stgo::after{animation-delay:.9s}
 @keyframes stgw{0%{transform:scale(1);opacity:1}100%{transform:scale(2.8);opacity:0}}
 @media (prefers-reduced-motion:reduce){html body .sab .sarl #saStat .sttl .st2 .stgo::before,html body .sab .sarl #saStat .sttl .st2 .stgo::after{animation:none;opacity:0}}
+
+/* v130: 해외 사용 시간 표시 */
+.tzn{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:#7fe9ff;line-height:1.2;margin-top:1px;white-space:nowrap}
+html[data-theme=light] .tzn{color:#0e7490}
+.untz{margin:10px 0 2px;padding:9px 10px;border-radius:10px;border:1px solid rgba(127,233,255,.3);background:rgba(127,233,255,.06);display:flex;flex-direction:column;gap:5px;text-align:left}
+.untz b{font-size:13px}.untz span{font-size:12px;opacity:.85}.untz small{font-size:11px;opacity:.7;line-height:1.4}
+.untz select{font:inherit;font-size:13px;padding:7px 8px;border-radius:8px;border:1px solid rgba(127,233,255,.4);background:#0b1628;color:#e6fbff}
+html[data-theme=light] .untz select{background:#fff;color:#0b2a4a}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
 <body>
-<header><div class="hd"><div class="logo" id="logo" title="사용자 이름 변경"></div><div class="ttl"><b id="ttl" role="button" aria-label="아르비스 소개 보기"><span class="arK">아르비스</span><span class="arBy" id="arBy"></span></b><span class="arE" aria-label="ARgus + VISion"><b>AR</b>gus<em>+</em><b>VIS</b>ion</span><em id="verN" class="vern"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc"><img class="aic" src="img/arvis/icons/radar.png" alt=""></span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="ic"><img src="img/arvis/icons/arrow-star.png" alt=""></span><span class="lb2">CHASER</span></button></div></header><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div>
+<header><div class="hd"><div class="logo" id="logo" title="사용자 이름 변경"></div><div class="ttl"><b id="ttl" role="button" aria-label="아르비스 소개 보기"><span class="arK">아르비스</span><span class="arBy" id="arBy"></span></b><span class="arE" aria-label="ARgus + VISion"><b>AR</b>gus<em>+</em><b>VIS</b>ion</span><em id="verN" class="vern"></em><em id="tzN" class="tzn"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc"><img class="aic" src="img/arvis/icons/radar.png" alt=""></span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="ic"><img src="img/arvis/icons/arrow-star.png" alt=""></span><span class="lb2">CHASER</span></button></div></header><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div>
 <div class="wrap" id="app"></div>
 <div class="nfm" id="nfm" role="dialog" aria-modal="true" aria-labelledby="nfT">
   <div class="nfb">
@@ -746,6 +754,15 @@ html body .sab .sarl #saStat .sttl .st2 .stgo::after{animation-delay:.9s}
     <p>한글 4자 이내로 입력하세요. 제목 옆에 <b>by 이름</b>으로 표시됩니다.<br>예: 홍길동 → “아르비스 <i>by</i> 홍길동”</p>
     <input class="unin" id="unI" type="text" maxlength="4" autocomplete="off" placeholder="홍길동" aria-label="사용자 이름 한글 4자 이내">
     <div class="unmsg" id="unE"></div>
+    <div class="untz"><b>🌏 사용 지역 시간</b><span id="unTzI"></span>
+      <select id="unTz" aria-label="사용 지역 시간대">
+        <option value="">자동 (폰 시간대 사용)</option><option value="Asia/Seoul">한국</option><option value="Asia/Tokyo">일본</option>
+        <option value="Asia/Shanghai">중국·대만·홍콩·싱가포르 (UTC+8)</option><option value="Asia/Ho_Chi_Minh">베트남·태국·인니 서부 (UTC+7)</option>
+        <option value="Asia/Kolkata">인도 (UTC+5:30)</option><option value="Asia/Dubai">UAE (UTC+4)</option>
+        <option value="Europe/London">영국</option><option value="Europe/Paris">유럽 중부 (프랑스·독일 등)</option>
+        <option value="America/New_York">미국 동부</option><option value="America/Los_Angeles">미국 서부</option>
+        <option value="Australia/Sydney">호주 시드니</option></select>
+      <small>앱의 분석·알림 시각은 모두 한국시간으로 동작하고, 해외에서는 현지 시각을 함께 보여 드려요.</small></div>
     <div class="nfa"><button class="ok" id="unOk" type="button">적용</button><button id="unCx" type="button">닫기</button></div>
   </div>
 </div>
@@ -1014,7 +1031,7 @@ function render(B){
   });
   h+=schedBox((B.market||[]).length)+'</div>';
   h+=pkCard('kr',B)+pkCard('us',B);
-  h+='<div class="card c4"><h2><img class="aic h2i" src="img/arvis/icons/eye-pulse.png" alt=""><span class="h2t"><b>오늘의 시황 브리핑</b><em class="h2a">평일 게시 · 아침 7시 이전 · 장후 4시 즈음</em></span></h2><div class="memo">';
+  h+='<div class="card c4"><h2><img class="aic h2i" src="img/arvis/icons/eye-pulse.png" alt=""><span class="h2t"><b>오늘의 시황 브리핑</b><em class="h2a">'+(abroad()?'평일 게시 · 현지 '+ltHM('07:00')+' 이전 · '+ltHM('16:00')+' 즈음':'평일 게시 · 아침 7시 이전 · 장후 4시 즈음')+'</em></span></h2><div class="memo">';
   if(WK){h+='<div class="fact" style="border:0"><i>'+DT.ic+'</i><p><b>'+DT.b+'</b>'+DT.p+'</p></div></div></div>';}else if(STALE){h+='<p class="empty" style="margin:0">'+STM+'</p>'+closeBox(true)+'</div></div>';}else{
   var MB='<p style="margin:0;font-weight:700">'+esc(B.headline||'')+'</p>'+(g.dir?'<p style="margin:4px 0 0"><b>'+esc(g.dir)+'</b> '+esc(g.why||'')+'</p>':'');
   MB+='<h3>핵심 3가지</h3>';
@@ -1161,12 +1178,12 @@ function dayMode(){var w=new Date().toLocaleDateString('en-US',{timeZone:'Asia/S
 function isWeekend(){return !!dayMode()}
 /* 시장 운영 시간(한국시간). 미국은 뉴욕 서머타임 여부에 따라 1시간씩 달라진다 */
 function mktHours(kr){
-  if(kr)return {l:['프리 08:00~08:50','정규장 09:00~15:30','애프터 15:30~20:00']};
+  if(kr)return {l:['프리 08:00~08:50','정규장 09:00~15:30'+(abroad()?' (현지 '+ltHM('09:00')+'~'+ltHM('15:30')+')':''),'애프터 15:30~20:00']};
   var dst=/D/.test(new Date().toLocaleString('en-US',{timeZone:'America/New_York',timeZoneName:'short'}).slice(-3));
   return dst?{dst:1,l:['프리 17:00~22:30','정규장 22:30~05:00','애프터 05:00~09:00']}:{dst:0,l:['프리 18:00~23:30','정규장 23:30~06:00','애프터 06:00~10:00']};
 }
 function usPubTxt(){var dst=/D/.test(new Date().toLocaleString('en-US',{timeZone:'America/New_York',timeZoneName:'short'}).slice(-3));return dst?['새벽 4시 50분','새벽 4시 40분']:['새벽 5시 50분','새벽 5시 40분']}
-function stPubHtml(){var u=usPubTxt();return '<i>⭐</i><em>세 종류 투자방식, 별 개수로 평가</em><i>🕒</i><em>분석자료 자동 게시 (평일, 지연될 수 있음)</em><i>🇰🇷</i><em>국내 <b>오후 3시 10분경</b></em><i>🇺🇸</i><em>미국 <b>'+u[0]+'경</b> (미국장 마감 10분 전)</em>'}
+function stPubHtml(){var u=usPubTxt();return '<i>⭐</i><em>세 종류 투자방식, 별 개수로 평가</em><i>🕒</i><em>분석자료 자동 게시 (평일, 지연될 수 있음)</em><i>🇰🇷</i><em>국내 <b>오후 3시 10분경</b>'+(abroad()?' (현지 '+ltHM('15:10')+')':'')+'</em><i>🇺🇸</i><em>미국 <b>'+u[0]+'경</b> (미국장 마감 10분 전)</em>'}
 /* ---------- 실시간 한 줄 요약(시세로 자동 생성) + 장중 코멘트(live.json) ---------- */
 var BS=null;
 async function loadBS(){try{var r=await fetch('brief_status.json?_='+Date.now(),{cache:'no-store'});BS=r.ok?await r.json():null}catch(e){BS=null}}
@@ -1301,6 +1318,14 @@ function liveComment(){
 var DMT={we:{sub:'주말 · 시황분석 없음',hl:'📅 주말(토·일)에는 시황분석을 하지 않습니다',tag:'주말 휴장',gap:'월요일 오전 7시까지 새 시황분석을 게시합니다. 아래 시세는 직전 거래일(금요일) 종가 기준입니다.',ic:'📅',b:'주말(토·일)에는 시황분석을 하지 않습니다.',p:'주말에는 새 자료가 없어 지난 금요일 분석을 보여드리지 않습니다. 월요일 오전 7시 브리핑부터 다시 게시됩니다. (시장지표의 시세는 금요일 종가입니다.)'},
  mp:{sub:'월요일 새벽 · 오전 7시까지 게시 예정',hl:'⏳ 월요일 오전 7시까지 시황분석을 게시합니다',tag:'준비중',gap:'시장지표 등 분석자료를 준비해 오전 7시까지 게시합니다. 시장지표는 수집되는 대로 아래에 표시됩니다.',ic:'⏳',b:'월요일 새벽에는 분석자료를 준비하고 있습니다.',p:'시장지표 등 분석자료를 정리해 오전 7시까지 게시합니다. 게시되면 새로고침 시 오늘의 브리핑이 나타납니다. (그 전에는 지난 금요일 분석을 보여드리지 않습니다.)'}};
 function kst(){var s=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'});return {d:s.slice(0,10),hm:s.slice(11,16)}}
+/* ===== 해외 사용: 폰 시간대 자동 감지(사용자 등록창에서 직접 지정도 가능). 앱 계산은 모두 한국시간 그대로, 표시만 현지 시각을 덧붙임 ===== */
+function myTZ(){var o='';try{o=localStorage.getItem('arv_tz')||''}catch(e){}if(o)return o;try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Seoul'}catch(e){return 'Asia/Seoul'}}
+function tzOff(z,d){try{var p=(d||new Date()).toLocaleString('sv-SE',{timeZone:z});return Math.round((Date.parse(p.replace(' ','T')+'Z')-Math.floor((d||new Date()).getTime()/60000)*60000)/60000)}catch(e){return 540}}
+function tzDiff(){return tzOff(myTZ())-tzOff('Asia/Seoul')}          /* 분: 현지-한국 (베트남 -120) */
+function abroad(){return tzDiff()!==0}
+function ltHM(hm){var m=+hm.slice(0,2)*60+ +hm.slice(3,5)+tzDiff(),dd=m<0?-1:m>=1440?1:0;m=(m%1440+1440)%1440;return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)+(dd<0?'(전날)':dd>0?'(다음날)':'')}
+function tzName(){var z=myTZ(),o=tzOff(z),h=o/60;return z.replace(/_/g,' ')+' (UTC'+(o>=0?'+':'-')+Math.abs(h)+(o%60?'':'')+')'}
+function tzDiffTxt(){var d=tzDiff();if(!d)return '한국과 같은 시간';var a=Math.abs(d),t=(a>=60?Math.floor(a/60)+'시간':'')+(a%60?' '+a%60+'분':'');return '한국보다 '+t+(d<0?' 느림':' 빠름')}
 /* 가장 최근에 끝난 야간 세션의 종료일(KST). 세션은 화~토 06:00에 끝남 (월요일 아침 → 토요일) */
 function nfExpected(){
   var k=kst(),a=k.d.split('-'),t=Date.UTC(+a[0],+a[1]-1,+a[2]);
@@ -1446,14 +1471,20 @@ function fitBy(){var m=document.querySelector('#arBy .arNm'),t=document.querySel
   var lim=(bt?bt.getBoundingClientRect().left:t.getBoundingClientRect().right)-4;while(fs>12&&m.getBoundingClientRect().right>lim){fs-=1;m.style.fontSize=fs+'px'}}
 try{document.fonts&&document.fonts.ready.then(fitBy);document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',fitBy)}catch(e){}addEventListener('resize',fitBy);
 /* 헤더는 버전(최신) 표시 줄까지 화면 위에 고정, 그 아래 안내 한 줄은 함께 스크롤 */
-function unOpen(){var e=document.getElementById('unI');e.value=userName();document.getElementById('unE').textContent='';document.getElementById('unm').classList.add('on')}
+function tzPaint(){var e=document.getElementById('tzN');if(!e)return;if(!abroad()){e.textContent='';e.style.display='none';return}
+  var l=new Date().toLocaleString('sv-SE',{timeZone:myTZ()}).slice(11,16);e.style.display='';e.textContent='🌏 현지 '+l+' · 한국 '+kst().hm}
+setInterval(tzPaint,20000);setTimeout(tzPaint,0);
+function unTzInfo(){var i=document.getElementById('unTzI');if(i)i.textContent='현재: '+tzName()+' · '+tzDiffTxt()}
+function unOpen(){var z='';try{z=localStorage.getItem('arv_tz')||''}catch(e){}var sel=document.getElementById('unTz');if(sel)sel.value=z;unTzInfo();var e=document.getElementById('unI');e.value=userName();document.getElementById('unE').textContent='';document.getElementById('unm').classList.add('on')}
 function unClose(){document.getElementById('unm').classList.remove('on')}
 function unApply(){
   var v=document.getElementById('unI').value.trim();
+  if(!v&&userName()===''){unClose();return}
   if(!/^[가-힣]{1,4}$/.test(v)){document.getElementById('unE').textContent='한글 4자 이내로 입력하세요 (예: 홍길동)';return}
   lsSet('user_name',v);applyName();unClose();
 }
 (function(){
+  var tz=document.getElementById('unTz');if(tz)tz.addEventListener('change',function(){lsSet('arv_tz',tz.value);unTzInfo();tzPaint();try{build()}catch(e){}try{var p=document.getElementById('stPub');if(p)p.innerHTML=stPubHtml()}catch(e){}});
   var lg=document.getElementById('logo');lg.style.cursor='pointer';lg.setAttribute('role','button');lg.setAttribute('aria-label','사용자 이름 변경');lg.addEventListener('click',unOpen);
   document.getElementById('unOk').addEventListener('click',unApply);
   document.getElementById('unCx').addEventListener('click',unClose);
@@ -1468,7 +1499,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-06.129',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-06.130',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
