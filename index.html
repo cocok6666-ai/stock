@@ -738,6 +738,8 @@ html[data-theme=light] .untz select{background:#fff;color:#0b2a4a}
 #ldm #ldT{font-size:23px!important;font-weight:900!important;letter-spacing:-.5px;color:#a3122a}
 
 .arvc{margin:8px 14px 0;text-align:center;font-size:10.5px;line-height:1.5;color:#7c8aa6}
+
+.cprt{margin:4px 14px 18px;text-align:center;font-size:10.5px;line-height:1.55;color:var(--mut);opacity:.85}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1054,6 +1056,7 @@ function render(B){
   MB+='</div>';
   h+=bsec('m','🌅 아침 브리핑'+((/\d{1,2}:\d{2}/.exec(B.asof||'')||[''])[0]?' · '+/\d{1,2}:\d{2}/.exec(B.asof)[0]:''),MB)+closeBox(false)+'</div></div>';}
   h+='<div class="note" style="text-align:center">참고용 정보이며 투자 판단의 근거 자료가 아닙니다.<br>투자 책임은 본인에게 있습니다.</div>';
+  h+='<div class="cprt">ⓒ 2026 아르비스 개발자 · ARVIS · All rights reserved.<br>무단 복제·배포·유사 서비스 제작 금지 · 문의 iyagogo@kakao.com</div>';
   document.getElementById('app').innerHTML=h;
   nwPaint();
 }
@@ -1510,7 +1513,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-06.135',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-06.136',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
