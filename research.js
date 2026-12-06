@@ -461,7 +461,9 @@
       out[2] = h + DISC;
     })();
     var h60o = hiN(H, 60);
-    out.lead = { r60: ret(H, 60), b60: fin(h60o) && P >= h60o * 0.995, al: fin(m20) && fin(m60) && fin(m120) ? (m20 > m60 && m60 > m120) : null, tv: last && fin(last.v) ? last.v * last.c : NaN };
+    out.lead = { r60: ret(H, 60), b60: fin(h60o) && P >= h60o * 0.995, al: fin(m20) && fin(m60) && fin(m120) ? (m20 > m60 && m60 > m120) : null, tv: last && fin(last.v) ? last.v * last.c : NaN,
+      r20: ret(H, 20), r5: ret(H, 5), hp: fin(h60o) && h60o > 0 ? P / h60o : NaN,
+      tv5: (function () { var t = 0, n = 0; for (var i = Math.max(0, H.length - 5); i < H.length; i++) if (fin(H[i].v)) { t += H[i].v * H[i].c; n++; } return n ? t / n : NaN; })() };
     out.meta = _m.slice(0, 3);
     return out;
   }
