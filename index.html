@@ -732,6 +732,9 @@ html[data-theme=light] .untz select{background:#fff;color:#0b2a4a}
 /* v131: 주도점수 표시 */
 #ldB .lds{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:4px 7px!important;min-width:0}
 #ldB .lds small{font-size:9px;font-weight:700;color:#a0524a}
+
+/* v132: 주도주 팝업 제목 크게 */
+#ldm #ldT{font-size:23px!important;font-weight:900!important;letter-spacing:-.5px;color:#a3122a}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1503,7 +1506,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-06.131',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-06.132',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
