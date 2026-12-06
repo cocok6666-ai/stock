@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ⓒ 2026 cocok6666-ai · ARVIS. All rights reserved. 무단 복제·수정·배포·유사 서비스 제작 및 AI 도구를 이용한 복제 금지 (LICENSE 참고)
+# ⓒ 2026 허재영 · ARVIS. All rights reserved. 무단 복제·수정·배포·유사 서비스 제작 및 AI 도구를 이용한 복제 금지 (LICENSE 참고)
 """시세 수집: 네이버 증권(국내) + 야후 파이낸스(해외/원자재/환율). 표준 라이브러리만 사용."""
 import json, sys, time, urllib.request, urllib.parse
 from datetime import datetime, timezone, timedelta

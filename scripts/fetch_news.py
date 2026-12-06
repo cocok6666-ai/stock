@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ⓒ 2026 cocok6666-ai · ARVIS. All rights reserved. 무단 복제·수정·배포·유사 서비스 제작 및 AI 도구를 이용한 복제 금지 (LICENSE 참고)
+# ⓒ 2026 허재영 · ARVIS. All rights reserved. 무단 복제·수정·배포·유사 서비스 제작 및 AI 도구를 이용한 복제 금지 (LICENSE 참고)
 """증시 뉴스 수집: 네이버 증권 주요뉴스(+속보)를 받아 그날 목록에 누적한다.
 사용: fetch_news.py <news.json 경로>   (기존 파일이 있으면 이어 붙임, 최근 2일치만 보관)"""
 import json, sys, time, urllib.request, datetime
