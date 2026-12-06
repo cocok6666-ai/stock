@@ -23,8 +23,12 @@ try:
     cur = json.load(open(NF, encoding="utf-8"))
 except Exception:
     pass
+# 06:00 직후 값은 마지막 1분봉이 확정되기 전일 수 있다(12/05: 825.60 으로 기록 → 확정 826.30).
+# 그래서 06:20 이전에 기록한 값은 '잠정'으로 보고 06:20~07:30 사이에 한 번 더 확인해 다르면 고친다.
 if cur.get("closed") == closed.isoformat() and (cur.get("pct") or cur.get("close")):
-    print("이미 기록됨", cur); sys.exit(0)
+    if str(cur.get("at", "")) >= "06:20" or now.strftime("%H:%M") >= "07:30" or now.strftime("%H:%M") < "06:20":
+        print("이미 기록됨(확정)", cur); sys.exit(0)
+    print("잠정 기록 재확인", cur)
 
 
 
@@ -113,7 +117,28 @@ for q in QUERIES:
     except Exception as e:
         print("검색 실패", q, e)
 
-best = from_prekospi() or from_chartlog() or from_tradingview()
+# 등락률 기준을 증권사 앱과 같은 '전일 주간 종가'로 통일 — 차트로그(주간 종가 기준)를 1순위,
+# PreKOSPI 는 '야간 기준가' 기준이라 주간 종가(quotes.json K200F)로 다시 계산한다.
+def day_close():
+    try:
+        q = json.loads(urllib.request.urlopen(urllib.request.Request(
+            "https://raw.githubusercontent.com/cocok6666-ai/stock/data/quotes.json", headers={"User-Agent": "Mozilla/5.0"}), timeout=20).read())
+        k = q["items"]["K200F"]; return fnum(k["v"]) if "종가" in str(k.get("t", "")) else None
+    except Exception as e:
+        print("주간 종가 조회 실패", e); return None
+best = from_chartlog()
+pk = from_prekospi()
+if pk:
+    dc = day_close()
+    if dc:
+        pk["pct"] = "%+.2f" % ((fnum(pk["close"]) - dc) / dc * 100)
+    if best and abs(fnum(best["close"]) - fnum(pk["close"])) > 0.05:
+        print("두 출처 마감가 불일치 — 차트로그", best["close"], "/ PreKOSPI", pk["close"], "→ 아직 확정 전일 수 있어 기록 보류"); best = None
+        if now.strftime("%H:%M") >= "07:00": best = pk   # 07시 이후에도 다르면 1분봉 기반 PreKOSPI 를 쓴다
+    best = best or pk
+best = best or from_tradingview()
+if best and str(best.get("at", "")) < "06:20" and now.strftime("%H:%M") >= "06:00":
+    best["at"] = now.strftime("%H:%M")
 for dt, t in ([] if best else sorted(set(items), reverse=True)):
     if dt.date() != closed or "야간" not in t or "장중" in t:
         continue
@@ -136,4 +161,11 @@ if not best:
     for dt, t in sorted(set(items), reverse=True)[:8]:
         print("  ", dt.strftime("%m/%d %H:%M"), t)
     sys.exit(0)
+if cur.get("closed") == best["closed"] and cur.get("close") == best["close"] and cur.get("pct") == best["pct"]:
+    print("변경 없음", best)
+    if str(cur.get("at", "")) < "06:20" and now.strftime("%H:%M") >= "06:20":
+        cur["at"] = now.strftime("%H:%M"); json.dump(cur, open(NF, "w", encoding="utf-8"), ensure_ascii=False)   # 재확인 완료 표시(확정)
+    sys.exit(0)
+if cur.get("closed") == best["closed"]:
+    print("잠정값 정정:", cur.get("close"), cur.get("pct"), "→", best["close"], best["pct"])
 json.dump(best, open(NF, "w", encoding="utf-8"), ensure_ascii=False)
