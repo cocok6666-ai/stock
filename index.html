@@ -709,6 +709,12 @@ html body .sab .sarl #saStat .sd{color:#cfeedd!important;text-shadow:none!import
 html body .sab .sarl #saStat .sd b,html body .sab .sarl #saStat .sd em{color:#fff!important}
 html body .sab .sarl #saStat .sd{margin-top:4px}
 html body .sab .sarl #saStat .tapf{display:none}
+
+/* v125: 주도주 버튼 최소 크기(한 줄) */
+#ldBtn.ldbtn{min-height:0!important;padding:6px 10px!important;gap:0!important;border-radius:12px!important;box-shadow:0 3px 0 #5c0b14,0 5px 10px rgba(194,38,31,.3)!important}
+#ldBtn .ld1{font-size:15px!important;line-height:1.3}
+#ldBtn .ld2{font-size:10.5px!important;line-height:1.25}
+#ldBtn:not(.zero) .ld2{display:none!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1457,7 +1463,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-06.124',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-06.125',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2357,7 +2363,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   function stCnt(){stLoad().then(function(){var m=STD&&STD.meta&&STD.meta.kr,e=document.getElementById('stCnt');if(e)e.textContent=(m&&m.ok)||(STD&&STD.kr&&STD.kr.length)||'—';ldBtnTxt()}).catch(function(){})}
   /* 주도주 버튼 제목: 그날 선정 수(최대 10)로 TOP n, 0이면 제목 아래에 '선정 없음' 설명 */
   function ldN(){var L=STD&&STD.lead;return L&&L.rows?Math.min(10,L.rows.length):null}
-  function ldBtnTxt(){var n=ldN(),t=saEl('ldTop'),u=saEl('ldSub');if(!t)return;t.textContent='🔥 오늘의 주도주'+(n==null?'':' TOP'+n);u.textContent=n===0?'오늘은 조건을 만족한 주도주가 없어 선정된 종목이 없어요':'추세·거래대금·고점권으로 고른 시장 주도 '+(n==null?'':n)+'종목'}
+  function ldBtnTxt(){var n=ldN(),t=saEl('ldTop'),u=saEl('ldSub');if(!t)return;t.textContent='🔥 오늘의 주도주'+(n==null?'':' TOP'+n);saEl('ldBtn').classList.toggle('zero',n===0);u.textContent=n===0?'오늘은 조건을 만족한 주도주가 없어 선정된 종목이 없어요':'추세·거래대금·고점권으로 고른 시장 주도 '+(n==null?'':n)+'종목'}
   new MutationObserver(function(){if(saEl('sam').classList.contains('on'))stCnt()}).observe(saEl('sam'),{attributes:true,attributeFilter:['class']});stCnt();
   /* 오늘의 주도주 TOP10 (stats.json lead: 15:10 분석 때 함께 계산) */
   function ldRender(){var L=STD&&STD.lead,B=saEl('ldB'),I=saEl('ldI');
