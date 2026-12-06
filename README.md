@@ -1,6 +1,6 @@
 # ARVIS (아르비스) — 종목 분석 전문 System
 
-> ⓒ 2026 허재영. All rights reserved. 이 저장소는 앱 배포를 위해 공개되어 있을 뿐 사용 허락이 아닙니다. 무단 복제·수정·배포·유사 서비스 제작 및 AI 도구를 이용한 복제를 금지합니다. 자세한 내용은 [LICENSE](LICENSE) 참고.
+> ⓒ 2026 아르비스 개발자. All rights reserved. 이 저장소는 앱 배포를 위해 공개되어 있을 뿐 사용 허락이 아닙니다. 무단 복제·수정·배포·유사 서비스 제작 및 AI 도구를 이용한 복제를 금지합니다. 자세한 내용은 [LICENSE](LICENSE) 참고. 문의: iyagogo@kakao.com
 
 ## 구성
 - `index.html` 앱 화면 (GitHub Pages)

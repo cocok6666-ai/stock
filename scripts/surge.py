@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ⓒ 2026 허재영 · ARVIS. All rights reserved. 무단 복제·수정·배포·유사 서비스 제작 및 AI 도구를 이용한 복제 금지 (LICENSE 참고)
+# ⓒ 2026 아르비스 개발자 · ARVIS. All rights reserved. 무단 복제·수정·배포·유사 서비스 제작 및 AI 도구를 이용한 복제 금지 (LICENSE 참고)
 """장중 급등 포착 (국내 KOSPI·KOSDAQ 보통주)
   calc  : python3 surge.py calc  <rt_full.json> <hist.json> <surge.json>
   merge : python3 surge.py merge <surge.json> <quotes.json>     (quotes.json 에 "surge" 키로 합침)

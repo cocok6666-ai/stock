@@ -1,5 +1,5 @@
 ARVIS (아르비스) — 종목 분석 전문 System
-Copyright (c) 2026 허재영 (Heo Jae-young). All rights reserved.
+Copyright (c) 2026 아르비스 개발자 (ARVIS Developer). All rights reserved.
 
 이 저장소의 모든 소스 코드, 분석 규칙(점수·별점·주도주·Gap Rise-Pre·CHASER 등), 화면 디자인,
 이미지·아이콘·캐릭터, 문서와 데이터 파일의 저작권은 저작권자에게 있습니다.
@@ -10,7 +10,7 @@ Copyright (c) 2026 허재영 (Heo Jae-young). All rights reserved.
 - AI 도구 등에 입력해 이 앱을 복제·재현하게 하는 행위
 
 공개 저장소에 올려 둔 것은 앱 배포를 위한 것이며, 사용 허락(오픈소스 라이선스)을 뜻하지 않습니다.
-문의: GitHub @cocok6666-ai
+문의: iyagogo@kakao.com
 
 ---
 
@@ -19,3 +19,4 @@ No license is granted. You may not copy, modify, redistribute, or create derivat
 works or competing services from any part of this repository (code, analysis rules,
 designs, images, documents, or data), nor feed it to AI tools to reproduce it,
 without prior written permission from the copyright holder.
+Contact: iyagogo@kakao.com

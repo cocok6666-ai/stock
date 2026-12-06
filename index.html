@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=6">
 <link rel="icon" href="icons/icon-192.png?v=6">
 <title>아르비스</title>
-<meta name="copyright" content="ⓒ 2026 허재영. All rights reserved.">
+<meta name="copyright" content="ⓒ 2026 아르비스 개발자. All rights reserved.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap">
 <script>try{if(localStorage.getItem('thm')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
@@ -787,7 +787,7 @@ html[data-theme=light] .untz select{background:#fff;color:#0b2a4a}
       <li><img src="img/arvis/icons/eye-pulse.png" alt=""><span><b>Forward Test</b>로 스스로 정확도를 높여가는 진화형 <b>Engine</b></span></li>
     </ul>
     <div class="arvt">Eyes that never miss, Vision beyond the market</div>
-    <div class="arvc">ⓒ 2026 허재영 · ARVIS · All rights reserved.<br>무단 복제·배포·유사 서비스 제작을 금지합니다.</div>
+    <div class="arvc">ⓒ 2026 아르비스 개발자 · ARVIS · All rights reserved.<br>무단 복제·배포·유사 서비스 제작을 금지합니다.<br>문의 iyagogo@kakao.com</div>
     <button class="arvx" id="arvX" type="button">닫기</button>
   </div>
 </div>
@@ -991,7 +991,7 @@ var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
 </script>
-<script src="research.js?v=10"></script>
+<script src="research.js?v=11"></script>
 <script>
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function sign(p){var s=String(p||'').trim();if(!s)return 'flat';if(/^[-−▼]/.test(s))return 'dn';if(/^[+▲]?0([.,]0+)?%?$/.test(s))return 'flat';return 'up'}
@@ -1510,7 +1510,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-06.134',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-06.135',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
