@@ -693,6 +693,22 @@ background:linear-gradient(135deg,#7a0f1c,#c2261f 55%,#ff6a3d)!important;color:#
 #ldB .ldc span{display:block;text-align:left!important;font-size:11.5px;color:#6b7280;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ldB .lds{flex:none;font-style:normal;font-weight:900;font-size:13px;color:#c2261f;background:#fdecea;border-radius:8px;padding:2px 7px}
 #ldB em.pu{color:var(--up);font-style:normal;font-weight:800}#ldB em.pd{color:#4b5563;font-style:normal;font-weight:800}
+
+/* v124: 종목분석 창 — TRADING SIMULATOR 하단 고정 · 핵심투자종목 버튼 녹색+로봇 캐릭터 */
+#sam .sasimw{position:sticky;bottom:-2px;z-index:5;margin:10px -2px 0!important;padding:10px 2px 6px;background:linear-gradient(180deg,rgba(244,239,228,0),#f4efe4 28%)}
+html body .sab .sarl #saStat{background:linear-gradient(145deg,#0f3d2e 0%,#0b5a3f 55%,#0e6b47 100%)!important;color:#eafff3!important;border:0!important;border-radius:18px!important;
+box-shadow:inset 0 0 0 1.5px #3fbf86,0 5px 0 #06281d,0 10px 18px rgba(6,60,40,.45)!important;padding:10px 12px 10px 86px!important;min-height:96px!important;position:relative;overflow:hidden!important}
+html body .sab .sarl #saStat::before,html body .sab .sarl #saStat::after{content:none!important;display:none!important}
+html body .sab .sarl #saStat .stch{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));pointer-events:none}
+html body .sab .sarl #saStat .sttl{text-align:left!important;color:#eafff3!important;text-shadow:none!important;font-size:inherit!important}
+html body .sab .sarl #saStat .sttl .st1{display:block;text-align:left;font-size:13px!important;font-weight:800;color:#a8f0c9;line-height:1.2}
+html body .sab .sarl #saStat .sttl .st1 .aic{width:16px;height:16px;vertical-align:-3px}
+html body .sab .sarl #saStat .sttl .st2{display:block;text-align:center;font-size:20px!important;font-weight:900;margin:3px 0 1px;color:#fff;line-height:1.25;white-space:nowrap}
+html body .sab .sarl #saStat .sttl .st2 #stCnt{font-size:22px;color:#ffd36a}
+html body .sab .sarl #saStat .sd{color:#cfeedd!important;text-shadow:none!important}
+html body .sab .sarl #saStat .sd b,html body .sab .sarl #saStat .sd em{color:#fff!important}
+html body .sab .sarl #saStat .sd{margin-top:4px}
+html body .sab .sarl #saStat .tapf{display:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -814,7 +830,7 @@ background:linear-gradient(135deg,#7a0f1c,#c2261f 55%,#ff6a3d)!important;color:#
       <ol><li>위 <u>찾기</u> 버튼으로 선택, 또는 종목명·코드 입력 후 <u>분석</u></li>
       <li>아래 <u>핵심 투자 종목 분석 자료 보기</u>에서 별 많은 종목 선택</li></ol>
     </div>
-    <div class="sarl"><button id="saStat" type="button" class="sast"><span class="sttl" id="stTtl"><span class="st1"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심투자종목</span><span class="st2"><b id="stCnt">—</b>종목 분석 통계 보기 <b class="stgo">›</b></span></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
+    <div class="sarl"><button id="saStat" type="button" class="sast"><img class="stch" src="img/arvis/admin-char-128.png?v=1" alt=""><span class="sttl" id="stTtl"><span class="st1"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심투자종목</span><span class="st2"><b id="stCnt">—</b>종목 분석 통계 보기 <b class="stgo">›</b></span></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
     <div class="sarl"><button id="ldBtn" type="button" class="ldbtn"><span class="ld1" id="ldTop">🔥 오늘의 주도주</span><span class="ld2" id="ldSub">추세·거래대금·고점권으로 고른 시장 주도 10종목</span></button></div>
     <div class="sahelp" id="saHelp2">
       <b><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심 투자 종목 분석 자료는 이렇게 만들어져요</b>
@@ -826,7 +842,7 @@ background:linear-gradient(135deg,#7a0f1c,#c2261f 55%,#ff6a3d)!important;color:#
       <ul><li>규칙 기반 참고 자료이며 수익을 보장하지 않습니다. 매수·매도 판단과 책임은 본인에게 있습니다.</li>
       <li>미국 종목은 외국인·기관 수급이 제공되지 않습니다. 시세는 지연·오류가 있을 수 있습니다.</li></ul>
     </div>
-    <div class="sarl" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">TRADING SIMULATOR</span><small>Overnight, Gap-Rise-Pre Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>
+    <div class="sarl sasimw" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">TRADING SIMULATOR</span><small>Overnight, Gap-Rise-Pre Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>
   </div>
 </div>
 <div class="sam" id="sdm" role="dialog" aria-modal="true" aria-labelledby="sdT">
@@ -1441,7 +1457,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-06.123',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-06.124',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
