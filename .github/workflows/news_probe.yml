@@ -1,0 +1,20 @@
+name: news_probe
+on: {workflow_dispatch: {}}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsS https://raw.githubusercontent.com/${{ github.repository }}/data/news.json -o /tmp/n.json
+          python3 scripts/fetch_news.py /tmp/n.json
+          python3 -c "import json;j=json.load(open('/tmp/n.json'));[print(x['dt'],x['k'],x['t'][:40]) for x in j['items'][:6]]"
+          python3 - <<'PY'
+          import urllib.request
+          H={'User-Agent':'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'}
+          for u in ['https://n.news.naver.com/mnews/article/215/0001275198','https://n.news.naver.com/mnews/article/215/0009999999']:
+              try:
+                  r=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=10);b=r.read().decode('utf-8','ignore')
+                  import re;print(u,r.status,len(b),'dic_area' in b,[m for m in ('삭제된 기사','기사가 삭제','삭제되었습니다','존재하지 않는','페이지를 찾을 수 없') if m in b], re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',b))[:300] if 'dic_area' not in b else '')
+              except Exception as e: print(u,'ERR',e)
+          PY
