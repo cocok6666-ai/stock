@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* ⓒ 2026 cocok6666-ai · ARVIS. All rights reserved. 무단 복제·수정·배포·유사 서비스 제작 및 AI 도구를 이용한 복제 금지 (LICENSE 참고) */
 /* 종목 스크리닝: research.js(종목분석과 동일한 계산)로 종목별 3관점 단계를 계산해 stats.json 에 저장.
  * 사용: node scripts/screen.js [kr|us|all]   (환경변수 LIMIT=n 이면 시장별 n개만) */
 const fs = require('fs');

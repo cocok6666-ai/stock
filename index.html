@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=6">
 <link rel="icon" href="icons/icon-192.png?v=6">
 <title>아르비스</title>
+<meta name="copyright" content="ⓒ 2026 cocok6666-ai. All rights reserved.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap">
 <script>try{if(localStorage.getItem('thm')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
@@ -76,7 +77,7 @@ background:radial-gradient(120% 70% at 50% 0%,#12305e 0%,#0b1630 55%,#070d1c 100
 .arvl li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid rgba(94,234,255,.14);font-size:13px;line-height:1.4;color:#dbe7ff;word-break:keep-all}
 .arvl li img{width:34px;height:34px;flex:none;border-radius:9px}
 .arvl li b{color:#7fe9ff;font-weight:900}.arvl li u{text-decoration:none;color:#ffd36a;font-weight:900}
-.arvt{margin:12px 10px 0;text-align:center;white-space:nowrap;font-size:clamp(11px,3.5vw,14.5px);font-weight:900;font-style:italic;letter-spacing:.2px;background:linear-gradient(90deg,#7fe9ff,#ffffff,#ffd36a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.arvt{margin:12px 10px 0;text-align:center;white-space:nowrap;font-size:clamp(10px,3.05vw,14.5px);letter-spacing:0!important;font-weight:900;font-style:italic;letter-spacing:.2px;background:linear-gradient(90deg,#7fe9ff,#ffffff,#ffd36a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .arvx{display:block;margin:12px auto 0;padding:9px 34px;border-radius:999px;border:1px solid rgba(94,234,255,.45);background:rgba(34,211,238,.12);color:#cffaff;font-size:14px;font-weight:800}
 .wrap{max-width:520px;margin:0 auto;padding:12px 12px 56px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
@@ -735,6 +736,8 @@ html[data-theme=light] .untz select{background:#fff;color:#0b2a4a}
 
 /* v132: 주도주 팝업 제목 크게 */
 #ldm #ldT{font-size:23px!important;font-weight:900!important;letter-spacing:-.5px;color:#a3122a}
+
+.arvc{margin:8px 14px 0;text-align:center;font-size:10.5px;line-height:1.5;color:#7c8aa6}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -784,6 +787,7 @@ html[data-theme=light] .untz select{background:#fff;color:#0b2a4a}
       <li><img src="img/arvis/icons/eye-pulse.png" alt=""><span><b>Forward Test</b>로 스스로 정확도를 높여가는 진화형 <b>Engine</b></span></li>
     </ul>
     <div class="arvt">Eyes that never miss, Vision beyond the market</div>
+    <div class="arvc">ⓒ 2026 ARVIS · All rights reserved.<br>무단 복제·배포·유사 서비스 제작을 금지합니다.</div>
     <button class="arvx" id="arvX" type="button">닫기</button>
   </div>
 </div>
@@ -987,7 +991,7 @@ var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
 </script>
-<script src="research.js?v=8"></script>
+<script src="research.js?v=9"></script>
 <script>
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function sign(p){var s=String(p||'').trim();if(!s)return 'flat';if(/^[-−▼]/.test(s))return 'dn';if(/^[+▲]?0([.,]0+)?%?$/.test(s))return 'flat';return 'up'}
@@ -1506,7 +1510,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-06.132',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-06.133',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
