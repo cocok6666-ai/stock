@@ -84,10 +84,10 @@ function leaders(vals) {
 }
 /* 오늘의 주도주 TOP10: 분석 대상 전체에서 '추세 지속 + 돈이 몰림 + 고점권' 순위 합산.
    점수 = 60일 수익률 순위 30% + 20일 수익률 순위 25% + 5일 평균 거래대금 순위 30% + 60일 고점 근접도 15%
-   조건: 20일선 > 60일선(정배열 null 허용 시 20일 수익률 > 0), 5일 평균 거래대금 100억 이상, 60일 고점의 85% 이상 */
+   조건: 20일선 > 60일선(정배열 null 허용 시 20일 수익률 > 0), 5일 평균 거래대금 1,000억 이상, 60일 고점의 85% 이상 */
 function lead10(u, vals) {
-  const ok = vals.map((v, i) => [v, i]).filter(x => { const l = x[0] && x[0].lead; return l && [l.r60, l.r20, l.tv5, l.hp].every(isFinite) && l.tv5 >= 1e10 && l.hp >= 0.85 && l.r20 > 0 && l.al !== false; });
-  if (ok.length < 10) return null;
+  const ok = vals.map((v, i) => [v, i]).filter(x => { const l = x[0] && x[0].lead; return l && [l.r60, l.r20, l.tv5, l.hp].every(isFinite) && l.tv5 >= 1e11 && l.hp >= 0.85 && l.r20 > 0 && l.al !== false; });
+  if (!ok.length) return [];   /* 조건을 만족하는 종목이 10개 미만이면 있는 만큼만 */
   const rank = (f) => { const a = ok.slice().sort((p, q) => f(p[0].lead) - f(q[0].lead)), r = {}; a.forEach((x, k) => r[x[1]] = k / Math.max(1, a.length - 1)); return r; };
   const A = rank(l => l.r60), B = rank(l => l.r20), C = rank(l => l.tv5), D = rank(l => l.hp);
   return ok.map(x => { const i = x[1], l = x[0].lead, sc = A[i] * 30 + B[i] * 25 + C[i] * 30 + D[i] * 15;
