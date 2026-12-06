@@ -1461,7 +1461,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-06.126',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-06.127',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2373,7 +2373,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     B.innerHTML=L.rows.map(function(x,i){return '<div class="ldr str" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'"><i class="ldk'+(i<3?' t3':'')+'">'+(i+1)+'</i><div class="ldc"><b>'+esc(x[1])+'<small>'+esc(x[0])+'</small>'+(x[9]!=null?' '+f(x[9]):'')+'</b><span>20일 '+f(x[4])+' · 60일 '+f(x[5])+'</span><span>5일 평균 대금 '+(x[6]>=10000?(x[6]/10000).toFixed(1)+'조':x[6].toLocaleString()+'억')+' · 60일 고점의 '+x[7]+'%</span></div><em class="lds">'+Math.round(x[2])+'</em></div>'}).join('')+'<div class="note" style="margin:10px 14px">주도주는 최근 강했던 종목이며 앞으로의 상승을 보장하지 않습니다. 고점권 종목은 변동성이 커요.</div>'}
   saEl('ldBtn').addEventListener('click',function(){saEl('ldm').classList.add('on');saEl('ldB').innerHTML='<div class="stg2">⏳ 불러오는 중…</div>';stLoad().then(ldRender).catch(ldRender)});
   saEl('ldX').addEventListener('click',function(){saEl('ldm').classList.remove('on')});
-  saEl('ldB').addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.ldr');if(!r)return;saEl('ldm').classList.remove('on');STM='kr';STK=1;stPick(r.getAttribute('data-id'),r.getAttribute('data-n'))});
+  saEl('ldB').addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.ldr');if(!r)return;STM='kr';STK=1;   /* 주도주 목록은 닫지 않고 그 위에 종목분석을 띄움 → 창닫기 하면 목록으로 돌아옴 */stPick(r.getAttribute('data-id'),r.getAttribute('data-n'))});
   saEl('saStat').addEventListener('click',function(){saEl('stm').classList.add('on');saEl('stL').innerHTML='<div class="stg2">⏳ 분석통계를 불러오는 중…</div>';stLoad().then(stRender)});
   saEl('stX').addEventListener('click',stClose);
   saEl('stM').addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('button');if(!b)return;STM=b.getAttribute('data-m');stRender()});
