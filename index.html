@@ -1380,10 +1380,9 @@ function nfGap(g,nf){
   return {dir:dir,tone:tone,why:why+extra};
 }
 var NIGHT_OK=false,NIGHT_T=0;
-/* 오늘 세션 값이 이미 있으면 다시 받지 않고, 없을 때만 5분 간격으로 확인. 일시적 실패 시 기존 값 유지 */
+/* 5분 간격으로 항상 다시 확인 — 06시 직후 잠정값이 나중에 정정되면(12/05: 825.60→826.30) 지수칸·갭 카드도 따라 고쳐짐. 일시적 실패 시 기존 값 유지 */
 async function loadNight(){
-  if(nfAuto())return;
-  var n=Date.now();if(NIGHT_T&&n-NIGHT_T<300000)return;
+  var n=Date.now();if(NIGHT_T&&n-NIGHT_T<(nfAuto()?300000:120000))return;
   NIGHT_T=n;
   try{var r=await fetch('night.json?_='+n,{cache:'no-store'});if(r.ok){NIGHT=await r.json();NIGHT_OK=true}}catch(e){}
 }
@@ -1519,7 +1518,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.137',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.138',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
