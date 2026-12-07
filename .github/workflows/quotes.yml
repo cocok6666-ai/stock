@@ -57,7 +57,7 @@ jobs:
               if ! git diff --quiet night.json 2>/dev/null; then
                 git config user.name "quotes-bot"; git config user.email "quotes-bot@users.noreply.github.com"
                 git add night.json && git commit -q -m "night.json 갱신(야간선물 마감 자동수집)" \
-                  && git pull -q --rebase origin main && timeout 25 git push -q origin HEAD:main || true
+                  && timeout 30 git pull -q --rebase origin main && timeout 25 git push -q origin HEAD:main || true
               fi
             fi
           }
@@ -68,7 +68,7 @@ jobs:
           kr_kick() {  # 모든 자동 갱신 점검(국내 15:00/15:10, 미국 마감 20분·10분 전 등)을 1분마다 즉시 확인·재실행
             if [ -f /tmp/kick.at ] && [ $(( $(date +%s) - $(cat /tmp/kick.at) )) -lt 55 ]; then return 0; fi
             date +%s > /tmp/kick.at
-            mkdir -p /tmp/kk && git fetch -q origin main && for f in stocks.json stats.json stocks_us.json; do git show origin/main:$f > /tmp/kk/$f 2>/dev/null || echo '{}' > /tmp/kk/$f; done
+            mkdir -p /tmp/kk && timeout 30 git fetch -q origin main && for f in stocks.json stats.json stocks_us.json; do git show origin/main:$f > /tmp/kk/$f 2>/dev/null || echo '{}' > /tmp/kk/$f; done
             ( cd /tmp/kk && WD_NO_QUOTES=1 GH_REPO="${{ github.repository }}" timeout 60 python3 "$GITHUB_WORKSPACE/scripts/watchdog.py" ) || true
           }
           # 급등 포착 기록 복원(회차가 바뀌어도 10~15분 비교가 이어지도록)
@@ -80,6 +80,9 @@ jobs:
           # 증시 뉴스 누적 목록 복원
           [ -s /tmp/news.json ] || timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/data/news.json" -o /tmp/news.json || rm -f /tmp/news.json
           [ -s /tmp/news.json ] && touch -d '10 minutes ago' /tmp/news.json
+          # 다음 회차를 '시작할 때' 미리 예약(같은 group 대기열에 1개만 쌓임). 이 회차가 멈춰 강제 취소돼도 다음 회차가 이어서 돈다
+          # (12/07 18:32 회차가 멈춰 취소되면서 끝의 예약이 실행되지 않아 시세 수집이 끊겼던 문제)
+          if in_window || opening_soon; then timeout 20 gh workflow run quotes.yml --ref main || true; fi
           LIMIT=$((SECONDS+270))
           while true; do
             timeout 90 python3 scripts/fetch_quotes.py /tmp/quotes.json || true
