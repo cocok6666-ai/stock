@@ -742,6 +742,10 @@ html[data-theme=light] .untz select{background:#fff;color:#0b2a4a}
 .cprt{margin:4px 14px 18px;text-align:center;font-size:10.5px;line-height:1.55;color:var(--mut);opacity:.85}
 
 .sigu{margin:6px 0 4px;padding:7px 9px;border-radius:9px;background:rgba(214,35,42,.07);font-size:12.5px;line-height:1.5}.sigu small{opacity:.75}
+
+.jvt{margin:6px 0 0;padding:5px 12px;border-radius:999px;border:1px solid rgba(127,233,255,.45);background:rgba(127,233,255,.08);color:inherit;font:inherit;font-size:12px;font-weight:700}
+.jvh{font-size:11.5px;line-height:1.5;margin-top:5px;color:#9a4b00}
+html[data-theme=light] .jvh{color:#9a4b00}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -823,7 +827,7 @@ html[data-theme=light] .untz select{background:#fff;color:#0b2a4a}
   <div class="pkb stb">
     <div class="sah"><h3 id="jpT"></h3><button class="sax" id="jpX" type="button">창닫기</button></div>
     <div class="jptest">🧪 포착 로직 및 측정 장치 테스트 중</div>
-    <label class="jvib"><span>📳 새 종목 포착 시 진동</span><input type="checkbox" id="jvib"><i></i></label>
+    <label class="jvib"><span>📳 새 종목 포착 시 진동·알림</span><input type="checkbox" id="jvib"><i></i></label><button type="button" class="jvt" id="jvTest">진동 시험</button><div class="jvh" id="jvHint"></div>
     <div class="stinfo" id="jpI"></div>
     <div class="stl" id="jpB"></div>
   </div>
@@ -1520,7 +1524,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.140',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.141',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2813,14 +2817,32 @@ function simOpen(){
   var jb=document.getElementById('jpBtn'),SEEN=0,SD='',PREVN=-1;
   /* 진동 모드(기본 켜짐): 포착 개수가 새로 늘면 짧게 두 번 진동. 안드로이드에서 앱이 열려 있을 때만 동작 */
   var vb=document.getElementById('jvib');try{vb.checked=lsGet('jp_vib')!=='0'}catch(e){vb.checked=true}
-  vb.addEventListener('change',function(){lsSet('jp_vib',vb.checked?'1':'0');if(vb.checked&&navigator.vibrate)navigator.vibrate(120)});
-  function jpVib(){try{if(vb.checked&&!document.hidden&&navigator.vibrate)navigator.vibrate([180,120,180])}catch(e){}}
+  /* 진동이 안 오던 원인 대응(12/07):
+     ① 안드로이드 크롬은 화면을 한 번이라도 터치하기 전에는 진동을 막는다 → 안내 표시
+     ② 다른 앱을 보거나 화면이 꺼져 있으면 페이지 진동이 안 된다 → 알림(진동 포함)으로 대신 보냄(알림 허용 필요)
+     ③ 폰이 '무음'이면 진동도 꺼진다 → 시험 버튼으로 바로 확인 */
+  function notiOK(){return 'Notification' in window&&Notification.permission==='granted'}
+  function askNoti(){try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().then(jvHint)}catch(e){}}
+  function jvHint(){var h=document.getElementById('jvHint');if(!h)return;var t=[];
+    if(vb.checked){if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)t.push('👆 앱을 연 뒤 화면을 한 번 터치해야 진동이 켜져요');
+      if(!('Notification' in window))t.push('이 기기는 알림을 지원하지 않아 앱을 보고 있을 때만 진동해요');
+      else if(Notification.permission==='denied')t.push('🔕 알림이 차단돼 있어 다른 화면을 볼 때는 울리지 않아요 (폰 설정 → 앱 → 알림 허용)');
+      else if(Notification.permission==='default')t.push('🔔 알림을 허용하면 다른 화면을 볼 때도 진동 알림이 와요 (진동 시험을 눌러 허용)');}
+    h.innerHTML=t.join('<br>')}
+  document.addEventListener('pointerdown',function(){setTimeout(jvHint,50)},{once:true,capture:true});
+  vb.addEventListener('change',function(){lsSet('jp_vib',vb.checked?'1':'0');if(vb.checked){if(navigator.vibrate)navigator.vibrate(120);askNoti()}jvHint()});
+  document.getElementById('jvTest').addEventListener('click',function(){var ok=false;try{ok=navigator.vibrate&&navigator.vibrate([180,120,180])}catch(e){}askNoti();
+    if(typeof toast==='function')toast(ok?'진동을 보냈어요. 안 느껴지면 폰이 무음이거나 진동 세기가 0이에요.':'이 기기·브라우저는 진동을 지원하지 않아요.',4500);jvHint()});
+  function jpVib(names){try{if(!vb.checked)return;
+    if(!document.hidden&&navigator.vibrate)navigator.vibrate([180,120,180]);
+    if((document.hidden||!document.hasFocus())&&notiOK()&&navigator.serviceWorker)navigator.serviceWorker.ready.then(function(r){r.showNotification('⚡ CHASER 포착',{body:(names||'새 종목')+' — 눌러서 확인',tag:'chaser',renotify:true,vibrate:[180,120,180,120,180],icon:'icons/icon-192.png?v=6',badge:'icons/icon-192.png?v=6',data:{u:location.href}})}).catch(function(){})}catch(e){}}
+  setTimeout(jvHint,1500);
   function jpCount(){var r=items();return r.off||r.stale?0:(r.acc||[]).length+(r.top||[]).length}
   function jpBadge(){
     var n=0;try{n=jpCount()}catch(e){}var d=kst().d;if(SD!==d){SD=d;SEEN=0}
     /* 진동: 개수가 아니라 '오늘 처음 보는 종목 코드'가 나타나면 울림(목록이 꽉 차 종목이 교체될 때도 감지) */
     try{var r=items();if(!r.off&&!r.stale){var cs=(r.acc||[]).concat(r.top||[]).map(function(x){return x.c}),SK=lsGet('jp_seen')||'',sv=SK.slice(0,10)===d?SK.slice(11).split(','):[],nw=cs.filter(function(c){return c&&sv.indexOf(c)<0});
-      if(nw.length){if(PREVN>=0)jpVib();lsSet('jp_seen',d+'|'+sv.concat(nw).join(','))}PREVN=n}}catch(e){}
+      if(nw.length){if(PREVN>=0)jpVib((r.acc||[]).concat(r.top||[]).filter(function(x){return nw.indexOf(x.c)>=0}).map(function(x){return x.n}).join(', '));lsSet('jp_seen',d+'|'+sv.concat(nw).join(','))}PREVN=n}}catch(e){}
     jb.setAttribute('data-n',n);jb.classList.toggle('jph',n>0);jb.classList.toggle('jpn',n>SEEN);
   }
   setInterval(jpBadge,10000);setTimeout(jpBadge,2500);setTimeout(jpBadge,9000);

@@ -17,3 +17,6 @@ self.addEventListener('fetch',function(e){
     }).catch(function(){return caches.open(SHELL).then(function(h){return h.match(key)}).then(function(m){return m||Response.error()})})
   );
 });
+
+/* CHASER 포착 알림을 누르면 앱 화면으로 */
+self.addEventListener('notificationclick',function(e){e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(L){for(var i=0;i<L.length;i++){if('focus' in L[i])return L[i].focus()}return self.clients.openWindow((e.notification.data&&e.notification.data.u)||'./')}))});
