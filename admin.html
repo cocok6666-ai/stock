@@ -374,7 +374,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-07.42',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-07.43',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -734,7 +734,7 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     var before=me.id===q.id||me.at&&Date.parse(me.at)<=Date.parse(q.at)+120000?me.before:null;
     var h='<div class="tt">'+(done?'':'<span class="sp"></span>')+(st==='pending'?'⏳ 수정 대기 중':st==='working'?'🔧 클로드가 수정 중':st==='failed'?'⚠️ 수정 실패':'✅ 수정 완료')+'<span class="mut" style="font-weight:600;font-size:11px;margin-left:auto">'+esc(q.id||'')+'</span></div><ul class="fxst">';
     h+='<li class="'+cls(0,cur)+'"><b>① 요청 접수</b><span class="s2">'+esc(hm(q.at))+' 요청 · '+(k==='ana'?'분석점검':k==='ops'?'운영점검':'분석·운영')+' 결과 '+(before!=null?'(점수 '+before+'점)':'')+' 전달됨</span></li>';
-    h+='<li class="'+cls(1,cur)+'"><b>② 처리 대기</b><span class="s2">'+(st==='pending'?'클로드 예약 작업이 <b>'+hm(nr)+'</b>에 요청을 가져가요 (약 '+mins+'분 뒤)':(q.started_at?'시작 '+esc(hm(q.started_at)):'처리 시작됨'))+'</span></li>';
+    h+='<li class="'+cls(1,cur)+'"><b>② 처리 대기</b><span class="s2">'+(st==='pending'?(q.last_error?'<b style="color:#c2261f">⚠ '+esc(hm(q.last_try||''))+' 시작 실패</b> — '+esc(String(q.last_error).slice(0,120))+'<br>':'')+'클로드 예약 작업이 <b>'+hm(nr)+'</b>에 요청을 가져가요 (약 '+mins+'분 뒤)':(q.started_at?'시작 '+esc(hm(q.started_at)):'처리 시작됨'))+'</span></li>';
     h+='<li class="'+(st==='failed'?'bad':cls(2,cur))+'"><b>③ 재점검·수정·배포</b><span class="s2">'+(st==='working'?'진행 중'+(q.step?' — '+esc(q.step):'')+' · 보통 10~30분':done?'끝남 '+esc(hm(q.done_at||'')):'대기')+'</span>'+(pg?'<div class="pg">'+pg+'</div>':'')+'</li>';
     h+='<li class="'+cls(3,cur)+'"><b>④ 처리 결과</b><span class="s2">'+(L?esc((LB[L.status]||['기록'])[0])+' — '+esc(L.summary||'')+(L.verify?'<br>재점검: '+esc(L.verify):''):done?'기록을 불러오는 중…':'완료되면 결과가 여기에 표시돼요')+'</span></li>';
     var aft=me.id===q.id?me.after:null;
