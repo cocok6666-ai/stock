@@ -1541,7 +1541,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.147',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.148',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2396,7 +2396,11 @@ function gapBlock(mt){
   /* 기준 B(실험·매일 자동 개선) — A 목록 아래에 붙임 */
   var GBH='';
   var GB=G&&G.b,GN=G&&G.bnext,ab=hit.ab,fm=function(o){if(!o||!o.n)return '기록 없음';var gm=o.m==='gap'||o.gu==null?{gu:o.win,g:o.avg}:{gu:o.gu,g:o.gap};return '갭상승 <b>'+gm.gu+'%</b> · 평균 갭 <b class="'+(gm.g>0?'pu':gm.g<0?'pd':'')+'">'+(gm.g>0?'+':'')+(+gm.g).toFixed(2)+'%</b> · '+o.n+'건'};
-  GBH+='<div class="gapb"><div class="gbh"><img class="aic" src="img/arvis/icons/eye-tri.png" alt="">기준 B <small>실험 · 매일 자동 개선 · 위 목록(기준 A)은 20일 고정</small></div>';
+  var EVg=((GN||GB||{}).evo)||{},trg=(hit.tr||[]);
+  GBH+='<div class="gapb"><div class="gbh"><img class="aic" src="img/arvis/icons/eye-tri.png" alt="">🧬 진화 기준 B'+(EVg.gen?' · '+EVg.gen+'세대':'')+' <small>목표: 선정 종목 다음 날 100% 갭상승 · 위 목록(기준 A)은 20일 고정</small></div>';
+  (function(){var bb=ab&&ab.b&&ab.b.n?ab.b:null;if(bb){var gu=+bb.gu;GBH+='<div class="chevbar"><i style="width:'+Math.max(0,Math.min(100,gu))+'%"></i><em>'+gu+'%</em></div><div class="chevs"><span>B 실제 갭상승 '+gu+'% ('+bb.n+'건)</span>'+(ab.a&&ab.a.n?'<span>고정 A '+ab.a.gu+'% ('+ab.a.n+'건)</span>':'')+'</div>'}
+    var tt=trg.filter(function(x){return x.a||x.b});if(tt.length)GBH+='<div class="chevt">'+tt.map(function(x){var b=x.b?+x.b[0]:null,a2=x.a?+x.a[0]:null;return '<div class="chevd"><div class="chevc"><i class="a" style="height:'+(a2||0)+'%"></i><i class="l" style="height:'+(b||0)+'%"></i></div><b>'+(b!=null?b+'%':'–')+'</b><small>'+x.d.slice(5).replace('-','/')+(x.g?' '+x.g+'세대':'')+'</small></div>'}).join('')+'</div><div class="chevlg"><span><i class="l"></i>진화 B 갭상승</span><span><i class="a"></i>고정 A</span></div>';
+    var hs=EVg.hist||[];if(hs.length)GBH+='<div class="chevlog">'+hs.slice().reverse().slice(0,5).map(function(x){return x.d.slice(5).replace('-','/')+' 학습 · 장부 '+x.days+'일'+(x.cur?' · 기존 B '+x.cur[0]+'%('+x.cur[1]+'건)':'')+(x.new?' → <b>'+x.gen+'세대 '+x.new[0]+'%('+x.new[1]+'건)로 진화</b>':' · 유지')}).join('<br>')+'</div>'})();
   if(GB&&!old){
     GBH+='<div class="gbr">오늘 적용: <b>'+esc(GB.desc)+'</b></div>'
      +'<div class="gbl">'+(GB.rows.length?GB.rows.map(function(x){return '<span class="str gbc" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'">'+HRT(x[0],BH)+esc(x[1])+' <em>'+x[3]+'</em></span>'}).join(''):'<span class="gbn">오늘은 B 조건을 넘는 종목이 없어요</span>')+'</div>';
@@ -2405,7 +2409,7 @@ function gapBlock(mt){
   if(bt&&bt.n)GBH+='<table class="stlt gcmp"><tr><th></th><th>지난 장부 재적용(시가 갭상승)</th></tr><tr><td>기준 A</td><td>'+fm(bta)+'</td></tr><tr><td>기준 B</td><td>'+fm(bt)+'</td></tr>'
      +(ab&&ab.b&&ab.b.n?'<tr><th></th><th>실제 함께 운영한 날</th></tr><tr><td>기준 A</td><td>'+fm(ab.a)+'</td></tr><tr><td>기준 B</td><td>'+fm(ab.b)+'</td></tr>':'')+'</table>';
   if(GN&&GB&&GN.desc!==GB.desc&&!old)GBH+='<div class="gbr">↻ 오늘 아침 정산 뒤 조정된 B(다음 15:10부터): '+esc(GN.desc)+'</div>';
-  GBH+='<div class="gbn">B는 매일 아침 정산 뒤 장부 전체에 7,776개 조합을 다시 적용해 <b>다음 날 갭상승 출발 비율</b>이 가장 높은 조합으로 바뀝니다. 장부가 짧을 때는 우연에 맞춰질 수 있어, 며칠 연속 A보다 나을 때만 A로 올립니다.</div></div>';
+  GBH+='<div class="gbn">매일 아침 09:06 정산 뒤 장부 전체에 약 3만 개 조합을 다시 적용해 <b>다음 날 갭상승 출발 비율</b>이 가장 높은 조합을 찾고, <b>지금 B보다 2점 이상 좋을 때만 다음 세대로 진화</b>합니다(건수가 적은 조합은 전체 평균 쪽으로 보정해 우연을 거릅니다). 며칠 연속 A보다 나으면 A로 올립니다.</div></div>';
   if(bn&&!old)h+='<div class="gapi" style="padding-top:6px"><span class="hrt">♥</span> = Overnight(단기 별 순) 자동 상위 5종목에도 함께 뽑힌 종목 '+bn+'개</div>';
   if(!(!G||old||!a.length))h+=a.map(function(x){return '<div class="str" data-id="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><b>'+HRT(x.c,BH)+esc(x.n)+' <em class="gaps">'+x.s+'점</em></b><span>'+esc(x.c)+' <em class="'+(x.g>0?'pu':x.g<0?'pd':'')+'">'+(x.g>0?'+':'')+x.g.toFixed(2)+'%</em> · 거래량 '+x.vr+'배 · '+F(x.tv)+'억</span><span class="gapf">'+x.fl.map(function(k){return '<i>'+esc(L[k]||k)+'</i>'}).join('')+'</span></div>'}).join('');
   return h+GBH+'</div></details>';

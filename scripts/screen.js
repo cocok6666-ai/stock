@@ -248,6 +248,9 @@ function glSummary(L) {
   const BA = [], BB = [];
   L.days.forEach(d => { if (!d.res || !d.picksB) return; d.picks.forEach(c => { const x = d.res[c]; if (x && x[1] != null) BA.push(x); }); d.picksB.forEach(c => { const x = d.res[c]; if (x && x[1] != null) BB.push(x); }); });
   out.ab = { a: st(BA), b: st(BB) };
+  /* 날짜별 실제 갭상승 출발 비율 추이(진화 기준 B vs 고정 A) — 목표 100% */
+  out.tr = L.days.filter(d => d.res).slice(-15).map(d => { const q = a => { const v = a.map(c => d.res[c]).filter(x => x && isFinite(x[0])); return v.length ? [+(v.filter(x => x[0] > 0).length / v.length * 100).toFixed(0), v.length] : null; };
+    return { d: d.d, a: q(d.picks || []), b: d.picksB ? q(d.picksB) : null, g: d.genB || 0 }; });
   return out;
 }
 /* ===== 기준 A(고정) · 기준 B(매일 자동 개선) =====
@@ -277,24 +280,43 @@ function ruleBT(R, L) {   // 장부 전체에 규칙 적용 → 다음 날 시�
   return { days, n: v.length, avg: +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(2), win: +(v.filter(x => x > 0).length / v.length * 100).toFixed(1),
     r905: v5.length ? +(v5.reduce((a, b) => a + b, 0) / v5.length).toFixed(2) : null, m: 'gap' };
 }
+/* ===== 진화(세대) 방식: 목표 = 선정 종목 다음 날 100% 갭상승 출발 =====
+ * 평가 점수 = 갭상승 비율을 표본 수로 보정한 값(소표본은 전체 후보 평균 쪽으로 당김, M=8) + 평균 갭 0.5배 보조.
+ * 현재 B보다 2점 이상 좋을 때만 다음 세대로 교체(우연한 하루치 결과로 기준이 흔들리지 않게). */
 function tuneB(L) {
   const btA = ruleBT(RULE_A, L), days = btA.days;
+  const allG = []; L.days.forEach(d => { if (d.res) d.cand.forEach(c => { const x = d.res[c[0]]; if (x && isFinite(x[0])) allG.push(x[0]); }); });
+  const p0 = allG.length ? allG.filter(x => x > 0).length / allG.length : 0.5, M = 8;
+  const score = bt => bt && bt.n ? ((bt.win / 100 * bt.n + p0 * M) / (bt.n + M)) * 100 + Math.max(-5, Math.min(5, bt.avg)) * 0.5 : -1e9;
   let best = null;
   for (const gMin of [2, 3, 5]) for (const gMax of [15, 20, 99]) for (const vrMin of [1.5, 2, 3, 5]) for (const tvMin of [50, 100, 300])
-  for (const need of [[], ['sd3'], ['nw2'], ['hi20'], ['cs8'], ['up2']]) for (const ex of [[], ['lim']]) for (const sMin of [0, 40, 55]) for (const top of [5, 10]) {
+  for (const need of [[], ['sd3'], ['sd1'], ['nw2'], ['hi20'], ['cs8'], ['up2'], ['dpos'], ['sd3', 'cs8']]) for (const ex of [[], ['lim']]) for (const sMin of [0, 40, 55]) for (const top of [3, 5, 10]) {
     if (gMin >= gMax) continue;
     const R = { gMin, gMax, vrMin, tvMin, need, ex, sMin, top }, bt = ruleBT(R, L);
-    if (!bt.n || bt.n < Math.max(5, days * 3)) continue;     // 하루 평균 3종목 이상 고르는 규칙만
-    const sc = bt.win + bt.avg * 2;                          // 갭상승 출발 비율 우선, 평균 갭 보조
+    if (!bt.n || bt.n < Math.max(5, days * 2)) continue;     // 하루 평균 2종목 이상 고르는 규칙만
+    const sc = score(bt);
     if (!best || sc > best.sc) best = { R, bt, sc };
   }
   const prev = (() => { try { return JSON.parse(fs.readFileSync('gap_rules.json', 'utf8')); } catch (e) { return {}; } })();
-  const B = best ? best.R : RULE_A, bt = best ? best.bt : btA;
-  const out = { A: Object.assign({ desc: ruleDesc(RULE_A) }, RULE_A), btA,
-    B: Object.assign({ desc: ruleDesc(B), at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '), days }, B), btB: bt,
-    why: best ? '장부 ' + days + '일치 후보 전체에 조합 ' + 'grid' + '을 다시 적용해 다음 날 갭상승 출발 비율이 가장 높은 조합' : '정산 자료 부족 → A와 동일',
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const E = prev.evo || { gen: 0, hist: [] };
+  const curR = prev.B && prev.B.gMin != null ? { gMin: prev.B.gMin, gMax: prev.B.gMax, vrMin: prev.B.vrMin, tvMin: prev.B.tvMin, need: prev.B.need || [], ex: prev.B.ex || [], sMin: prev.B.sMin, top: prev.B.top } : null;
+  const curBt = curR ? ruleBT(curR, L) : null, curSc = score(curBt);
+  let B, bt, changed = false;
+  if (best && (!curR || E.gen === 0 || best.sc >= curSc + 2)) { B = best.R; bt = best.bt; changed = !curR || ruleDesc(B) !== ruleDesc(curR); }
+  else if (curR) { B = curR; bt = curBt; }
+  else { B = RULE_A; bt = btA; }
+  if (changed) E.gen = (E.gen || 0) + 1;
+  const rec = { d: today, days, p0: +(p0 * 100).toFixed(1), cur: curBt && curBt.n ? [curBt.win, curBt.n, +curSc.toFixed(1)] : null };
+  if (changed) rec.new = [bt.win, bt.n, +score(bt).toFixed(1)], rec.gen = E.gen;
+  const old = (E.hist || []).find(x => x.d === today);
+  if (old && old.new && !rec.new) { rec.new = old.new; rec.gen = old.gen; }      // 같은 날 다시 돌려도 그날의 세대 교체 기록은 유지
+  E.hist = (E.hist || []).filter(x => x.d !== today).concat([rec]).slice(-30);
+  const out = { evo: E, A: Object.assign({ desc: ruleDesc(RULE_A) }, RULE_A), btA,
+    B: Object.assign({ desc: ruleDesc(B), at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '), days, gen: E.gen }, B), btB: bt,
+    why: best ? '장부 ' + days + '일치 후보 전체에 조합 ' + 'grid' + '을 다시 적용해 다음 날 갭상승 출발 비율(표본 보정)이 가장 높은 조합 — 기존보다 2점 이상 좋을 때만 세대 교체' : '정산 자료 부족 → A와 동일',
     log: (prev.log || []).concat([{ at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16), B: ruleDesc(B), btB: bt, btA }]).slice(-40) };
-  out.why = out.why.replace('조합 grid을', '7,776개 조합을');
+  out.why = out.why.replace('조합 grid을', '약 3만 개 조합을');
   fs.writeFileSync('gap_rules.json', JSON.stringify(out));
   console.log('기준 B 조정', out.B.desc, JSON.stringify(bt), 'vs A', JSON.stringify(btA));
   return out;
@@ -325,7 +347,7 @@ async function gapRise(u, r, asof, kr) {
   const pickB = RB ? rulePick(RB.B, candRows) : [];
   /* 장부: 후보 전체(최대 40) 요인 기록 + 지난 후보 정산 */
   L.days = L.days.filter(d => d.d !== asof);
-  L.days.push({ d: asof, on3, hb, picks: picks.map(b => b.c), picksB: pickB, ruleB: RB ? RB.B.desc : '', cand: candRows });
+  L.days.push({ d: asof, on3, hb, picks: picks.map(b => b.c), picksB: pickB, ruleB: RB ? RB.B.desc : '', genB: RB && RB.evo ? RB.evo.gen : 0, cand: candRows });
   try { await settleGL(L, asof); } catch (e) { console.log('갭 장부 정산 실패', e.message); }
   L.days.sort((p, q) => p.d < q.d ? -1 : 1); L.days = L.days.slice(-90); L.w = lw;
   fs.writeFileSync('gap_ledger.json', JSON.stringify(L));
@@ -333,7 +355,7 @@ async function gapRise(u, r, asof, kr) {
   console.log('Gap Rise-Pre', picks.length, '/', base.length, '장부', L.days.length, '일', JSON.stringify(sm));
   const bm = {}; base.forEach(b => { bm[b.c] = b; });
   return { asof, n: picks.length, learned: lw.learned, ln: lw.n, hit: sm, lbl: GLBL,
-    b: RB ? { desc: RB.B.desc, at: RB.B.at, why: RB.why, bt: RB.btB, btA: RB.btA, rows: pickB.map(c => { const b = bm[c]; return [b.c, b.n, +b.f.g.toFixed(2), b.s, b.fl, +b.f.vr.toFixed(1), Math.round(b.f.tv)]; }) } : null,
+    b: RB ? { desc: RB.B.desc, at: RB.B.at, why: RB.why, bt: RB.btB, btA: RB.btA, evo: RB.evo, rows: pickB.map(c => { const b = bm[c]; return [b.c, b.n, +b.f.g.toFixed(2), b.s, b.fl, +b.f.vr.toFixed(1), Math.round(b.f.tv)]; }) } : null,
     rows: picks.map(b => [b.c, b.n, +b.f.g.toFixed(2), b.s, b.fl, +b.f.vr.toFixed(1), Math.round(b.f.tv)]) };
 }
 
@@ -363,7 +385,7 @@ async function gapRise(u, r, asof, kr) {
     fs.writeFileSync('gap_ledger.json', JSON.stringify(G));
     cur.meta = cur.meta || {}; cur.meta.ft = ftMeta();
     if (cur.gap) { try { cur.gap.hit = glSummary(G); } catch (e) {} }
-    try { const RB = tuneB(G); if (cur.gap) cur.gap.bnext = { desc: RB.B.desc, at: RB.B.at, why: RB.why, bt: RB.btB, btA: RB.btA }; } catch (e) { console.log('B 조정 실패', e.message); }
+    try { const RB = tuneB(G); if (cur.gap) cur.gap.bnext = { desc: RB.B.desc, at: RB.B.at, why: RB.why, bt: RB.btB, btA: RB.btA, evo: RB.evo }; } catch (e) { console.log('B 조정 실패', e.message); }
     fs.writeFileSync('stats.json', JSON.stringify(cur));
     console.log('FT 정산', 'Overnight', b1, '→', L.days.filter(x => x.res).length, '· Gap', b2, '→', G.days.filter(x => x.res).length, JSON.stringify(cur.meta.ft));
     return;
