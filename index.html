@@ -541,6 +541,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 .chsc{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:900;letter-spacing:-.2px;color:#fff;vertical-align:1px;white-space:nowrap}
 .chsc.g4{background:linear-gradient(135deg,#c2261f,#ff6a3d)}.chsc.g3{background:#d9822b}.chsc.g2{background:#8a7a55}.chsc.g0{background:#4b5563}.chsc.gp{background:#9ca3af}
 .chr.ex{opacity:.5;cursor:not-allowed;filter:grayscale(.6)}.chr.bon{box-shadow:inset 3px 0 0 #ff6a3d}
+.chtn .chsc{display:inline-block;margin:3px 0 0;padding:1px 6px;font-size:10px;max-width:100%;box-sizing:border-box}
 .chscx{display:block;margin-top:2px;font-size:10.5px;color:var(--mut);font-weight:700}
 .chr.rec{box-shadow:inset 3px 0 0 #d9531e}.chr.dis{opacity:.55;cursor:not-allowed;filter:grayscale(.35)}.chr.dis .chrec{background:#8a2a0a}
 .chfab{position:absolute;right:max(14px,calc(50% - 244px));bottom:calc(env(safe-area-inset-bottom) + 22px);height:48px;padding:0 16px 0 14px;border-radius:999px;border:2px solid #ffe08a;background:linear-gradient(135deg,#ff8a2a,#e11d2e 60%,#9c0d05);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,170,60,.28);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;cursor:pointer;z-index:3;white-space:nowrap;animation:chfp 2.4s ease-in-out infinite}
@@ -1529,7 +1530,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.145',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.146',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2960,7 +2961,7 @@ function simOpen(){
     return {k:k,pos:pos,best:best,sc:sc,g:sc>=80?4:sc>=50?3:2,full:k===H.length};
   }
   var GN={4:'🔥 우수',3:'👍 양호',2:'△ 약함',0:'⛔ 선정제외'};
-  function scTag(t){if(!t||t.pend)return '';if(t.g===-1)return '<span class="chsc gp">관찰 중</span>';return '<span class="chsc g'+t.g+'">'+(t.g===0?'⛔ 선정제외':'추적 '+t.sc+'점 · '+GN[t.g].split(' ')[1])+'</span>'}
+  function scTag(t){if(!t||t.pend)return '';if(t.g===-1)return '<span class="chsc gp">관찰 중</span>';return '<span class="chsc g'+t.g+'">'+(t.g===0?'⛔ 선정제외':t.sc+'점 · '+GN[t.g].split(' ')[1])+'</span>'}
   /* 후보 종목의 과거 추적 이력: 가장 최근 기록 기준(구간 2개 이상 정산된 것) */
   function recScore(c){var o=null;CH.s.forEach(function(s){s.picks.forEach(function(p){if(p.c!==c)return;var t=tScore(s,p);if(t.pend||t.k<2)return;var key=s.d+' '+s.t;if(!o||key>o.key)o={key:key,t:t,d:s.d}})});return o}
   function grp(title,icon,key,list){
