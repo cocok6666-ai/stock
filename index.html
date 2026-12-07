@@ -1524,7 +1524,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.141',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.142',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2016,6 +2016,13 @@ async function saRun(code,name,my,us){
   var bs,it,pages,fa,fq,ig,html,deal=[],ex=null;
   try{
   bs=r[0];it=r[1]||{};pages=r.slice(3,8).filter(function(x){return Array.isArray(x)});fa=r[8];fq=r[9];
+  /* 네이버 일봉(/price)의 종가는 NXT 애프터마켓(~20:00) 마감가로 바뀐다(12/04 신성에스티: KRX 23,200 → 일봉 24,800).
+     그대로 쓰면 오늘 등락이 -13.5%처럼 틀리게 나오므로, 기준일(전 거래일)·오늘 종가를 KRX 정규장 기준(basic)으로 맞춘다. */
+  if(!us&&bs){try{var kp=saN(bs.closePrice),kc=saN(bs.compareToPreviousClosePrice),bd=String(bs.localTradedAt||'').slice(0,10);
+    if(isFinite(kp)&&isFinite(kc)&&bd){var all=[];pages.forEach(function(pg){pg.forEach(function(y){all.push(y)})});
+      all.sort(function(a,b){return String(a.localTradedAt)<String(b.localTradedAt)?1:-1});
+      var td=all.filter(function(y){return String(y.localTradedAt||'').slice(0,10)===bd})[0],pv=all.filter(function(y){return String(y.localTradedAt||'').slice(0,10)<bd})[0];
+      if(pv)pv.closePrice=String(kp-kc);if(td&&String(bs.marketStatus||'').toUpperCase()!=='OPEN')td.closePrice=String(kp)}}catch(e){}}
   if(us){ig={totalInfos:(bs&&bs.stockItemTotalInfos)||[],consensusInfo:it.consensusInfo||{},industryCompareInfo:[]};html=saRender(code,name,bs,ig,r[2],errs,true)}
   else{ig=r[1];html=saRender(code,name,r[0],r[1],r[2],errs);deal=(ig&&ig.dealTrendInfos)||[]}
   if(!us){
@@ -2681,8 +2688,15 @@ async function simSettleDay(i){
     var nx=a[ix+1];
     if(!nx||!(nx.o>0)){pend=true;break}
     var sk=simPk(d,p),sp=nx.o;
-    /* 최신 봉의 시가는 정규장+대체거래소(NXT) 합산이라 08시대 프리마켓 체결가가 섞인다 → 정규장 시가는 09:00 분봉으로 확인 */
-    if(sk==='open'&&ix+1===a.length-1){
+    /* 일봉 시가·종가는 NXT 프리(08:00)·애프터(~20:00) 체결가가 섞인다 → 정규장 시가는 09:00 분봉, 매수가는 KRX 15:30 종가(분봉)로 */
+    var d9=nx.d.replace(/-/g,''),b8=d.date.replace(/-/g,'');
+    var mjc=await saGet('https://api.stock.naver.com/chart/domestic/item/'+encodeURIComponent(p.c)+'/minute?startDateTime='+b8+'1500&endDateTime='+b8+'1530').catch(function(){return null});
+    var kcl=(Array.isArray(mjc)?mjc:[]).map(function(x){return {t:String(x.localDateTime||'').slice(8,12),c:saN(x.currentPrice!=null?x.currentPrice:x.closePrice)}}).filter(function(x){return x.t<='1530'&&x.c>0}).sort(function(x,y){return x.t<y.t?-1:1}).pop();
+    var mjo=await saGet('https://api.stock.naver.com/chart/domestic/item/'+encodeURIComponent(p.c)+'/minute?startDateTime='+d9+'0900&endDateTime='+d9+'0901').catch(function(){return null});
+    var kop=(Array.isArray(mjo)?mjo:[]).filter(function(x){return String(x.localDateTime||'').slice(8,12)==='0900'})[0];
+    var KO=kop&&saN(kop.openPrice)>0?saN(kop.openPrice):nx.o,KC=kcl?kcl.c:a[ix].c;
+    if(sk==='open')sp=KO;
+    if(false){
       var d9=nx.d.replace(/-/g,'');
       var mj0=await saGet('https://api.stock.naver.com/chart/domestic/item/'+encodeURIComponent(p.c)+'/minute?startDateTime='+d9+'0900&endDateTime='+d9+'0905').catch(function(){return null});
       if(mj0===null){pend=true;break}
@@ -2708,8 +2722,8 @@ async function simSettleDay(i){
       }
     }
     if(!(sp>0)){pend=true;break}
-    var buy=a[ix].c,sh=Math.floor(SIM_INV/buy),inv=sh*buy,pnl=sh*(sp-buy);
-    rows.push({hb:p.hb||0,k:p.k||'',c:p.c,n:p.n,lv:p.lv||null,buy:buy,sell:sp,sh:sh,inv:inv,pnl:pnl,pct:(sp/buy-1)*100,og:(nx.o/buy-1)*100,sd:nx.d});
+    var buy=KC,sh=Math.floor(SIM_INV/buy),inv=sh*buy,pnl=sh*(sp-buy);
+    rows.push({hb:p.hb||0,k:p.k||'',c:p.c,n:p.n,lv:p.lv||null,buy:buy,sell:sp,sh:sh,inv:inv,pnl:pnl,pct:(sp/buy-1)*100,og:(KO/buy-1)*100,sd:nx.d});
   }
   if(pend)return false;
   var inv=rows.reduce(function(s,x){return s+x.inv},0),pnl=rows.reduce(function(s,x){return s+x.pnl},0);

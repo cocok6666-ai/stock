@@ -113,21 +113,36 @@ async function ledger(krRows, asof) {
   console.log('장부', L.days.length, '일, 정산', L.days.filter(x => x.res).length);
 }
 /* Overnight 장부 정산: 선정일 종가 → 다음 거래일 시가(09:00 이후면 바로 가능) */
+/* KRX 정규장 종가·시가(분봉 기준). 네이버 일봉 종가는 NXT 애프터마켓 마감가, 일봉 시가는 NXT 프리마켓(08:00) 체결가가 섞여 틀릴 수 있다
+   (12/04 신성에스티: KRX 종가 23,200 / 일봉 24,800). 정산은 반드시 이 값으로 한다. */
+async function krxClose(c, d8) {
+  const mj = await soft('https://api.stock.naver.com/chart/domestic/item/' + c + '/minute?startDateTime=' + d8 + '1500&endDateTime=' + d8 + '1530');
+  const b = (Array.isArray(mj) ? mj : []).map(x => ({ t: String(x.localDateTime || '').slice(8, 12), c: N(x.currentPrice != null ? x.currentPrice : x.closePrice) })).filter(x => x.t <= '1530' && x.c > 0).sort((p, q) => p.t < q.t ? -1 : 1);
+  return b.length ? b[b.length - 1].c : NaN;
+}
+async function krxOpen(c, d8) {
+  const mj = await soft('https://api.stock.naver.com/chart/domestic/item/' + c + '/minute?startDateTime=' + d8 + '0900&endDateTime=' + d8 + '0901');
+  const b = (Array.isArray(mj) ? mj : []).find(x => String(x.localDateTime || '').slice(8, 12) === '0900');
+  return b && N(b.openPrice) > 0 ? N(b.openPrice) : NaN;
+}
+const KRX_FROM = '2026-12-01';   /* 이 날 이후 장부는 KRX 기준으로 다시 정산(일봉 기준으로 이미 정산된 것 포함) */
 async function settleOV(L, asof) {
   for (const day of L.days) {
-    if (day.res || day.d >= asof) continue;
+    if ((day.res && (day.krx || day.d < KRX_FROM)) || day.d >= asof) continue;
     const from = day.d.replace(/-/g, '');
     try {
       const rows = [];
       for (const p of day.picks) {
         const a = await sise(p[0], from), i = a.findIndex(x => x.d === from);
         if (i < 0 || !a[i + 1]) continue;
-        rows.push([p[0], a[i].c, a[i + 1].o, +((a[i + 1].o / a[i].c - 1) * 100).toFixed(3), a[i + 1].d]);
+        const kc = await krxClose(p[0], from), ko = await krxOpen(p[0], a[i + 1].d);
+        const cl = isFinite(kc) ? kc : a[i].c, op = isFinite(ko) ? ko : a[i + 1].o;
+        rows.push([p[0], cl, op, +((op / cl - 1) * 100).toFixed(3), a[i + 1].d]);
       }
       if (!rows.length && day.picks.length) continue;
       const bm = {};
       for (const s of ['KOSPI', 'KOSDAQ']) { const a = await sise(s, from), i = a.findIndex(x => x.d === from); if (i >= 0 && a[i + 1]) bm[s] = +((a[i + 1].o / a[i].c - 1) * 100).toFixed(3); }
-      day.res = { nd: rows[0] ? rows[0][4] : '', rows: rows.map(r => r.slice(0, 4)), bm };
+      day.res = { nd: rows[0] ? rows[0][4] : '', rows: rows.map(r => r.slice(0, 4)), bm }; day.krx = 1;
     } catch (e) { console.log('장부 정산 실패', day.d, e.message); }
   }
 }
@@ -198,14 +213,14 @@ function learnW(L) {
 }
 async function settleGL(L, asof) {
   for (const day of L.days) {
-    if (day.res || day.d >= asof) continue;
+    if ((day.res && (day.krx || day.d < KRX_FROM)) || day.d >= asof) continue;
     const from = day.d.replace(/-/g, ''), res = {}; let nd = '';
     const list = day.cand.slice(); (day.on3 || []).forEach(c => { if (!list.some(x => x[0] === c)) list.push([c]); });
     for (const c of list) {
       try {
         const a = await sise(c[0], from), i = a.findIndex(x => x.d === from);
         if (i < 0 || !a[i + 1]) continue;
-        const close = a[i].c, d1 = a[i + 1].d; nd = d1;
+        const kc = await krxClose(c[0], from), close = isFinite(kc) ? kc : a[i].c, d1 = a[i + 1].d; nd = d1;
         const mj = await soft('https://api.stock.naver.com/chart/domestic/item/' + c[0] + '/minute?startDateTime=' + d1 + '0900&endDateTime=' + d1 + '0905');
         const bars = (Array.isArray(mj) ? mj : []).map(x => ({ t: String(x.localDateTime || '').slice(8, 12), o: N(x.openPrice), c: N(x.currentPrice != null ? x.currentPrice : x.closePrice) })).sort((p, q) => p.t < q.t ? -1 : 1);
         const b0 = bars.find(x => x.t === '0900'), b5 = bars.find(x => x.t === '0905'), bp = bars.filter(x => x.t < '0905').pop();
@@ -213,7 +228,7 @@ async function settleGL(L, asof) {
         res[c[0]] = [+((op / close - 1) * 100).toFixed(2), isFinite(p5) ? +((p5 / close - 1) * 100).toFixed(2) : null, close, isFinite(p5) ? p5 : null];
       } catch (e) {}
     }
-    if (Object.keys(res).length) { day.res = res; day.nd = nd; }
+    if (Object.keys(res).length) { day.res = res; day.nd = nd; day.krx = 1; }
   }
 }
 function glSummary(L) {
