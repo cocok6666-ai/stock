@@ -1545,7 +1545,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.159',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.160',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2371,10 +2371,16 @@ function simFT(){
   var ft=STD&&STD.meta&&STD.meta.ft,need=(ft&&ft.need)||20,n=function(o){return o?o.settled:0};
   return '<div class="ftl1">📊 FT 진행 · <b>⭐ Overnight '+n(ft&&ft.ov)+'/'+need+'일</b> · <b>🌅 Gap '+n(ft&&ft.gap)+'/'+need+'일</b></div>';
 }
+/* '주도주' 배지 = 지금 보이는 실시간 주도주 TOP 목록에 있는 종목만(예전 별도 기준 r60 상위·60일 고점 돌파와 섞이지 않게 하나로 통일) */
+function ldCodes(){var S=STD&&STD.lead,V=window.LDLIVE&&window.LDLIVE(),R=(V&&V.rows&&V.d&&(!S||!S.asof||V.d>=S.asof))?V.rows:(S&&S.rows)||[],o={};R.slice(0,10).forEach(function(x){o[x[0]]=1});return o}
+/* Overnight 단계 목록 순서 = 자동 선정 순서: 단계 → 통과 비율 → 통과 개수 → 오늘 등락률 → 이름 (목록·시뮬레이터·하트 모두 이 하나만 사용) */
+function ovCmp(p,q){return q.lv-p.lv||q.r-p.r||q.p-p.p||((q.chg==null?-99:q.chg)-(p.chg==null?-99:p.chg))||(p.n<q.n?-1:1)}
+function ovList(){return ((STD&&STD.kr)||[]).filter(function(x){return x[3]!=null}).map(function(x){return {c:x[0],n:x[1],lv:x[3],p:x[4]||0,r:x[5]?x[4]/x[5]:0,chg:x[2]}}).sort(ovCmp)}
 function stRows(m,k){
   var a=(STD&&STD[m])||[],b=m==='kr'?3:4,i=b+(k-1)*3,g={1:[],2:[],3:[],4:[],5:[]};
-  a.forEach(function(x){var lv=x[i];if(lv==null||!g[lv])return;g[lv].push({ld:x[b+9]===1,id:x[0],name:m==='us'?(US_KO[x[2]]||x[1]):x[1],sym:m==='us'?x[2]:x[0],chg:x[b-1],p:x[i+1],t:x[i+2],r:x[i+2]?x[i+1]/x[i+2]:0})});
-  for(var l in g)g[l].sort(function(p,q){return q.r-p.r||q.p-p.p||((q.chg==null?-99:q.chg)-(p.chg==null?-99:p.chg))||(p.name<q.name?-1:1)});
+  var LD=m==='kr'?ldCodes():{};
+  a.forEach(function(x){var lv=x[i];if(lv==null||!g[lv])return;g[lv].push({ld:m==='kr'?!!LD[x[0]]:x[b+9]===1,id:x[0],name:m==='us'?(US_KO[x[2]]||x[1]):x[1],sym:m==='us'?x[2]:x[0],chg:x[b-1],p:x[i+1],t:x[i+2],r:x[i+2]?x[i+1]/x[i+2]:0})});
+  for(var l in g)g[l].sort(function(p,q){return ovCmp({lv:0,r:p.r,p:p.p,chg:p.chg,n:p.name},{lv:0,r:q.r,p:q.p,chg:q.chg,n:q.name})});
   return g;
 }
 function stRow(x,l,n){return '<div class="str" data-id="'+esc(x.id)+'" data-n="'+esc(x.name)+'"><b>'+esc(x.name)+(x.ld?' <em class="stld">주도주</em>':'')+'</b><span>'+esc(x.sym)+' · 통과 '+x.p+'/'+x.t+(x.chg==null?'':' <em class="'+(x.chg>0?'pu':x.chg<0?'pd':'')+'">'+(x.chg>0?'+':'')+x.chg.toFixed(2)+'%</em>')+'</span></div>'}
@@ -2563,15 +2569,12 @@ function cc(n){return n>0?'pu':n<0?'pd':''}
 function simToday(){var k=kst();var w=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Seoul',weekday:'short'});return {d:k.d,hm:k.hm,wk:!(w==='Sat'||w==='Sun')}}
 function simLv(code){var a=STD&&STD.kr;if(!a)return null;for(var i=0;i<a.length;i++)if(a[i][0]===code)return a[i][3];return null}
 function simAuto(){
-  var a=(STD&&STD.kr)||[];
-  var c=a.filter(function(x){return x[3]!=null}).map(function(x){return {c:x[0],n:x[1],lv:x[3],r:x[5]?x[4]/x[5]:0}});
-  c.sort(function(p,q){return q.lv-p.lv||q.r-p.r||(p.n<q.n?-1:1)});
+  var c=ovList();
   var gs={};SIMSEL.slice(0,5).forEach(function(x){if(x)gs[x.c]=1});
   return c.filter(function(x){return !gs[x.c]}).slice(0,5);
 }
 /* Overnight 자동 상위 3종목이면서 Gap Rise-Pre 목록에도 있는 종목 → 이름 앞 하트 */
-function simBoth(){var a=((STD&&STD.kr)||[]).filter(function(x){return x[3]!=null}).map(function(x){return {c:x[0],n:x[1],lv:x[3],r:x[5]?x[4]/x[5]:0}});
-  a.sort(function(p,q){return q.lv-p.lv||q.r-p.r||(p.n<q.n?-1:1)});var g={},o={};gapRows().forEach(function(x){g[x.c]=1});a.slice(0,5).forEach(function(x){if(g[x.c])o[x.c]=1});return o}
+function simBoth(){var a=ovList();var g={},o={};gapRows().forEach(function(x){g[x.c]=1});a.slice(0,5).forEach(function(x){if(g[x.c])o[x.c]=1});return o}
 function HRT(c,B){return (B||simBoth())[c]?'<span class="hrt" title="Overnight 자동 5종목 + Gap Rise-Pre 겹침">❤️</span>':''}
 function simGapAuto(){var os={};SIMSEL.slice(5).forEach(function(x){if(x)os[x.c]=1});return gapRows().filter(function(x){return !os[x.c]}).slice(0,5).map(function(x){return {c:x.c,n:x.n,lv:simLv(x.c),k:'gap'}})}
 function simInfoBox(){
