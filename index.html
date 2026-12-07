@@ -565,6 +565,9 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 .chevd b{display:block;font-size:11px;font-weight:900;margin-top:2px}.chevd small{display:block;font-size:9.5px;color:var(--mut)}
 .chevlg{display:flex;gap:12px;margin-top:4px;font-size:10.5px;color:var(--mut)}.chevlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
 .chevlog{margin-top:8px;font-size:11px;line-height:1.6;color:var(--mut)}.chevlog b{color:#c2261f}
+.sinx{margin:8px 0 2px;padding:9px 11px;border-radius:11px;background:rgba(120,170,255,.08);border:1px solid rgba(120,170,255,.28);font-size:12.5px}.sinx small{color:var(--mut)}
+.sinr{display:flex;gap:10px;align-items:baseline;margin-top:4px}.sinr span{width:86px;color:var(--mut)}.sinr em{font-style:normal;color:var(--mut);font-size:11.5px}
+.sinw{margin-top:5px;font-size:12px}
 .chscx{display:block;margin-top:2px;font-size:10.5px;color:var(--mut);font-weight:700}
 .chr.rec{box-shadow:inset 3px 0 0 #d9531e}.chr.dis{opacity:.55;cursor:not-allowed;filter:grayscale(.35)}.chr.dis .chrec{background:#8a2a0a}
 .chfab{position:absolute;right:max(14px,calc(50% - 244px));bottom:calc(env(safe-area-inset-bottom) + 22px);height:48px;padding:0 16px 0 14px;border-radius:999px;border:2px solid #ffe08a;background:linear-gradient(135deg,#ff8a2a,#e11d2e 60%,#9c0d05);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,170,60,.28);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;cursor:pointer;z-index:3;white-space:nowrap;animation:chfp 2.4s ease-in-out infinite}
@@ -1604,7 +1607,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.5',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.6',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2613,9 +2616,9 @@ function stClose(){saEl('stm').classList.remove('on')}
 /* ---------- 5거래일 종가매매 시뮬레이터 (재미용 · 국내주식) ---------- */
 var SIMK='sim_v1',SIM=null,SIMSEL=[null,null,null,null,null,null,null,null,null,null],SIMBUSY=false,SIMBUSYAT=0,SIMMSG='',SIMARK='sim_arch_v1',SIMVIEW='',SIMRST=false,SIMDEL='';
 var SIM_INV=10000000;
-var SIM_SELL=[['open','시가 09:00'],['0930','09:30'],['1000','10:00'],['1030','10:30'],['1100','11:00'],['1300','13:00'],['1500','15:00'],['close','종가']];
+var SIM_SELL=[['nxt','NXT 08:00'],['open','시가 09:00'],['0930','09:30'],['1000','10:00'],['1030','10:30'],['1100','11:00'],['1300','13:00'],['1500','15:00'],['close','종가']];
 var SIMSELL='open',SIMAUTO=false;
-function simSellLbl(k){if(k==='close')return '종가';if(/^\d{4}$/.test(k||''))return k.slice(0,2)+':'+k.slice(2);return '시가'}
+function simSellLbl(k){if(k==='close')return '종가';if(k==='nxt')return 'NXT 08:00';if(/^\d{4}$/.test(k||''))return k.slice(0,2)+':'+k.slice(2);return '시가'}
 var SIM_GAPK='0905';   /* Gap Rise-Pre 종목은 다음 거래일 09:05 매도 고정 */
 function simPk(d,p){return p&&p.k==='gap'?SIM_GAPK:(d.sell||'open')}
 function simSellOptHtml(){
@@ -2702,6 +2705,7 @@ function simDayHtml(d,i,ro){
     b=gR.length?(gHas?'<div class="sigu">🌅 <b>갭상승 출발 '+gUp+'/'+gHas+'</b> · '+gR.filter(function(x){return x.og!=null}).map(function(x){return esc(x.n)+' <b class="'+cc(x.og)+'">'+(x.og>0?'✅ ':'')+PCT(x.og)+'</b>'}).join(' · ')+'<br><small>Gap Rise-Pre 평가는 시가 갭상승 출발 여부로 해요. 09:05 손익은 모의매매 결과(참고)예요.</small></div>':'')+tbl(gR,'09:05','🌅 Gap Rise-Pre')+tbl(oR,simSellLbl(d.res.sellK||'open'),'⭐ Overnight'):tbl(oR,simSellLbl(d.res.sellK||'open'),'');
     b=b
      +'<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-top:4px"><span>투자금 '+W(d.res.inv)+' (매도 '+d.res.sellDate.slice(5).replace('-','/')+' '+simSellLbl(d.res.sellK||'open')+')</span><b class="'+cc(d.res.pnl)+'">'+WS(d.res.pnl)+' ('+PCT(d.res.pct)+')</b></div>'
+     +simNxtCmp(d.res)
      +'<div class="sian">'+simAnalysis(d.res)+'</div>';
   }else{
     b+='<div style="margin-top:6px;color:var(--mut)">정산 대기 중 — 다음 거래일 매도 시각('+(hasG?'갭 09:05 · Overnight ':'')+simSellLbl(d.sell||'open')+')이 지난 뒤 정산할 수 있습니다.</div>'
@@ -2811,7 +2815,11 @@ async function simSettleDay(i,force){
     var mjo=await saGet('https://api.stock.naver.com/chart/domestic/item/'+encodeURIComponent(p.c)+'/minute?startDateTime='+d9+'0900&endDateTime='+d9+'0901').catch(function(){return null});
     var kop=(Array.isArray(mjo)?mjo:[]).filter(function(x){return String(x.localDateTime||'').slice(8,12)==='0900'})[0];
     var KO=kop&&saN(kop.openPrice)>0?saN(kop.openPrice):nx.o,KC=kcl?kcl.c:a[ix].c;
+    /* NXT 프리마켓 08:00 첫 체결가 = 다음 날 일봉 시가(NXT 거래 종목은 08:00 프리마켓 체결가가 일봉 시가로 잡힘).
+       NXT 미지정 종목은 일봉 시가 = 정규장 시가라 자동으로 09:00 시가로 처리된다 */
+    var NXO=nx.o>0?nx.o:KO,nxF=NXO!==KO;
     if(sk==='open')sp=KO;
+    if(sk==='nxt'){var tn0=simToday();if(nx.d>=tn0.d&&tn0.hm<'08:01'){pend=true;break}sp=NXO}
     if(false){
       var d9=nx.d.replace(/-/g,'');
       var mj0=await saGet('https://api.stock.naver.com/chart/domestic/item/'+encodeURIComponent(p.c)+'/minute?startDateTime='+d9+'0900&endDateTime='+d9+'0905').catch(function(){return null});
@@ -2819,7 +2827,7 @@ async function simSettleDay(i,force){
       var m0=(Array.isArray(mj0)?mj0:[]).filter(function(x){return String(x.localDateTime||'').slice(0,12)===d9+'0900'})[0];
       if(m0&&saN(m0.openPrice)>0)sp=saN(m0.openPrice);
     }
-    if(sk!=='open'){
+    if(sk!=='open'&&sk!=='nxt'){
       var tn=simToday();
       if(sk==='close'){if(nx.d>=tn.d&&tn.hm<'15:40'){pend=true;break}sp=nx.c}
       else{
@@ -2839,20 +2847,28 @@ async function simSettleDay(i,force){
     }
     if(!(sp>0)){pend=true;break}
     var buy=KC,sh=Math.floor(SIM_INV/buy),inv=sh*buy,pnl=sh*(sp-buy);
-    rows.push({hb:p.hb||0,k:p.k||'',c:p.c,n:p.n,lv:p.lv||null,buy:buy,sell:sp,sh:sh,inv:inv,pnl:pnl,pct:(sp/buy-1)*100,og:(KO/buy-1)*100,sd:nx.d});
+    rows.push({hb:p.hb||0,k:p.k||'',c:p.c,n:p.n,lv:p.lv||null,buy:buy,sell:sp,sh:sh,inv:inv,pnl:pnl,pct:(sp/buy-1)*100,og:(KO/buy-1)*100,nx:(NXO/buy-1)*100,nxF:nxF?1:0,sd:nx.d});
   }
   if(pend)return false;
   var inv=rows.reduce(function(s,x){return s+x.inv},0),pnl=rows.reduce(function(s,x){return s+x.pnl},0);
-  d.res={rows:rows,inv:inv,pnl:pnl,pct:inv?pnl/inv*100:0,sellDate:rows[0].sd,sellK:d.sell||'open',at:Date.now(),krx:1};
+  d.res={rows:rows,inv:inv,pnl:pnl,pct:inv?pnl/inv*100:0,sellDate:rows[0].sd,sellK:d.sell||'open',at:Date.now(),krx:1,nxv:1};
   simSave();return true;
 }
+/* 매도 시점 비교: NXT 프리마켓 08:00 vs 정규장 09:00 시가 (종목별 갭과 평균) */
+function simNxtCmp(res){var r=(res.rows||[]).filter(function(x){return x.nx!=null&&x.og!=null});if(!r.length)return '';
+  var av=function(k){return r.reduce(function(s,x){return s+x[k]},0)/r.length},up=function(k){return r.filter(function(x){return x[k]>0}).length},an=av('nx'),ao=av('og'),nf=r.filter(function(x){return !x.nxF}).length;
+  var P=function(v){return '<b class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</b>'};
+  return '<div class="sinx"><div><b>⏰ 매도 시점 비교</b> <small>(매수가 대비 · 수수료 전)</small></div>'
+   +'<div class="sinr"><span>NXT 08:00</span>'+P(an)+'<em>상승 '+up('nx')+'/'+r.length+'</em></div>'
+   +'<div class="sinr"><span>정규장 09:00</span>'+P(ao)+'<em>상승 '+up('og')+'/'+r.length+'</em></div>'
+   +'<div class="sinw">'+(Math.abs(an-ao)<0.05?'두 시점 차이가 거의 없어요.':(an>ao?'오늘은 <b>NXT 프리마켓</b>에서 파는 쪽이 '+(an-ao).toFixed(2)+'%p 유리했어요.':'오늘은 <b>정규장 시가</b>까지 기다린 쪽이 '+(ao-an).toFixed(2)+'%p 유리했어요.'))+(nf?' · NXT 거래가 없던 '+nf+'종목은 정규장 시가로 계산':'')+'</div></div>'}
 async function simSettleAll(manualIdx){
   if(SIMBUSY&&Date.now()-SIMBUSYAT<25000)return;
   if(!saWorker()){SIMMSG='분석 서버(Worker) 주소가 설정되어 있어야 정산할 수 있어요. 종목분석 화면에서 먼저 설정해 주세요.';simRender();return}
   SIMWHY='';SIMBUSY=true;SIMBUSYAT=Date.now();simRender();var any=false,miss=false,jobs=[];
   SIM.days.forEach(function(dd,i){
     /* KRX 기준 도입(v142) 전에 NXT 섞인 일봉으로 정산된 결과는 다시 정산(새 결과를 받기 전까지 기존 결과 유지) */
-    var re=!!(dd.res&&!dd.res.krx&&dd.date>='2026-11-01');
+    var re=!!(dd.res&&(!dd.res.krx||!dd.res.nxv)&&dd.date>='2026-11-01');   /* nxv: NXT 08:00 비교값이 없는 옛 정산도 한 번 다시 */
     if(dd.res&&!re)return;
     if(manualIdx!=null&&manualIdx!==i)return;
     if(dd.date>=simToday().d&&manualIdx==null)return;
