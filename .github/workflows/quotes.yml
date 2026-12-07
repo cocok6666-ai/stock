@@ -75,6 +75,8 @@ jobs:
           [ -s /tmp/surge_hist.json ] || timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/data/surge_hist.json" -o /tmp/surge_hist.json || rm -f /tmp/surge_hist.json
           # 급등 포착 성과 장부 복원(날짜를 넘겨 누적)
           [ -s /tmp/surge_ledger.json ] || timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/data/surge_ledger.json" -o /tmp/surge_ledger.json || rm -f /tmp/surge_ledger.json
+          # 실시간 주도주 기준값(평일 15:10 분석 때 갱신, main 브랜치)
+          timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/main/lead_base.json" -o /tmp/lead_base.json || rm -f /tmp/lead_base.json
           # 증시 뉴스 누적 목록 복원
           [ -s /tmp/news.json ] || timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/data/news.json" -o /tmp/news.json || rm -f /tmp/news.json
           [ -s /tmp/news.json ] && touch -d '10 minutes ago' /tmp/news.json

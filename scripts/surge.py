@@ -217,6 +217,40 @@ def accel(ref, c, pct, tv, vol, ts, open_min, dp_min):
         return dp
     return None
 
+# ---- 실시간 주도주 TOP10: 전일까지의 기준값(lead_base.json) + 지금 가격·거래대금 → 15:10 분석과 같은 조건·점수 ----
+#   조건: 정배열(20>60>120일선) · 5일 평균 거래대금 1,000억↑(오늘은 지금까지 체결분) · 60일 고점의 85%↑ · 20일 상승
+#   점수: 후보 사이 순위 합산(60일 30 · 20일 25 · 5일 대금 30 · 고점 근접 15). 15:30 종가로 마감된다.
+LEAD_BASE = "/tmp/lead_base.json"
+def lead_live(D, today):
+    B = load(LEAD_BASE, {})
+    sets = [x for x in (B.get("sets") or []) if x.get("asof", "") < today]
+    if not sets:
+        return None
+    base = sets[-1]
+    ok = []
+    for r in base["rows"]:
+        c, n, c5, c20, c60, h59, t4, s19, s59, s119 = r
+        if c not in D or not (c20 and c60 and c5):
+            continue
+        P, pct, tvT = D[c][1], D[c][2], D[c][3]
+        if not P or P <= 0:
+            continue
+        r20, r60, r5 = (P / c20 - 1) * 100, (P / c60 - 1) * 100, (P / c5 - 1) * 100
+        hp = P / max(h59 or P, P)
+        tv5 = (t4 + tvT) / 5.0
+        al = (s19 + P) / 20 > (s59 + P) / 60 > (s119 + P) / 120
+        if tv5 >= 1e11 and hp >= 0.85 and r20 > 0 and al:
+            ok.append([c, n, r5, r20, r60, tv5, hp, pct, P])
+    if not ok:
+        return {"asof": base["asof"], "rows": []}
+    def rk(i):
+        a = sorted(range(len(ok)), key=lambda k: ok[k][i])
+        return {k: (j / (len(ok) - 1) if len(ok) > 1 else 1.0) for j, k in enumerate(a)}
+    A, Bq, C, Dd = rk(4), rk(3), rk(5), rk(6)
+    rows = sorted(([x[0], x[1], round(A[k] * 30 + Bq[k] * 25 + C[k] * 30 + Dd[k] * 15, 1), round(x[2], 2), round(x[3], 2), round(x[4], 2), round(x[5] / 1e8), round(x[6] * 100, 1), 1, round(x[7], 2), x[8]]
+                   for k, x in enumerate(ok)), key=lambda r: -r[2])[:10]
+    return {"asof": base["asof"], "rows": rows, "pool": len(ok)}
+
 def calc(rt_p, hist_p, out_p, led_p=None):
     rt = load(rt_p, None)
     now = datetime.now(KST)
@@ -225,7 +259,7 @@ def calc(rt_p, hist_p, out_p, led_p=None):
     wd, hm = now.weekday(), now.hour * 100 + now.minute
     L = led_load(led_p)
     if wd > 4 or hm < 900 or hm >= 1535:         # 정규장만(15:35 이후 정리)
-        save(out_p, {"t": now.strftime("%H:%M"), "date": now.strftime("%Y-%m-%d"), "acc": [], "top": [], "led": led_sum(L)})
+        save(out_p, {"t": now.strftime("%H:%M"), "date": now.strftime("%Y-%m-%d"), "acc": [], "top": [], "led": led_sum(L), "lead": L.get("lead")})
         return
     ts = time.time()
     today = now.strftime("%Y-%m-%d")
@@ -234,7 +268,7 @@ def calc(rt_p, hist_p, out_p, led_p=None):
         H = {"date": today, "snaps": [], "caught": {}}
     D = rt["d"]
     if max((x[3] for x in D.values()), default=0) < 5e9:      # 거래대금 값이 비정상(단위 오류 등)이면 포착하지 않음
-        save(out_p, {"t": now.strftime("%H:%M"), "date": today, "acc": [], "top": [], "led": led_sum(L)})
+        save(out_p, {"t": now.strftime("%H:%M"), "date": today, "acc": [], "top": [], "led": led_sum(L), "lead": L.get("lead")})
         return
     # 거래대금 상위 순위
     rank = {c: i + 1 for i, c in enumerate(sorted(D, key=lambda c: -D[c][3]))}
@@ -349,6 +383,13 @@ def calc(rt_p, hist_p, out_p, led_p=None):
                 x["mn"] = min(x.get("mn", p), p)
             if False:                                             # 눌림 재상승(pb): 2차 판정으로 기록 중단(전 구간 최하위)
                 fire("pb", c, x["n"], D[c][1], p, D[c][3], {"mx": round(x["mx"], 1), "mn": round(x["mn"], 1)})
+    try:                                                   # 실시간 주도주(장중 매분 갱신, 15:30 이후 계산분이 종가 마감본)
+        LL = lead_live(D, today)
+        if LL is not None:
+            LL.update({"d": today, "t": tstr, "fin": 1 if hm >= 1530 else 0})
+            L["lead"] = LL
+    except Exception as e:
+        print("실시간 주도주 오류(무시):", e)
     led_fill(L, D, ts, hm, today, now.replace(hour=15, minute=30, second=0, microsecond=0).timestamp())
     led_prune(L, today)
     if led_p:
@@ -367,7 +408,7 @@ def calc(rt_p, hist_p, out_p, led_p=None):
     top = []                                                  # 상위형은 장부 1차 판정(30분·1시간·2시간 모두 최하위)으로 목록에서 제외 — 장부에는 계속 기록
     if cut:
         acc = []
-    o = {"t": now.strftime("%H:%M"), "date": today, "acc": [row(c, x) for c, x in acc], "top": [row(c, x) for c, x in top], "led": led_sum(L)}
+    o = {"t": now.strftime("%H:%M"), "date": today, "acc": [row(c, x) for c, x in acc], "top": [row(c, x) for c, x in top], "led": led_sum(L), "lead": L.get("lead")}
     if warm:
         o["warm"] = "%s" % RULE["t0"] if EVO_ON else "09:10"
     if cut:

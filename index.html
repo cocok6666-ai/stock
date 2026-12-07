@@ -1017,7 +1017,7 @@ var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
 </script>
-<script src="research.js?v=11"></script>
+<script src="research.js?v=12"></script>
 <script>
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function sign(p){var s=String(p||'').trim();if(!s)return 'flat';if(/^[-−▼]/.test(s))return 'dn';if(/^[+▲]?0([.,]0+)?%?$/.test(s))return 'flat';return 'up'}
@@ -1542,7 +1542,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.149',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.150',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2452,27 +2452,32 @@ function stClose(){saEl('stm').classList.remove('on')}
   /* 핵심투자종목 버튼: 분석 종목 수 표시 */
   function stCnt(){stLoad().then(function(){var m=STD&&STD.meta&&STD.meta.kr,e=document.getElementById('stCnt');if(e)e.textContent=(m&&m.ok)||(STD&&STD.kr&&STD.kr.length)||'—';ldBtnTxt()}).catch(function(){})}
   /* 주도주 버튼 제목: 그날 선정 수(최대 10)로 TOP n, 0이면 제목 아래에 '선정 없음' 설명 */
-  function ldN(){var L=STD&&STD.lead;return L&&L.rows?Math.min(10,L.rows.length):null}
-  function ldBtnTxt(){var n=ldN(),t=saEl('ldTop'),u=saEl('ldSub');if(!t)return;t.textContent='🔥 오늘의 주도주'+(n==null?'':' TOP'+n);u.textContent=n===0?'오늘은 조건을 만족한 주도주가 없어 선정된 종목이 없어요':'추세·거래대금·고점권으로 고른 시장 주도 '+(n==null?'':n)+'종목';var a=saEl('ldAt');if(a){var L=STD&&STD.lead,d=L&&String(L.asof||'').slice(0,10);if(d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()];a.textContent='🕒 '+d.slice(5).replace('-','/')+'('+w+') 15:10 게시 · 평일 15:10 갱신'}else a.textContent='🕒 평일 15:10 게시'}}
+  /* 실시간 주도주(장중 매분, 15:30 종가 마감) 우선, 없으면 15:10 분석본 */
+  function ldSrc(){var S=STD&&STD.lead,V=window.LDLIVE&&window.LDLIVE();if(V&&V.rows&&V.d&&(!S||!S.asof||V.d>=S.asof))return {live:1,asof:V.d,t:V.t,fin:V.fin,rows:V.rows.slice(0,10),pool:V.pool};return S?{live:0,asof:S.asof,at:S.at,rows:(S.rows||[]).slice(0,10)}:null}
+  function ldN(){var L=ldSrc();return L&&L.rows?Math.min(10,L.rows.length):null}
+  function ldBtnTxt(){var n=ldN(),t=saEl('ldTop'),u=saEl('ldSub');if(!t)return;t.textContent='🔥 오늘의 주도주'+(n==null?'':' TOP'+n);u.textContent=n===0?'오늘은 조건을 만족한 주도주가 없어 선정된 종목이 없어요':'추세·거래대금·고점권으로 고른 시장 주도 '+(n==null?'':n)+'종목';var a=saEl('ldAt');if(a){var L=ldSrc(),d=L&&String(L.asof||'').slice(0,10);if(d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()],md=d.slice(5).replace('-','/')+'('+w+')';a.textContent=L.live?(L.fin?'🏁 '+md+' 15:30 종가 마감':'🔴 실시간 '+esc(L.t||'')+' · 15:30 종가 마감'):'🕒 '+md+' 15:10 게시'}else a.textContent='🕒 장중 실시간 · 15:30 종가 마감'}}
   new MutationObserver(function(){if(saEl('sam').classList.contains('on'))stCnt()}).observe(saEl('sam'),{attributes:true,attributeFilter:['class']});stCnt();
   /* 오늘의 주도주 TOP10 (stats.json lead: 15:10 분석 때 함께 계산) */
-  function ldRender(){var L=STD&&STD.lead,B=saEl('ldB'),I=saEl('ldI');
+  var LDKEY='';
+  function ldRender(){var L=ldSrc(),B=saEl('ldB'),I=saEl('ldI');LDKEY=L&&L.rows?L.rows.map(function(x){return x[0]}).join(','):'';
     if(!L||!L.rows){I.textContent='';B.innerHTML='<p class="empty" style="margin:14px">아직 주도주 자료가 없어요. 평일 15:10 분석 때 함께 만들어져요.</p>';return}
-    L.rows=L.rows.slice(0,10);saEl('ldT').textContent='🔥 오늘의 주도주 TOP'+L.rows.length;ldBtnTxt();
-    if(!L.rows.length){I.textContent=(L.asof||'')+' 종가 기준';B.innerHTML='<p class="empty" style="margin:14px">오늘은 조건(정배열·5일 평균 거래대금 1,000억↑·60일 고점 85%↑·20일 상승)을 모두 만족한 종목이 없어요.</p>';return}
-    I.innerHTML='<b>'+esc(L.asof||'')+'</b> 종가 기준 · '+esc(String(L.at||'').slice(11,16))+' 생성 · 국내 분석 대상 전체에서 <b>60일·20일 상승률, 5일 평균 거래대금, 60일 고점 근접도</b>를 순위로 합산(정배열·5일 평균 거래대금 1,000억↑·고점 85%↑만). 오른쪽 <b>주도점수</b>(100점 만점)는 후보 종목들 사이에서의 상대 순위 점수로, 높을수록 추세·거래대금·고점권이 모두 강하다는 뜻이에요. 종목을 누르면 종목분석이 열려요.';
+    saEl('ldT').textContent='🔥 오늘의 주도주 TOP'+L.rows.length;ldBtnTxt();
+    if(!L.rows.length){I.textContent=L.live?(L.fin?L.asof+' 15:30 종가 마감':'실시간 '+(L.t||'')+' 기준'):(L.asof||'')+' 종가 기준';B.innerHTML='<p class="empty" style="margin:14px">오늘은 조건(정배열·5일 평균 거래대금 1,000억↑·60일 고점 85%↑·20일 상승)을 모두 만족한 종목이 없어요.</p>';return}
+    I.innerHTML=(L.live?(L.fin?'🏁 <b>'+esc(L.asof)+' 15:30 종가 마감</b>':'<i class="ldlv">LIVE</i><b>'+esc(L.t||'')+' 실시간</b> (1분마다 재계산 · 15:30 종가로 마감)')+' · 조건 충족 '+(L.pool||L.rows.length)+'종목 중 상위':'<b>'+esc(L.asof||'')+'</b> 종가 기준 · '+esc(String(L.at||'').slice(11,16))+' 생성')+' · 국내 분석 대상 전체에서 <b>60일·20일 상승률, 5일 평균 거래대금, 60일 고점 근접도</b>를 순위로 합산(정배열·5일 평균 거래대금 1,000억↑·고점 85%↑만). 오른쪽 <b>주도점수</b>(100점 만점)는 후보 종목들 사이에서의 상대 순위 점수로, 높을수록 추세·거래대금·고점권이 모두 강하다는 뜻이에요. 종목을 누르면 종목분석이 열려요.';
     var f=function(v){return '<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(1)+'%</em>'};
     B.innerHTML=L.rows.map(function(x,i){return '<div class="ldr str" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'"><i class="ldk'+(i<3?' t3':'')+'">'+(i+1)+'</i><div class="ldc"><b>'+esc(x[1])+'<small>'+esc(x[0])+'</small>'+'</b><span class="ldp" data-c="'+esc(x[0])+'">현재가 확인 중…</span><span>20일 '+f(x[4])+' · 60일 '+f(x[5])+'</span><span>5일평균 대금 '+(x[6]>=10000?(x[6]/10000).toFixed(1)+'조':x[6].toLocaleString()+'억')+' · 고점의 '+x[7]+'%</span></div><em class="lds"><small>주도점수</small>'+Math.round(x[2])+'<small>/100</small></em></div>'}).join('')+'<div class="note" style="margin:10px 14px">현재가는 창이 열려 있는 동안 30초마다 갱신돼요(장 마감 뒤에는 정규장 종가). 주도주는 최근 강했던 종목이며 앞으로의 상승을 보장하지 않습니다. 고점권 종목은 변동성이 커요.</div>'}
   /* 현재가: 종목별 basic API(정규장 체결가, 장 마감 뒤엔 KRX 종가) — 창이 열려 있는 동안 30초마다 */
   var LDT=null;
+  function ldInfo(L){var I=saEl('ldI'),b=I&&I.querySelector('b');if(b&&L.live&&!L.fin)b.textContent=(L.t||'')+' 실시간'}
   function ldLive(){var m=saEl('ldm');if(!m.classList.contains('on')){clearInterval(LDT);LDT=null;return}
     Array.prototype.forEach.call(document.querySelectorAll('#ldB .ldp'),function(el){var c=el.getAttribute('data-c');
       saGet('https://m.stock.naver.com/api/stock/'+encodeURIComponent(c)+'/basic').then(function(j){var px=saN(j&&j.closePrice),r=saN(j&&j.fluctuationsRatio),cp=saN(j&&j.compareToPreviousClosePrice);if(!(px>0)){el.textContent='현재가 —';return}
         var dn=j.compareToPreviousPrice&&/FALL|LOWER/.test(String(j.compareToPreviousPrice.name||j.compareToPreviousPrice.code||''));if(isFinite(r)&&dn&&r>0)r=-r;
         var op=String(j.marketStatus||'').toUpperCase()==='OPEN';
         el.innerHTML=(op?'<i class="ldlv">LIVE</i>':'<i class="ldlv off">종가</i>')+'<b>'+px.toLocaleString('ko-KR')+'원</b> <em class="'+(r>0?'pu':r<0?'pd':'')+'">'+(r>0?'+':'')+(isFinite(r)?r.toFixed(2):'0.00')+'%</em>'+(isFinite(cp)&&cp?' <small>'+(r<0?'▼':'▲')+Math.abs(cp).toLocaleString('ko-KR')+'</small>':'')}).catch(function(){el.textContent='현재가 조회 실패'})})}
-  saEl('ldBtn').addEventListener('click',function(){saEl('ldm').classList.add('on');saEl('ldB').innerHTML='<div class="stg2">⏳ 불러오는 중…</div>';stLoad().then(ldRender).catch(ldRender).then(function(){ldLive();clearInterval(LDT);LDT=setInterval(ldLive,30000)})});
+  saEl('ldBtn').addEventListener('click',function(){saEl('ldm').classList.add('on');saEl('ldB').innerHTML='<div class="stg2">⏳ 불러오는 중…</div>';stLoad().then(ldRender).catch(ldRender).then(function(){ldLive();clearInterval(LDT);LDT=setInterval(function(){var L=ldSrc(),k=L&&L.rows?L.rows.map(function(x){return x[0]}).join(','):'';if(k!==LDKEY){var y=saEl('ldB').scrollTop;ldRender();saEl('ldB').scrollTop=y}else if(L&&L.live)ldInfo(L);ldLive();ldBtnTxt()},30000)})});
   saEl('ldX').addEventListener('click',function(){saEl('ldm').classList.remove('on');clearInterval(LDT);LDT=null});
+  setInterval(function(){try{ldBtnTxt()}catch(e){}},30000);setTimeout(function(){try{ldBtnTxt()}catch(e){}},4000);
   saEl('ldB').addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.ldr');if(!r)return;STM='kr';STK=1;   /* 주도주 목록은 닫지 않고 그 위에 종목분석을 띄움 → 창닫기 하면 목록으로 돌아옴 */stPick(r.getAttribute('data-id'),r.getAttribute('data-n'))});
   saEl('saStat').addEventListener('click',function(){saEl('stm').classList.add('on');saEl('stL').innerHTML='<div class="stg2">⏳ 분석통계를 불러오는 중…</div>';stLoad().then(stRender)});
   saEl('stX').addEventListener('click',stClose);
@@ -2833,7 +2838,7 @@ function simOpen(){
     var age=ageMin();if(!S||String(S.date||'')!==t.d||age==null||age>10)return {stale:true};
     return {acc:(S.acc||[]).slice(0,7),top:(S.top||[]).slice(0,7),t:S.t,warm:S.warm||'',cut:S.cut||''};
   }
-  window.JPITEMS=items;window.JPLED=function(){return Q&&Q.surge&&Q.surge.led||null};
+  window.JPITEMS=items;window.JPLED=function(){return Q&&Q.surge&&Q.surge.led||null};window.LDLIVE=function(){return Q&&Q.surge&&Q.surge.lead||null};
   (function(){var PC=['#ffb3ba','#ffd6a5','#fff3a8','#bdf2c0','#9fe8ff','#a9c4ff','#d9b8ff'];document.getElementById('jpT').innerHTML='<span class="jpe">🚀</span>'+Array.from('실시간 CHASER LIST').map(function(c,i){return c===' '?' ':'<span style="color:'+PC[i%7]+'">'+c+'</span>'}).join('')})();
   var DESC='<div class="jd"><h5>📌 CHASER 포착이란?</h5><p>평일 <b>09:10~10:30</b> 동안 약 1분마다 코스피·코스닥 전 종목(ETF 제외)의 등락률과 거래대금을 자동으로 살펴, 아래 기준에 걸린 종목을 이 창에 모아 보여줍니다. (2026-12-03 장부 2차 판정 기준, 12/04부터 시험)</p>'
     +'<h5>⚡ 가속형 — 막 힘이 붙기 시작한 종목</h5><ul><li>최근 약 10~15분 사이 등락률이 <b>+3%p 이상</b> 오르고, 현재 <b>+2% 이상</b></li><li>같은 구간의 분당 거래대금과 분당 거래량이 모두 오늘 평균의 <b>3배 이상</b>(거래대금 증가분 10억 원 이상)</li><li><b>제외</b>: 거래대금 1~20위 대형주, 포착 순간 등락률 <b>8~11%</b> 구간(장부상 모든 매도 시점 손실)</li><li><b>📈 신고</b> 표시: 최근 18분 고점을 경신 중인 종목 — 맨 위에 둡니다.</li><li>운영 시간 <b>09:10~10:30</b> (밖의 시간 신호는 장부에만 기록)</li></ul>'

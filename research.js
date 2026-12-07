@@ -465,6 +465,12 @@
     out.lead = { r60: ret(H, 60), b60: fin(h60o) && P >= h60o * 0.995, al: fin(m20) && fin(m60) && fin(m120) ? (m20 > m60 && m60 > m120) : null, tv: last && fin(last.v) ? last.v * last.c : NaN,
       r20: ret(H, 20), r5: ret(H, 5), hp: fin(h60o) && h60o > 0 ? P / h60o : NaN,
       tv5: (function () { var t = 0, n = 0; for (var i = Math.max(0, H.length - 5); i < H.length; i++) if (fin(H[i].v)) { t += H[i].v * H[i].c; n++; } return n ? t / n : NaN; })() };
+    /* 다음 거래일 실시간 주도주 계산용 기준값(오늘 가격 P만 넣으면 20·60일 수익률·고점 근접·5일 대금·정배열을 바로 계산) */
+    var mkNb = function (A) { if (A.length < 120) return null;
+      var L = A.length, sum = function (n) { var t = 0; for (var i = L - n; i < L; i++) t += A[i].c; return t; }, t4 = 0;
+      for (var i = L - 4; i < L; i++) t4 += fin(A[i].v) ? A[i].v * A[i].c : 0;
+      return { d: A[L - 1].d, c5: A[L - 5].c, c20: A[L - 20].c, c60: A[L - 60].c, h59: hiN(A, 59), t4: t4, s19: sum(19), s59: sum(59), s119: sum(119) }; };
+    out.lead.nb = mkNb(H); out.lead.nbp = mkNb(H.slice(0, -1));   /* nbp: 마지막 봉을 뺀 기준(오늘 장중에 오늘 기준값이 필요할 때) */
     out.meta = _m.slice(0, 3);
     return out;
   }
