@@ -1525,7 +1525,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.143',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.144',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2676,8 +2676,8 @@ function simRender(){
   B.innerHTML=h;
 }
 var SIMWHY='';
-async function simSettleDay(i){
-  var d=SIM.days[i];if(!d||d.res)return false;
+async function simSettleDay(i,force){
+  var d=SIM.days[i];if(!d||(d.res&&!force))return false;
   var js=await Promise.all(d.picks.map(function(p){return saGet('https://m.stock.naver.com/api/stock/'+encodeURIComponent(p.c)+'/price?pageSize=60&page=1').catch(function(){return null})}));
   var rows=[],pend=false;
   for(var k=0;k<d.picks.length;k++){
@@ -2728,7 +2728,7 @@ async function simSettleDay(i){
   }
   if(pend)return false;
   var inv=rows.reduce(function(s,x){return s+x.inv},0),pnl=rows.reduce(function(s,x){return s+x.pnl},0);
-  d.res={rows:rows,inv:inv,pnl:pnl,pct:inv?pnl/inv*100:0,sellDate:rows[0].sd,sellK:d.sell||'open',at:Date.now()};
+  d.res={rows:rows,inv:inv,pnl:pnl,pct:inv?pnl/inv*100:0,sellDate:rows[0].sd,sellK:d.sell||'open',at:Date.now(),krx:1};
   simSave();return true;
 }
 async function simSettleAll(manualIdx){
@@ -2736,10 +2736,12 @@ async function simSettleAll(manualIdx){
   if(!saWorker()){SIMMSG='분석 서버(Worker) 주소가 설정되어 있어야 정산할 수 있어요. 종목분석 화면에서 먼저 설정해 주세요.';simRender();return}
   SIMWHY='';SIMBUSY=true;SIMBUSYAT=Date.now();simRender();var any=false,miss=false,jobs=[];
   SIM.days.forEach(function(dd,i){
-    if(dd.res)return;
+    /* KRX 기준 도입(v142) 전에 NXT 섞인 일봉으로 정산된 결과는 다시 정산(새 결과를 받기 전까지 기존 결과 유지) */
+    var re=!!(dd.res&&!dd.res.krx&&dd.date>='2026-11-01');
+    if(dd.res&&!re)return;
     if(manualIdx!=null&&manualIdx!==i)return;
     if(dd.date>=simToday().d&&manualIdx==null)return;
-    jobs.push(simSettleDay(i).then(function(ok){if(ok)any=true;else miss=true}).catch(function(){miss=true}));
+    jobs.push(simSettleDay(i,re).then(function(ok){if(ok)any=true;else if(!re)miss=true}).catch(function(){if(!re)miss=true}));
   });
   try{await Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,20000)})])}finally{SIMBUSY=false}
   SIMMSG=any?'':(miss?(manualIdx!=null?'아직 매도 시점 자료를 가져오지 못했습니다'+(SIMWHY?' ('+SIMWHY+')':'')+'. 잠시 뒤 다시 눌러 주세요.':'정산 자료를 아직 가져오지 못했습니다. 각 일차의 “정산 확인” 버튼으로 다시 시도해 주세요.'):'');
