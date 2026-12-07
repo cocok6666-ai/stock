@@ -6,6 +6,9 @@ on:
       op:
         description: 'add | del | clear'
         default: 'add'
+      title:
+        description: '제목 한 줄(최대 40자, 비우면 내용 첫 줄)'
+        default: ''
       text:
         description: '공지 내용(최대 300자)'
         default: ''
@@ -36,6 +39,7 @@ jobs:
         env:
           OP: ${{ github.event.inputs.op }}
           TEXT: ${{ github.event.inputs.text }}
+          TITLE: ${{ github.event.inputs.title }}
           LV: ${{ github.event.inputs.lv }}
           DAYS: ${{ github.event.inputs.days }}
           NID: ${{ github.event.inputs.id }}
@@ -54,7 +58,9 @@ jobs:
             if (!text) { console.log('내용 없음'); process.exit(0); }
             const lv = ['info', 'warn', 'good'].includes(process.env.LV) ? process.env.LV : 'info';
             const days = Math.max(0, Math.min(365, parseInt(process.env.DAYS || '0', 10) || 0));
+            const title = String(process.env.TITLE || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 40);
             const it = { id: 'n' + iso.slice(0, 19).replace(/[-:T]/g, ''), at: iso, text, lv };
+            if (title) it.t = title;
             if (days) it.until = new Date(now.getTime() + (days - 1) * 864e5).toISOString().slice(0, 10);
             o.items.unshift(it);
             o.items = o.items.slice(0, 10);
