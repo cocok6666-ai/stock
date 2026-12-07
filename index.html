@@ -847,7 +847,7 @@ html[data-theme=light] .untz select{background:#fff;color:#0b2a4a}
 </div>
 <div class="pkm" id="sim" role="dialog" aria-modal="true" aria-labelledby="siT">
   <div class="pkb sib">
-    <div class="sah"><h3 id="siT"><span class="saE"><img class="aic" src="img/arvis/icons/hex-up.png" alt=""></span> O-G SIMULATOR</h3><button class="sax" id="siX" type="button">창닫기</button></div>
+    <div class="sah"><h3 id="siT"><span class="saE"><img class="aic" src="img/arvis/icons/hex-up.png" alt=""></span> G-O SIMULATOR</h3><button class="sax" id="siX" type="button">창닫기</button></div>
     <div class="stl" id="siB"></div>
   </div>
 </div>
@@ -885,7 +885,7 @@ html[data-theme=light] .untz select{background:#fff;color:#0b2a4a}
       <ul><li>규칙 기반 참고 자료이며 수익을 보장하지 않습니다. 매수·매도 판단과 책임은 본인에게 있습니다.</li>
       <li>미국 종목은 외국인·기관 수급이 제공되지 않습니다. 시세는 지연·오류가 있을 수 있습니다.</li></ul>
     </div>
-    <div class="sarl sasimw" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">TRADING SIMULATOR</span><small>Overnight, Gap-Rise-Pre Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>
+    <div class="sarl sasimw" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">G-O SIMULATOR</span><small>Gap-Rise-Pre, Overnight Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>
   </div>
 </div>
 <div class="sam" id="sdm" role="dialog" aria-modal="true" aria-labelledby="sdT">
@@ -1520,7 +1520,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.139',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.140',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2401,7 +2401,7 @@ function stRender(){
     h+='<details class="stg" data-l="'+l+'"><summary><span class="stn"><span class="ico">'+v[0]+'</span>'+STARS(l)+'</span><em class="l'+l+'">'+a.length+'개</em><i class="stgb"></i></summary><div class="stb2" data-l="'+l+'">'
       +(a.length?a.slice(0,30).map(function(x){return stRow(x)}).join('')+(a.length>30?'<div class="stmore" data-l="'+l+'">+ '+(a.length-30)+'개 더 보기</div>':''):'<div class="stg2" style="padding:10px 13px">해당 종목 없음</div>')+'</div></details>';
   });
-  if(STM==='kr'&&STK===1)h+='<div class="sarl stsim"><button type="button" class="sast sasim" id="stSimB"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">TRADING SIMULATOR</span><small>Overnight, Gap-Rise-Pre Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>';
+  if(STM==='kr'&&STK===1)h+='<div class="sarl stsim"><button type="button" class="sast sasim" id="stSimB"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">G-O SIMULATOR</span><small>Gap-Rise-Pre, Overnight Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>';
   L.innerHTML=h+stGuide(STM)+stWarn();
   STX=g;L.scrollTop=0;
 }
