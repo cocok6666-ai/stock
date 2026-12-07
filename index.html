@@ -538,6 +538,10 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 .jvib input{position:absolute;opacity:0;pointer-events:none}.jvib i{position:relative;flex:none;width:42px;height:24px;border-radius:12px;background:#666;transition:background .2s}.jvib i::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}.jvib input:checked+i{background:#ef3b3b}.jvib input:checked+i::after{left:21px}
 .jptest{margin:0 0 6px;padding:6px 10px;border-radius:10px;text-align:center;font-size:12.5px;font-weight:800;letter-spacing:-.2px;color:#fff;background:linear-gradient(135deg,#ef3b3b,#c8101e);border:1px solid #ff8a8a;box-shadow:0 2px 8px rgba(200,16,30,.35)}
 .chrec{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;letter-spacing:-.2px;color:#fff;background:#d9531e;vertical-align:1px;white-space:nowrap}
+.chsc{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:900;letter-spacing:-.2px;color:#fff;vertical-align:1px;white-space:nowrap}
+.chsc.g4{background:linear-gradient(135deg,#c2261f,#ff6a3d)}.chsc.g3{background:#d9822b}.chsc.g2{background:#8a7a55}.chsc.g0{background:#4b5563}.chsc.gp{background:#9ca3af}
+.chr.ex{opacity:.5;cursor:not-allowed;filter:grayscale(.6)}.chr.bon{box-shadow:inset 3px 0 0 #ff6a3d}
+.chscx{display:block;margin-top:2px;font-size:10.5px;color:var(--mut);font-weight:700}
 .chr.rec{box-shadow:inset 3px 0 0 #d9531e}.chr.dis{opacity:.55;cursor:not-allowed;filter:grayscale(.35)}.chr.dis .chrec{background:#8a2a0a}
 .chfab{position:absolute;right:max(14px,calc(50% - 244px));bottom:calc(env(safe-area-inset-bottom) + 22px);height:48px;padding:0 16px 0 14px;border-radius:999px;border:2px solid #ffe08a;background:linear-gradient(135deg,#ff8a2a,#e11d2e 60%,#9c0d05);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,170,60,.28);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;cursor:pointer;z-index:3;white-space:nowrap;animation:chfp 2.4s ease-in-out infinite}
 .chfab{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(88%,330px);height:auto!important;min-height:76px;padding:8px 14px!important;border-radius:36px!important;flex-direction:column!important;gap:3px!important;white-space:normal!important}
@@ -1525,7 +1529,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.144',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.145',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2944,12 +2948,31 @@ function simOpen(){
     TB.innerHTML=T.map(function(t){return '<button type="button" data-v="'+t[0]+'" class="'+(V===t[0]?'on':'')+'"><i>'+t[1]+'</i>'+t[2]+(t[0]==='hist'&&CH.s.length?'<em>'+CH.s.length+'</em>':'')+'</button>'}).join('');
   }
   function inRec(c){var d=kst().d,n=0,last='',act=false;CH.s.forEach(function(s){if(s.d!==d)return;s.picks.forEach(function(p){if(p.c!==c)return;n++;if(!last||s.t>last)last=s.t;if(H.some(function(h){return p.r&&p.r[h.k]==null}))act=true})});return n?{n:n,t:last,act:act}:null}
+  /* ---- 추적점수: 추적 시작 후 구간별(5분~2시간) 진입가 대비 +/− 기록으로 배점 ----
+     한 번이라도 + → 30점 / + 구간 비율 → 최대 40점 / + 연속 유지(최장 연속 + 구간 비율) → 최대 30점
+     정산된 구간이 2개 이상인데 전부 − (진입가 이하) → 선정제외 */
+  function tScore(s,p){
+    var v=H.map(function(h){var x=p.r&&p.r[h.k];return x==null?null:x>p.px?1:-1}).filter(function(x){return x!=null});
+    var k=v.length;if(!k)return {pend:true,k:0};
+    var pos=v.filter(function(x){return x>0}).length,run=0,best=0;v.forEach(function(x){run=x>0?run+1:0;if(run>best)best=run});
+    if(!pos)return {k:k,pos:0,ex:k>=2,sc:0,g:k>=2?0:-1,full:k===H.length};
+    var sc=Math.round(30+pos/k*40+best/k*30);
+    return {k:k,pos:pos,best:best,sc:sc,g:sc>=80?4:sc>=50?3:2,full:k===H.length};
+  }
+  var GN={4:'🔥 우수',3:'👍 양호',2:'△ 약함',0:'⛔ 선정제외'};
+  function scTag(t){if(!t||t.pend)return '';if(t.g===-1)return '<span class="chsc gp">관찰 중</span>';return '<span class="chsc g'+t.g+'">'+(t.g===0?'⛔ 선정제외':'추적 '+t.sc+'점 · '+GN[t.g].split(' ')[1])+'</span>'}
+  /* 후보 종목의 과거 추적 이력: 가장 최근 기록 기준(구간 2개 이상 정산된 것) */
+  function recScore(c){var o=null;CH.s.forEach(function(s){s.picks.forEach(function(p){if(p.c!==c)return;var t=tScore(s,p);if(t.pend||t.k<2)return;var key=s.d+' '+s.t;if(!o||key>o.key)o={key:key,t:t,d:s.d}})});return o}
   function grp(title,icon,key,list){
     var sel=SEL[key],h='<div class="chg"><div class="chgh"><b>'+icon+' '+title+'</b><span class="'+(sel.length?'on':'')+'">'+sel.length+' / 3 선택</span></div>';
     if(!list.length)return h+'<div class="chem">지금은 포착 종목이 없어요</div></div>';
+    list=list.map(function(x,i){return {x:x,i:i,rs:recScore(x.c)}}).sort(function(a,b){
+      var ga=a.rs?(a.rs.t.ex?-1:a.rs.t.sc>=50?1:0):0,gb=b.rs?(b.rs.t.ex?-1:b.rs.t.sc>=50?1:0):0;return gb-ga||a.i-b.i}).map(function(o){o.x._rs=o.rs;return o.x});
     h+=list.map(function(x){
       var on=sel.indexOf(x.c)>=0,v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억';
-      var rec=inRec(x.c),lock=rec&&rec.act;return '<div class="chr'+(on?' on':'')+(rec?' rec':'')+(lock?' dis':'')+'" role="button" tabindex="0" data-g="'+key+'" data-c="'+esc(x.c)+'"><span class="chk">'+(on?'✓':lock?'🔒':'')+'</span><div class="chn"><b>'+esc(x.n)+(rec?'<span class="chrec">'+(lock?'🔒 진행 중':'📒 정산 완료')+'</span>':'')+'</b><i>'+esc(x.at||'')+' 포착 · '+vs+(rec?' · '+(rec.n>1?rec.n+'회 진입(최근 ':'')+esc(rec.t)+(rec.n>1?')':' 진입'):'')+'</i></div><em class="pu">+'+(+x.p).toFixed(1)+'%</em></div>';
+      var rec=inRec(x.c),lock=rec&&rec.act,rs=x._rs,ex=!!(rs&&rs.t.ex),bon=!!(rs&&!ex&&rs.t.sc>=50);
+      var rsl=rs?'<span class="chscx">'+(ex?'⛔ '+wk(rs.d)+' 추적 때 계속 − → 선정제외':(bon?'⭐ 가점 · ':'')+wk(rs.d)+' 추적 '+rs.t.sc+'점 (+ '+rs.t.pos+'/'+rs.t.k+'구간)')+'</span>':'';
+      return '<div class="chr'+(on?' on':'')+(rec?' rec':'')+(lock?' dis':'')+(ex?' ex':'')+(bon?' bon':'')+'" role="button" tabindex="0" data-g="'+key+'" data-c="'+esc(x.c)+'"'+(ex?' data-ex="1"':'')+'><span class="chk">'+(on?'✓':lock?'🔒':ex?'⛔':bon?'⭐':'')+'</span><div class="chn"><b>'+esc(x.n)+(rec?'<span class="chrec">'+(lock?'🔒 진행 중':'📒 정산 완료')+'</span>':'')+'</b><i>'+esc(x.at||'')+' 포착 · '+vs+(rec?' · '+(rec.n>1?rec.n+'회 진입(최근 ':'')+esc(rec.t)+(rec.n>1?')':' 진입'):'')+'</i>'+rsl+'</div><em class="pu">+'+(+x.p).toFixed(1)+'%</em></div>';
     }).join('')+'</div>';
     return h;
   }
@@ -2961,8 +2984,8 @@ function simOpen(){
     if(ok&&r.cut)h+='<div class="chw">10:30 이후는 추격 금지 시간대예요(장부 2차 판정). 내일 오전 09:10~10:30에 시작해 주세요.</div>';
     if(!ok)h+='<div class="chw">'+(r.off?'지금은 정규장(평일 09:00~15:30)이 아니에요. 장중에 포착 종목이 있을 때 시작할 수 있어요.':'시세 갱신이 지연되고 있어요. 자료가 들어오면 종목을 고를 수 있어요.')+'</div>';
     var A=ok?r.acc||[]:[],T=ok?r.top||[]:[];
-    SEL.acc=SEL.acc.filter(function(c){var rc0=inRec(c);return !(rc0&&rc0.act)&&A.some(function(x){return x.c===c})});
-    SEL.top=SEL.top.filter(function(c){var rc0=inRec(c);return !(rc0&&rc0.act)&&T.some(function(x){return x.c===c})});
+    SEL.acc=SEL.acc.filter(function(c){var rc0=inRec(c),rx=recScore(c);return !(rc0&&rc0.act)&&!(rx&&rx.t.ex)&&A.some(function(x){return x.c===c})});
+    SEL.top=SEL.top.filter(function(c){var rc0=inRec(c),rx=recScore(c);if(rx&&rx.t.ex)return false;return !(rc0&&rc0.act)&&T.some(function(x){return x.c===c})});
     h+=grp('가속형','⚡','acc',A);
     h+='<div class="chfee" role="button" tabindex="0" data-fee="1"><span class="sw2'+(CH.fee?' on':'')+'"><i></i></span><div><b>수수료·세금 '+FEE+'% 반영</b><small>사고팔 때 드는 비용을 가정해 차감합니다</small></div></div>';
     var n=SEL.acc.length+SEL.top.length,now=kst(),e=mins(now.hm);
@@ -2975,13 +2998,13 @@ function simOpen(){
   function renderHist(){
     var h='';
     if(!CH.s.length){B.innerHTML='<div class="chem big">아직 기록이 없어요<br><small>“New Try”에서 종목을 골라 시작해 보세요</small></div>';return}
-    h+='<div class="chin">정산은 시각이 지나면 <b>자동</b>으로 채워져요. 앱을 닫아도 다음에 열 때 이어서 정산됩니다. 기록은 <b>이 기기에만</b> 저장돼요.</div>';
+    h+='<div class="chin">정산은 시각이 지나면 <b>자동</b>으로 채워져요. 앱을 닫아도 다음에 열 때 이어서 정산됩니다. 기록은 <b>이 기기에만</b> 저장돼요.</div><div class="chnote" style="margin:6px 0 8px"><b>추적점수(100점)</b> · 진입 후 한 번이라도 + → 30점, + 구간 비율 → 최대 40점, + 연속 유지 → 최대 30점. 정산된 구간이 2개 이상인데 계속 −면 <b>⛔ 선정제외</b> — 다음에 포착돼도 고를 수 없어요. 50점 이상은 New Try에서 <b>⭐ 가점</b>으로 맨 위에 올라와요.</div>';
     CH.s.forEach(function(s){
       var capAny=false;
       h+='<div class="chc"><div class="chch"><div><b>'+wk(s.d)+' '+esc(s.t)+' 진입</b><small>'+s.picks.length+'종목</small></div><button type="button" class="chdel'+(DEL===String(s.id)?' on':'')+'" data-del="'+s.id+'">'+(DEL===String(s.id)?'한 번 더 눌러 삭제':'✕')+'</button></div>';
       h+='<table class="chtb"><thead><tr><th>종목</th>'+H.map(function(x,i){var t=tgt(s,x);if(t.cap)capAny=true;return '<th>'+x.l+'<small>'+(t.cap?'15:30':t.hm)+'</small></th>'}).join('')+'</tr></thead><tbody>';
       s.picks.forEach(function(p){
-        h+='<tr><td class="chtn"><b>'+(p.g==='acc'?'⚡ ':'🏆 ')+esc(p.n)+'</b><small>'+F(p.px)+'원 · +'+(+p.p0||0).toFixed(1)+'%'+(p.fp>0?' · 포착가보다 '+((p.px/p.fp-1)*100>=0?'+':'')+((p.px/p.fp-1)*100).toFixed(1)+'%':'')+'</small></td>';
+        h+='<tr><td class="chtn"><b>'+(p.g==='acc'?'⚡ ':'🏆 ')+esc(p.n)+'</b><small>'+F(p.px)+'원 · +'+(+p.p0||0).toFixed(1)+'%'+(p.fp>0?' · 포착가보다 '+((p.px/p.fp-1)*100>=0?'+':'')+((p.px/p.fp-1)*100).toFixed(1)+'%':'')+'</small>'+scTag(tScore(s,p))+'</td>';
         H.forEach(function(x){
           var c=cell(s,p,x);
           if(c)h+='<td class="'+rc(c.pct)+'">'+p1(c.pct)+'</td>';
@@ -3009,6 +3032,9 @@ function simOpen(){
     h+='<table class="chtb chst"><thead><tr><th>매도 시점</th><th>건수</th><th>평균</th><th>승률</th></tr></thead><tbody>'+S.map(function(t,i){return '<tr class="'+(i===best?'chbest':'')+'"><td class="chtn"><b>'+(i===best?'🏅 ':'')+H[i].l+'</b></td><td>'+t.n+'</td><td class="'+rc(t.avg)+'">'+(t.n?pc(t.avg):'–')+'</td><td>'+(t.n?Math.round(t.win)+'%':'–')+'</td></tr>'}).join('')+'</tbody></table>';
     h+='<div class="chlb" style="margin-top:12px">⚡ 가속형 vs 🏆 상위형 (평균 수익률)</div><table class="chtb chst"><thead><tr><th>유형</th>'+H.map(function(x){return '<th>'+x.l+'</th>'}).join('')+'</tr></thead><tbody>'+[['acc','⚡ 가속형'],['top','🏆 상위형']].map(function(g){
       return '<tr><td class="chtn"><b>'+g[1]+'</b></td>'+H5.map(function(a){var t=agg(a.filter(function(x){return x.g===g[0]}));return t.n?'<td class="'+rc(t.avg)+'">'+p1(t.avg)+'<small>'+t.n+'건</small></td>':'<td class="chpd">–</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
+    var GD={4:[],3:[],2:[],0:[]};CH.s.forEach(function(s){s.picks.forEach(function(p){var t=tScore(s,p);if(!t.pend&&t.g>=0)GD[t.g].push(p)})});
+    var gn=GD[4].length+GD[3].length+GD[2].length+GD[0].length;
+    if(gn)h+='<div class="chlb" style="margin-top:12px">🎯 추적점수 분포 (구간 2개 이상 정산된 종목)</div><table class="chtb chst"><thead><tr><th>등급</th><th>종목수</th><th>비율</th><th>⚡/🏆</th></tr></thead><tbody>'+[4,3,2,0].map(function(g){var a=GD[g];return '<tr><td class="chtn"><b>'+GN[g]+'</b><small>'+(g===4?'80점↑':g===3?'50~79점':g===2?'30~49점':'계속 −')+'</small></td><td>'+a.length+'</td><td>'+Math.round(a.length/gn*100)+'%</td><td>'+a.filter(function(p){return p.g==='acc'}).length+' / '+a.filter(function(p){return p.g!=='acc'}).length+'</td></tr>'}).join('')+'</tbody></table>';
     h+='<div class="chnote" style="margin-top:10px">참고용 가상 기록이며 실제 체결 결과와 다릅니다. 호가 단위·체결 지연·상하한가는 반영하지 않았어요.</div>';
     B.innerHTML=h;
   }
@@ -3035,7 +3061,7 @@ function simOpen(){
     var r=window.JPITEMS?window.JPITEMS():{off:true};
     if(r.off||r.stale||STARTING)return;
     var all=(r.acc||[]).map(function(x){return {x:x,g:'acc'}}).concat((r.top||[]).map(function(x){return {x:x,g:'top'}}));
-    var pick=all.filter(function(o){var rc1=inRec(o.x.c);return SEL[o.g].indexOf(o.x.c)>=0&&!(rc1&&rc1.act)});
+    var pick=all.filter(function(o){var rc1=inRec(o.x.c),rx1=recScore(o.x.c);return SEL[o.g].indexOf(o.x.c)>=0&&!(rc1&&rc1.act)&&!(rx1&&rx1.t.ex)});
     if(!pick.length)return;
     var now=kst();if(now.hm<'09:00'||now.hm>'15:29'){MSG='진입은 장중(09:00~15:29)에만 할 수 있어요.';render();return}
     STARTING=true;MSG='';render();
@@ -3056,6 +3082,7 @@ function simOpen(){
   B.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lb]');if(!b)return;LBS=b.getAttribute('data-lb');var y=B.scrollTop;render();B.scrollTop=y});
   B.addEventListener('click',function(e){
     var t=e.target,g=t.closest&&t.closest('.chr');
+    if(g&&g.getAttribute('data-ex')&&!g.classList.contains('on')){MSG='추적 기록에서 시작 후 계속 −였던 종목이라 선정제외로 분류됐어요.';var y2=B.scrollTop;renderNew();B.scrollTop=y2;return}
     if(g&&g.classList.contains('dis')){MSG='이미 진행기록에서 추격 중인 종목은 정산이 끝난 뒤에 다시 고를 수 있어요.';var y1=B.scrollTop;renderNew();B.scrollTop=y1;return}
     if(g){var k=g.getAttribute('data-g'),c=g.getAttribute('data-c'),i=SEL[k].indexOf(c);if(i>=0)SEL[k].splice(i,1);else if(SEL[k].length<3)SEL[k].push(c);else{MSG='가속형·상위형은 각각 최대 3종목까지 고를 수 있어요.';var y0=B.scrollTop;renderNew();B.scrollTop=y0;return}MSG='';var y=B.scrollTop;renderNew();B.scrollTop=y;return}
     var a=t.closest&&t.closest('[data-a]');if(a){CH.amt=+a.getAttribute('data-a');save();var y2=B.scrollTop;renderNew();B.scrollTop=y2;return}
