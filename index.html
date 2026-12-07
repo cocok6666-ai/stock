@@ -2363,7 +2363,7 @@ function gapBlock(mt){
    +[['<span class="hrt">♥</span> 둘 다 뽑힘','hb'],['🌅 Gap Rise-Pre만','gap'],['⭐ Overnight 자동 5만','on']].map(function(t){var o=cm&&cm[t[1]];
       if(!o||!o.n)return '<tr><td>'+t[0]+'</td><td colspan="4" style="color:var(--mut)">기록 없음</td></tr>';
       var f=function(v){return '<b class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</b>'};
-      return '<tr><td>'+t[0]+'</td><td>'+o.n+'</td><td><b>'+(o.gu!=null?o.gu:'—')+'%</b></td><td>'+f(o.gap)+'</td><td>'+f(o.avg)+'</td></tr>'}).join('')
+      return '<tr><td>'+t[0]+'</td><td>'+o.n+'</td><td><b>'+(o.gu!=null?o.gu+'%':'—')+'</b></td><td>'+f(o.gap)+'</td><td>'+f(o.avg)+'</td></tr>'}).join('')
    +'</table><small>갭상승 출발 = 다음 날 시가가 전일 종가보다 높게 시작한 비율(Gap Rise-Pre 평가 기준). 09:05 가격은 참고용이며 선정 기준 평가에는 쓰지 않아요. 건수가 수십 건 이상 쌓여야 의미가 있어요.</small></div>';
   /* 기준 B(실험·매일 자동 개선) — A 목록 아래에 붙임 */
   var GBH='';
