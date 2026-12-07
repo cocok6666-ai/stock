@@ -99,6 +99,10 @@ background:radial-gradient(120% 70% at 50% 0%,#12305e 0%,#0b1630 55%,#070d1c 100
 .nti.w{background:rgba(255,90,70,.14);border-color:rgba(255,110,90,.55)}.nti.g{background:rgba(110,220,150,.13);border-color:rgba(110,220,150,.5)}
 .nti .nic{flex:none;font-size:15px;line-height:1}.nti .ntx{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-theme=light] .nti{background:#fff6dc;border-color:#e8c46a}html[data-theme=light] .nti.w{background:#ffe9e4;border-color:#f0a090}html[data-theme=light] .nti.g{background:#e7f8ec;border-color:#8fd3a5}
+#arWm{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background-repeat:repeat;background-size:230px 150px}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none;-webkit-touch-callout:none}
 .card.csum{background:linear-gradient(135deg,#4a3f2e 0%,#3a3124 55%,#2e281e 100%);border:1px solid rgba(190,158,96,.5);box-shadow:0 4px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,236,190,.12)}
 .csum .hl{color:#f1e4c6;font-weight:800;font-size:16.5px}
 .csum .gap{background:rgba(0,0,0,.22);border:1px solid rgba(190,158,96,.35);color:#e3d5b6}
@@ -1400,6 +1404,22 @@ function nfExpected(){
 }
 function fmtPct(x){return (x>0?'+':x<0?'-':'')+Math.abs(x).toFixed(2)}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+/* ---------- 유출 억제: ① 승인 코드 뒤 4자리 워터마크(캡처가 밖으로 돌면 누구 기기인지 알 수 있게) ② 길게 눌러 복사·저장 막기 ---------- */
+(function(){
+  function wm(){var c=String(lsGet('gt_code')||'').replace(/[^A-Za-z0-9]/g,''),el=document.getElementById('arWm');
+    if(c.length<4){if(el)el.remove();return}
+    var t='ARVIS · '+c.slice(-4).toUpperCase(),dk=document.documentElement.getAttribute('data-theme')!=='light',col=dk?'rgba(255,255,255,.075)':'rgba(60,40,10,.08)';
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" width="230" height="150"><text x="115" y="80" fill="'+col+'" font-size="17" font-weight="700" font-family="sans-serif" text-anchor="middle" transform="rotate(-24 115 75)">'+t+'</text></svg>';
+    if(!el){el=document.createElement('div');el.id='arWm';el.setAttribute('aria-hidden','true');document.body.appendChild(el)}
+    el.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")'}
+  function ok(e){var t=e.target;return t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')}
+  document.addEventListener('contextmenu',function(e){if(!ok(e))e.preventDefault()});
+  document.addEventListener('copy',function(e){if(!ok(e))e.preventDefault()});
+  document.addEventListener('cut',function(e){if(!ok(e))e.preventDefault()});
+  document.addEventListener('dragstart',function(e){if(!ok(e))e.preventDefault()});
+  function start(){wm();try{new MutationObserver(wm).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}setInterval(wm,30000)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function nfAuto(){
   if(NIGHT&&NIGHT.closed===nfExpected()&&/^[+\-−]?\d/.test(String(NIGHT.pct||'').trim()))
@@ -1584,7 +1604,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.4',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.5',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
