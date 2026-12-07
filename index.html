@@ -703,6 +703,7 @@ background:linear-gradient(135deg,#7a0f1c,#c2261f 55%,#ff6a3d)!important;color:#
 .ldbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #5c0b14}
 .ldbtn .ld1{display:block;color:#fff;font-size:19px;font-weight:900;letter-spacing:-.3px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .lsr{color:#e0101f;font-weight:900}
+#ldT.ldT2{font-weight:900}#ldT.ldT2 .lsr{font-weight:900}
 .ldbtn .lsr{color:#ff1f2d;text-shadow:-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff,0 0 4px rgba(255,255,255,.6)}
 .ldbtn .ld2{display:block;color:#ffe6d6;font-size:11.5px;font-weight:700;opacity:.9}
 .ldbtn .ld3{display:block;margin-top:3px;padding:1px 9px;border-radius:9px;background:rgba(0,0,0,.22);color:#fff3c4;font-size:10.5px;font-weight:800;letter-spacing:-.2px}
@@ -827,7 +828,7 @@ html[data-theme=light] .jvh{color:#9a4b00}
 </div>
 <div class="pkm" id="ldm" role="dialog" aria-modal="true" aria-labelledby="ldT">
   <div class="pkb stb">
-    <div class="sah"><h3 id="ldT">🔥 실시간 <b class="lsr">L</b>eading <b class="lsr">S</b>tocks TOP</h3><button class="sax" id="ldX" type="button">창닫기</button></div>
+    <div class="sah"><h3 id="ldT" class="ldT2">🔥 실시간 <b class="lsr">LS</b> TOP</h3><button class="sax" id="ldX" type="button">창닫기</button></div>
     <div class="stinfo" id="ldI"></div>
     <div class="stl" id="ldB"></div>
   </div>
@@ -1544,7 +1545,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.152',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.153',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2463,7 +2464,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   var LDKEY='';
   function ldRender(){var L=ldSrc(),B=saEl('ldB'),I=saEl('ldI');LDKEY=L&&L.rows?L.rows.map(function(x){return x[0]}).join(','):'';
     if(!L||!L.rows){I.textContent='';B.innerHTML='<p class="empty" style="margin:14px">아직 주도주 자료가 없어요. 평일 15:10 분석 때 함께 만들어져요.</p>';return}
-    saEl('ldT').innerHTML='🔥 실시간 <b class="lsr">L</b>eading <b class="lsr">S</b>tocks TOP'+L.rows.length;ldBtnTxt();
+    saEl('ldT').innerHTML='🔥 실시간 <b class="lsr">LS</b> TOP'+L.rows.length;ldBtnTxt();
     if(!L.rows.length){I.textContent=L.live?(L.fin?L.asof+' 15:30 종가 마감':'실시간 '+(L.t||'')+' 기준'):(L.asof||'')+' 종가 기준';B.innerHTML='<p class="empty" style="margin:14px">오늘은 조건(정배열·5일 평균 거래대금 1,000억↑·60일 고점 85%↑·20일 상승)을 모두 만족한 종목이 없어요.</p>';return}
     I.innerHTML=(L.live?(L.fin?'🏁 <b>'+esc(L.asof)+' 15:30 종가 마감</b>':'<i class="ldlv">LIVE</i><b>'+esc(L.t||'')+' 실시간</b> (1분마다 재계산 · 15:30 종가로 마감)')+' · 조건 충족 '+(L.pool||L.rows.length)+'종목 중 상위':'<b>'+esc(L.asof||'')+'</b> 종가 기준 · '+esc(String(L.at||'').slice(11,16))+' 생성')+' · 국내 분석 대상 전체에서 <b>60일·20일 상승률, 5일 평균 거래대금, 60일 고점 근접도</b>를 순위로 합산(정배열·5일 평균 거래대금 1,000억↑·고점 85%↑만). 오른쪽 <b>주도점수</b>(100점 만점)는 후보 종목들 사이에서의 상대 순위 점수로, 높을수록 추세·거래대금·고점권이 모두 강하다는 뜻이에요. 종목을 누르면 종목분석이 열려요.';
     var f=function(v){return '<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(1)+'%</em>'};
