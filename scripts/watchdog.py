@@ -34,10 +34,15 @@ def recently_active(wf):
     except Exception:
         return False
     for r in runs:
-        if r.get("status") in ("queued", "in_progress", "waiting", "requested", "pending"):
-            return True
         t = parse((r.get("createdAt") or "").replace("Z", "+00:00"))
-        if t and now - t.astimezone(KST) < timedelta(minutes=12):
+        age = now - t.astimezone(KST) if t else timedelta(0)
+        if r.get("status") in ("queued", "in_progress", "waiting", "requested", "pending"):
+            # 25분 넘게 대기·실행 중인 회차는 멈춘 것(GitHub 쪽 장애로 '대기'에 영원히 남는 경우가 있음, 12/08 04:14~06:24 시세 정체)
+            # → 살아 있는 것으로 보지 않고 재실행을 막지 않는다
+            if age < timedelta(minutes=25):
+                return True
+            continue
+        if t and age < timedelta(minutes=12):
             return True
     return False
 
