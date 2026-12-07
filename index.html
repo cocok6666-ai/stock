@@ -687,6 +687,7 @@ background:linear-gradient(135deg,#7a0f1c,#c2261f 55%,#ff6a3d)!important;color:#
 .ldbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #5c0b14}
 .ldbtn .ld1{display:block;color:#fff;font-size:19px;font-weight:900;letter-spacing:-.3px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .ldbtn .ld2{display:block;color:#ffe6d6;font-size:11.5px;font-weight:700;opacity:.9}
+.ldbtn .ld3{display:block;margin-top:3px;padding:1px 9px;border-radius:9px;background:rgba(0,0,0,.22);color:#fff3c4;font-size:10.5px;font-weight:800;letter-spacing:-.2px}
 #ldB .ldr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(0,0,0,.08);cursor:pointer}
 #ldB .ldk{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;background:#e7e2d6;color:#5a4a2a}
 #ldB .ldk.t3{background:linear-gradient(135deg,#ff6a3d,#c2261f);color:#fff}
@@ -878,7 +879,7 @@ html[data-theme=light] .jvh{color:#9a4b00}
       <li>아래 <u>핵심 투자 종목 분석 자료 보기</u>에서 별 많은 종목 선택</li></ol>
     </div>
     <div class="sarl"><button id="saStat" type="button" class="sast"><img class="stch" src="img/arvis/admin-char-128.png?v=1" alt=""><span class="sttl" id="stTtl"><span class="st1"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심투자종목</span><span class="st2"><b id="stCnt">—</b>종목 분석 통계 보기 <b class="stgo">›</b></span></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
-    <div class="sarl"><button id="ldBtn" type="button" class="ldbtn"><span class="ld1" id="ldTop">🔥 오늘의 주도주</span><span class="ld2" id="ldSub">추세·거래대금·고점권으로 고른 시장 주도 10종목</span></button></div>
+    <div class="sarl"><button id="ldBtn" type="button" class="ldbtn"><span class="ld1" id="ldTop">🔥 오늘의 주도주</span><span class="ld2" id="ldSub">추세·거래대금·고점권으로 고른 시장 주도 10종목</span><span class="ld3" id="ldAt">🕒 평일 15:10 게시</span></button></div>
     <div class="sahelp" id="saHelp2">
       <b><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심 투자 종목 분석 자료는 이렇게 만들어져요</b>
       <ul><li><b>대상</b> 시가총액·거래대금이 큰 국내 약 <span id="stUk">420</span>종목, 미국 약 <span id="stUu">500</span>종목 (스팩 제외, 거래대금 국내 50억원·미국 500만달러 이상)</li>
@@ -1524,7 +1525,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.142',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.143',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2431,7 +2432,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   function stCnt(){stLoad().then(function(){var m=STD&&STD.meta&&STD.meta.kr,e=document.getElementById('stCnt');if(e)e.textContent=(m&&m.ok)||(STD&&STD.kr&&STD.kr.length)||'—';ldBtnTxt()}).catch(function(){})}
   /* 주도주 버튼 제목: 그날 선정 수(최대 10)로 TOP n, 0이면 제목 아래에 '선정 없음' 설명 */
   function ldN(){var L=STD&&STD.lead;return L&&L.rows?Math.min(10,L.rows.length):null}
-  function ldBtnTxt(){var n=ldN(),t=saEl('ldTop'),u=saEl('ldSub');if(!t)return;t.textContent='🔥 오늘의 주도주'+(n==null?'':' TOP'+n);u.textContent=n===0?'오늘은 조건을 만족한 주도주가 없어 선정된 종목이 없어요':'추세·거래대금·고점권으로 고른 시장 주도 '+(n==null?'':n)+'종목'}
+  function ldBtnTxt(){var n=ldN(),t=saEl('ldTop'),u=saEl('ldSub');if(!t)return;t.textContent='🔥 오늘의 주도주'+(n==null?'':' TOP'+n);u.textContent=n===0?'오늘은 조건을 만족한 주도주가 없어 선정된 종목이 없어요':'추세·거래대금·고점권으로 고른 시장 주도 '+(n==null?'':n)+'종목';var a=saEl('ldAt');if(a){var L=STD&&STD.lead,d=L&&String(L.asof||'').slice(0,10);if(d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()];a.textContent='🕒 '+d.slice(5).replace('-','/')+'('+w+') 15:10 게시 · 평일 15:10 갱신'}else a.textContent='🕒 평일 15:10 게시'}}
   new MutationObserver(function(){if(saEl('sam').classList.contains('on'))stCnt()}).observe(saEl('sam'),{attributes:true,attributeFilter:['class']});stCnt();
   /* 오늘의 주도주 TOP10 (stats.json lead: 15:10 분석 때 함께 계산) */
   function ldRender(){var L=STD&&STD.lead,B=saEl('ldB'),I=saEl('ldI');
