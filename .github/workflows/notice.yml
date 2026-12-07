@@ -10,7 +10,7 @@ on:
         description: '제목 한 줄(최대 40자, 비우면 내용 첫 줄)'
         default: ''
       text:
-        description: '공지 내용(최대 300자)'
+        description: '공지 내용(최대 1000자)'
         default: ''
       lv:
         description: 'info | warn | good'
@@ -54,7 +54,7 @@ jobs:
           const today = iso.slice(0, 10);
           o.items = o.items.filter((x) => !x.until || x.until >= today);
           if (op === 'add') {
-            const text = String(process.env.TEXT || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, 300);
+            const text = String(process.env.TEXT || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, 1000);
             if (!text) { console.log('내용 없음'); process.exit(0); }
             const lv = ['info', 'warn', 'good'].includes(process.env.LV) ? process.env.LV : 'info';
             const days = Math.max(0, Math.min(365, parseInt(process.env.DAYS || '0', 10) || 0));

@@ -295,7 +295,8 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(var(--g),.1
       <h2>📢 새 공지 보내기</h2>
       <div class="card">
         <input id="ntH" type="text" maxlength="40" placeholder="제목 한 줄 (최대 40자 · 요약창에 보임)" style="margin:0 0 8px">
-        <textarea id="ntT" rows="4" maxlength="300" placeholder="내용 (최대 300자 · 제목을 누르면 팝업으로 보임)" style="margin:0 0 8px"></textarea>
+        <textarea id="ntT" rows="8" maxlength="1000" placeholder="내용 (최대 1,000자 · 폰 화면 절반 정도 · 제목을 누르면 팝업으로 보임)" style="margin:0 0 4px"></textarea>
+        <div class="mut" id="ntN" style="text-align:right;margin-bottom:8px">0 / 1,000자</div>
         <div class="row" style="gap:6px;flex-wrap:wrap">
           <select id="ntL" style="flex:1;min-width:110px"><option value="info">📢 일반</option><option value="warn">⚠️ 중요·주의</option><option value="good">🎉 좋은 소식</option></select>
           <select id="ntD" style="flex:1;min-width:110px"><option value="0">삭제할 때까지</option><option value="1">오늘만</option><option value="3">3일</option><option value="7">7일</option><option value="30">30일</option></select>
@@ -393,7 +394,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-08.2',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-08.3',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -597,6 +598,7 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     $('ntS').onclick=function(){var t=$('ntT').value.trim();if(!t){toast('공지 내용을 입력해 주세요');return}
       var b=this;b.disabled=true;send({op:'add',title:$('ntH').value.trim(),text:t,lv:$('ntL').value,days:$('ntD').value},'공지를 보냈어요 · 1~2분 뒤 앱에 나타나요').then(function(ok){b.disabled=false;if(ok){$('ntT').value='';$('ntH').value=''}})};
     $('ntR').onclick=load;
+    $('ntT').oninput=function(){var n=this.value.length;$('ntN').textContent=n.toLocaleString()+' / 1,000자';$('ntN').style.color=n>900?'var(--bad)':''};
     $('ntList').onclick=function(e){var b=e.target.closest('button[data-nd]');if(!b)return;if(!confirm('이 공지를 삭제할까요?'))return;b.disabled=true;b.textContent='삭제 중…';
       send({op:'del',id:b.getAttribute('data-nd')},'삭제했어요 · 1~2분 뒤 앱에서 사라져요')};
     window.__ntLoad=load;

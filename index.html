@@ -95,7 +95,7 @@ background:radial-gradient(120% 70% at 50% 0%,#12305e 0%,#0b1630 55%,#070d1c 100
 .nti{display:flex;gap:7px;align-items:center;padding:8px 11px;border-radius:11px;background:rgba(255,214,120,.14);border:1px solid rgba(255,214,120,.45);font-size:13.5px;line-height:1.4;cursor:pointer}
 .nti .ntb{flex:none;padding:0 6px;border-radius:5px;background:#c2261f;color:#fff;font-size:10.5px;font-weight:900}
 .nti .ntg{flex:none;font-size:18px;font-weight:900;opacity:.7;line-height:1}
-.ntbody{padding:14px 16px;font-size:15px;line-height:1.75;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.ntbody{padding:14px 16px;font-size:15px;line-height:1.75;max-height:none;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .nti.w{background:rgba(255,90,70,.14);border-color:rgba(255,110,90,.55)}.nti.g{background:rgba(110,220,150,.13);border-color:rgba(110,220,150,.5)}
 .nti .nic{flex:none;font-size:15px;line-height:1}.nti .ntx{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-theme=light] .nti{background:#fff6dc;border-color:#e8c46a}html[data-theme=light] .nti.w{background:#ffe9e4;border-color:#f0a090}html[data-theme=light] .nti.g{background:#e7f8ec;border-color:#8fd3a5}
@@ -1581,7 +1581,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
