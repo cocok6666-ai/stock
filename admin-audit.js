@@ -178,7 +178,11 @@
         var N = rows.length, nm = mk === 'kr' ? '국내' : '미국', hn = ['단기', '중기', '장기'];
         for (var h = 0; h < 3; h++) {
           var mx = Math.max.apply(null, D[h]), ix = D[h].indexOf(mx);
-          if (mx / N > 0.6) F.push(fnd('warn', '변별력', nm + ' ' + hn[h] + ' 별점이 ★' + (ix + 1) + ' 한 곳에 ' + (mx / N * 100).toFixed(0) + '% 몰림', '종목 간 차이를 거의 못 가려 선별 도구로서 힘이 약합니다.', '기준 항목의 임계값을 재검증(과거 자료 재학습)하는 것이 좋습니다.'));
+          /* 임계값 재검증은 Forward Test 20거래일이 쌓여야 근거가 생긴다 → 그 전에는 '주의'가 아니라 '참고'(수정실행이 할 수 있는 일이 없어 같은 경고가 반복되던 문제) */
+          var ftS = Math.min(((st.meta && st.meta.ft && st.meta.ft.ov) || {}).settled || 0, ((st.meta && st.meta.ft && st.meta.ft.gap) || {}).settled || 99), ftN = (st.meta && st.meta.ft && st.meta.ft.need) || 20;
+          if (mx / N > 0.6) F.push(ftS < ftN
+            ? fnd('info', '변별력', nm + ' ' + hn[h] + ' 별점이 ★' + (ix + 1) + ' 한 곳에 ' + (mx / N * 100).toFixed(0) + '% 몰림 (FT 대기)', '분석 대상 대부분이 거래대금 50억↑ 일반 종목이라 ★1 비중이 큰 것은 자연스러운 면도 있습니다. 임계값을 바꿀 근거(Forward Test)가 아직 ' + ftS + '/' + ftN + '일입니다.', 'FT ' + ftN + '일이 쌓인 뒤 재검증합니다(지금은 수정실행 대상 아님).')
+            : fnd('warn', '변별력', nm + ' ' + hn[h] + ' 별점이 ★' + (ix + 1) + ' 한 곳에 ' + (mx / N * 100).toFixed(0) + '% 몰림', '종목 간 차이를 거의 못 가려 선별 도구로서 힘이 약합니다.', 'FT ' + ftN + '일 자료로 기준 항목의 임계값을 재검증(과거 자료 재학습)하세요.'));
           if (over[h]) F.push(fnd('bad', '정합성', nm + ' ' + hn[h] + ' 별점이 항목 통과율보다 높은 종목 ' + over[h] + '개', '엔진 계산과 저장값이 어긋납니다(코드 변경 후 구버전 통계가 남았을 수 있음).', '분석통계를 다시 만들어 최신 엔진으로 덮어쓰세요.', { k: 'dispatch', wf: 'screen.yml', label: '분석통계 다시 만들기', inputs: { mode: mk } }));
           if (low[h] / N > 0.15) F.push(fnd('warn', '데이터', nm + ' ' + hn[h] + ' 평가 항목 3개 미만 종목 ' + (low[h] / N * 100).toFixed(0) + '%', '재무·수급 자료가 비어 별점이 중립으로 처리되는 종목이 많습니다.', '수집 경로(네이버 재무/수급 API) 응답을 확인하세요.'));
         }
