@@ -562,7 +562,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 .chfab{padding-left:100px!important;padding-right:30px!important;align-items:center!important}.chfab .chtx{font-size:clamp(15px,4.6vw,18px)!important}.chfab .chsm{font-size:clamp(9.5px,2.9vw,11px)!important}
 .chfab .chwv{position:absolute!important;right:16px;top:50%;margin:-7px 0 0!important}
 #jpB{padding-bottom:96px}
-#chT.chT2{font-size:clamp(20px,6.3vw,26px)!important;white-space:nowrap;letter-spacing:-.5px}#chT.chT2 .aic{width:1.3em;height:1.3em;vertical-align:-.28em;margin-right:3px;border-radius:7px}
+#chT.chT2{font-size:clamp(20px,6.3vw,26px)!important;font-weight:900!important;white-space:nowrap;letter-spacing:-.5px}#chT.chT2 .aic{width:1.3em;height:1.3em;vertical-align:-.28em;margin-right:3px;border-radius:7px}
 .chfab .chtx{font-size:19px;white-space:nowrap;font-weight:900;letter-spacing:-.2px;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .chfab .chwv{position:relative;flex:none;width:14px;height:14px;margin-left:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3a0,#ffb03a);pointer-events:none}
 .chfab .chwv i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:1.5px solid rgba(255,230,150,.95);opacity:0;animation:chwave 2.1s ease-out infinite}
@@ -1545,7 +1545,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.153',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-07.154',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
