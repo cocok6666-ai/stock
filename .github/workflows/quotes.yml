@@ -86,6 +86,8 @@ jobs:
               timeout 60 python3 scripts/fetch_rt.py /tmp/rt.new.json /tmp/rt_full.json && mv /tmp/rt.new.json /tmp/rt.json || true
               # 급등 포착(가속형·상위형): 실패해도 시세 수집에는 영향 없음
               [ -s /tmp/rt_full.json ] && { timeout 30 python3 scripts/surge.py calc /tmp/rt_full.json /tmp/surge_hist.json /tmp/surge.json /tmp/surge_ledger.json || true; }
+              # CHASER 진화: 15:35 이후 하루 한 번, 장부 추적점수로 목록 규칙 재학습(이미 했으면 즉시 종료)
+              [ -s /tmp/surge_ledger.json ] && { timeout 120 python3 scripts/surge.py tune /tmp/surge_ledger.json || true; }
             fi
             [ -s /tmp/surge.json ] && [ -s /tmp/quotes.json ] && { timeout 10 python3 scripts/surge.py merge /tmp/surge.json /tmp/quotes.json || true; }
             news_try

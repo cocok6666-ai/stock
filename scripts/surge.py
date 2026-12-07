@@ -22,7 +22,7 @@ ACC_VOL_RATIO, TOP_VOL_RANK = 3.0, 100
 WARM_HM, CUT_HM = 910, 1030                               # 목록 허용 시간대 09:10~10:30 (밖에서도 장부 기록은 남김) — 2026-12-03 장부 2차 판정
 LIST_RK_MIN, EX_LO, EX_HI = 21, 8.0, 11.0               # 2차 규칙: 거래대금 1~20위 대형주 제외 · 포착 등락률 8~11% 구간 제외
 LED_DAYS, CHK, FEE = 10, (3, 5, 10, 20, 30, 60, 120), 0.25          # 장부 보관 일수 · 사후 확인 분 · 왕복 비용(%)
-EV_CAP = {"acc": 60, "top": 60, "fast": 60, "nh": 60, "v2": 40, "ctl": 40}                    # 거래량: 가속형=같은 구간 분당 거래량이 오늘 평균의 3배 이상 / 상위형=거래량 상위 100위 이내
+EV_CAP = {"acc": 60, "top": 60, "fast": 60, "nh": 60, "v2": 40, "ctl": 40, "evo": 40}                    # 거래량: 가속형=같은 구간 분당 거래량이 오늘 평균의 3배 이상 / 상위형=거래량 상위 100위 이내
 
 def load(p, dflt):
     try:
@@ -94,7 +94,113 @@ def led_sum(L):
     def agg(d):
         return {h: [round(sum(v) / len(v), 2), round(100.0 * sum(1 for x in v if x > 0) / len(v)), len(v)] for h, v in d.items()}
     out = [{"k": k[0], "b": k[1], "n": a["n"], "h": agg(a["h"]), "s": agg(a["s"])} for k, a in sorted(rows.items())]
-    return {"days": len({e["d"] for e in L["ev"]}), "rows": out}
+    # 추적점수: 변형별 [평균, 100점 비율, 선정제외 비율, 건수] · 날짜별 목록 신호(evo, 없으면 v2) 평균 추이
+    SC, TR = {}, {}
+    for e in L["ev"]:
+        sc = tscore(e)
+        if sc is None:
+            continue
+        SC.setdefault(e["v"], []).append(sc)
+        TR.setdefault(e["d"], {}).setdefault(e["v"], []).append(sc)
+    def sg(a):
+        return [round(sum(a) / len(a), 1), round(100.0 * sum(1 for x in a if x >= 100) / len(a)), round(100.0 * sum(1 for x in a if x == 0) / len(a)), len(a)]
+    sc = {k: sg(a) for k, a in SC.items()}
+    tr = []
+    for d in sorted(TR):
+        m = TR[d]
+        lk = "evo" if m.get("evo") else "v2" if m.get("v2") else None
+        tr.append({"d": d, "l": sg(m[lk]) if lk else None, "lk": lk, "a": sg(m["acc"]) if m.get("acc") else None})
+    E = L.get("evo") or {}
+    return {"days": len({e["d"] for e in L["ev"]}), "rows": out, "sc": sc, "tr": tr,
+            "evo": {"gen": E.get("gen", 0), "rule": E.get("rule") or DEF_RULE, "hist": (E.get("hist") or [])[-10:], "note": E.get("note", "")}}
+
+# ---- 추적점수(100점): 앱 CHASER와 같은 공식. 목표 = 포착 후 추적하면 100점(모든 구간 + 유지) ----
+#   한 번이라도 + → 30 · + 구간 비율 → 40 · 최장 연속 + 비율 → 30 / 정산 2구간 이상 전부 − → 0(선정제외)
+def tscore(e):
+    v = [1 if e["r"][h] > e["px"] else -1 for h in HZ if h in e["r"]]
+    k = len(v)
+    if k < 2:
+        return None
+    pos = sum(1 for x in v if x > 0)
+    if not pos:
+        return 0
+    run = best = 0
+    for x in v:
+        run = run + 1 if x > 0 else 0
+        best = max(best, run)
+    return round(30 + 40.0 * pos / k + 30.0 * best / k)
+
+# ---- 진화 규칙: 장중 마감 뒤 하루 한 번, 장부(최근 10일 가속형 신호)로 '추적점수 평균'이 가장 높은 목록 조건을 다시 찾는다 ----
+DEF_RULE = {"t0": "09:10", "t1": "10:30", "dp": 3.0, "rk0": LIST_RK_MIN, "rk1": 9999, "lo": ACC_MIN_PCT, "hi": MAX_PCT, "ex": 1, "nh": 0}
+def rule_ok(R, t, dp, rk, pct, nh):
+    return (R["t0"] <= t < R["t1"] and dp >= R["dp"] and R["rk0"] <= rk <= R["rk1"] and R["lo"] <= pct <= R["hi"]
+            and not (R.get("ex") and EX_LO <= pct < EX_HI) and (nh or not R.get("nh")))
+
+def tune(led_p):
+    L = led_load(led_p)
+    now = datetime.now(KST)
+    today = now.strftime("%Y-%m-%d")
+    if now.weekday() > 4 or now.hour * 100 + now.minute < 1535 or (L.get("evo") or {}).get("d") == today:
+        return
+    nhs = {(e["d"], e["c"]) for e in L["ev"] if e["v"] == "nh"}
+    pool = []
+    seen = set()
+    for e in L["ev"]:
+        if e["v"] != "acc" or (e["d"], e["c"]) in seen:
+            continue
+        sc = tscore(e)
+        if sc is None or sum(1 for h in HZ if h in e["r"]) < 5:
+            continue
+        seen.add((e["d"], e["c"]))
+        f = e.get("f") or {}
+        pool.append((e["t"], f.get("dp", 3.0), f.get("rk", 999), e["p"], 1 if (f.get("nh") or (e["d"], e["c"]) in nhs) else 0, sc, e["d"]))
+    E = L.setdefault("evo", {"gen": 0, "rule": dict(DEF_RULE), "hist": []})
+    E["d"] = today
+    if len(pool) < 15:
+        E["note"] = "표본 %d건 — 15건 이상 쌓이면 학습" % len(pool)
+        save(led_p, L)
+        return
+    base = sum(x[5] for x in pool) / len(pool)
+    M = 8.0                                   # 표본이 적은 조건은 전체 평균 쪽으로 당겨서 평가(우연히 높은 소표본 방지)
+    def ev(R):
+        a = [x[5] for x in pool if rule_ok(R, x[0], x[1], x[2], x[3], x[4])]
+        n = len(a)
+        if n < 10 or len({x[6] for x in pool if rule_ok(R, x[0], x[1], x[2], x[3], x[4])}) < 2:
+            return None
+        return ((sum(a) + base * M) / (n + M), n, sum(a) / n, 100.0 * sum(1 for s in a if s >= 100) / n, 100.0 * sum(1 for s in a if s == 0) / n)
+    best = None
+    for t0 in ("09:00", "09:10", "09:20", "09:30"):
+        for t1 in ("10:00", "10:30", "11:00", "12:00", "15:30"):
+            if t1 <= t0:
+                continue
+            for dp in (3.0, 4.0, 5.0, 6.0):
+                for rk0 in (1, 11, 21, 41):
+                    for rk1 in (80, 150, 300, 9999):
+                        if rk1 <= rk0:
+                            continue
+                        for lo in (2.0, 3.0, 5.0):
+                            for hi in (8.0, 11.0, 15.0):
+                                for ex in (0, 1):
+                                    if ex and hi <= EX_LO:
+                                        continue
+                                    for nh in (0, 1):
+                                        R = {"t0": t0, "t1": t1, "dp": dp, "rk0": rk0, "rk1": rk1, "lo": lo, "hi": hi, "ex": ex, "nh": nh}
+                                        r = ev(R)
+                                        if r and (best is None or r[0] > best[1][0] + 1e-9):
+                                            best = (R, r)
+    cur = ev(E["rule"])
+    rec = {"d": today, "n": len(pool), "base": round(base, 1)}
+    if cur:
+        rec["cur"] = [round(cur[2], 1), cur[1], round(cur[3]), round(cur[4])]
+    # 바꾸는 조건: 현재 규칙보다 보정 점수가 2점 이상 높을 때만(규칙이 매일 흔들리지 않게)
+    if best and (cur is None or best[1][0] >= cur[0] + 2.0):
+        E["gen"] = E.get("gen", 0) + 1
+        E["rule"] = best[0]
+        rec["new"] = [round(best[1][2], 1), best[1][1], round(best[1][3]), round(best[1][4])]
+        rec["gen"] = E["gen"]
+    E["note"] = ""
+    E["hist"] = (E.get("hist") or [])[-29:] + [rec]
+    save(led_p, L)
 
 def accel(ref, c, pct, tv, vol, ts, open_min, dp_min):
     """기준 스냅샷(ref) 대비 가속 여부 → (상승폭%p 또는 None)"""
@@ -144,8 +250,15 @@ def calc(rt_p, hist_p, out_p, led_p=None):
         if ag >= 8 * 60:
             ref = sn
             break
-    warm = hm < WARM_HM
-    cut = hm >= CUT_HM
+    EVO = L.get("evo") or {}
+    RULE = EVO.get("rule") or DEF_RULE
+    EVO_ON = EVO.get("gen", 0) > 0                       # 학습으로 규칙이 한 번이라도 바뀐 뒤부터 목록에 적용
+    if EVO_ON:
+        WH, CH_ = int(RULE["t0"].replace(":", "")), int(RULE["t1"].replace(":", ""))
+    else:
+        WH, CH_ = WARM_HM, CUT_HM
+    warm = hm < WH
+    cut = hm >= CH_
     B = "E" if warm else "N"
     tstr = now.strftime("%H:%M")
     fired = {(e["v"], e["c"], "E" if e["t"] < "%02d:%02d" % divmod(WARM_HM, 100) else "N") for e in L["ev"] if e["d"] == today}
@@ -170,7 +283,14 @@ def calc(rt_p, hist_p, out_p, led_p=None):
             continue
         dp = accel(ref, c, pct, tv, vol, ts, open_min, ACC_DP)
         delta_p = None
-        lok = rank[c] >= LIST_RK_MIN and not (EX_LO <= pct < EX_HI)       # 2차 규칙(목록용): 대형주·8~11% 구간 제외
+        lok = lok2 = rank[c] >= LIST_RK_MIN and not (EX_LO <= pct < EX_HI)       # 2차 규칙(목록용): 대형주·8~11% 구간 제외
+        nh0 = False
+        if dp is not None:
+            mx00 = max((sn["d"][c][0] / 100.0 for sn in snaps if c in sn["d"]), default=None)
+            nh0 = mx00 is not None and pct >= mx00
+        eok = dp is not None and rule_ok(RULE, tstr, dp, rank[c], pct, nh0)   # 진화 규칙(추적점수 학습) — 목록은 이 규칙을 따른다
+        if EVO_ON:
+            lok = eok
         if dp is not None and lok:
             kinds.append("가속")
             delta_p = round(dp, 1)
@@ -184,10 +304,12 @@ def calc(rt_p, hist_p, out_p, led_p=None):
             found[c] = (n, px, pct, tv, kinds, delta_p, vol, nhk)
         # ---- 장부(측정)용 신호: 목록 표시와 별개로 기록만 한다 ----
         if dp is not None:                                        # 장부: 1차 가속형(필터 전) 그대로 기록해 비교
-            fire("acc", c, n, px, pct, tv, {"dp": round(dp, 1), "rk": rank[c]})
+            fire("acc", c, n, px, pct, tv, {"dp": round(dp, 1), "rk": rank[c], "nh": 1 if nh0 else 0})
+            if eok:
+                fire("evo", c, n, px, pct, tv, {"dp": round(dp, 1), "rk": rank[c], "g": EVO.get("gen", 0)})   # 진화 규칙 목록 신호(세대 기록)
             if nhk:
                 fire("nh", c, n, px, pct, tv, {"dp": round(dp, 1)})       # 가속 + 최근 18분 최고치 경신 중
-            if lok and not warm and not cut:
+            if lok2 and WARM_HM <= hm < CUT_HM:
                 fire("v2", c, n, px, pct, tv, {"dp": round(dp, 1), "rk": rank[c], "nh": 1 if nhk else 0})   # 2차 목록 규칙 그대로
         if "상위" in kinds:
             fire("top", c, n, px, pct, tv, {"rk": rank[c]})
@@ -247,9 +369,9 @@ def calc(rt_p, hist_p, out_p, led_p=None):
         acc = []
     o = {"t": now.strftime("%H:%M"), "date": today, "acc": [row(c, x) for c, x in acc], "top": [row(c, x) for c, x in top], "led": led_sum(L)}
     if warm:
-        o["warm"] = "09:10"
+        o["warm"] = "%s" % RULE["t0"] if EVO_ON else "09:10"
     if cut:
-        o["cut"] = "10:30"
+        o["cut"] = "%s" % RULE["t1"] if EVO_ON else "10:30"
     save(out_p, o)
 
 def merge(sp, qp):
@@ -266,6 +388,8 @@ if __name__ == "__main__":
     try:
         if sys.argv[1] == "calc":
             calc(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5] if len(sys.argv) > 5 else None)
+        elif sys.argv[1] == "tune":
+            tune(sys.argv[2])
         elif sys.argv[1] == "merge":
             merge(sys.argv[2], sys.argv[3])
     except Exception as e:
