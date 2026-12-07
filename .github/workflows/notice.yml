@@ -1,0 +1,79 @@
+name: notice
+# 관리 센터 '공지관리'에서 보낸 공지를 notice.json 에 추가·삭제한다. 앱은 브리핑 요약창 맨 위에 표시(없으면 숨김).
+on:
+  workflow_dispatch:
+    inputs:
+      op:
+        description: 'add | del | clear'
+        default: 'add'
+      text:
+        description: '공지 내용(최대 300자)'
+        default: ''
+      lv:
+        description: 'info | warn | good'
+        default: 'info'
+      days:
+        description: '표시 기간(일). 0 = 삭제할 때까지 계속'
+        default: '0'
+      id:
+        description: '삭제할 공지 id'
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: notice
+  cancel-in-progress: false
+jobs:
+  notice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 공지 반영
+        env:
+          OP: ${{ github.event.inputs.op }}
+          TEXT: ${{ github.event.inputs.text }}
+          LV: ${{ github.event.inputs.lv }}
+          DAYS: ${{ github.event.inputs.days }}
+          NID: ${{ github.event.inputs.id }}
+        run: |
+          node - <<'JS'
+          const fs = require('fs');
+          let o = { items: [] };
+          try { o = JSON.parse(fs.readFileSync('notice.json', 'utf8')); if (!Array.isArray(o.items)) o = { items: [] }; } catch (e) {}
+          const now = new Date(Date.now() + 9 * 3600e3), iso = now.toISOString().slice(0, 19) + '+09:00';
+          const op = ['add', 'del', 'clear'].includes(process.env.OP) ? process.env.OP : 'add';
+          // 만료된 공지는 정리
+          const today = iso.slice(0, 10);
+          o.items = o.items.filter((x) => !x.until || x.until >= today);
+          if (op === 'add') {
+            const text = String(process.env.TEXT || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, 300);
+            if (!text) { console.log('내용 없음'); process.exit(0); }
+            const lv = ['info', 'warn', 'good'].includes(process.env.LV) ? process.env.LV : 'info';
+            const days = Math.max(0, Math.min(365, parseInt(process.env.DAYS || '0', 10) || 0));
+            const it = { id: 'n' + iso.slice(0, 19).replace(/[-:T]/g, ''), at: iso, text, lv };
+            if (days) it.until = new Date(now.getTime() + (days - 1) * 864e5).toISOString().slice(0, 10);
+            o.items.unshift(it);
+            o.items = o.items.slice(0, 10);
+          } else if (op === 'del') {
+            const n0 = o.items.length;
+            o.items = o.items.filter((x) => x.id !== process.env.NID);
+            if (o.items.length === n0) console.log('해당 공지 없음:', process.env.NID);
+          } else {
+            o.items = [];
+          }
+          o.updated = iso;
+          fs.writeFileSync('notice.json', JSON.stringify(o, null, 1) + '\n');
+          console.log('공지', o.items.length, '건');
+          JS
+      - name: 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add notice.json
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -qm "공지 갱신(notice.json · ${{ github.event.inputs.op }})"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 3; done

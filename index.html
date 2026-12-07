@@ -91,6 +91,13 @@ background:radial-gradient(120% 70% at 50% 0%,#12305e 0%,#0b1630 55%,#070d1c 100
 .lvc>b .aic,.gbh .aic{width:18px;height:18px;vertical-align:-4px;margin-right:3px}
 .card h2 small{margin-left:auto;color:var(--mut);font-weight:500;font-size:11.5px}
 .sum{padding:14px}
+.ntc{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.nti{display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border-radius:11px;background:rgba(255,214,120,.14);border:1px solid rgba(255,214,120,.45);font-size:13.5px;line-height:1.5}
+.nti.w{background:rgba(255,90,70,.14);border-color:rgba(255,110,90,.55)}.nti.g{background:rgba(110,220,150,.13);border-color:rgba(110,220,150,.5)}
+.nti .nic{flex:none;font-size:16px;line-height:1.3}.nti .ntx{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.nti .ntx b{display:inline-block;margin-right:6px;padding:0 6px;border-radius:5px;background:#c2261f;color:#fff;font-size:10.5px;font-weight:900;vertical-align:1px}
+.nti .ntx small{margin-left:6px;opacity:.65;font-size:10.5px}
+html[data-theme=light] .nti{background:#fff6dc;border-color:#e8c46a}html[data-theme=light] .nti.w{background:#ffe9e4;border-color:#f0a090}html[data-theme=light] .nti.g{background:#e7f8ec;border-color:#8fd3a5}
 .card.csum{background:linear-gradient(135deg,#4a3f2e 0%,#3a3124 55%,#2e281e 100%);border:1px solid rgba(190,158,96,.5);box-shadow:0 4px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,236,190,.12)}
 .csum .hl{color:#f1e4c6;font-weight:800;font-size:16.5px}
 .csum .gap{background:rgba(0,0,0,.22);border:1px solid rgba(190,158,96,.35);color:#e3d5b6}
@@ -1054,7 +1061,7 @@ function render(B){
   var STM=staleMsg(B,EARLY);
   var LC=WK?'':liveComment();
   var gapBox=WK?'<div class="gap flat"><b>'+DT.tag+'</b>'+DT.gap+'</div>':STALE?'<div class="gap flat">'+STM+'</div>':(!LC&&g.dir&&kst().hm<'09:00')?'<div class="gap bsm '+esc(g.tone||'flat')+'"><span class="bst"><b>'+esc(g.dir)+'</b>'+esc(B.short||String(B.headline||'').split(' — ')[0])+'</span><span class="bsr">📋 자세한 수치·근거는 아래 <u>아침 브리핑</u>을 참고하세요</span></div>':'';
-  h+='<div class="card csum"><div class="sum">'
+  h+='<div class="card csum"><div class="sum">'+ntHtml()
     +(WK?'<div class="hl">'+DT.hl+'</div>':'')
     +LC+gapBox+((!WK&&!LC&&!gapBox)?'<div class="gap flat lvc"><b><img class="aic" src="img/arvis/icons/eye-orbit.png" alt="">장중 시황</b>'+(kst().hm<'09:30'?'장 시작 후 9시 30분경부터 게시됩니다.':'다음 장중 시황을 준비하고 있습니다. 시세는 아래 시장지표를 확인하세요.')+'</div>':'')+'<div class="nwx" id="nwc"><div class="nwhd" id="nwMore"><b>📰 증시 뉴스</b><span id="nwAt">불러오는 중…</span><i>›</i></div><div id="nwL"></div></div></div></div>';
   h+='<div class="card c1"><h2><img class="aic h2i" src="img/arvis/icons/gauge.png" alt=""><span class="h2t"><b id="miOpen" role="button" tabindex="0" class="mih2b">시장지표</b><em class="h2a mih2">항목별 제목 눌러 상세정보 열람</em></span><button class="thm" id="thmBtn" type="button" aria-label="화면 밝기 전환">'+thmInner()+'</button></h2>';
@@ -1499,7 +1506,14 @@ async function loadQ(manual){
   if(!ok){setStat('⚠️ 시세 불러오기 실패 · 마지막 값 표시 중','err')}
   else if(manual&&ageMin()<=20){setStat('✅ '+hhmm()+' 확인 · 시세 기준 '+Q.updated.slice(11,19),'busy');setTimeout(function(){if(ageMin()<=20)setStat('','')},4000)}
 }
+/* ---------- 공지: 관리 센터 '공지관리'에서 올린 notice.json. 있을 때만 브리핑 요약창 맨 위에 표시 ---------- */
+var NT=null;
+async function loadNotice(){try{var r=await fetch('notice.json?_='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)throw 0;var j=await r.json(),k0=JSON.stringify(NT&&NT.items||[]);NT=j;if(JSON.stringify(j.items||[])!==k0&&BR)paint(true)}catch(e){}}
+function ntHtml(){var d=kst().d,a=((NT&&NT.items)||[]).filter(function(x){return x&&x.text&&(!x.until||x.until>=d)}).slice(0,3);if(!a.length)return '';
+  return '<div class="ntc">'+a.map(function(x){var ic=x.lv==='warn'?'⚠️':x.lv==='good'?'🎉':'📢';return '<div class="nti '+(x.lv==='warn'?'w':x.lv==='good'?'g':'i')+'"><span class="nic">'+ic+'</span><span class="ntx"><b>공지</b>'+esc(x.text).replace(/\n/g,'<br>')+'<small>'+esc(String(x.at||'').slice(5,10).replace('-','/'))+'</small></span></div>'}).join('')+'</div>'}
+setInterval(loadNotice,120000);
 async function loadBrief(){
+  loadNotice();
   try{var r=await fetch('brief.json?_='+Date.now(),{cache:'no-store'});BR=await r.json()}
   catch(e){if(!BR)BR={date:'',asof:'',headline:'브리핑을 불러오지 못했습니다',gap:null,facts:[],semi:'',picks:[],sources:[]}}
 }
@@ -1545,7 +1559,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-07.161',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.1',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
