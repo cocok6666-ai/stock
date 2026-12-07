@@ -182,9 +182,10 @@ async function newsInfo(code) {
   return { nn: n, nd: days.size };
 }
 function loadGL() { try { const L = JSON.parse(fs.readFileSync('gap_ledger.json', 'utf8')); if (L && Array.isArray(L.days)) return L; } catch (e) {} return { v: 1, w: null, days: [] }; }
-/* 쌓인 결과로 가중치 조정: 요인이 있을 때와 없을 때 09:05 평균 수익 차이만큼 기본 가중치를 0.3~2배로 */
+/* 쌓인 결과로 가중치 조정: 요인이 있을 때와 없을 때 '다음 날 시가 갭(%)' 평균 차이만큼 기본 가중치를 0.3~2배로.
+   Gap Rise-Pre 의 목적은 '갭상승 출발'이므로 시가 이후(09:05 등) 하락은 선정 기준 평가에 반영하지 않는다(사용자 결정 12/07). */
 function learnW(L) {
-  const all = []; L.days.forEach(d => { if (d.res) d.cand.forEach(c => { const r = d.res[c[0]]; if (r && isFinite(r[1])) all.push({ fl: c[3], r: r[1] }); }); });
+  const all = []; L.days.forEach(d => { if (d.res) d.cand.forEach(c => { const r = d.res[c[0]]; if (r && isFinite(r[0])) all.push({ fl: c[3], r: r[0] }); }); });
   const w = Object.assign({}, GW0), info = {};
   if (all.length < 40) return { w, n: all.length, learned: false, info };
   for (const k of Object.keys(GW0)) {
@@ -219,14 +220,14 @@ function glSummary(L) {
   const FEE = 0.25, r = []; let days = 0;
   L.days.forEach(d => { if (!d.res) return; let any = false; d.picks.forEach(c => { const x = d.res[c]; if (x && x[1] != null) { r.push(x); any = true; } }); if (any) days++; });
   if (!r.length) return { days: 0, n: 0 };
-  const win = r.filter(x => x[1] > FEE).length, avg = r.reduce((s, x) => s + x[1], 0) / r.length, gu = r.filter(x => x[0] > 0).length;
-  const out = { days, n: r.length, win: +(win / r.length * 100).toFixed(1), avg: +avg.toFixed(2), gapUp: +(gu / r.length * 100).toFixed(1), fee: FEE };
+  const win = r.filter(x => x[1] > FEE).length, avg = r.reduce((s, x) => s + x[1], 0) / r.length, gu = r.filter(x => x[0] > 0).length, gavg = r.reduce((s, x) => s + x[0], 0) / r.length;
+  const out = { days, n: r.length, win: +(win / r.length * 100).toFixed(1), avg: +avg.toFixed(2), gapUp: +(gu / r.length * 100).toFixed(1), gapAvg: +gavg.toFixed(2), fee: FEE };
   /* 비교: ♥(Overnight 자동 5 ∩ Gap Rise-Pre) / Gap Rise-Pre만 / Overnight 자동 3만 — 09:05 매도 기준 */
   const G = { hb: [], gap: [], on: [] };
   L.days.forEach(d => { if (!d.res || !d.on3) return; const hb = new Set(d.hb || []);
     d.picks.forEach(c => { const x = d.res[c]; if (x && x[1] != null) (hb.has(c) ? G.hb : G.gap).push(x); });
     d.on3.forEach(c => { const x = d.res[c]; if (x && x[1] != null && !hb.has(c)) G.on.push(x); }); });
-  const st = a => a.length ? { n: a.length, win: +(a.filter(x => x[1] > FEE).length / a.length * 100).toFixed(1), avg: +(a.reduce((s, x) => s + x[1], 0) / a.length).toFixed(2), gap: +(a.reduce((s, x) => s + x[0], 0) / a.length).toFixed(2) } : { n: 0 };
+  const st = a => a.length ? { n: a.length, win: +(a.filter(x => x[1] > FEE).length / a.length * 100).toFixed(1), avg: +(a.reduce((s, x) => s + x[1], 0) / a.length).toFixed(2), gap: +(a.reduce((s, x) => s + x[0], 0) / a.length).toFixed(2), gu: +(a.filter(x => x[0] > 0).length / a.length * 100).toFixed(1) } : { n: 0 };
   out.cmp = { hb: st(G.hb), gap: st(G.gap), on: st(G.on) };
   /* 실제로 그날 B가 고른 종목의 성적(A와 같은 기간 비교) */
   const BA = [], BB = [];
@@ -254,11 +255,12 @@ function rulePick(R, cand) {   // cand: [code,name,score,flags,g,vr,tv]
     && R.need.every(k => c[3].includes(k)) && !R.ex.some(k => c[3].includes(k)))
     .sort((p, q) => q[2] - p[2] || q[5] - p[5]).slice(0, R.top).map(c => c[0]);
 }
-function ruleBT(R, L) {   // 장부 전체에 규칙 적용 → 09:05 순수익
-  const FEE = 0.25, v = []; let days = 0;
-  L.days.forEach(d => { if (!d.res) return; days++; rulePick(R, d.cand).forEach(c => { const x = d.res[c]; if (x && x[1] != null) v.push(x[1] - FEE); }); });
+function ruleBT(R, L) {   // 장부 전체에 규칙 적용 → 다음 날 시가 갭(%) · 갭상승 출발 비율(win). 09:05 는 참고(r905)
+  const v = [], v5 = []; let days = 0;
+  L.days.forEach(d => { if (!d.res) return; days++; rulePick(R, d.cand).forEach(c => { const x = d.res[c]; if (x && isFinite(x[0])) { v.push(x[0]); if (x[1] != null) v5.push(x[1]); } }); });
   if (!v.length) return { days, n: 0 };
-  return { days, n: v.length, avg: +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(2), win: +(v.filter(x => x > 0).length / v.length * 100).toFixed(1) };
+  return { days, n: v.length, avg: +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(2), win: +(v.filter(x => x > 0).length / v.length * 100).toFixed(1),
+    r905: v5.length ? +(v5.reduce((a, b) => a + b, 0) / v5.length).toFixed(2) : null, m: 'gap' };
 }
 function tuneB(L) {
   const btA = ruleBT(RULE_A, L), days = btA.days;
@@ -268,14 +270,14 @@ function tuneB(L) {
     if (gMin >= gMax) continue;
     const R = { gMin, gMax, vrMin, tvMin, need, ex, sMin, top }, bt = ruleBT(R, L);
     if (!bt.n || bt.n < Math.max(5, days * 3)) continue;     // 하루 평균 3종목 이상 고르는 규칙만
-    const sc = bt.avg + bt.win / 200;                        // 평균 수익 우선, 승률 보조
+    const sc = bt.win + bt.avg * 2;                          // 갭상승 출발 비율 우선, 평균 갭 보조
     if (!best || sc > best.sc) best = { R, bt, sc };
   }
   const prev = (() => { try { return JSON.parse(fs.readFileSync('gap_rules.json', 'utf8')); } catch (e) { return {}; } })();
   const B = best ? best.R : RULE_A, bt = best ? best.bt : btA;
   const out = { A: Object.assign({ desc: ruleDesc(RULE_A) }, RULE_A), btA,
     B: Object.assign({ desc: ruleDesc(B), at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '), days }, B), btB: bt,
-    why: best ? '장부 ' + days + '일치 후보 전체에 조합 ' + 'grid' + '을 다시 적용해 09:05 평균 수익이 가장 높은 조합' : '정산 자료 부족 → A와 동일',
+    why: best ? '장부 ' + days + '일치 후보 전체에 조합 ' + 'grid' + '을 다시 적용해 다음 날 갭상승 출발 비율이 가장 높은 조합' : '정산 자료 부족 → A와 동일',
     log: (prev.log || []).concat([{ at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16), B: ruleDesc(B), btB: bt, btA }]).slice(-40) };
   out.why = out.why.replace('조합 grid을', '7,776개 조합을');
   fs.writeFileSync('gap_rules.json', JSON.stringify(out));
