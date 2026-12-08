@@ -20,7 +20,7 @@ jobs:
           for k in list(wi)[:40]:
             if k in gi:
               a=wi[k];b=gi[k]
-              pa=a.get('price') if isinstance(a,dict) else a; pb=b.get('price') if isinstance(b,dict) else b
+              pa=json.dumps(a,ensure_ascii=False)[:90]; pb=json.dumps(b,ensure_ascii=False)[:90]
               print(k,pa,pb); n+=1
               if n>=12: break
           P
