@@ -1,0 +1,94 @@
+// ⓒ 2026 아르비스 개발자 · ARVIS. All rights reserved.
+// 아르비스 시세 수집 서버(Cloudflare Worker + Durable Object)
+//  - Feed(Durable Object)가 알람으로 스스로 반복: 장중 15초마다 시세, 1분마다 전 종목 등락률
+//  - 매분 예약 실행(cron)이 Feed 를 깨워 알람이 끊기지 않게 함(이중 안전장치)
+//  - GET /quotes.json · /rt.json · /health  (앱 주소에서만 CORS 허용)
+//  병행 운영 1단계: GitHub 수집은 그대로 두고 같은 숫자가 나오는지 비교한다.
+import { collectQuotes } from './quotes.js';
+import { collectRt } from './rt.js';
+import { kst } from './util.js';
+
+const ORIGINS = ['https://cocok6666-ai.github.io', 'http://localhost', 'http://127.0.0.1'];
+
+function cors(req) {
+  const o = req.headers.get('Origin') || '';
+  const ok = ORIGINS.some((x) => o === x || o.startsWith(x + ':'));
+  return {
+    'Access-Control-Allow-Origin': ok ? o : ORIGINS[0],
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+}
+
+/* 장 시간 판단(KST): 국내 08:00~20:10(NXT 포함), 미국 시간대는 밤~새벽 → 1분 간격으로 충분 */
+function cadence(now) {
+  const k = kst(now), h = k.hmn, wd = k.wd;
+  const weekday = wd < 5;
+  const core = weekday && h >= 800 && h < 2010;              // 국내 정규·NXT
+  const night = (weekday && h >= 2010) || (wd < 5 && h < 800) || (wd === 5 && h < 700); // 미국·야간
+  return { quotesMs: core ? 15000 : night ? 60000 : 300000, rtEvery: core ? 4 : 0, usEvery: 20 };
+}
+
+export class Feed {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+    this.mem = null;
+  }
+  async load() {
+    if (!this.mem) this.mem = (await this.state.storage.get('mem')) || { tick: 0 };
+    return this.mem;
+  }
+  async ensureAlarm() {
+    const a = await this.state.storage.getAlarm();
+    if (!a || a < Date.now() - 5000) await this.state.storage.setAlarm(Date.now() + 1000);
+  }
+  async alarm() {
+    const now = Date.now(), c = cadence(now), M = await this.load();
+    M.tick = (M.tick || 0) + 1;
+    const t0 = Date.now();
+    try {
+      const q = await collectQuotes(M.quotes);
+      if (q && Object.keys(q.items).length >= 10) { M.quotes = q; M.qok = now; }
+      M.qerr = q && q.errors && q.errors.length ? q.errors.slice(0, 5) : [];
+    } catch (e) { M.qerr = [String(e && e.message || e)]; }
+    if (c.rtEvery && M.tick % c.rtEvery === 0 || !M.rt) {
+      try {
+        const withUs = !M.rt || M.tick % c.usEvery === 0;
+        const r = await collectRt(M.rt && M.rt.us, withUs);
+        M.rt = r.rt; if (r.full) M.full = r.full; M.rok = now; M.rerr = '';
+      } catch (e) { M.rerr = String(e && e.message || e); }
+    }
+    M.ms = Date.now() - t0;
+    await this.state.storage.put('mem', M);
+    await this.state.storage.setAlarm(now + c.quotesMs);
+  }
+  async fetch(req) {
+    const u = new URL(req.url), M = await this.load();
+    await this.ensureAlarm();
+    const H = Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, cors(req));
+    if (u.pathname === '/quotes.json') return new Response(JSON.stringify(M.quotes || {}), { headers: H });
+    if (u.pathname === '/rt.json') return new Response(JSON.stringify(M.rt || {}), { headers: H });
+    if (u.pathname === '/health') {
+      const a = await this.state.storage.getAlarm();
+      return new Response(JSON.stringify({ ok: !!M.qok, tick: M.tick, quotesAt: M.qok ? kst(M.qok).iso : null, rtAt: M.rok ? kst(M.rok).iso : null,
+        ms: M.ms, nextAlarm: a ? kst(a).iso : null, qerr: M.qerr || [], rerr: M.rerr || '', items: M.quotes ? Object.keys(M.quotes.items).length : 0,
+        rtKr: M.rt ? Object.keys(M.rt.kr || {}).length : 0, rtUs: M.rt ? Object.keys(M.rt.us || {}).length : 0 }), { headers: H });
+    }
+    return new Response('{"error":"not found"}', { status: 404, headers: H });
+  }
+}
+
+export default {
+  async fetch(req, env) {
+    if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
+    const id = env.FEED.idFromName('main');
+    return env.FEED.get(id).fetch(req);
+  },
+  async scheduled(ev, env, ctx) {
+    // 매분: Feed 를 깨워 알람이 살아 있는지 확인(끊겼으면 다시 걸기)
+    const id = env.FEED.idFromName('main');
+    ctx.waitUntil(env.FEED.get(id).fetch('https://feed/health'));
+  },
+};

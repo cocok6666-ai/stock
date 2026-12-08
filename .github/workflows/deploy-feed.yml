@@ -1,0 +1,37 @@
+name: deploy-feed
+# 아르비스 시세 수집 서버(Cloudflare Worker) 자동 배포 — worker/feed 가 바뀌면 배포
+on:
+  push:
+    branches: [main]
+    paths: ['worker/feed/**', '.github/workflows/deploy-feed.yml']
+  workflow_dispatch:
+concurrency:
+  group: deploy-feed
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 문법 확인
+        run: for f in worker/feed/src/*.js; do node --check "$f"; done
+      - name: 배포
+        working-directory: worker/feed
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::error::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID 시크릿이 없습니다"; exit 1; fi
+          npx --yes wrangler@4 deploy 2>&1 | tee /tmp/deploy.log
+          grep -Eo 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1 > /tmp/url.txt || true
+          echo "배포 주소: $(cat /tmp/url.txt)"
+      - name: 동작 확인
+        run: |
+          u=$(cat /tmp/url.txt); [ -n "$u" ] || exit 0
+          sleep 25
+          curl -fsS "$u/health" -H "Origin: https://cocok6666-ai.github.io" || true; echo
+          curl -fsS "$u/quotes.json" | head -c 400 || true; echo
