@@ -136,13 +136,15 @@ function gc(B, ctx) {
 }
 
 /* 한 종목: 해당하는 패턴 중 가장 강한 단계 하나(같은 단계면 1→4 순) */
-function detect(pages) {
+function detect(pages, opt) {
   const B = bars(pages); if (B.length < 80) return null;
   const t = B.length - 1;
   /* 액면분할·병합·감자 등으로 가격이 끊긴 종목(하루 ±31% 초과, 상하한가 밖)은 모양 판별이 틀어지므로 제외 */
   for (let i = Math.max(1, t - 120); i <= t; i++) if (Math.abs(B[i].c / B[i - 1].c - 1) > 0.31) return null;
   let vs = 0; for (let i = t - 20; i < t; i++) vs += B[i].v;
-  const ctx = { vr: vs > 0 ? B[t].v / (vs / 20) : 0, chg: B[t].c / B[t - 1].c - 1 };
+  /* 장중이면 오늘 거래량을 하루 전체로 환산(opt.frac = 09:00부터 지난 비율)해 20일 평균과 비교 */
+  const fr = opt && opt.frac > 0 && opt.frac < 1 ? Math.max(0.12, opt.frac) : 1;
+  const ctx = { vr: vs > 0 ? B[t].v / fr / (vs / 20) : 0, chg: B[t].c / B[t - 1].c - 1 };
   const rank = { go: 3, brk: 2, near: 1 };
   let best = null;
   for (const f of [dbl, ihs, wdg, gc]) {

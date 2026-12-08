@@ -1,0 +1,13 @@
+name: pat-live-check
+# 실시간 패턴 포착 스크립트 수동 점검(두 번 실행: 첫 회 전체 수집, 두 번째는 캐시 사용)
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          time node scripts/pat_live.js /tmp/pl.json
+          time node scripts/pat_live.js /tmp/pl.json
+          head -c 600 /tmp/pl.json; echo

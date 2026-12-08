@@ -41,7 +41,7 @@ jobs:
             mkdir -p /tmp/keep
             cp /tmp/quotes.json "/tmp/keep/q$(( $(date +%s) / 15 )).json"
             ls -1t /tmp/keep | tail -n +9 | while read f; do rm -f "/tmp/keep/$f"; done
-            rm -rf /tmp/out && mkdir /tmp/out && cp /tmp/keep/*.json /tmp/out/ && cp /tmp/quotes.json /tmp/out/quotes.json && { [ -s /tmp/rt.json ] && cp /tmp/rt.json /tmp/out/rt.json; true; } && { [ -s /tmp/surge_hist.json ] && cp /tmp/surge_hist.json /tmp/out/surge_hist.json; true; } && { [ -s /tmp/surge_ledger.json ] && cp /tmp/surge_ledger.json /tmp/out/surge_ledger.json; true; } && { [ -s /tmp/news.json ] && cp /tmp/news.json /tmp/out/news.json; true; } && { [ -s /tmp/pre810.json ] && cp /tmp/pre810.json /tmp/out/pre810.json; true; } && cd /tmp/out
+            rm -rf /tmp/out && mkdir /tmp/out && cp /tmp/keep/*.json /tmp/out/ && cp /tmp/quotes.json /tmp/out/quotes.json && { [ -s /tmp/rt.json ] && cp /tmp/rt.json /tmp/out/rt.json; true; } && { [ -s /tmp/surge_hist.json ] && cp /tmp/surge_hist.json /tmp/out/surge_hist.json; true; } && { [ -s /tmp/surge_ledger.json ] && cp /tmp/surge_ledger.json /tmp/out/surge_ledger.json; true; } && { [ -s /tmp/news.json ] && cp /tmp/news.json /tmp/out/news.json; true; } && { [ -s /tmp/pre810.json ] && cp /tmp/pre810.json /tmp/out/pre810.json; true; } && { [ -s /tmp/pat_live.json ] && cp /tmp/pat_live.json /tmp/out/pat_live.json; true; } && cd /tmp/out
             git init -q -b data
             git config user.name "quotes-bot"; git config user.email "quotes-bot@users.noreply.github.com"
             git add . && git commit -q -m "quotes $(date -u +%FT%TZ)"
@@ -67,6 +67,13 @@ jobs:
             date +%s > /tmp/pre.at
             timeout 40 python3 scripts/pre810.py /tmp/pre810.json || true
           }
+          pat_try() {  # 실시간 상승 전환 패턴 포착: 평일 09:05~15:35, 3분마다(전 종목 일봉 + 오늘 진행 중인 봉)
+            d=$(TZ=Asia/Seoul date +%u); hm=$(TZ=Asia/Seoul date +%H%M); hm=$((10#$hm))
+            [ "$d" -le 5 ] && [ "$hm" -ge 905 ] && [ "$hm" -le 1535 ] || return 0
+            if [ -f /tmp/pat.at ] && [ $(( $(date +%s) - $(cat /tmp/pat.at) )) -lt 175 ]; then return 0; fi
+            date +%s > /tmp/pat.at
+            ( timeout 100 node scripts/pat_live.js /tmp/pat_live.json || true ) &   # 백그라운드: 시세 수집 간격에 영향 없게
+          }
           news_try() {  # 증시 뉴스: 요일·시간 관계없이 5분마다(주말 포함) 그날 목록에 누적
             if [ -s /tmp/news.json ] && [ $(( $(date +%s) - $(stat -c %Y /tmp/news.json) )) -lt 290 ]; then return 0; fi
             timeout 40 python3 scripts/fetch_news.py /tmp/news.json || touch /tmp/news.json
@@ -85,6 +92,7 @@ jobs:
           timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/main/lead_base.json" -o /tmp/lead_base.json || rm -f /tmp/lead_base.json
           # 증시 뉴스 누적 목록 복원
           [ -s /tmp/pre810.json ] || timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/data/pre810.json" -o /tmp/pre810.json || rm -f /tmp/pre810.json
+          [ -s /tmp/pat_live.json ] || timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/data/pat_live.json" -o /tmp/pat_live.json || rm -f /tmp/pat_live.json
           [ -s /tmp/news.json ] || timeout 20 curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/data/news.json" -o /tmp/news.json || rm -f /tmp/news.json
           [ -s /tmp/news.json ] && touch -d '10 minutes ago' /tmp/news.json
           # 다음 회차를 '시작할 때' 미리 예약(같은 group 대기열에 1개만 쌓임). 이 회차가 멈춰 강제 취소돼도 다음 회차가 이어서 돈다
@@ -104,6 +112,7 @@ jobs:
             [ -s /tmp/surge.json ] && [ -s /tmp/quotes.json ] && { timeout 10 python3 scripts/surge.py merge /tmp/surge.json /tmp/quotes.json || true; }
             news_try
             pre_try
+            pat_try
             [ -s /tmp/quotes.json ] && publish
             night_try
             kr_kick
