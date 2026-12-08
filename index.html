@@ -1424,7 +1424,7 @@ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
     var arc='M '+(cx-R1-af*0.35)+' '+cy+' a '+(R1+af*0.35)+' '+(R1+af*0.35)+' 0 1 1 0 0.01';
     var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+Hh+'"><g transform="rotate(-18 '+cx+' '+cy+')" fill="none" stroke="'+col+'"><circle cx="'+cx+'" cy="'+cy+'" r="'+R0+'" stroke-width="1.8"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(R1-2)+'" stroke-width="1"/></g>'
       +'<defs><path id="wa" d="'+arc+'"/></defs><g transform="rotate(-18 '+cx+' '+cy+')" font-family="sans-serif" font-weight="800" fill="'+col+'" stroke="'+sk+'" stroke-width="0">'
-      +'<text font-size="'+af+'" letter-spacing="1"><textPath href="#wa" startOffset="0">ARVIS ★ ARVIS ★ ARVIS ★</textPath></text>'
+      +'<text font-size="'+af+'"><textPath href="#wa" startOffset="0" textLength="'+(2*Math.PI*(R1+af*0.35)*0.985).toFixed(1)+'" lengthAdjust="spacing">ARVIS ★ ARVIS ★ ARVIS ★ ARVIS ★</textPath></text>'
       +'<text x="'+cx+'" y="'+(cy+cf*0.36)+'" font-size="'+cf+'" text-anchor="middle">'+code+'</text></g></svg>';
     if(!el){el=document.createElement('div');el.id='arWm';el.setAttribute('aria-hidden','true');document.body.appendChild(el)}
     el.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")';el.style.backgroundSize=W+'px '+Hh+'px'}
@@ -1628,7 +1628,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.23',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.24',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
