@@ -95,6 +95,8 @@ background:radial-gradient(120% 70% at 50% 0%,#12305e 0%,#0b1630 55%,#070d1c 100
 .nti{display:flex;gap:7px;align-items:center;padding:8px 11px;border-radius:11px;background:rgba(255,214,120,.14);border:1px solid rgba(255,214,120,.45);font-size:13.5px;line-height:1.4;cursor:pointer}
 .nti .ntb{flex:none;padding:0 6px;border-radius:5px;background:#c2261f;color:#fff;font-size:10.5px;font-weight:900}
 .nti .ntg{flex:none;font-size:18px;font-weight:900;opacity:.7;line-height:1}
+.ntc-r{color:#e0262f;font-weight:800}.ntc-y{color:#c98a00;font-weight:800}.ntc-g{color:#16a34a;font-weight:800}.ntc-big{font-size:1.25em;font-weight:900;line-height:1.5}
+html:not([data-theme=light]) .ntc-r{color:#ff5a52}html:not([data-theme=light]) .ntc-y{color:#ffc94a}html:not([data-theme=light]) .ntc-g{color:#4ade80}
 .ntbody{padding:14px 16px;font-size:15px;line-height:1.75;max-height:none;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .nti.w{background:rgba(255,90,70,.14);border-color:rgba(255,110,90,.55)}.nti.g{background:rgba(110,220,150,.13);border-color:rgba(110,220,150,.5)}
 .nti .nic{flex:none;font-size:15px;line-height:1}.nti .ntx{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1547,15 +1549,22 @@ var NT=null;
 async function loadNotice(){try{var r=await fetch('notice.json?_='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)throw 0;var j=await r.json(),k0=JSON.stringify(NT&&NT.items||[]);NT=j;if(JSON.stringify(j.items||[])!==k0&&BR)paint(true)}catch(e){}}
 /* 요약창에는 제목 한 줄만, 누르면 팝업으로 전체 내용 */
 function ntAct(){var d=kst().d;return ((NT&&NT.items)||[]).filter(function(x){return x&&x.text&&(!x.until||x.until>=d)}).slice(0,3)}
-function ntTitle(x){return String(x.t||String(x.text).split('\n')[0]||'').trim()}
+/* 공지 글씨 속성: **굵게** __밑줄__ {r}빨강{/r} {y}금색{/y} {g}초록{/g} {big}크게{/big} — 먼저 esc 한 뒤 변환(안전) */
+function ntFmt(t){var h=esc(t);
+  h=h.replace(/\*\*([\s\S]+?)\*\*/g,'<b>$1</b>').replace(/__([\s\S]+?)__/g,'<u>$1</u>')
+   .replace(/\{(r|y|g)\}([\s\S]+?)\{\/\1\}/g,function(m,c,x){return '<span class="ntc-'+c+'">'+x+'</span>'})
+   .replace(/\{big\}([\s\S]+?)\{\/big\}/g,'<span class="ntc-big">$1</span>');
+  return h.replace(/\n/g,'<br>')}
+function ntPlain(t){return String(t||'').replace(/\*\*|__|\{\/?(?:r|y|g|big)\}/g,'')}
+function ntTitle(x){return ntPlain(String(x.t||String(x.text).split('\n')[0]||'')).trim()}
 function ntIc(x){return x.lv==='warn'?'⚠️':x.lv==='good'?'🎉':'📢'}
 function ntHtml(){var a=ntAct();if(!a.length)return '';
   return '<div class="ntc">'+a.map(function(x){return '<div class="nti '+(x.lv==='warn'?'w':x.lv==='good'?'g':'i')+'" role="button" tabindex="0" data-nt="'+esc(x.id)+'"><span class="nic">'+ntIc(x)+'</span><b class="ntb">공지</b><span class="ntx">'+esc(ntTitle(x))+'</span><span class="ntg">›</span></div>'}).join('')+'</div>'}
 function ntOpen(id){var x=ntAct().filter(function(y){return y.id===id})[0];if(!x)return;
   document.getElementById('ntmT').textContent=ntIc(x)+' '+ntTitle(x);
   document.getElementById('ntmI').textContent=String(x.at||'').slice(0,16).replace('T',' ')+(x.ed?' 수정':'')+' 게시'+(x.until?' · '+x.until.slice(5).replace('-','/')+'까지':'');
-  var body=String(x.text),tt=ntTitle(x);if(!x.t&&body.indexOf(tt)===0)body=body.slice(tt.length).replace(/^\s+/,'');
-  document.getElementById('ntmB').innerHTML='<div class="ntbody">'+(esc(body||tt).replace(/\n/g,'<br>'))+'</div>';
+  var body=String(x.text),f1=body.split('\n')[0];if(!x.t)body=body.slice(f1.length).replace(/^\s+/,'');
+  document.getElementById('ntmB').innerHTML='<div class="ntbody">'+ntFmt(body||f1)+'</div>';
   document.getElementById('ntm').classList.add('on')}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-nt]');if(t)ntOpen(t.getAttribute('data-nt'))});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'){var t=e.target.closest&&e.target.closest('[data-nt]');if(t)ntOpen(t.getAttribute('data-nt'))}});
@@ -1607,7 +1616,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.10',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.11',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
