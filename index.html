@@ -905,6 +905,12 @@ html body #pdT{font-size:clamp(20px,6.2vw,24px)!important;font-weight:900!import
 .pdg .pb2{fill:none;stroke:#2f6fd6;stroke-width:3}.pdg .py{fill:none;stroke:#e0a800;stroke-width:3.2}.pdg .pc{fill:none;stroke:#c2261f;stroke-width:2.2}
 .pdg text{font-size:11px;font-weight:800;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3px}.pdg .tn{fill:#0f9d58}.pdg .tl{fill:#c2261f}.pdg .tg{fill:#e0101f;font-size:12.5px}.pdg .tn2{fill:#c2261f;text-anchor:start}.pdg .tb{fill:#1f5fe0;text-anchor:start}.pdg .ty{fill:#b98900;text-anchor:start}
 .pdc dl{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:#3d3528}.pdc dt{margin-top:6px;font-weight:900;color:#0b6b4a;font-size:12px}.pdc dd{margin:1px 0 0}
+
+/* 12/09 턴 시그널·주도주 버튼 크기 완전히 같게: 칸 폭 고정(글자가 길어도 늘어나지 않음) + 높이 맞춤 */
+html body .sarl.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch!important}
+html body .sarl.duo>button{box-sizing:border-box!important;width:100%!important;min-width:0!important;height:auto!important;min-height:100px!important;align-self:stretch!important;margin:0!important;padding:10px 6px!important;justify-content:center!important}
+html body .sarl.duo>button .pt1,html body .sarl.duo>button .ld1{white-space:normal!important;word-break:keep-all;font-size:clamp(13.5px,4.1vw,15.5px)!important;line-height:1.25!important}
+html body .sarl.duo>button .pt2,html body .sarl.duo>button .ld2{font-size:clamp(10px,2.9vw,11px)!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1771,7 +1777,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.11',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.12',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
