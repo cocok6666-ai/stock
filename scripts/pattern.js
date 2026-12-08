@@ -126,6 +126,7 @@ function gc(B, ctx) {
     if (below < 12) return null;                                                  /* 직전 20일 중 12일 이상 역배열이었던 진짜 전환 */
     if (!(m60(t) >= m60(t - 5) * 0.998)) return null;                             /* 60일선이 내려가는 중이면 제외 */
     if (!(c > m20(t))) return null;
+    if (c > m60(t) * 1.2) return null;                                            /* 이미 60일선보다 20% 넘게 오름 → 전환 초입 아님 */
     const s = ctx.vr >= 1.2 && ctx.chg > 0 && c <= m20(t) * 1.12 ? 'go' : 'brk';
     return { p: 'gc', s, lv: R(m60(t)), pts: { x: [B[x].d, R(m20(x))] } };
   }
@@ -138,6 +139,8 @@ function gc(B, ctx) {
 function detect(pages) {
   const B = bars(pages); if (B.length < 80) return null;
   const t = B.length - 1;
+  /* 액면분할·병합·감자 등으로 가격이 끊긴 종목(하루 ±31% 초과, 상하한가 밖)은 모양 판별이 틀어지므로 제외 */
+  for (let i = Math.max(1, t - 120); i <= t; i++) if (Math.abs(B[i].c / B[i - 1].c - 1) > 0.31) return null;
   let vs = 0; for (let i = t - 20; i < t; i++) vs += B[i].v;
   const ctx = { vr: vs > 0 ? B[t].v / (vs / 20) : 0, chg: B[t].c / B[t - 1].c - 1 };
   const rank = { go: 3, brk: 2, near: 1 };

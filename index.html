@@ -729,6 +729,23 @@ background:linear-gradient(135deg,#7a0f1c,#c2261f 55%,#ff6a3d)!important;color:#
 .ldbtn .ld2{display:block;color:#ffe6d6;font-size:11.5px;font-weight:700;opacity:.9}
 .ldbtn .ld3{display:block;margin-top:3px;padding:1px 9px;border-radius:9px;background:rgba(0,0,0,.22);color:#fff3c4;font-size:10.5px;font-weight:800;letter-spacing:-.2px}
 #ldB .ldp{display:block;margin:2px 0 1px;font-size:13px}#ldB .ldp b{font-weight:900}#ldB .ldp small{color:var(--mut);font-size:11px}.ldlv{display:inline-block;margin-right:5px;padding:0 5px;border-radius:4px;background:#c2261f;color:#fff;font-style:normal;font-size:9.5px;font-weight:900;vertical-align:1px}.ldlv.off{background:#6b7280}
+#ptBtn.ptbtn{width:100%;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 12px;border:0;border-radius:16px;cursor:pointer;margin-bottom:10px;background:linear-gradient(135deg,#0b4d3b,#0f8a5f 55%,#3ccf8e);color:#fff;box-shadow:0 4px 0 #083a2c,0 8px 16px rgba(15,138,95,.32);font:inherit;-webkit-tap-highlight-color:transparent}
+.ptbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #083a2c}
+.ptbtn .pt1{display:block;font-size:18px;font-weight:900;letter-spacing:-.3px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.ptbtn .pt2{display:block;color:#dcfff0;font-size:11.5px;font-weight:700}.ptbtn .pt2 b{color:#fff36b;font-weight:900}
+.ptbtn .pt3{display:block;margin-top:3px;padding:1px 9px;border-radius:9px;background:rgba(0,0,0,.22);color:#e8fff4;font-size:10.5px;font-weight:800}
+.ptf{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.ptf button{border:1px solid #b9d9c9;background:#fff;color:#2c5a47;border-radius:14px;padding:3px 9px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}.ptf button.on{background:#0f8a5f;border-color:#0f8a5f;color:#fff}.ptf small{opacity:.8}
+.ptg{padding:8px 14px 4px;font-size:12.5px;font-weight:900;color:#0b4d3b;background:#eef8f3;border-bottom:1px solid #d6ebe1}
+#ptB .ptr{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid rgba(0,0,0,.08);cursor:pointer}#ptB .ptr.on{background:#f4fbf7}
+#ptB .ptc{flex:1;min-width:0;text-align:left}#ptB .ptc b{display:block;font-size:15px;color:#1b2333}#ptB .ptc b small{font-size:11px;color:#8a8a8a;font-weight:600;margin-left:5px}#ptB .ptc span{display:block;font-size:12px;color:#4d4435;margin-top:1px}
+#ptB em.pu{color:var(--up);font-style:normal;font-weight:800}#ptB em.pd{color:var(--dn);font-style:normal;font-weight:800}
+.ptb{display:inline-block;margin-right:6px;padding:0 6px;border-radius:5px;font-style:normal;font-size:10.5px;font-weight:900;color:#fff;background:#6b7280}.ptb.dbl{background:#0f8a5f}.ptb.ihs{background:#7c3aed}.ptb.wdg{background:#c2410c}.ptb.gc{background:#b98900}
+.ptk{flex:none;font-style:normal;font-size:11px;font-weight:800;color:#0f8a5f}
+.ptv{display:none;padding:8px 10px 12px;border-bottom:1px solid rgba(0,0,0,.08);background:#fbfdfc}.ptv.on{display:block}
+.ptsv{display:block;width:100%;height:auto;background:#fff;border:1px solid #e3ece7;border-radius:10px}.ptgr{stroke:#e8ece9;stroke-width:1}.ptax{font-size:8.5px;fill:#8a8a8a}.ptlb{font-size:9.5px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:2.5px}
+.ptd{margin:6px 4px 0;font-size:11.5px;line-height:1.55;color:#4d4435;text-align:left}.ptd small{color:#8a8a8a}
+.ptgo{display:block;width:100%;margin-top:8px;padding:9px;border:0;border-radius:10px;background:#0f8a5f;color:#fff;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
+.pth{margin:10px 14px 0;padding:10px 11px;border-radius:10px;background:#f6f3ea;font-size:11.5px;line-height:1.55;color:#4d4435;text-align:left}.pth .sit{margin-top:6px}
 #ldB .ldr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(0,0,0,.08);cursor:pointer}
 #ldB .ldk{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;background:#e7e2d6;color:#5a4a2a}
 #ldB .ldk.t3{background:linear-gradient(135deg,#ff6a3d,#c2261f);color:#fff}
@@ -847,6 +864,13 @@ html[data-theme=light] .jvh{color:#9a4b00}
     <div class="stl" id="miB"></div>
   </div>
 </div>
+<div class="pkm" id="ptm" role="dialog" aria-modal="true" aria-labelledby="ptT">
+  <div class="pkb stb">
+    <div class="sah"><h3 id="ptT">📈 상승 전환 패턴 포착</h3><button class="sax" id="ptX" type="button">창닫기</button></div>
+    <div class="stinfo" id="ptI"></div>
+    <div class="stl" id="ptB"></div>
+  </div>
+</div>
 <div class="pkm" id="ldm" role="dialog" aria-modal="true" aria-labelledby="ldT">
   <div class="pkb stb">
     <div class="sah"><h3 id="ldT" class="ldT2">🔥 실시간 주도주 TOP</h3><button class="sax" id="ldX" type="button">창닫기</button></div>
@@ -927,6 +951,7 @@ html[data-theme=light] .jvh{color:#9a4b00}
       <li>아래 <u>핵심 투자 종목 분석 자료 보기</u>에서 별 많은 종목 선택</li></ol>
     </div>
     <div class="sarl"><button id="saStat" type="button" class="sast"><img class="stch" src="img/arvis/admin-char-128.png?v=1" alt=""><span class="sttl" id="stTtl"><span class="st1"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심투자종목</span><span class="st2"><b id="stCnt">—</b>종목 분석 통계 보기 <b class="stgo">›</b></span></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
+    <div class="sarl"><button id="ptBtn" type="button" class="ptbtn"><span class="pt1">📈 상승 전환 패턴 포착</span><span class="pt2" id="ptSub">이중바닥·역헤드앤숄더·하락 쐐기·골든크로스</span><span class="pt3" id="ptAt">🕒 평일 15:10 게시</span></button></div>
     <div class="sarl"><button id="ldBtn" type="button" class="ldbtn"><span class="ld1" id="ldTop">🔥 실시간 주도주 TOP</span><span class="ld2" id="ldSub">추세·거래대금·고점권으로 고른 시장 주도 10종목</span><span class="ld3" id="ldAt">🕒 평일 15:10 게시</span></button></div>
     <div class="sahelp" id="saHelp2">
       <b><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심 투자 종목 분석 자료는 이렇게 만들어져요</b>
@@ -1633,7 +1658,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.28',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.1',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2620,6 +2645,66 @@ function stClose(){saEl('stm').classList.remove('on')}
   saEl('ldX').addEventListener('click',function(){saEl('ldm').classList.remove('on');clearInterval(LDT);LDT=null});
   setInterval(function(){try{ldBtnTxt()}catch(e){}},30000);setTimeout(function(){try{ldBtnTxt()}catch(e){}},4000);
   saEl('ldB').addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.ldr');if(!r)return;/* 주도주 목록은 닫지 않고 그 위에 종목분석을 띄움 → 창닫기 하면 목록으로 돌아옴. 분석통계 탭 상태(STM·STK)는 건드리지 않고 종합 탭으로 */stPick(r.getAttribute('data-id'),r.getAttribute('data-n'),0,'kr')});
+  /* 📈 상승 전환 패턴 포착 (12/09): stats.json pat — 15:10 분석 때 전 종목 일봉으로 4가지 패턴 판별. 종목을 누르면 차트에 판별 근거 선을 그려 보여줌 */
+  var PTN={dbl:'이중바닥',ihs:'역헤드앤숄더',wdg:'하락 쐐기',gc:'골든크로스'},PTS={go:'🚀 포착',brk:'✅ 돌파',near:'⏳ 임박'},PTF='all';
+  var PTD={dbl:'W자로 두 번 바닥을 다진 뒤 가운데 고점(넥라인)을 넘는 모양. 2차 저점이 1차 저점 근처(±4%)에서 지지돼야 해요.',ihs:'가운데 바닥(머리)이 가장 깊고 양쪽 바닥(어깨)이 비슷한 모양. 두 반등 고점을 이은 넥라인을 넘을 때 전환으로 봐요.',wdg:'고점과 저점이 함께 내려가지만 고점 쪽이 더 가팔라 폭이 좁아지는 모양. 위쪽 저항 추세선을 뚫으면 급반등이 잦아요.',gc:'20일 이동평균선이 60일선을 아래에서 위로 뚫는 신호. 직전 20일 중 12일 이상 역배열이었던 진짜 전환만 골라요.'};
+  function ptSrc(){return STD&&STD.pat}
+  function ptBtnTxt(){var P=ptSrc(),s=saEl('ptSub'),a=saEl('ptAt');if(!s)return;if(!P||!P.rows){s.textContent='이중바닥·역헤드앤숄더·하락 쐐기·골든크로스';return}
+    var g=P.rows.filter(function(x){return x[4]==='go'}).length,b=P.rows.filter(function(x){return x[4]==='brk'}).length;
+    s.innerHTML='🚀 포착 <b>'+g+'</b> · ✅ 돌파 <b>'+b+'</b> · ⏳ 임박 <b>'+(P.rows.length-g-b)+'</b>';
+    var d=String(P.asof||'');if(a&&d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()];a.textContent='🕒 '+d.slice(5).replace('-','/')+'('+w+') '+String(P.at||'').slice(11,16)+' 게시'}}
+  function ptHit(P){var H=P&&P.hit&&P.hit.by;if(!H)return '<div class="pth">📊 <b>검증 장부</b> — 포착·돌파 종목의 다음날 시가·종가·5일 뒤 종가를 매일 자동 기록해요. 표본이 쌓이면 여기에 패턴별 성적이 나와요.</div>';
+    var f=function(v,w){return v==null?'—':'<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</em>'+(w==null?'':'<small> ('+w+'%)</small>')};
+    var r=[];['dbl','ihs','wdg','gc'].forEach(function(p){['go','brk'].forEach(function(s){var x=H[p+'_'+s];if(x)r.push('<tr><td>'+PTN[p]+' '+PTS[s].split(' ')[0]+'</td><td>'+x.n+'</td><td>'+f(x.o,x.ow)+'</td><td>'+f(x.c1,x.c1w)+'</td><td>'+f(x.c5,x.c5w)+'</td></tr>')})});
+    return '<div class="pth">📊 <b>검증 장부</b> — 선정일 종가 매수 기준(괄호: 오른 비율)<table class="sit"><tr><th>패턴</th><th>건수</th><th>다음날 시가</th><th>다음날 종가</th><th>5일 뒤</th></tr>'+(r.join('')||'<tr><td colspan="5">아직 정산된 표본이 없어요</td></tr>')+'</table></div>'}
+  function ptRender(){var P=ptSrc(),B=saEl('ptB'),I=saEl('ptI');
+    if(!P||!P.rows){I.textContent='';B.innerHTML='<p class="empty" style="margin:14px">아직 패턴 자료가 없어요. 평일 15:10 분석 때 함께 만들어져요.</p>';return}
+    var n={all:P.rows.length};P.rows.forEach(function(x){n[x[3]]=(n[x[3]]||0)+1});
+    I.innerHTML='<b>'+esc(P.asof)+'</b> 일봉 기준 · '+esc(String(P.at||'').slice(5,16).replace('T',' ').replace('-','/'))+' 생성 · 국내 분석 대상 전 종목 일봉(최근 약 180일)으로 판별<br><b>🚀 포착</b> 돌파선을 막 넘고(2거래일 이내) 거래량 20일 평균 1.5배↑·오늘 상승 <b>✅ 돌파</b> 넘었지만 거래량·상승 확인 부족 <b>⏳ 임박</b> 패턴 완성, 돌파선까지 3% 이내'
+      +'<div class="ptf">'+['all','dbl','ihs','wdg','gc'].map(function(k){return '<button type="button" data-f="'+k+'" class="'+(PTF===k?'on':'')+'">'+(k==='all'?'전체':PTN[k])+' <small>'+(n[k]||0)+'</small></button>'}).join('')+'</div>';
+    var rows=P.rows.filter(function(x){return PTF==='all'||x[3]===PTF}),h='',last='';
+    if(PTF!=='all')h+='<div class="ptd">'+PTD[PTF]+'</div>';
+    rows.forEach(function(x){if(x[4]!==last){last=x[4];h+='<div class="ptg">'+PTS[x[4]]+'</div>'}
+      var c=function(v){return '<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+(+v).toFixed(2)+'%</em>'};
+      h+='<div class="ptr" data-id="'+esc(x[0])+'"><div class="ptc"><b>'+esc(x[1])+'<small>'+esc(x[0])+'</small></b><span><i class="ptb '+x[3]+'">'+PTN[x[3]]+'</i>오늘 '+c(x[8])+' · 거래량 '+(+x[7]).toFixed(1)+'배</span><span>'+(x[3]==='gc'?'60일선 ':'돌파선 ')+Math.round(x[5]).toLocaleString('ko-KR')+'원 대비 '+c(x[6])+'</span></div><em class="ptk">차트 ▾</em></div><div class="ptv" id="ptv_'+esc(x[0])+'"></div>'});
+    B.innerHTML=(h||'<p class="empty" style="margin:14px">이 패턴에 해당하는 종목이 없어요.</p>')+ptHit(P)+'<div class="note" style="margin:10px 14px">차트 패턴은 과거 모양을 규칙으로 찾은 참고 자료예요. 돌파 뒤 다시 밀리는 경우도 많으니 손절선을 먼저 정하세요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
+  function ptBars(pg){var m={};[].concat.apply([],pg.filter(Array.isArray)).forEach(function(x){var d=String(x&&x.localTradedAt||'').slice(0,10),c=saN(x&&x.closePrice);if(!d||m[d]||!(c>0))return;var o=saN(x.openPrice),hh=saN(x.highPrice),l=saN(x.lowPrice),v=saN(x.accumulatedTradingVolume);m[d]={d:d,o:o>0?o:c,h:hh>0?hh:c,l:l>0?l:c,c:c,v:v>0?v:0}});
+    return Object.keys(m).sort().map(function(k){return m[k]})}
+  function ptChart(el,x){el.innerHTML='<div class="stg2">⏳ 차트 불러오는 중…</div>';var Bu='https://m.stock.naver.com/api/stock/'+x[0];
+    Promise.all([1,2,3].map(function(p){return saGetC(Bu+'/price?pageSize=60&page='+p,p===1?60e3:30*60e3).catch(function(){return null})})).then(function(pg){
+      var A=ptBars(pg);if(A.length<70){el.innerHTML='<div class="stg2">차트 자료를 받지 못했어요.</div>';return}
+      var ma=function(p,i){if(i<p-1)return NaN;var s=0;for(var j=i-p+1;j<=i;j++)s+=A[j].c;return s/p};
+      var K=Math.min(100,A.length),S=A.length-K,V=A.slice(S),W=340,X0=4,XW=W-46,dx=XW/K,P=x[9]||{};
+      var ix=function(d){for(var i=0;i<V.length;i++)if(V[i].d>=d)return V[i].d===d?i:i-0.5;return V.length-1};
+      var hi=-1/0,lo=1/0;V.forEach(function(b){hi=Math.max(hi,b.h);lo=Math.min(lo,b.l)});
+      var m20=[],m60=[];for(var i=S;i<A.length;i++){m20.push(ma(20,i));m60.push(ma(60,i))}
+      if(x[3]==='gc')m20.concat(m60).forEach(function(v){if(isFinite(v)){hi=Math.max(hi,v);lo=Math.min(lo,v)}});
+      hi=Math.max(hi,x[5]);lo=Math.min(lo,x[5]);var pad=(hi-lo)*0.08;hi+=pad;lo-=pad;
+      var Y=function(p){return 10+(hi-p)/(hi-lo)*160},XI=function(i){return X0+dx*(i+0.5)},vm=0;V.forEach(function(b){vm=Math.max(vm,b.v)});
+      var s='<svg viewBox="0 0 '+W+' 236" class="ptsv" xmlns="http://www.w3.org/2000/svg">';
+      [0,0.5,1].forEach(function(f){var p=lo+(hi-lo)*(1-f),y=Y(p);s+='<line x1="'+X0+'" x2="'+(X0+XW)+'" y1="'+y+'" y2="'+y+'" class="ptgr"/><text x="'+(W-2)+'" y="'+(y+3)+'" class="ptax" text-anchor="end">'+Math.round(p).toLocaleString('ko-KR')+'</text>'});
+      V.forEach(function(b,i){var up=b.c>=b.o,cl=up?'#e0101f':'#1f5fe0',xx=XI(i),bw=Math.max(1,dx*0.66);
+        s+='<line x1="'+xx+'" x2="'+xx+'" y1="'+Y(b.h)+'" y2="'+Y(b.l)+'" stroke="'+cl+'" stroke-width="0.8"/><rect x="'+(xx-bw/2)+'" y="'+Y(Math.max(b.o,b.c))+'" width="'+bw+'" height="'+Math.max(0.8,Math.abs(Y(b.o)-Y(b.c)))+'" fill="'+cl+'"/>'
+          +'<rect x="'+(xx-bw/2)+'" y="'+(232-b.v/vm*44)+'" width="'+bw+'" height="'+(b.v/vm*44)+'" fill="'+cl+'" opacity=".45"/>'});
+      var ln=function(x1,y1,x2,y2,c,d){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="1.6"'+(d?' stroke-dasharray="4 3"':'')+'/>'};
+      var lb=function(xx,yy,t,c,a){return '<text x="'+xx+'" y="'+yy+'" class="ptlb" fill="'+c+'" text-anchor="'+(a||'middle')+'">'+t+'</text>'};
+      var dot=function(k,t,c,below){var q=P[k];if(!q)return '';var i=ix(q[0]);if(i<0)return '';var xx=XI(i),yy=Y(q[1]);return '<circle cx="'+xx+'" cy="'+yy+'" r="3.2" fill="none" stroke="'+c+'" stroke-width="1.6"/>'+lb(xx,below?yy+13:yy-6,t,c)};
+      var ext=function(a,b,c,t){var p=P[a],q=P[b];if(!p||!q)return '';var i1=ix(p[0]),i2=ix(q[0]);if(i2<=i1)return '';var sl=(q[1]-p[1])/(i2-i1),e=V.length-1;return ln(XI(i1),Y(p[1]),XI(e),Y(p[1]+sl*(e-i1)),c,0)+(t?lb(XI(i1)+2,Y(p[1])-5,t,c,'start'):'')};
+      if(x[3]==='dbl'){var i0=P.a?ix(P.a[0]):0;s+=ln(XI(i0),Y(x[5]),XI(V.length-1),Y(x[5]),'#0f9d58',1)+lb(XI(i0)+2,Y(x[5])-5,'넥라인','#0f9d58','start')+dot('a','1차 저점','#c2261f',1)+dot('b','2차 저점','#c2261f',1)}
+      if(x[3]==='ihs')s+=ext('n1','n2','#0f9d58','넥라인')+dot('a','왼쪽 어깨','#c2261f',1)+dot('h','머리','#c2261f',1)+dot('c','오른쪽 어깨','#c2261f',1);
+      if(x[3]==='wdg')s+=ext('u1','u2','#c2261f','저항 추세선')+ext('d1','d2','#1f5fe0','지지선');
+      if(x[3]==='gc'){var pl=function(a,c){var q=[];a.forEach(function(v,i){if(isFinite(v))q.push(XI(i).toFixed(1)+','+Y(v).toFixed(1))});return '<polyline points="'+q.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="1.6"/>'};
+        s+=pl(m60,'#2f6fd6')+pl(m20,'#e0a800')+lb(X0+4,14,'— 20일선','#e0a800','start')+lb(X0+64,14,'— 60일선','#2f6fd6','start');if(P.x){var i=ix(P.x[0]);if(i>=0)s+='<circle cx="'+XI(i)+'" cy="'+Y(P.x[1])+'" r="7" fill="none" stroke="#e0a800" stroke-width="2"/>'}}
+      var e=V.length-1;s+='<text x="'+XI(e)+'" y="'+(Y(V[e].h)-7)+'" class="ptlb" fill="#c2261f" text-anchor="end">'+(x[4]==='go'?'🚀':x[4]==='brk'?'✅':'⏳')+'</text></svg>';
+      el.innerHTML=s+'<div class="ptd">'+PTD[x[3]]+'<br><small>최근 '+K+'거래일 · 빨강 양봉 / 파랑 음봉 · 아래 막대 거래량</small></div><button type="button" class="ptgo" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'">📊 이 종목 분석 보기</button>'}).catch(function(){el.innerHTML='<div class="stg2">차트를 불러오지 못했어요.</div>'})}
+  saEl('ptBtn').addEventListener('click',function(){saEl('ptm').classList.add('on');saEl('ptB').innerHTML='<div class="stg2">⏳ 불러오는 중…</div>';stLoad().then(ptRender).catch(ptRender)});
+  saEl('ptX').addEventListener('click',function(){saEl('ptm').classList.remove('on')});
+  saEl('ptI').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-f]');if(!b)return;PTF=b.getAttribute('data-f');ptRender()});
+  saEl('ptB').addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.ptgo');if(g){stPick(g.getAttribute('data-id'),g.getAttribute('data-n'),0,'kr');return}
+    var r=e.target.closest&&e.target.closest('.ptr');if(!r)return;var id=r.getAttribute('data-id'),v=saEl('ptv_'+id),P=ptSrc();if(!v||!P)return;
+    if(v.classList.contains('on')){v.classList.remove('on');v.innerHTML='';r.classList.remove('on');return}
+    v.classList.add('on');r.classList.add('on');var x=P.rows.filter(function(q){return q[0]===id})[0];if(x)ptChart(v,x)});
+  stLoad().then(ptBtnTxt).catch(function(){});
   saEl('saStat').addEventListener('click',function(){saEl('stm').classList.add('on');saEl('stL').innerHTML='<div class="stg2">⏳ 분석통계를 불러오는 중…</div>';stLoad().then(stRender)});
   saEl('stX').addEventListener('click',stClose);
   saEl('stM').addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('button');if(!b)return;STM=b.getAttribute('data-m');stRender()});

@@ -454,7 +454,7 @@ async function gapRise(u, r, asof, kr) {
    rows: [코드, 이름, 시장, 패턴, 단계, 돌파선, 돌파선 대비%, 거래량 배수, 오늘%, 근거 좌표] — 포착(go)·돌파(brk)·임박(near) */
 function patBuild(u, r, asof) {
   const rows = [], n = { dbl: 0, ihs: 0, wdg: 0, gc: 0 }, rk = { go: 0, brk: 1, near: 2 };
-  u.forEach((x, i) => { const v = r[i] && r[i].pt; if (!v || v.d !== asof) return; n[v.p]++; rows.push([x[0], x[1], x[3] || '', v.p, v.s, v.lv, v.bp, v.vr, v.chg, v.pts]); });
+  u.forEach((x, i) => { const v = r[i] && r[i].pt; if (!v || v.d !== asof) return; n[v.p]++; rows.push([x[0], x[1], x[2] || '', v.p, v.s, v.lv, v.bp, v.vr, v.chg, v.pts]); });
   rows.sort((a, b) => rk[a[4]] - rk[b[4]] || b[7] - a[7]);
   return { asof, at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00', n, rows: rows.slice(0, 80) };
 }
