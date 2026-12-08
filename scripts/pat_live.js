@@ -35,9 +35,9 @@ async function pool(a, fn, n = 16) { const out = new Array(a.length); let i = 0;
     const v = r[i]; if (!v || v.d !== day) return;
     const f = S.first[x[0]] = S.first[x[0]] || {};
     if (!f[v.s]) f[v.s] = hm;                                   /* 이 단계로 처음 잡힌 시각 */
-    rows.push([x[0], x[1], x[2] || '', v.p, v.s, v.lv, v.bp, v.vr, v.chg, v.pts, f[v.s], f.near && v.s === 'go' ? f.near : '']);
+    rows.push([x[0], x[1], x[2] || '', v.p, v.s, v.lv, v.bp, v.vr, v.chg, v.pts, f[v.s], f.near && v.s === 'go' ? f.near : '', v.sc]);
   });
-  rows.sort((a, b) => rk[a[4]] - rk[b[4]] || (a[10] > b[10] ? -1 : a[10] < b[10] ? 1 : b[7] - a[7]));   /* 최근 포착 먼저 */
+  rows.sort((a, b) => rk[a[4]] - rk[b[4]] || b[12] - a[12] || b[7] - a[7]);   /* 단계 → 예시 모양 유사도 점수 순 */
   S.t = hm; S.fin = hm >= '15:30' ? 1 : 0; S.ok = GOT; S.n = u.length; S.rows = rows;
   fs.writeFileSync(OUT + '.tmp', JSON.stringify(S)); fs.renameSync(OUT + '.tmp', OUT);   /* 게시 중 반쪽 파일 방지 */
   console.log('실시간 패턴', hm, '포착', rows.filter(x => x[4] === 'go').length, '임박', rows.filter(x => x[4] === 'near').length, '/', S.ok);

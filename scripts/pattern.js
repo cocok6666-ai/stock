@@ -30,6 +30,24 @@ function piv(B, key, lo, from, to, k = 3) {
   }
   return out;
 }
+/* 예시 그래프(카드 그림)와의 모양 유사도: 실제 종가 흐름을 0~1로 정규화해, 같은 시점에 놓은 표준 모양(앵커 높이)과 상관계수로 비교 → 0~100
+   최종 점수 = 모양 유사도 60% + 패턴 품질(바닥 대칭·깊이·수렴 등) 40% */
+function shape(B, from, anchors) {
+  const t = B.length - 1, A = anchors.filter(a => a[0] >= from && a[0] <= t).sort((p, q) => p[0] - q[0]);
+  if (A.length < 3 || t - from < 8) return 0;
+  let lo = Infinity, hi = -Infinity; for (let i = from; i <= t; i++) { lo = Math.min(lo, B[i].c); hi = Math.max(hi, B[i].c); }
+  const xs = [], ys = [];
+  for (let i = Math.max(from, A[0][0]); i <= A[A.length - 1][0]; i++) {
+    let k = 0; while (k < A.length - 2 && A[k + 1][0] < i) k++;
+    const a = A[k], b = A[k + 1], y = b[0] === a[0] ? a[1] : a[1] + (b[1] - a[1]) * (i - a[0]) / (b[0] - a[0]);
+    xs.push(hi > lo ? (B[i].c - lo) / (hi - lo) : 0.5); ys.push(y);
+  }
+  const n = xs.length, mx = xs.reduce((p, v) => p + v, 0) / n, my = ys.reduce((p, v) => p + v, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
+  return sxx > 0 && syy > 0 ? Math.max(0, sxy / Math.sqrt(sxx * syy)) * 100 : 0;
+}
+const C01 = v => Math.max(0, Math.min(1, v));
+const SC = (sh, q) => Math.round(sh * 0.6 + q * 100 * 0.4);
 const maxH = (B, a, b) => { let k = -1; for (let i = a; i <= b; i++) if (k < 0 || B[i].h > B[k].h) k = i; return k; };
 const minL = (B, a, b) => { let v = Infinity; for (let i = a; i <= b; i++) v = Math.min(v, B[i].l); return v; };
 function ma(B, p, i) { if (i - p + 1 < 0) return NaN; let s = 0; for (let j = i - p + 1; j <= i; j++) s += B[j].c; return s / p; }
@@ -63,7 +81,10 @@ function dbl(B, ctx) {
       if (NK < lo * 1.06) continue;                                              /* 넥라인이 바닥보다 6% 이상 위 */
       if (j < t && minL(B, j + 1, t) < lo * 0.98) continue;                     /* 2차 저점 뒤 신저가 없음 */
       const s = stage(B, () => NK, j, ctx); if (!s) continue;
-      return { p: 'dbl', s, lv: NK, pts: { a: [B[i].d, L1], b: [B[j].d, L2], n: [B[k].d, NK] } };
+      const p0 = maxH(B, Math.max(0, i - 40), i - 1);
+      const sh = shape(B, p0, [[p0, 1], [i, 0], [k, 0.6], [j, 0], [t, 0.72]]);
+      const q = C01(1 - Math.abs(L2 / L1 - 1) / 0.04) * 0.5 + C01((NK / lo - 1) / 0.12) * 0.3 + C01(1 - Math.abs((k - i) - (j - k)) / Math.max(1, j - i)) * 0.2;
+      return { p: 'dbl', s, lv: NK, sc: SC(sh, q), pts: { a: [B[i].d, L1], b: [B[j].d, L2], n: [B[k].d, NK] } };
     }
   }
   return null;
@@ -89,7 +110,10 @@ function ihs(B, ctx) {
         if (!pre || pre.h < LS * 1.1) continue;
         if (c < t && minL(B, c + 1, t) < RS * 0.97) continue;
         const s = stage(B, nk, c, ctx); if (!s) continue;
-        return { p: 'ihs', s, lv: nk(t), pts: { a: [B[a].d, LS], h: [B[b].d, H], c: [B[c].d, RS], n1: [B[p1].d, P1], n2: [B[p2].d, P2] } };
+        const p0 = maxH(B, Math.max(0, a - 40), a - 1);
+        const sh = shape(B, p0, [[p0, 1], [a, 0.3], [p1, 0.65], [b, 0], [p2, 0.65], [c, 0.3], [t, 0.78]]);
+        const q = C01(1 - Math.abs(LS / RS - 1) / 0.08) * 0.4 + C01((Math.min(LS, RS) / H - 1) / 0.08) * 0.35 + C01(1 - Math.abs(sl) / P1 / 0.004) * 0.25;
+        return { p: 'ihs', s, lv: nk(t), sc: SC(sh, q), pts: { a: [B[a].d, LS], h: [B[b].d, H], c: [B[c].d, RS], n1: [B[p1].d, P1], n2: [B[p2].d, P2] } };
       }
     }
   }
@@ -114,7 +138,10 @@ function wdg(B, ctx) {
   for (let i = l0; i <= t; i++) if (B[i].l < dn(i) * 0.97) return null;
   if (B[h0].h < minL(B, h0, t) * 1.12) return null;                             /* 쐐기 안에서 12% 이상 하락 */
   const s = stage(B, up, Math.max(h1, l1), ctx); if (!s) return null;
-  return { p: 'wdg', s, lv: up(t), pts: { u1: [B[h0].d, B[h0].h], u2: [B[h1].d, B[h1].h], d1: [B[l0].d, B[l0].l], d2: [B[l1].d, B[l1].l] } };
+  const L = t - h0, U = i => 1 - 0.62 * (i - h0) / L, D = i => 0.5 - 0.38 * (i - h0) / L;
+  const sh = shape(B, h0, [[h0, 1], [l0, D(l0)], [h1, U(h1)], [l1, D(l1)], [t, U(t) + 0.08]]);
+  const q = C01(1 - (wt / w0) / 0.65) * 0.6 + C01((B[h0].h / minL(B, h0, t) - 1) / 0.25) * 0.4;
+  return { p: 'wdg', s, lv: up(t), sc: SC(sh, q), pts: { u1: [B[h0].d, B[h0].h], u2: [B[h1].d, B[h1].h], d1: [B[l0].d, B[l0].l], d2: [B[l1].d, B[l1].l] } };
 }
 
 function gc(B, ctx) {
@@ -128,10 +155,17 @@ function gc(B, ctx) {
     if (!(c > m20(t))) return null;
     if (c > m60(t) * 1.2) return null;                                            /* 이미 60일선보다 20% 넘게 오름 → 전환 초입 아님 */
     const s = ctx.vr >= 1.2 && ctx.chg > 0 && c <= m20(t) * 1.12 ? 'go' : 'brk';
-    return { p: 'gc', s, lv: R(m60(t)), pts: { x: [B[x].d, R(m20(x))] } };
+    let mn = x - 40; for (let i = x - 40; i <= t; i++) if (B[i].c < B[mn].c) mn = i;
+    const sh = shape(B, x - 40, [[x - 40, 0.9], [mn, 0], [t, 1]]);
+    const q = C01(below / 20) * 0.5 + C01((m60(t) / m60(t - 5) - 1) / 0.01 + 0.5) * 0.25 + C01(1 - (c / m20(t) - 1) / 0.12) * 0.25;
+    return { p: 'gc', s, lv: R(m60(t)), sc: SC(sh, q), pts: { x: [B[x].d, R(m20(x))] } };
   }
   const gap = (m60(t) - m20(t)) / m60(t);
-  if (gap > 0 && gap <= 0.01 && m20(t) > m20(t - 3) && c > m20(t) && m60(t) >= m60(t - 5) * 0.995) return { p: 'gc', s: 'near', lv: R(m60(t)), pts: {} };
+  if (gap > 0 && gap <= 0.01 && m20(t) > m20(t - 3) && c > m20(t) && m60(t) >= m60(t - 5) * 0.995) {
+    let mn = t - 40; for (let i = t - 40; i <= t; i++) if (B[i].c < B[mn].c) mn = i;
+    const sh = shape(B, t - 40, [[t - 40, 0.9], [mn, 0], [t, 1]]), q = C01(1 - gap / 0.01) * 0.5 + C01((m20(t) / m20(t - 3) - 1) / 0.02) * 0.5;
+    return { p: 'gc', s: 'near', lv: R(m60(t)), sc: SC(sh, q), pts: {} };
+  }
   return null;
 }
 
@@ -150,11 +184,11 @@ function detect(pages, opt) {
   for (const f of [dbl, ihs, wdg, gc]) {
     let r = null; try { r = f(B, ctx); } catch (e) { r = null; }
     if (r && r.s === 'brk') r = null;                                            /* 거래량·상승 확인 없는 돌파는 표시하지 않음(포착·임박만) */
-    if (r && (!best || rank[r.s] > rank[best.s])) best = r;
+    if (r && (!best || rank[r.s] > rank[best.s] || (rank[r.s] === rank[best.s] && (r.sc || 0) > (best.sc || 0)))) best = r;
   }
   if (!best) return null;
   const pts = {}; Object.keys(best.pts).forEach(k => { pts[k] = [best.pts[k][0], R(best.pts[k][1])]; });
-  return { d: B[t].d, p: best.p, s: best.s, lv: R(best.lv), c: B[t].c, bp: R((B[t].c / best.lv - 1) * 100), vr: R(ctx.vr), chg: R(ctx.chg * 100), pts };
+  return { d: B[t].d, p: best.p, s: best.s, lv: R(best.lv), c: B[t].c, bp: R((B[t].c / best.lv - 1) * 100), vr: R(ctx.vr), chg: R(ctx.chg * 100), sc: best.sc || 0, pts };
 }
 
 module.exports = { detect, bars };
