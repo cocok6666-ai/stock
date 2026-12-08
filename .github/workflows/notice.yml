@@ -92,10 +92,12 @@ jobs:
           console.log('공지', o.items.length, '건');
           JS
       - name: 저장
+        env:
+          OP: ${{ github.event.inputs.op }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add notice.json
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
-          git commit -qm "공지 갱신(notice.json · ${{ github.event.inputs.op }})"
+          case "$OP" in add|edit|del|clear) ;; *) OP=add;; esac; git commit -qm "공지 갱신(notice.json · $OP)"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 3; done

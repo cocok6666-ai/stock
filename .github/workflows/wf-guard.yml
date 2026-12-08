@@ -1,0 +1,16 @@
+name: wf-guard
+# 재발 방지: 워크플로 run 명령 안에 입력값(inputs)을 직접 끼워 넣으면 실패 처리(명령 주입 방지 — env 로만 받을 것)
+on:
+  push:
+    paths: ['.github/workflows/**']
+  workflow_dispatch:
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          bad=$(grep -nE '\$\{\{ *(github\.event\.inputs|inputs|github\.event\.(issue|comment|pull_request|head_commit))\.' .github/workflows/*.yml | grep -vE ':\s+[A-Za-z_]+: *\$\{\{' || true)
+          if [ -n "$bad" ]; then echo "::error::입력값을 run 명령에 직접 넣은 곳이 있어요(env로 바꿔 주세요)"; echo "$bad"; exit 1; fi
+          echo "이상 없음"

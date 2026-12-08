@@ -40,8 +40,11 @@ jobs:
       - name: 15:10 정각 대기·중복 방지
         id: hold
         if: steps.gate.outputs.run == '1'
+        env:
+          MODE_IN: ${{ github.event.inputs.mode }}
         run: |
-          MODE="${{ github.event.inputs.mode }}"; S="${{ github.event.schedule }}"
+          # 입력값은 환경변수로만 받고 허용 값만 통과(명령 주입 방지)
+          case "$MODE_IN" in kr|us|all|settle|lead|"") MODE="$MODE_IN";; *) echo "::error::허용되지 않는 mode"; exit 1;; esac; S="${{ github.event.schedule }}"
           if [ "$MODE" = "kr" ] || [ "$S" = "10 6 * * 1-5" ]; then
             D=$(TZ=Asia/Seoul date +%F)
             AT=$(python3 -c "import json;print(((json.load(open('stats.json')).get('meta') or {}).get('kr') or {}).get('at',''))" 2>/dev/null)
@@ -58,8 +61,10 @@ jobs:
         if: steps.gate.outputs.run == '1' && steps.hold.outputs.run == '1'
         env:
           LIMIT: ${{ github.event.inputs.limit || '0' }}
+          MODE_IN: ${{ github.event.inputs.mode }}
         run: |
-          MODE="${{ github.event.inputs.mode }}"
+          case "$MODE_IN" in kr|us|all|settle|lead|"") MODE="$MODE_IN";; *) echo "::error::허용되지 않는 mode"; exit 1;; esac
+          case "$LIMIT" in ''|*[!0-9]*) LIMIT=0;; esac; export LIMIT
           if [ -z "$MODE" ]; then
             if [ "${{ github.event.schedule }}" = "10 6 * * 1-5" ]; then MODE=kr; elif [ "${{ github.event.schedule }}" = "7 0 * * 1-5" ]; then MODE=settle; elif [ -n "${{ github.event.schedule }}" ]; then MODE=us; else MODE=all; fi
           fi
