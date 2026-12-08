@@ -61,8 +61,8 @@ jobs:
               fi
             fi
           }
-          pre_try() {  # NXT 프리마켓 08:10 가격(Gap Rise-Pre 후보) — 평일 08:10~08:49, 그날 기록 전까지 1분마다
-            hm=$(TZ=Asia/Seoul date +%H%M); [ "$hm" -ge 0810 ] && [ "$hm" -lt 0850 ] || return 0
+          pre_try() {  # NXT 프리마켓 08:05·08:10 가격(Gap Rise-Pre 후보·Overnight 상위) — 평일 08:05~08:49, 그날 기록 전까지 1분마다
+            hm=$(TZ=Asia/Seoul date +%H%M); [ "$hm" -ge 0805 ] && [ "$hm" -lt 0850 ] || return 0
             if [ -f /tmp/pre.at ] && [ $(( $(date +%s) - $(cat /tmp/pre.at) )) -lt 55 ]; then return 0; fi
             date +%s > /tmp/pre.at
             timeout 40 python3 scripts/pre810.py /tmp/pre810.json || true

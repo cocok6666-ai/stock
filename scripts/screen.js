@@ -266,12 +266,13 @@ async function settleGL(L, asof) {
         /* 장 시작 10분(09:00~09:09 봉) 최고·최저와 그 시각 */
         const w = bars.filter(x => x.t >= '0900' && x.t < '0910' && x.h > 0 && x.l > 0);
         let hi = null, lo = null; w.forEach(x => { if (!hi || x.h > hi.h) hi = x; if (!lo || x.l < lo.l) lo = x; });
-        const n8 = ((PRE.days || {})[d1.slice(0, 4) + '-' + d1.slice(4, 6) + '-' + d1.slice(6)] || {}).px || {}, n810 = n8[c[0]] ? n8[c[0]][0] : NaN;
+        const pd = (PRE.days || {})[d1.slice(0, 4) + '-' + d1.slice(4, 6) + '-' + d1.slice(6)] || {}, n8 = pd.px || {}, n5 = pd.px5 || {};
+        const n810 = n8[c[0]] ? n8[c[0]][0] : NaN, n805 = n5[c[0]] ? n5[c[0]][0] : NaN;
         /* 10분 동안 분봉 전부 기록(손절선에 걸린 뒤에도 09:10까지): [시각, 고, 저, 종] (%, 매수가 대비) — 손절선 조정 분석용 */
         const m10 = w.map(x => [x.t, P(x.h), P(x.l), P(x.c)]);
         const sl = stopSell(P(op), m10, -2, P(p10));
         /* [갭, 09:05, 매수가, 09:05가, 09:10, 10분 최고, 10분 최저, NXT 08:10, 최고 시각, 최저 시각, 10분 분봉, -2% 자동매도 결과{r,t}] */
-        res[c[0]] = [+((op / close - 1) * 100).toFixed(2), P(p5), close, isFinite(p5) ? p5 : null, P(p10), hi ? P(hi.h) : null, lo ? P(lo.l) : null, P(n810), hi ? hi.t : null, lo ? lo.t : null, m10, sl];
+        res[c[0]] = [+((op / close - 1) * 100).toFixed(2), P(p5), close, isFinite(p5) ? p5 : null, P(p10), hi ? P(hi.h) : null, lo ? P(lo.l) : null, P(n810), hi ? hi.t : null, lo ? lo.t : null, m10, sl, P(n805)];
       } catch (e) {}
     }
     if (Object.keys(res).length) { day.res = res; day.nd = nd; day.krx = 1; day.m10 = 2; }
@@ -307,7 +308,7 @@ function glSummary(L) {
     const sel = k => { const v = M.map(x => x[k]).filter(v => v != null); return v.length ? { n: v.length, avg: mean(v), win: +(v.filter(z => z > FEE).length / v.length * 100).toFixed(1) } : { n: 0 }; };
     out.m10 = { n: M.length, hi: { avg: mean(hi), p25: q(hi, .25), p50: q(hi, .5), p75: q(hi, .75) }, lo: { avg: mean(lo), p25: q(lo, .25), p50: q(lo, .5), p75: q(lo, .75) },
       dd: { avg: mean(dd), p50: q(dd, .5), p25: q(dd, .25) }, upFirst: +(M.filter(x => x[8] && x[9] && x[8] < x[9]).length / M.length * 100).toFixed(0),
-      sell: { n810: sel(7), s905: sel(1), s910: sel(4), open: sel(0) } };
+      sell: { n805: sel(12), n810: sel(7), s905: sel(1), s910: sel(4), open: sel(0) } };
     /* 손절선(자동매도) 비교: 기준 -2%로 정산하되, 손절에 걸린 뒤 다시 오른 사례를 세어 더 낮은 손절선이 나은지 본다 */
     const MB = M.filter(x => Array.isArray(x[10]) && x[10].length);
     if (MB.length) {

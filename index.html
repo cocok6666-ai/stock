@@ -1618,7 +1618,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.13',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.14',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2510,8 +2510,8 @@ function gapBlock(mt){
      +'<tr><td>시가→최저 낙폭</td><td>'+f2(M10.dd.avg)+'</td><td>'+f2(M10.dd.p25)+'</td><td>'+f2(M10.dd.p50)+'</td><td>—</td></tr></table>'
      +'<small>최고가가 최저가보다 먼저 나온 비율 <b>'+M10.upFirst+'%</b>. 자동매도 <b>하단가</b>는 \'10분 내 최저\'의 하위 25%보다 조금 아래, <b>상단가</b>는 \'10분 내 최고\' 중앙값 근처가 참고가 돼요(건수가 쌓일수록 정확해져요).</small>'
      +'<div style="margin-top:8px"><b>⏰ 매도 시점 비교</b> (수수료 0.25% 넘으면 수익 판정)</div>'
-     +'<table class="stlt gcmp"><tr><th>매도 시점</th><th>건수</th><th>평균</th><th>수익 비율</th></tr>'+row('NXT 08:10',sl.n810)+row('시가 09:00',sl.open)+row('09:05',sl.s905)+row('09:10',sl.s910)+'</table>'
-     +'<small>NXT 08:10은 NXT 거래 종목만(12/09부터 기록). 정규장 시각은 KRX 분봉 기준이에요.</small>'
+     +'<table class="stlt gcmp"><tr><th>매도 시점</th><th>건수</th><th>평균</th><th>수익 비율</th></tr>'+row('NXT 08:05',sl.n805)+row('NXT 08:10',sl.n810)+row('시가 09:00',sl.open)+row('09:05',sl.s905)+row('09:10',sl.s910)+'</table>'
+     +'<small>NXT 08:05·08:10은 NXT 거래 종목만(12/09부터 기록). 정규장 시각은 KRX 분봉 기준이에요.</small>'
      +(function(){var S=hit.stop;if(!S||!S.n)return '';
        return '<div style="margin-top:8px"><b>🛑 자동매도(손절선) 비교</b> — 정산은 <b>-2%</b> 가정, 손절 뒤에도 09:10까지 시세를 계속 기록해 다른 손절선을 다시 계산해요</div>'
        +'<table class="stlt gcmp"><tr><th>손절선</th><th>걸린 비율</th><th>평균</th><th>수익 비율</th></tr>'
@@ -2653,9 +2653,10 @@ function stClose(){saEl('stm').classList.remove('on')}
 /* ---------- 5거래일 종가매매 시뮬레이터 (재미용 · 국내주식) ---------- */
 var SIMK='sim_v1',SIM=null,SIMSEL=[null,null,null,null,null,null,null,null,null,null],SIMBUSY=false,SIMBUSYAT=0,SIMMSG='',SIMARK='sim_arch_v1',SIMVIEW='',SIMRST=false,SIMDEL='';
 var SIM_INV=10000000;
-var SIM_SELL=[['nxt','NXT 08:00'],['open','시가 09:00'],['0930','09:30'],['1000','10:00'],['1030','10:30'],['1100','11:00'],['1300','13:00'],['1500','15:00'],['close','종가']];
-var SIMSELL='open',SIMAUTO=false;
-function simSellLbl(k){if(k==='close')return '종가';if(k==='nxt')return 'NXT 08:00';if(/^\d{4}$/.test(k||''))return k.slice(0,2)+':'+k.slice(2);return '시가'}
+/* 정각(08:00·09:00) 매도는 현실적으로 어려워 05분으로(12/08). 옛 회차의 nxt·open 값은 라벨만 유지 */
+var SIM_SELL=[['nxt5','NXT 08:05'],['0905','09:05'],['0930','09:30'],['1000','10:00'],['1030','10:30'],['1100','11:00'],['1300','13:00'],['1500','15:00'],['close','종가']];
+var SIMSELL='0905',SIMAUTO=false;
+function simSellLbl(k){if(k==='close')return '종가';if(k==='nxt')return 'NXT 08:00';if(k==='nxt5')return 'NXT 08:05';if(/^\d{4}$/.test(k||''))return k.slice(0,2)+':'+k.slice(2);return '시가'}
 var SIM_GSL=-2;   /* 자동매도(손절) 가정: 매수가 대비 -2% — Gap Rise-Pre·Overnight 공통 (12/08) */
 var SIM_GAPK='0910';   /* Gap Rise-Pre 종목은 다음 거래일 09:10 매도 고정(12/08 09:05→09:10, 10분 고·저 통계와 맞춤) */
 function simPk(d,p){return p&&p.k==='gap'?SIM_GAPK:(d.sell||'open')}
@@ -2701,7 +2702,7 @@ function simInfoBox(){
   return '<div class="siw"><b>🎮 분석 신뢰도를 가상 투자로 확인하는 곳</b><br>종가 매수 → 다음 거래일 매도 (🌅 Gap Rise-Pre 09:10 고정 · ⭐ Overnight 선택 시각). 실제 투자가 아니며 수익을 보장하지 않아요.'+simFT()+'</div>'
   +'<details class="stdet"><summary><span class="rq">필독</span><span>진행 방식 · 계산 기준<small>터치하여 꼭 읽어보세요</small></span></summary><div class="stg2"><ul>'
   +'<li><b>5거래일</b> 동안 매 거래일마다 <b>10종목</b>(🌅 Gap Rise-Pre 5 + ⭐ Overnight Trading 5)을 고르고, 종목당 <b>1,000만원</b>(1일 총 1억원)을 투자합니다. (국내 주식만)</li>'
-  +'<li><b>종목 선정:</b> 🌅 Gap Rise-Pre 블록은 갭상승 후보 점수 순 자동 5종목, ⭐ Overnight Trading 블록은 분석통계 단기 단계가 높은 순 자동 5종목. 각 칸은 ✋직접 바꿀 수 있어요.</li><li><b>🛑 자동매도(손절) -2%</b>: Gap Rise-Pre·Overnight 모두 매수가 대비 -2%에 닿으면 그 가격에 판 것으로 정산해요(시가가 이미 아래면 시가). NXT 08:00·시가 매도는 장중 보유가 없어 해당 없어요.</li><li><b>🌅 Gap Rise-Pre 매도는 다음 거래일 09:10 고정</b>입니다(시가 갭 직후 차익 실현 검증용). Overnight 5종목만 매도 시각을 고를 수 있어요.</li>'
+  +'<li><b>종목 선정:</b> 🌅 Gap Rise-Pre 블록은 갭상승 후보 점수 순 자동 5종목, ⭐ Overnight Trading 블록은 분석통계 단기 단계가 높은 순 자동 5종목. 각 칸은 ✋직접 바꿀 수 있어요.</li><li><b>🛑 자동매도(손절) -2%</b>: Gap Rise-Pre·Overnight 모두 매수가 대비 -2%에 닿으면 그 가격에 판 것으로 정산해요(시가가 이미 아래면 시가). NXT 08:05 매도는 정규장 전이라 해당 없어요. 정각(08:00·09:00) 매도는 현실적으로 어려워 05분으로 정산해요.</li><li><b>🌅 Gap Rise-Pre 매도는 다음 거래일 09:10 고정</b>입니다(시가 갭 직후 차익 실현 검증용). Overnight 5종목만 매도 시각을 고를 수 있어요.</li>'
   +'<li><b>매수:</b> 선정한 날의 <b>종가</b>, <b>매도:</b> 다음 거래일 <b>정규장 시가</b>(기본) 또는 선정 때 고른 시각(09:30~15:00·종가). 매수 수량은 1,000만원 ÷ 종가(소수점 버림)입니다.</li>'
   +'<li>1일차 결과는 그대로 두고, 다음 거래일에 아래로 2일차 종목을 새로 고르며 5일간 반복합니다. 정산은 다음 거래일 시가가 나온 뒤(오전 9시 이후) 가능합니다.</li>'
   +'<li>종목 선정은 <b>거래일 장 마감 직전(15:10~15:20)</b>을 권장합니다. 주말·휴일에는 선정할 수 없습니다.</li>'
@@ -2838,6 +2839,9 @@ function simRender(){
   B.innerHTML=h;
 }
 var SIMWHY='';
+/* NXT 프리마켓 08:05·08:10 가격(서버가 매일 08:05~08:30 기록, data 브랜치 pre810.json) */
+var SIMPRE=null,SIMPREAT=0;
+async function simPre(){if(SIMPRE&&Date.now()-SIMPREAT<120000)return SIMPRE;try{var r=await fetch(RAW+'pre810.json?_='+Math.floor(Date.now()/60000),{cache:'no-store'});if(r.ok){SIMPRE=await r.json();SIMPREAT=Date.now()}}catch(e){}return SIMPRE||{}}
 async function simSettleDay(i,force){
   var d=SIM.days[i];if(!d||(d.res&&!force))return false;
   var js=await Promise.all(d.picks.map(function(p){return saGet('https://m.stock.naver.com/api/stock/'+encodeURIComponent(p.c)+'/price?pageSize=60&page=1').catch(function(){return null})}));
@@ -2861,8 +2865,17 @@ async function simSettleDay(i,force){
     /* NXT 프리마켓 08:00 첫 체결가 = 다음 날 일봉 시가(NXT 거래 종목은 08:00 프리마켓 체결가가 일봉 시가로 잡힘).
        NXT 미지정 종목은 일봉 시가 = 정규장 시가라 자동으로 09:00 시가로 처리된다 */
     var NXO=nx.o>0?nx.o:KO,nxF=NXO!==KO;
+    /* 09:05 가격(매도 시점 비교·NXT 미거래 종목 대체용) */
+    var d95=nx.d.replace(/-/g,''),tq=simToday(),P905=0;
+    if(!(nx.d>=tq.d&&tq.hm<'09:06')){var m95=await saGet('https://api.stock.naver.com/chart/domestic/item/'+encodeURIComponent(p.c)+'/minute?startDateTime='+d95+'0900&endDateTime='+d95+'0905').catch(function(){return null});
+      var a95=(Array.isArray(m95)?m95:[]).map(function(x){return {t:String(x.localDateTime||'').slice(8,12),o:saN(x.openPrice),c:saN(x.currentPrice!=null?x.currentPrice:x.closePrice)}}).sort(function(x,y){return x.t<y.t?-1:1});
+      var h95=a95.filter(function(x){return x.t==='0905'})[0],q95=a95.filter(function(x){return x.t<'0905'&&x.c>0}).pop();P905=h95&&h95.o>0?h95.o:q95?q95.c:0}
+    /* NXT 08:05: 서버 기록값 → 없으면 08:10 기록 → NXT 거래 종목은 08:00 첫 체결가, NXT 미거래 종목은 09:05 */
+    var PR=await simPre(),pdd=(PR.days||{})[nx.d]||{},N805=((pdd.px5||{})[p.c]||[])[0]||((pdd.px||{})[p.c]||[])[0]||0,nxSrc=N805?'rec':nxF?'o800':'krx';
+    if(!N805)N805=nxF?NXO:P905;
     if(sk==='open')sp=KO;
     if(sk==='nxt'){var tn0=simToday();if(nx.d>=tn0.d&&tn0.hm<'08:01'){pend=true;break}sp=NXO}
+    if(sk==='nxt5'){if(nx.d>=tq.d&&tq.hm<'08:06'){pend=true;break}if(!(N805>0)){if(nx.d>=tq.d&&tq.hm<'09:06'){pend=true;break}}sp=N805}
     if(false){
       var d9=nx.d.replace(/-/g,'');
       var mj0=await saGet('https://api.stock.naver.com/chart/domestic/item/'+encodeURIComponent(p.c)+'/minute?startDateTime='+d9+'0900&endDateTime='+d9+'0905').catch(function(){return null});
@@ -2870,7 +2883,7 @@ async function simSettleDay(i,force){
       var m0=(Array.isArray(mj0)?mj0:[]).filter(function(x){return String(x.localDateTime||'').slice(0,12)===d9+'0900'})[0];
       if(m0&&saN(m0.openPrice)>0)sp=saN(m0.openPrice);
     }
-    if(sk!=='open'&&sk!=='nxt'){
+    if(sk!=='open'&&sk!=='nxt'&&sk!=='nxt5'){
       var tn=simToday(),cl=sk==='close',se=cl?'1530':sk;
       var hh=se.slice(0,2)+':'+se.slice(2);
       if(nx.d>=tn.d&&tn.hm<=(cl?'15:40':hh)){pend=true;break}
@@ -2895,28 +2908,30 @@ async function simSettleDay(i,force){
     }
     if(!(sp>0)){pend=true;break}
     var buy=KC,sh=Math.floor(SIM_INV/buy),inv=sh*buy,pnl=sh*(sp-buy);
-    rows.push({hb:p.hb||0,k:p.k||'',c:p.c,n:p.n,lv:p.lv||null,buy:buy,sell:sp,sh:sh,inv:inv,pnl:pnl,pct:(sp/buy-1)*100,og:(KO/buy-1)*100,nx:(NXO/buy-1)*100,nxF:nxF?1:0,sl:SLH,sd:nx.d});
+    rows.push({hb:p.hb||0,k:p.k||'',c:p.c,n:p.n,lv:p.lv||null,buy:buy,sell:sp,sh:sh,inv:inv,pnl:pnl,pct:(sp/buy-1)*100,og:(KO/buy-1)*100,nx:(NXO/buy-1)*100,nxF:nxF?1:0,n5:N805>0?(N805/buy-1)*100:null,n5s:nxSrc,p5:P905>0?(P905/buy-1)*100:null,sl:SLH,sd:nx.d});
   }
   if(pend)return false;
   var inv=rows.reduce(function(s,x){return s+x.inv},0),pnl=rows.reduce(function(s,x){return s+x.pnl},0);
-  d.res={rows:rows,inv:inv,pnl:pnl,pct:inv?pnl/inv*100:0,sellDate:rows[0].sd,sellK:d.sell||'open',at:Date.now(),krx:1,nxv:1,slv:2};
+  d.res={rows:rows,inv:inv,pnl:pnl,pct:inv?pnl/inv*100:0,sellDate:rows[0].sd,sellK:d.sell||'open',at:Date.now(),krx:1,nxv:2,slv:2};
   simSave();return true;
 }
 /* 매도 시점 비교: NXT 프리마켓 08:00 vs 정규장 09:00 시가 (종목별 갭과 평균) */
-function simNxtCmp(res){var r=(res.rows||[]).filter(function(x){return x.nx!=null&&x.og!=null});if(!r.length)return '';
-  var av=function(k){return r.reduce(function(s,x){return s+x[k]},0)/r.length},up=function(k){return r.filter(function(x){return x[k]>0}).length},an=av('nx'),ao=av('og'),nf=r.filter(function(x){return !x.nxF}).length;
+function simNxtCmp(res){var n5=(res.rows||[]).filter(function(x){return x.n5!=null&&x.p5!=null});
+  var r,KA,KB,LA,LB;if(n5.length){r=n5;KA='n5';KB='p5';LA='NXT 08:05';LB='정규장 09:05'}else{r=(res.rows||[]).filter(function(x){return x.nx!=null&&x.og!=null});KA='nx';KB='og';LA='NXT 08:00';LB='정규장 09:00'}
+  if(!r.length)return '';
+  var av=function(k){return r.reduce(function(s,x){return s+x[k]},0)/r.length},up=function(k){return r.filter(function(x){return x[k]>0}).length},an=av(KA),ao=av(KB),nf=n5.length?r.filter(function(x){return x.n5s==='krx'}).length:r.filter(function(x){return !x.nxF}).length,est=n5.length?r.filter(function(x){return x.n5s==='o800'}).length:0;
   var P=function(v){return '<b class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</b>'};
   return '<div class="sinx"><div><b>⏰ 매도 시점 비교</b> <small>(매수가 대비 · 수수료 전)</small></div>'
-   +'<div class="sinr"><span>NXT 08:00</span>'+P(an)+'<em>상승 '+up('nx')+'/'+r.length+'</em></div>'
-   +'<div class="sinr"><span>정규장 09:00</span>'+P(ao)+'<em>상승 '+up('og')+'/'+r.length+'</em></div>'
-   +'<div class="sinw">'+(Math.abs(an-ao)<0.05?'두 시점 차이가 거의 없어요.':(an>ao?'오늘은 <b>NXT 프리마켓</b>에서 파는 쪽이 '+(an-ao).toFixed(2)+'%p 유리했어요.':'오늘은 <b>정규장 시가</b>까지 기다린 쪽이 '+(ao-an).toFixed(2)+'%p 유리했어요.'))+(nf?' · NXT 거래가 없던 '+nf+'종목은 정규장 시가로 계산':'')+'</div></div>'}
+   +'<div class="sinr"><span>'+LA+'</span>'+P(an)+'<em>상승 '+up(KA)+'/'+r.length+'</em></div>'
+   +'<div class="sinr"><span>'+LB+'</span>'+P(ao)+'<em>상승 '+up(KB)+'/'+r.length+'</em></div>'
+   +'<div class="sinw">'+(Math.abs(an-ao)<0.05?'두 시점 차이가 거의 없어요.':(an>ao?'오늘은 <b>NXT 프리마켓</b>에서 파는 쪽이 '+(an-ao).toFixed(2)+'%p 유리했어요.':'오늘은 <b>정규장 시가</b>까지 기다린 쪽이 '+(ao-an).toFixed(2)+'%p 유리했어요.'))+(nf?' · NXT 거래가 없던 '+nf+'종목은 정규장 가격으로 계산':'')+(est?' · 08:05 기록이 없던 '+est+'종목은 08:00 첫 체결가로 대신':'')+'</div></div>'}
 async function simSettleAll(manualIdx){
   if(SIMBUSY&&Date.now()-SIMBUSYAT<25000)return;
   if(!saWorker()){SIMMSG='분석 서버(Worker) 주소가 설정되어 있어야 정산할 수 있어요. 종목분석 화면에서 먼저 설정해 주세요.';simRender();return}
   SIMWHY='';SIMBUSY=true;SIMBUSYAT=Date.now();simRender();var any=false,miss=false,jobs=[];
   SIM.days.forEach(function(dd,i){
     /* KRX 기준 도입(v142) 전에 NXT 섞인 일봉으로 정산된 결과는 다시 정산(새 결과를 받기 전까지 기존 결과 유지) */
-    var re=!!(dd.res&&(!dd.res.krx||!dd.res.nxv||(dd.res.slv||0)<2)&&dd.date>='2026-11-01');   /* nxv: NXT 08:00 비교값이 없는 옛 정산도 한 번 다시 */
+    var re=!!(dd.res&&(!dd.res.krx||(dd.res.nxv||0)<2||(dd.res.slv||0)<2)&&dd.date>='2026-11-01');   /* nxv: NXT 08:00 비교값이 없는 옛 정산도 한 번 다시 */
     if(dd.res&&!re)return;
     if(manualIdx!=null&&manualIdx!==i)return;
     if(dd.date>=simToday().d&&manualIdx==null)return;
