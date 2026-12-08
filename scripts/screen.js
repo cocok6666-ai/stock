@@ -113,12 +113,20 @@ async function sise(sym, from) {
     { headers: H, signal: AbortSignal.timeout(25000) }).then(r => r.text());
   return [...t.matchAll(/\["(\d{8})",\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*(\d+)/g)].map(m => ({ d: m[1], o: +m[2], c: +m[5] }));
 }
+/* 장부 잠금: 이미 기록된 날(asof)의 선정 목록은 그날 15:00~15:40(KST) 사이 실행만 다시 쓸 수 있다.
+   늦게 도착한 예약·수동 재실행이 장 마감 후 자료로 전날 선정을 덮어써 정산이 어긋나던 문제(12/08 04:03) 방지 */
+function dayLocked(L, asof) {
+  if (!L.days.some(x => x.d === asof)) return false;
+  const k = new Date(Date.now() + 9 * 3600e3).toISOString(), d = k.slice(0, 10), hm = k.slice(11, 16);
+  return !(d === asof && hm >= '15:00' && hm < '15:40');
+}
 async function ledger(krRows, asof) {
   let L = { v: 1, days: [] };
   try { L = JSON.parse(fs.readFileSync('ledger.json', 'utf8')); } catch (e) {}
   const ds = asof.replace(/-/g, '');
   const picks = krRows.filter(r => r[3] >= 3).map(r => [r[0], r[1], r[3], r[4], r[5], r[12] || 0]);   /* [코드, 이름, 단계, 통과, 항목수, 주도주] */
-  L.days = L.days.filter(x => x.d !== asof); L.days.push({ d: asof, picks });
+  if (dayLocked(L, asof)) console.log('Overnight 장부', asof, '이미 기록됨 → 선정 목록 유지(덮어쓰지 않음)');
+  else { L.days = L.days.filter(x => x.d !== asof); L.days.push({ d: asof, picks }); }
   await settleOV(L, asof);
   L.days.sort((p, q) => p.d < q.d ? -1 : 1); L.days = L.days.slice(-120);
   fs.writeFileSync('ledger.json', JSON.stringify(L));
@@ -402,8 +410,11 @@ async function gapRise(u, r, asof, kr) {
   const candRows = base.map(b => [b.c, b.n, b.s, b.fl, +b.f.g.toFixed(2), +b.f.vr.toFixed(1), Math.round(b.f.tv)]);
   const pickB = RB ? rulePick(RB.B, candRows) : [];
   /* 장부: 후보 전체(최대 40) 요인 기록 + 지난 후보 정산 */
-  L.days = L.days.filter(d => d.d !== asof);
-  L.days.push({ d: asof, on3, hb, picks: picks.map(b => b.c), picksB: pickB, ruleB: RB ? RB.B.desc : '', genB: RB && RB.evo ? RB.evo.gen : 0, cand: candRows });
+  if (dayLocked(L, asof)) console.log('Gap 장부', asof, '이미 기록됨 → 선정 목록 유지(덮어쓰지 않음)');
+  else {
+    L.days = L.days.filter(d => d.d !== asof);
+    L.days.push({ d: asof, on3, hb, picks: picks.map(b => b.c), picksB: pickB, ruleB: RB ? RB.B.desc : '', genB: RB && RB.evo ? RB.evo.gen : 0, cand: candRows });
+  }
   try { await settleGL(L, asof); } catch (e) { console.log('갭 장부 정산 실패', e.message); }
   L.days.sort((p, q) => p.d < q.d ? -1 : 1); L.days = L.days.slice(-90); L.w = lw;
   fs.writeFileSync('gap_ledger.json', JSON.stringify(L));
