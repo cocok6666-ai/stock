@@ -224,8 +224,11 @@ function learnW(L) {
   return { w, n: all.length, learned: true, info };
 }
 async function settleGL(L, asof) {
+  /* NXT 프리마켓 08:10 가격(quotes 루프가 08:10~08:30에 기록, data 브랜치 pre810.json) */
+  const PRE = (await soft('https://raw.githubusercontent.com/cocok6666-ai/stock/data/pre810.json?_=' + Date.now())) || {};
   for (const day of L.days) {
-    if ((day.res && (day.krx || day.d < KRX_FROM)) || day.d >= asof) continue;
+    /* m10: 09:00~09:10 고·저 + 09:10 매도 + NXT 08:10 기록이 들어간 정산(12/08 추가). 없는 최근 정산은 한 번 다시 */
+    if ((day.res && ((day.krx && day.m10) || day.d < KRX_FROM)) || day.d >= asof) continue;
     const from = day.d.replace(/-/g, ''), res = {}; let nd = '';
     const list = day.cand.slice(); (day.on3 || []).forEach(c => { if (!list.some(x => x[0] === c)) list.push([c]); });
     for (const c of list) {
@@ -233,14 +236,22 @@ async function settleGL(L, asof) {
         const a = await sise(c[0], from), i = a.findIndex(x => x.d === from);
         if (i < 0 || !a[i + 1]) continue;
         const kc = await krxClose(c[0], from), close = isFinite(kc) ? kc : a[i].c, d1 = a[i + 1].d; nd = d1;
-        const mj = await soft('https://api.stock.naver.com/chart/domestic/item/' + c[0] + '/minute?startDateTime=' + d1 + '0900&endDateTime=' + d1 + '0905');
-        const bars = (Array.isArray(mj) ? mj : []).map(x => ({ t: String(x.localDateTime || '').slice(8, 12), o: N(x.openPrice), c: N(x.currentPrice != null ? x.currentPrice : x.closePrice) })).sort((p, q) => p.t < q.t ? -1 : 1);
-        const b0 = bars.find(x => x.t === '0900'), b5 = bars.find(x => x.t === '0905'), bp = bars.filter(x => x.t < '0905').pop();
-        const op = b0 && b0.o > 0 ? b0.o : a[i + 1].o, p5 = b5 && b5.o > 0 ? b5.o : bp && bp.c > 0 ? bp.c : NaN;
-        res[c[0]] = [+((op / close - 1) * 100).toFixed(2), isFinite(p5) ? +((p5 / close - 1) * 100).toFixed(2) : null, close, isFinite(p5) ? p5 : null];
+        const mj = await soft('https://api.stock.naver.com/chart/domestic/item/' + c[0] + '/minute?startDateTime=' + d1 + '0900&endDateTime=' + d1 + '0910');
+        const bars = (Array.isArray(mj) ? mj : []).map(x => { const cc = N(x.currentPrice != null ? x.currentPrice : x.closePrice), oo = N(x.openPrice);
+          return { t: String(x.localDateTime || '').slice(8, 12), o: oo, c: cc, h: N(x.highPrice) || Math.max(oo || 0, cc || 0), l: N(x.lowPrice) || Math.min(oo || cc, cc || oo) }; }).sort((p, q) => p.t < q.t ? -1 : 1);
+        const at = t => { const b = bars.find(x => x.t === t), bp = bars.filter(x => x.t < t).pop(); return b && b.o > 0 ? b.o : bp && bp.c > 0 ? bp.c : NaN; };
+        const b0 = bars.find(x => x.t === '0900');
+        const op = b0 && b0.o > 0 ? b0.o : a[i + 1].o, p5 = at('0905'), p10 = at('0910');
+        const P = v => isFinite(v) && v > 0 ? +((v / close - 1) * 100).toFixed(2) : null;
+        /* 장 시작 10분(09:00~09:09 봉) 최고·최저와 그 시각 */
+        const w = bars.filter(x => x.t >= '0900' && x.t < '0910' && x.h > 0 && x.l > 0);
+        let hi = null, lo = null; w.forEach(x => { if (!hi || x.h > hi.h) hi = x; if (!lo || x.l < lo.l) lo = x; });
+        const n8 = ((PRE.days || {})[d1.slice(0, 4) + '-' + d1.slice(4, 6) + '-' + d1.slice(6)] || {}).px || {}, n810 = n8[c[0]] ? n8[c[0]][0] : NaN;
+        /* [갭, 09:05, 매수가, 09:05가, 09:10, 10분 최고, 10분 최저, NXT 08:10, 최고 시각, 최저 시각] (%, 매수가 대비) */
+        res[c[0]] = [+((op / close - 1) * 100).toFixed(2), P(p5), close, isFinite(p5) ? p5 : null, P(p10), hi ? P(hi.h) : null, lo ? P(lo.l) : null, P(n810), hi ? hi.t : null, lo ? lo.t : null];
       } catch (e) {}
     }
-    if (Object.keys(res).length) { day.res = res; day.nd = nd; day.krx = 1; }
+    if (Object.keys(res).length) { day.res = res; day.nd = nd; day.krx = 1; day.m10 = 1; }
   }
 }
 function glSummary(L) {
@@ -260,6 +271,17 @@ function glSummary(L) {
   const BA = [], BB = [];
   L.days.forEach(d => { if (!d.res || !d.picksB) return; d.picks.forEach(c => { const x = d.res[c]; if (x && x[1] != null) BA.push(x); }); d.picksB.forEach(c => { const x = d.res[c]; if (x && x[1] != null) BB.push(x); }); });
   out.ab = { a: st(BA), b: st(BB) };
+  /* 장 시작 10분 고·저 통계 + 매도 시점 비교(NXT 08:10 / 09:05 / 09:10) — 기준 A 선정 종목, 매수가(KRX 종가) 대비 % */
+  const M = []; L.days.forEach(d => { if (!d.res) return; d.picks.forEach(c => { const x = d.res[c]; if (x && x[5] != null && x[6] != null) M.push(x); }); });
+  if (M.length) {
+    const q = (a, p) => { const b = a.slice().sort((x, y) => x - y); const k = (b.length - 1) * p, f = Math.floor(k); return +(b[f] + (b[Math.min(b.length - 1, f + 1)] - b[f]) * (k - f)).toFixed(2); };
+    const hi = M.map(x => x[5]), lo = M.map(x => x[6]), dd = M.map(x => +(x[6] - x[0]).toFixed(2));   // dd: 시가 대비 10분 내 최대 하락
+    const mean = a => +(a.reduce((s, v) => s + v, 0) / a.length).toFixed(2);
+    const sel = k => { const v = M.map(x => x[k]).filter(v => v != null); return v.length ? { n: v.length, avg: mean(v), win: +(v.filter(z => z > FEE).length / v.length * 100).toFixed(1) } : { n: 0 }; };
+    out.m10 = { n: M.length, hi: { avg: mean(hi), p25: q(hi, .25), p50: q(hi, .5), p75: q(hi, .75) }, lo: { avg: mean(lo), p25: q(lo, .25), p50: q(lo, .5), p75: q(lo, .75) },
+      dd: { avg: mean(dd), p50: q(dd, .5), p25: q(dd, .25) }, upFirst: +(M.filter(x => x[8] && x[9] && x[8] < x[9]).length / M.length * 100).toFixed(0),
+      sell: { n810: sel(7), s905: sel(1), s910: sel(4), open: sel(0) } };
+  }
   /* 날짜별 실제 갭상승 출발 비율 추이(진화 기준 B vs 고정 A) — 목표 100% */
   out.tr = L.days.filter(d => d.res).slice(-15).map(d => { const q = a => { const v = a.map(c => d.res[c]).filter(x => x && isFinite(x[0])); return v.length ? [+(v.filter(x => x[0] > 0).length / v.length * 100).toFixed(0), v.length] : null; };
     return { d: d.d, a: q(d.picks || []), b: d.picksB ? q(d.picksB) : null, g: d.genB || 0 }; });
