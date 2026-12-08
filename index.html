@@ -573,6 +573,7 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 .sinw{margin-top:5px;font-size:12px}
 .ghot{font-style:normal;font-size:10.5px;font-weight:900;color:#fff;background:#d9822b;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px}
 .sigb{display:flex;gap:6px;margin:6px 0}.sigb button{flex:1;padding:7px 6px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:inherit;font-weight:800;font-size:13px;line-height:1.25}.sigb button small{display:block;font-weight:600;font-size:10.5px;opacity:.75}.sigb button.on{border-color:#d9822b;background:rgba(217,130,43,.14)}
+.evon{margin:0 0 8px;padding:9px 11px;border-radius:11px;background:rgba(217,130,43,.13);border:1.5px solid rgba(217,130,43,.55);font-size:12.5px;line-height:1.55}.evon small{color:var(--mut)}.evon div{margin-top:3px}.evon button{margin-top:6px;padding:4px 14px;border-radius:8px;border:0;background:#d9822b;color:#fff;font-weight:800;font-size:12px}
 .chscx{display:block;margin-top:2px;font-size:10.5px;color:var(--mut);font-weight:700}
 .chr.rec{box-shadow:inset 3px 0 0 #d9531e}.chr.dis{opacity:.55;cursor:not-allowed;filter:grayscale(.35)}.chr.dis .chrec{background:#8a2a0a}
 .chfab{position:absolute;right:max(14px,calc(50% - 244px));bottom:calc(env(safe-area-inset-bottom) + 22px);height:48px;padding:0 16px 0 14px;border-radius:999px;border:2px solid #ffe08a;background:linear-gradient(135deg,#ff8a2a,#e11d2e 60%,#9c0d05);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5),0 0 0 3px rgba(255,170,60,.28);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;cursor:pointer;z-index:3;white-space:nowrap;animation:chfp 2.4s ease-in-out infinite}
@@ -1412,6 +1413,10 @@ function nfExpected(){
 }
 function fmtPct(x){return (x>0?'+':x<0?'-':'')+Math.abs(x).toFixed(2)}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+/* 🧬 진화 세대 교체 알림: 새 세대가 나오면 확인 누를 때까지 해당 화면 맨 위에 무엇이 바뀌었는지 보여줌(12/08 — 시간대가 말없이 바뀌어 혼란) */
+function evoNote(key,gen,title,body,d){if(!gen||+(lsGet('evo_seen_'+key)||0)>=gen)return '';
+  return '<div class="evon"><b>🧬 '+title+' '+gen+'세대로 바뀌었어요</b>'+(d?' <small>('+esc(String(d).slice(5).replace('-','/'))+' 학습)</small>':'')+'<div>'+body+'</div><button type="button" data-evok="'+key+'" data-evog="'+gen+'">확인</button></div>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-evok]');if(!b)return;e.stopPropagation();try{localStorage.setItem('evo_seen_'+b.getAttribute('data-evok'),b.getAttribute('data-evog'))}catch(x){}var w=b.closest('.evon');if(w)w.remove()},true);
 /* ---------- 유출 억제: ① 승인 코드 뒤 4자리 워터마크(캡처가 밖으로 돌면 누구 기기인지 알 수 있게) ② 길게 눌러 복사·저장 막기 ---------- */
 (function(){
   function wm(){var c=String(lsGet('gt_code')||'').replace(/[^A-Za-z0-9]/g,''),el=document.getElementById('arWm');
@@ -1628,7 +1633,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.24',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.25',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2533,6 +2538,7 @@ function gapBlock(mt){
   var GBH='';
   var GB=G&&G.b,GN=G&&G.bnext,ab=hit.ab,fm=function(o){if(!o||!o.n)return '기록 없음';var gm=o.m==='gap'||o.gu==null?{gu:o.win,g:o.avg}:{gu:o.gu,g:o.gap};return '갭상승 <b>'+gm.gu+'%</b> · 평균 갭 <b class="'+(gm.g>0?'pu':gm.g<0?'pd':'')+'">'+(gm.g>0?'+':'')+(+gm.g).toFixed(2)+'%</b> · '+o.n+'건'};
   var EVg=((GN||GB||{}).evo)||{},trg=(hit.tr||[]);
+  GBH+=evoNote('gapb',EVg.gen,'Gap Rise-Pre 기준 B가','새 조건: <b>'+esc((GN||GB||{}).desc||'')+'</b>',((EVg.hist||[]).filter(function(x){return x.new}).pop()||{}).d);
   GBH+='<div class="gapb"><div class="gbh"><img class="aic" src="img/arvis/icons/eye-tri.png" alt="">🧬 진화 기준 B'+(EVg.gen?' · '+EVg.gen+'세대':'')+' <small>목표: 선정 종목 다음 날 100% 갭상승 · 위 목록(기준 A)은 20일 고정</small></div>';
   (function(){var bb=ab&&ab.b&&ab.b.n?ab.b:null;if(bb){var gu=+bb.gu;GBH+='<div class="chevbar"><i style="width:'+Math.max(0,Math.min(100,gu))+'%"></i><em>'+gu+'%</em></div><div class="chevs"><span>B 실제 갭상승 '+gu+'% ('+bb.n+'건)</span>'+(ab.a&&ab.a.n?'<span>고정 A '+ab.a.gu+'% ('+ab.a.n+'건)</span>':'')+'</div>'}
     var tt=trg.filter(function(x){return x.a||x.b});if(tt.length)GBH+='<div class="chevt">'+tt.map(function(x){var b=x.b?+x.b[0]:null,a2=x.a?+x.a[0]:null;return '<div class="chevd"><div class="chevc"><i class="a" style="height:'+(a2||0)+'%"></i><i class="l" style="height:'+(b||0)+'%"></i></div><b>'+(b!=null?b+'%':'–')+'</b><small>'+x.d.slice(5).replace('-','/')+(x.g?' '+x.g+'세대':'')+'</small></div>'}).join('')+'</div><div class="chevlg"><span><i class="l"></i>진화 B 갭상승</span><span><i class="a"></i>고정 A</span></div>';
@@ -3027,7 +3033,8 @@ function simOpen(){
     else if(r.cut){msg='10:30 이후는 <b>추격 금지 시간대</b>예요 — 장부 결과 이 시간대 신호는 손실이 컸습니다 · '+esc(r.t||'')+' 기준'}
     else if(!acc.length&&!top.length){msg='아직 기준에 맞는 종목이 없어요 — 장 시작 후 약 09:10부터 게시, 포착되면 즉시 표시 · '+esc(r.t||'')+' 기준'}
     else{var EV=(window.JPLED&&window.JPLED()||{}).evo||{},RR=EV.rule||{};msg=EV.gen&&RR.t0?'🧬 '+EV.gen+'세대 규칙 · 가속형 +'+RR.dp+'%p↑ · 거래대금 '+RR.rk0+'~'+(RR.rk1>=9999?'전체':RR.rk1+'위')+' · 등락률 '+RR.lo+'~'+RR.hi+'%'+(RR.ex?'(8~11% 제외)':'')+(RR.nh?' · 신고가':'')+' · 추격 허용 '+esc(RR.t0)+'~'+esc(RR.t1)+' · '+esc(r.t||'')+' 기준':'가속형 +3%p↑·거래 3배↑ · 대형주·8~11% 제외 · 추격 허용 09:10~10:30 · '+esc(r.t||'')+' 기준'}
-    I.innerHTML=msg;
+    var EVn=(window.JPLED&&window.JPLED()||{}).evo||{},RRn=EVn.rule||{},hl=(EVn.hist||[]).filter(function(x){return x.new}).pop();
+    I.innerHTML=evoNote('chaser',EVn.gen,'CHASER 규칙이',RRn.t0?'운영 시간 <b>'+esc(RRn.t0)+'~'+esc(RRn.t1)+'</b>'+(RRn.t1>'10:30'?' (예전 10:30 추격 금지 해제)':'')+' · 10~15분 +'+RRn.dp+'%p↑ · 거래대금 '+RRn.rk0+'~'+(RRn.rk1>=9999?'전체':RRn.rk1+'위')+' · 등락률 '+RRn.lo+'~'+RRn.hi+'%'+(hl&&hl.new?'<br>장부 채점 평균 '+(hl.cur?hl.cur[0]+'점 → ':'')+'<b>'+hl.new[0]+'점</b> (표본 '+hl.new[1]+'건)':''):'',hl&&hl.d)+msg;
     function rows(L){var h=L.map(function(x){
       var v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억',k=(x.k||[]).map(function(a){return a+'형'}).join('·'),q=+x.q||0;if(q)vs+='/'+(q>=10000?(q/10000).toFixed(1)+'억':q.toLocaleString('ko-KR')+'만')+'주';
       return '<div class="jr" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+esc(x.n)+'</b><span class="jk">'+esc(k.replace(/형/g,''))+'</span>'+(x.nh?'<span class="jk jnh">📈신고</span>':'')+'<i>'+esc(x.at||'')+' · '+vs+'</i></div><div class="jp"><em>+'+(+x.p).toFixed(1)+'%</em></div></div>';
