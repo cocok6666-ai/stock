@@ -377,7 +377,7 @@ html[data-theme=light] .evr em{background:#eef1f7}html[data-theme=light] .evr.so
 .sid{margin:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
 .sid>h5{margin:0;padding:10px 12px;font-size:14px;background:var(--tile);display:flex;justify-content:space-between;align-items:center;gap:8px}.sid>h5 small{font-weight:600;color:var(--mut);font-size:11.5px}
 .sid .bd{padding:10px 12px;font-size:12.5px;line-height:1.65}
-.sit{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0}.sit th{font-size:11px;color:var(--mut);text-align:right;padding:4px 3px;border-bottom:1.5px solid var(--line)}.sit th:first-child,.sit td:first-child{text-align:left}.sit td{padding:6px 3px;border-bottom:1px solid var(--line);text-align:right}.sit .pu{color:var(--up);font-weight:800}.sit .pd{color:var(--dn);font-weight:800}
+.sit{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0}.sit th{font-size:11px;color:var(--mut);text-align:right;padding:4px 3px;border-bottom:1.5px solid var(--line)}.sit th:first-child,.sit td:first-child{text-align:left}.sit td{padding:6px 3px;border-bottom:1px solid var(--line);text-align:right}.sit .pu{color:var(--up);font-weight:800}.sit .pd{color:var(--dn);font-weight:800}.sit td{white-space:nowrap;line-height:1.35}.sit td:first-child{white-space:normal;word-break:keep-all;max-width:7.5em}.sit td:first-child .stars,.sit td:first-child small{font-size:.85em}.sit td small{display:block;white-space:nowrap}
 .sib .pu{color:var(--up)}.sib .pd{color:var(--dn)}
 .sian{background:var(--tile);border-left:3px solid var(--acc);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:12.5px;line-height:1.7}
 .sibtn{display:block;width:100%;height:46px;border-radius:12px;border:2px solid #1d1a14;background:#1d1a14;color:#f4efe4;font-size:14.5px;font-weight:900;cursor:pointer;margin-top:8px}.sibtn.alt{background:#fff;color:#1d1a14}.sibtn.go{background:#c2261f;border-color:#c2261f;color:#fff}.sibtn[disabled]{opacity:.4}
@@ -1633,7 +1633,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.27',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.28',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2759,7 +2759,7 @@ function simDayHtml(d,i,ro){
   if(d.res){
     var tbl=function(rs,lbl,ttl2){if(!rs.length)return '';var iv=rs.reduce(function(s,x){return s+x.inv},0),pl=rs.reduce(function(s,x){return s+x.pnl},0);
       return (ttl2?'<div class="sigh">'+ttl2+' <b class="'+cc(pl)+'">'+WS(pl)+' ('+PCT(iv?pl/iv*100:0)+')</b></div>':'')+'<table class="sit"><thead><tr><th>종목</th><th>매수(종가)</th><th>매도('+lbl+')</th><th>수량</th><th>손익</th></tr></thead><tbody>'
-       +rs.map(function(x){return '<tr><td>'+(x.hb?'<span class="hrt">❤️</span>':'')+esc(x.n)+(x.lv?'<br>'+STARS(x.lv):'')+'</td><td>'+F(x.buy)+'</td><td>'+F(x.sell)+'</td><td>'+F(x.sh)+'</td><td class="'+cc(x.pnl)+'">'+WS(x.pnl)+'<br><small>'+PCT(x.pct)+(x.sl?'<br>🛑 '+x.sl+' 손절':'')+'</small></td></tr>'}).join('')+'</tbody></table>'};
+       +rs.map(function(x){return '<tr><td><span style="white-space:nowrap">'+(x.hb?'<span class="hrt">❤️</span>':'')+esc(x.n)+'</span>'+(x.lv?'<br>'+STARS(x.lv):'')+'</td><td>'+F(x.buy)+'</td><td>'+F(x.sell)+'</td><td>'+F(x.sh)+'</td><td class="'+cc(x.pnl)+'">'+WS(x.pnl)+'<small>'+PCT(x.pct)+'</small>'+(x.sl?'<small>🛑'+x.sl+' 손절</small>':'')+'</td></tr>'}).join('')+'</tbody></table>'};
     var gR=d.res.rows.filter(function(x){return x.k==='gap'}),oR=d.res.rows.filter(function(x){return x.k!=='gap'});
     var gUp=gR.filter(function(x){return x.og!=null&&x.og>0}).length,gHas=gR.filter(function(x){return x.og!=null}).length;
     b=gR.length?(gHas?'<div class="sigu">🌅 <b>갭상승 출발 '+gUp+'/'+gHas+'</b> · '+gR.filter(function(x){return x.og!=null}).map(function(x){return esc(x.n)+' <b class="'+cc(x.og)+'">'+(x.og>0?'✅ ':'')+PCT(x.og)+'</b>'}).join(' · ')+'<br><small>Gap Rise-Pre 평가는 시가 갭상승 출발 여부로 해요. 09:10 손익은 모의매매 결과(참고)예요.</small></div>':'')+tbl(gR,'09:10','🌅 Gap Rise-Pre'+(d.gb==='B'?' · 🧬 B':d.gb==='A'?' · A':''))+tbl(oR,simSellLbl(d.res.sellK||'open'),'⭐ Overnight'):tbl(oR,simSellLbl(d.res.sellK||'open'),'');
