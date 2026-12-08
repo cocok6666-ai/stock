@@ -746,6 +746,29 @@ background:linear-gradient(135deg,#7a0f1c,#c2261f 55%,#ff6a3d)!important;color:#
 .ptd{margin:6px 4px 0;font-size:11.5px;line-height:1.55;color:#4d4435;text-align:left}.ptd small{color:#8a8a8a}
 .ptgo{display:block;width:100%;margin-top:8px;padding:9px;border:0;border-radius:10px;background:#0f8a5f;color:#fff;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
 .pth{margin:10px 14px 0;padding:10px 11px;border-radius:10px;background:#f6f3ea;font-size:11.5px;line-height:1.55;color:#4d4435;text-align:left}.pth .sit{margin-top:6px}
+
+/* 12/09 주도주·패턴 버튼 가로 2개 — 연한 색 */
+.sarl.duo{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;align-items:stretch}
+.duo #ldBtn.ldbtn,.duo #ptBtn.ptbtn{width:100%!important;max-width:none;margin:0!important;min-height:96px;padding:10px 8px!important;border-radius:16px!important;text-align:center;justify-content:center!important}
+.duo #ldBtn.ldbtn{background:linear-gradient(160deg,#fff1ea,#ffd6c7)!important;box-shadow:0 3px 0 #f0b9a5,0 6px 14px rgba(240,140,110,.22)!important;border:1px solid #ffc9b6!important}
+.duo #ldBtn .ld1{color:#b42318;font-size:15.5px;line-height:1.25;text-shadow:none;white-space:normal;word-break:keep-all}
+.duo #ldBtn .ld1 .lsr{color:#e0101f;text-shadow:none}
+.duo #ldBtn .ld2{color:#7a4a3a;font-size:11px;line-height:1.35;word-break:keep-all;opacity:1}
+.duo #ldBtn .ld3{background:rgba(180,35,24,.1);color:#9a3412}
+.duo #ptBtn.ptbtn{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;background:linear-gradient(160deg,#ecfbf4,#c8efdc);box-shadow:0 3px 0 #9fd8bd,0 6px 14px rgba(60,170,120,.2);border:1px solid #b5e5cd;-webkit-tap-highlight-color:transparent}
+.duo #ptBtn:active,.duo #ldBtn:active{transform:translateY(2px)}
+.duo #ptBtn .pt1{display:block;text-shadow:none;color:#0b6b4a;font-size:15.5px;font-weight:900;line-height:1.25;word-break:keep-all}
+.duo #ptBtn .pt2{display:block;color:#2f5d4c;font-size:11px;font-weight:700;line-height:1.35}.duo #ptBtn .pt2 b{color:#c2261f;font-weight:900}
+.duo #ptBtn .pt3{display:block;margin-top:3px;padding:1px 8px;border-radius:9px;background:rgba(11,107,74,.1);color:#0b6b4a;font-size:10.5px;font-weight:800}
+.ptcs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}
+.ptcd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 6px 8px;border-radius:14px;border:1.5px solid #e3ddcf;background:#fff;font:inherit;cursor:pointer;box-shadow:0 2px 0 #e6dfcf;-webkit-tap-highlight-color:transparent}
+.ptcd b{font-size:13.5px;font-weight:900;color:#1b2333}.ptcd small{font-size:10.5px;line-height:1.35;color:#6b5f4b;word-break:keep-all}
+.ptcd span{display:flex;gap:6px}.ptcd span i{font-style:normal;font-size:12px;font-weight:900;padding:1px 7px;border-radius:9px;background:#fff1ea;color:#b42318}.ptcd span i+i{background:#fff7e0;color:#9a6700}
+.ptcd.dbl{background:linear-gradient(180deg,#fff,#eefaf4)}.ptcd.ihs{background:linear-gradient(180deg,#fff,#f4efff)}.ptcd.wdg{background:linear-gradient(180deg,#fff,#fff2ea)}.ptcd.gc{background:linear-gradient(180deg,#fff,#fff9e6)}
+.ptcd.on{border-color:#0f8a5f;box-shadow:0 0 0 2px rgba(15,138,95,.25)}
+.pti{width:84px;height:50px}.pti .pk{fill:none;stroke:#c2261f;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.pti .pn{stroke:#0f9d58;stroke-width:1.6;stroke-dasharray:4 3}.pti .pr{stroke:#c2261f;stroke-width:1.4;opacity:.55}.pti .pb{stroke:#1f5fe0;stroke-width:1.4;opacity:.55}.pti .pb2{fill:none;stroke:#2f6fd6;stroke-width:2.4}.pti .py{fill:none;stroke:#e0a800;stroke-width:2.6}.pti .pc{fill:none;stroke:#c2261f;stroke-width:1.8}
+.ptinfo{font-size:11.5px;line-height:1.55;color:#4d4435}.ptinfo a{color:#0f8a5f;font-weight:800}
+.ptg small{font-weight:700;color:#5b7a6c;margin-left:4px}
 #ldB .ldr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(0,0,0,.08);cursor:pointer}
 #ldB .ldk{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;background:#e7e2d6;color:#5a4a2a}
 #ldB .ldk.t3{background:linear-gradient(135deg,#ff6a3d,#c2261f);color:#fff}
@@ -772,8 +795,6 @@ html body .sab .sarl #saStat .tapf{display:none}
 
 /* v126: 주도주 버튼 — 가로폭만 내용에 맞게 최소, 가운데 정렬 (높이·글씨는 원래대로) */
 #ldBtn.ldbtn{width:auto!important;max-width:100%;margin:0 auto;padding:9px 18px!important}
-#ptBtn.ptbtn{width:auto;max-width:100%;margin:6px auto 4px;padding:9px 18px}
-.sarl:has(> #ptBtn){display:flex;justify-content:center;margin-top:14px}
 .sarl:has(> #ldBtn){display:flex;justify-content:center}
 
 /* v129: 제목 뒤 › 대신 원 모양 물결 아이콘 */
@@ -953,8 +974,7 @@ html[data-theme=light] .jvh{color:#9a4b00}
       <li>아래 <u>핵심 투자 종목 분석 자료 보기</u>에서 별 많은 종목 선택</li></ol>
     </div>
     <div class="sarl"><button id="saStat" type="button" class="sast"><img class="stch" src="img/arvis/admin-char-128.png?v=1" alt=""><span class="sttl" id="stTtl"><span class="st1"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심투자종목</span><span class="st2"><b id="stCnt">—</b>종목 분석 통계 보기 <b class="stgo">›</b></span></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
-    <div class="sarl"><button id="ptBtn" type="button" class="ptbtn"><span class="pt1">📈 상승 전환 패턴 포착</span><span class="pt2" id="ptSub">이중바닥·역헤드앤숄더·하락 쐐기·골든크로스</span><span class="pt3" id="ptAt">🕒 평일 15:10 게시</span></button></div>
-    <div class="sarl"><button id="ldBtn" type="button" class="ldbtn"><span class="ld1" id="ldTop">🔥 실시간 주도주 TOP</span><span class="ld2" id="ldSub">추세·거래대금·고점권으로 고른 시장 주도 10종목</span><span class="ld3" id="ldAt">🕒 평일 15:10 게시</span></button></div>
+    <div class="sarl duo"><button id="ldBtn" type="button" class="ldbtn"><span class="ld1" id="ldTop">🔥 실시간 주도주 TOP</span><span class="ld2" id="ldSub">추세·거래대금·고점권으로 고른 시장 주도 10종목</span><span class="ld3" id="ldAt">🕒 평일 15:10 게시</span></button><button id="ptBtn" type="button" class="ptbtn"><span class="pt1">📈 상승 전환<br>패턴 포착</span><span class="pt2" id="ptSub">4가지 상승 전환 모양 자동 판별</span><span class="pt3" id="ptAt">🕒 평일 15:10 게시</span></button></div>
     <div class="sahelp" id="saHelp2">
       <b><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심 투자 종목 분석 자료는 이렇게 만들어져요</b>
       <ul><li><b>대상</b> 시가총액·거래대금이 큰 국내 약 <span id="stUk">420</span>종목, 미국 약 <span id="stUu">500</span>종목 (스팩 제외, 거래대금 국내 50억원·미국 500만달러 이상)</li>
@@ -1660,7 +1680,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2647,61 +2667,70 @@ function stClose(){saEl('stm').classList.remove('on')}
   saEl('ldX').addEventListener('click',function(){saEl('ldm').classList.remove('on');clearInterval(LDT);LDT=null});
   setInterval(function(){try{ldBtnTxt()}catch(e){}},30000);setTimeout(function(){try{ldBtnTxt()}catch(e){}},4000);
   saEl('ldB').addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.ldr');if(!r)return;/* 주도주 목록은 닫지 않고 그 위에 종목분석을 띄움 → 창닫기 하면 목록으로 돌아옴. 분석통계 탭 상태(STM·STK)는 건드리지 않고 종합 탭으로 */stPick(r.getAttribute('data-id'),r.getAttribute('data-n'),0,'kr')});
-  /* 📈 상승 전환 패턴 포착 (12/09): stats.json pat — 15:10 분석 때 전 종목 일봉으로 4가지 패턴 판별. 종목을 누르면 차트에 판별 근거 선을 그려 보여줌 */
-  var PTN={dbl:'이중바닥',ihs:'역헤드앤숄더',wdg:'하락 쐐기',gc:'골든크로스'},PTS={go:'🚀 포착',brk:'✅ 돌파',near:'⏳ 임박'},PTF='all';
+  /* 📈 상승 전환 패턴 포착 (12/09): stats.json pat — 15:10 분석 때 전 종목 일봉으로 4가지 패턴 판별. 🚀포착(내일 상승 기대)·⏳임박(2~3일 안 돌파 예상)만 표시 */
+  var PTN={dbl:'이중바닥',ihs:'역헤드앤숄더',wdg:'하락 쐐기',gc:'골든크로스'},PTS={go:'🚀 포착',near:'⏳ 임박'},PTF='';
+  var PTE={dbl:'두 번 바닥 다진 W자 → 넥라인 돌파',ihs:'가장 깊은 머리 + 양 어깨 → 넥라인 돌파',wdg:'좁아지며 내려오다 → 위 추세선 돌파',gc:'20일선이 60일선을 위로 돌파'};
   var PTD={dbl:'W자로 두 번 바닥을 다진 뒤 가운데 고점(넥라인)을 넘는 모양. 2차 저점이 1차 저점 근처(±4%)에서 지지돼야 해요.',ihs:'가운데 바닥(머리)이 가장 깊고 양쪽 바닥(어깨)이 비슷한 모양. 두 반등 고점을 이은 넥라인을 넘을 때 전환으로 봐요.',wdg:'고점과 저점이 함께 내려가지만 고점 쪽이 더 가팔라 폭이 좁아지는 모양. 위쪽 저항 추세선을 뚫으면 급반등이 잦아요.',gc:'20일 이동평균선이 60일선을 아래에서 위로 뚫는 신호. 직전 20일 중 12일 이상 역배열이었던 진짜 전환만 골라요.'};
+  /* 카드 속 예시 그래프(모양 설명용) */
+  var PTI={dbl:'<polyline points="4,8 20,40 34,22 50,41 66,12 80,4" class="pk"/><line x1="16" y1="22" x2="80" y2="22" class="pn"/>',
+    ihs:'<polyline points="4,10 16,32 26,20 40,46 54,20 64,32 78,8" class="pk"/><line x1="16" y1="20" x2="80" y2="20" class="pn"/>',
+    wdg:'<line x1="6" y1="6" x2="70" y2="30" class="pr"/><line x1="6" y1="30" x2="70" y2="40" class="pb"/><polyline points="8,8 18,30 30,13 42,34 54,22 62,37 72,14 80,4" class="pk"/>',
+    gc:'<path d="M4 14 C30 18,50 30,80 26" class="pb2"/><path d="M4 44 C34 44,46 30,80 6" class="py"/><circle cx="52" cy="27" r="5" class="pc"/>'};
   function ptSrc(){return STD&&STD.pat}
-  function ptBtnTxt(){var P=ptSrc(),s=saEl('ptSub'),a=saEl('ptAt');if(!s)return;if(!P||!P.rows){s.textContent='이중바닥·역헤드앤숄더·하락 쐐기·골든크로스';return}
-    var g=P.rows.filter(function(x){return x[4]==='go'}).length,b=P.rows.filter(function(x){return x[4]==='brk'}).length;
-    s.innerHTML='🚀 포착 <b>'+g+'</b> · ✅ 돌파 <b>'+b+'</b> · ⏳ 임박 <b>'+(P.rows.length-g-b)+'</b>';
-    var d=String(P.asof||'');if(a&&d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()];a.textContent='🕒 '+d.slice(5).replace('-','/')+'('+w+') '+String(P.at||'').slice(11,16)+' 게시'}}
-  function ptHit(P){var H=P&&P.hit&&P.hit.by;if(!H)return '<div class="pth">📊 <b>검증 장부</b> — 포착·돌파 종목의 다음날 시가·종가·5일 뒤 종가를 매일 자동 기록해요. 표본이 쌓이면 여기에 패턴별 성적이 나와요.</div>';
+  function ptRows(){var P=ptSrc();return P&&P.rows?P.rows.filter(function(x){return x[4]==='go'||x[4]==='near'}):null}
+  function ptBtnTxt(){var R=ptRows(),s=saEl('ptSub'),a=saEl('ptAt'),P=ptSrc();if(!s)return;if(!R){s.textContent='4가지 상승 전환 모양 자동 판별';return}
+    var g=R.filter(function(x){return x[4]==='go'}).length;s.innerHTML='🚀 포착 <b>'+g+'</b> · ⏳ 임박 <b>'+(R.length-g)+'</b>';
+    var d=String(P.asof||'');if(a&&d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()];a.textContent='🕒 '+d.slice(5).replace('-','/')+'('+w+') 일봉'}}
+  function ptHit(P){var H=P&&P.hit&&P.hit.by;if(!H)return '<div class="pth">📊 <b>검증 장부</b> — 포착·임박 종목의 다음날 시가·종가·5일 뒤 종가를 매일 자동 기록해요. 표본이 쌓이면 여기에 패턴별 성적이 나와요.</div>';
     var f=function(v,w){return v==null?'—':'<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</em>'+(w==null?'':'<small> ('+w+'%)</small>')};
-    var r=[];['dbl','ihs','wdg','gc'].forEach(function(p){['go','brk'].forEach(function(s){var x=H[p+'_'+s];if(x)r.push('<tr><td>'+PTN[p]+' '+PTS[s].split(' ')[0]+'</td><td>'+x.n+'</td><td>'+f(x.o,x.ow)+'</td><td>'+f(x.c1,x.c1w)+'</td><td>'+f(x.c5,x.c5w)+'</td></tr>')})});
+    var r=[];['dbl','ihs','wdg','gc'].forEach(function(p){['go','near'].forEach(function(s){var x=H[p+'_'+s];if(x)r.push('<tr><td>'+PTN[p]+' '+PTS[s].split(' ')[0]+'</td><td>'+x.n+'</td><td>'+f(x.o,x.ow)+'</td><td>'+f(x.c1,x.c1w)+'</td><td>'+f(x.c5,x.c5w)+'</td></tr>')})});
     return '<div class="pth">📊 <b>검증 장부</b> — 선정일 종가 매수 기준(괄호: 오른 비율)<table class="sit"><tr><th>패턴</th><th>건수</th><th>다음날 시가</th><th>다음날 종가</th><th>5일 뒤</th></tr>'+(r.join('')||'<tr><td colspan="5">아직 정산된 표본이 없어요</td></tr>')+'</table></div>'}
-  function ptRender(){var P=ptSrc(),B=saEl('ptB'),I=saEl('ptI');
-    if(!P||!P.rows){I.textContent='';B.innerHTML='<p class="empty" style="margin:14px">아직 패턴 자료가 없어요. 평일 15:10 분석 때 함께 만들어져요.</p>';return}
-    var n={all:P.rows.length};P.rows.forEach(function(x){n[x[3]]=(n[x[3]]||0)+1});
-    I.innerHTML='<b>'+esc(P.asof)+'</b> 일봉 기준 · '+esc(String(P.at||'').slice(5,16).replace('T',' ').replace('-','/'))+' 생성 · 국내 분석 대상 전 종목 일봉(최근 약 180일)으로 판별<br><b>🚀 포착</b> 돌파선을 막 넘고(2거래일 이내) 거래량 20일 평균 1.5배↑·오늘 상승 <b>✅ 돌파</b> 넘었지만 거래량·상승 확인 부족 <b>⏳ 임박</b> 패턴 완성, 돌파선까지 3% 이내'
-      +'<div class="ptf">'+['all','dbl','ihs','wdg','gc'].map(function(k){return '<button type="button" data-f="'+k+'" class="'+(PTF===k?'on':'')+'">'+(k==='all'?'전체':PTN[k])+' <small>'+(n[k]||0)+'</small></button>'}).join('')+'</div>';
-    var rows=P.rows.filter(function(x){return PTF==='all'||x[3]===PTF}),h='',last='';
-    if(PTF!=='all')h+='<div class="ptd">'+PTD[PTF]+'</div>';
-    rows.forEach(function(x){if(x[4]!==last){last=x[4];h+='<div class="ptg">'+PTS[x[4]]+'</div>'}
-      var c=function(v){return '<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+(+v).toFixed(2)+'%</em>'};
-      h+='<div class="ptr" data-id="'+esc(x[0])+'"><div class="ptc"><b>'+esc(x[1])+'<small>'+esc(x[0])+'</small></b><span><i class="ptb '+x[3]+'">'+PTN[x[3]]+'</i>오늘 '+c(x[8])+' · 거래량 '+(+x[7]).toFixed(1)+'배</span><span>'+(x[3]==='gc'?'60일선 ':'돌파선 ')+Math.round(x[5]).toLocaleString('ko-KR')+'원 대비 '+c(x[6])+'</span></div><em class="ptk">차트 ▾</em></div><div class="ptv" id="ptv_'+esc(x[0])+'"></div>'});
-    B.innerHTML=(h||'<p class="empty" style="margin:14px">이 패턴에 해당하는 종목이 없어요.</p>')+ptHit(P)+'<div class="note" style="margin:10px 14px">차트 패턴은 과거 모양을 규칙으로 찾은 참고 자료예요. 돌파 뒤 다시 밀리는 경우도 많으니 손절선을 먼저 정하세요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
+  function ptRender(){var P=ptSrc(),R=ptRows(),B=saEl('ptB'),I=saEl('ptI');
+    if(!R){I.textContent='';B.innerHTML='<p class="empty" style="margin:14px">아직 패턴 자료가 없어요. 평일 15:10 분석 때 함께 만들어져요.</p>';return}
+    var c={};R.forEach(function(x){var k=x[3];c[k]=c[k]||{go:0,near:0};c[k][x[4]]++});
+    I.innerHTML='<div class="ptcs">'+['dbl','ihs','wdg','gc'].map(function(k){var n=c[k]||{go:0,near:0};return '<button type="button" class="ptcd '+k+(PTF===k?' on':'')+'" data-f="'+k+'"><b>'+PTN[k]+'</b><svg viewBox="0 0 84 50" class="pti">'+PTI[k]+'</svg><small>'+PTE[k]+'</small><span><i>🚀 '+n.go+'</i><i>⏳ '+n.near+'</i></span></button>'}).join('')+'</div>'
+      +'<div class="ptinfo"><b>'+esc(P.asof)+'</b> 일봉 기준 · <b>🚀 포착</b> 오늘 돌파선을 넘고 거래량 1.5배↑ → 내일 상승 기대 · <b>⏳ 임박</b> 돌파선 3% 이내로 올라오는 중 → 2~3일 안 돌파 예상'+(PTF?' · <a href="#" data-f="">전체 보기</a>':'')+'</div>';
+    var rows=R.filter(function(x){return !PTF||x[3]===PTF}),h='',last='';
+    if(PTF)h+='<div class="ptd" style="margin:8px 14px">'+PTD[PTF]+'</div>';
+    rows.forEach(function(x){if(x[4]!==last){last=x[4];h+='<div class="ptg">'+PTS[x[4]]+(x[4]==='go'?' <small>내일 상승 기대</small>':' <small>2~3일 안 돌파 예상</small>')+'</div>'}
+      var cc=function(v){return '<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+(+v).toFixed(2)+'%</em>'};
+      h+='<div class="ptr" data-id="'+esc(x[0])+'"><div class="ptc"><b>'+esc(x[1])+'<small>'+esc(x[0])+'</small></b><span><i class="ptb '+x[3]+'">'+PTN[x[3]]+'</i>오늘 '+cc(x[8])+' · 거래량 '+(+x[7]).toFixed(1)+'배</span><span>'+(x[3]==='gc'?'60일선 ':'돌파선 ')+Math.round(x[5]).toLocaleString('ko-KR')+'원 '+(x[6]<0?'까지 '+cc(-x[6]):'대비 '+cc(x[6]))+'</span></div><em class="ptk">차트 ▾</em></div><div class="ptv" id="ptv_'+esc(x[0])+'"></div>'});
+    B.innerHTML=(h||'<p class="empty" style="margin:14px">오늘은 이 패턴의 포착·임박 종목이 없어요.</p>')+ptHit(P)+'<div class="note" style="margin:10px 14px">차트 패턴은 과거 모양을 규칙으로 찾은 참고 자료예요. 돌파 뒤 다시 밀리는 경우도 많으니 손절선을 먼저 정하세요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
   function ptBars(pg){var m={};[].concat.apply([],pg.filter(Array.isArray)).forEach(function(x){var d=String(x&&x.localTradedAt||'').slice(0,10),c=saN(x&&x.closePrice);if(!d||m[d]||!(c>0))return;var o=saN(x.openPrice),hh=saN(x.highPrice),l=saN(x.lowPrice),v=saN(x.accumulatedTradingVolume);m[d]={d:d,o:o>0?o:c,h:hh>0?hh:c,l:l>0?l:c,c:c,v:v>0?v:0}});
     return Object.keys(m).sort().map(function(k){return m[k]})}
   function ptChart(el,x){el.innerHTML='<div class="stg2">⏳ 차트 불러오는 중…</div>';var Bu='https://m.stock.naver.com/api/stock/'+x[0];
     Promise.all([1,2,3].map(function(p){return saGetC(Bu+'/price?pageSize=60&page='+p,p===1?60e3:30*60e3).catch(function(){return null})})).then(function(pg){
       var A=ptBars(pg);if(A.length<70){el.innerHTML='<div class="stg2">차트 자료를 받지 못했어요.</div>';return}
+      var P=x[9]||{},fi=function(d){for(var i=0;i<A.length;i++)if(A[i].d>=d)return i;return A.length-1};
+      /* 중요 구간만: 패턴 시작 6봉 전 ~ 오늘 (최소 30봉, 최대 90봉). 골든크로스는 교차 30봉 전부터 */
+      var st=A.length-45;Object.keys(P).forEach(function(k){st=Math.min(st,fi(P[k][0])-(x[3]==='gc'?30:6))});
+      st=Math.max(0,Math.min(st,A.length-30),A.length-90);
       var ma=function(p,i){if(i<p-1)return NaN;var s=0;for(var j=i-p+1;j<=i;j++)s+=A[j].c;return s/p};
-      var K=Math.min(100,A.length),S=A.length-K,V=A.slice(S),W=340,X0=4,XW=W-46,dx=XW/K,P=x[9]||{};
-      var ix=function(d){for(var i=0;i<V.length;i++)if(V[i].d>=d)return V[i].d===d?i:i-0.5;return V.length-1};
+      var V=A.slice(st),K=V.length,W=340,X0=4,XW=W-48,dx=XW/K,ix=function(d){var i=fi(d)-st;return i<0?-1:i};
       var hi=-1/0,lo=1/0;V.forEach(function(b){hi=Math.max(hi,b.h);lo=Math.min(lo,b.l)});
-      var m20=[],m60=[];for(var i=S;i<A.length;i++){m20.push(ma(20,i));m60.push(ma(60,i))}
+      var m20=[],m60=[];for(var i=st;i<A.length;i++){m20.push(ma(20,i));m60.push(ma(60,i))}
       if(x[3]==='gc')m20.concat(m60).forEach(function(v){if(isFinite(v)){hi=Math.max(hi,v);lo=Math.min(lo,v)}});
-      hi=Math.max(hi,x[5]);lo=Math.min(lo,x[5]);var pad=(hi-lo)*0.08;hi+=pad;lo-=pad;
-      var Y=function(p){return 10+(hi-p)/(hi-lo)*160},XI=function(i){return X0+dx*(i+0.5)},vm=0;V.forEach(function(b){vm=Math.max(vm,b.v)});
-      var s='<svg viewBox="0 0 '+W+' 236" class="ptsv" xmlns="http://www.w3.org/2000/svg">';
+      hi=Math.max(hi,x[5]);lo=Math.min(lo,x[5]);var pad=(hi-lo)*0.07;hi+=pad;lo-=pad;
+      var Y=function(p){return 12+(hi-p)/(hi-lo)*226},XI=function(i){return X0+dx*(i+0.5)},vm=0;V.forEach(function(b){vm=Math.max(vm,b.v)});
+      var s='<svg viewBox="0 0 '+W+' 300" class="ptsv" xmlns="http://www.w3.org/2000/svg">';
       [0,0.5,1].forEach(function(f){var p=lo+(hi-lo)*(1-f),y=Y(p);s+='<line x1="'+X0+'" x2="'+(X0+XW)+'" y1="'+y+'" y2="'+y+'" class="ptgr"/><text x="'+(W-2)+'" y="'+(y+3)+'" class="ptax" text-anchor="end">'+Math.round(p).toLocaleString('ko-KR')+'</text>'});
-      V.forEach(function(b,i){var up=b.c>=b.o,cl=up?'#e0101f':'#1f5fe0',xx=XI(i),bw=Math.max(1,dx*0.66);
-        s+='<line x1="'+xx+'" x2="'+xx+'" y1="'+Y(b.h)+'" y2="'+Y(b.l)+'" stroke="'+cl+'" stroke-width="0.8"/><rect x="'+(xx-bw/2)+'" y="'+Y(Math.max(b.o,b.c))+'" width="'+bw+'" height="'+Math.max(0.8,Math.abs(Y(b.o)-Y(b.c)))+'" fill="'+cl+'"/>'
-          +'<rect x="'+(xx-bw/2)+'" y="'+(232-b.v/vm*44)+'" width="'+bw+'" height="'+(b.v/vm*44)+'" fill="'+cl+'" opacity=".45"/>'});
-      var ln=function(x1,y1,x2,y2,c,d){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="1.6"'+(d?' stroke-dasharray="4 3"':'')+'/>'};
+      V.forEach(function(b,i){var up=b.c>=b.o,cl=up?'#e0101f':'#1f5fe0',xx=XI(i),bw=Math.max(1.2,dx*0.68);
+        s+='<line x1="'+xx+'" x2="'+xx+'" y1="'+Y(b.h)+'" y2="'+Y(b.l)+'" stroke="'+cl+'" stroke-width="1"/><rect x="'+(xx-bw/2)+'" y="'+Y(Math.max(b.o,b.c))+'" width="'+bw+'" height="'+Math.max(1,Math.abs(Y(b.o)-Y(b.c)))+'" fill="'+cl+'"/>'
+          +'<rect x="'+(xx-bw/2)+'" y="'+(296-b.v/vm*44)+'" width="'+bw+'" height="'+(b.v/vm*44)+'" fill="'+cl+'" opacity=".4"/>'});
+      var ln=function(x1,y1,x2,y2,c,d){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="2"'+(d?' stroke-dasharray="5 4"':'')+'/>'};
       var lb=function(xx,yy,t,c,a){return '<text x="'+xx+'" y="'+yy+'" class="ptlb" fill="'+c+'" text-anchor="'+(a||'middle')+'">'+t+'</text>'};
-      var dot=function(k,t,c,below){var q=P[k];if(!q)return '';var i=ix(q[0]);if(i<0)return '';var xx=XI(i),yy=Y(q[1]);return '<circle cx="'+xx+'" cy="'+yy+'" r="3.2" fill="none" stroke="'+c+'" stroke-width="1.6"/>'+lb(xx,below?yy+13:yy-6,t,c)};
-      var ext=function(a,b,c,t){var p=P[a],q=P[b];if(!p||!q)return '';var i1=ix(p[0]),i2=ix(q[0]);if(i2<=i1)return '';var sl=(q[1]-p[1])/(i2-i1),e=V.length-1;return ln(XI(i1),Y(p[1]),XI(e),Y(p[1]+sl*(e-i1)),c,0)+(t?lb(XI(i1)+2,Y(p[1])-5,t,c,'start'):'')};
-      if(x[3]==='dbl'){var i0=P.a?ix(P.a[0]):0;s+=ln(XI(i0),Y(x[5]),XI(V.length-1),Y(x[5]),'#0f9d58',1)+lb(XI(i0)+2,Y(x[5])-5,'넥라인','#0f9d58','start')+dot('a','1차 저점','#c2261f',1)+dot('b','2차 저점','#c2261f',1)}
-      if(x[3]==='ihs')s+=ext('n1','n2','#0f9d58','넥라인')+dot('a','왼쪽 어깨','#c2261f',1)+dot('h','머리','#c2261f',1)+dot('c','오른쪽 어깨','#c2261f',1);
+      var dot=function(k,t,c){var q=P[k];if(!q)return '';var i=ix(q[0]);if(i<0)return '';var xx=XI(i),yy=Y(q[1]);return '<circle cx="'+xx+'" cy="'+yy+'" r="4" fill="none" stroke="'+c+'" stroke-width="2"/>'+lb(xx,yy+16,t,c)};
+      var ext=function(a,b,c,t){var p=P[a],q=P[b];if(!p||!q)return '';var i1=ix(p[0]),i2=ix(q[0]);if(i1<0||i2<=i1)return '';var sl=(q[1]-p[1])/(i2-i1),e=K-1;return ln(XI(i1),Y(p[1]),XI(e),Y(p[1]+sl*(e-i1)),c,0)+(t?lb(XI(i1)+2,Y(p[1])-7,t,c,'start'):'')};
+      if(x[3]==='dbl'){var i0=P.a?Math.max(0,ix(P.a[0])):0;s+=ln(XI(i0),Y(x[5]),XI(K-1),Y(x[5]),'#0f9d58',1)+lb(XI(i0)+2,Y(x[5])-7,'넥라인 '+Math.round(x[5]).toLocaleString('ko-KR'),'#0f9d58','start')+dot('a','1차 저점','#c2261f')+dot('b','2차 저점','#c2261f')}
+      if(x[3]==='ihs')s+=ext('n1','n2','#0f9d58','넥라인')+dot('a','왼쪽 어깨','#c2261f')+dot('h','머리','#c2261f')+dot('c','오른쪽 어깨','#c2261f');
       if(x[3]==='wdg')s+=ext('u1','u2','#c2261f','저항 추세선')+ext('d1','d2','#1f5fe0','지지선');
-      if(x[3]==='gc'){var pl=function(a,c){var q=[];a.forEach(function(v,i){if(isFinite(v))q.push(XI(i).toFixed(1)+','+Y(v).toFixed(1))});return '<polyline points="'+q.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="1.6"/>'};
-        s+=pl(m60,'#2f6fd6')+pl(m20,'#e0a800')+lb(X0+4,14,'— 20일선','#e0a800','start')+lb(X0+64,14,'— 60일선','#2f6fd6','start');if(P.x){var i=ix(P.x[0]);if(i>=0)s+='<circle cx="'+XI(i)+'" cy="'+Y(P.x[1])+'" r="7" fill="none" stroke="#e0a800" stroke-width="2"/>'}}
-      var e=V.length-1;s+='<text x="'+XI(e)+'" y="'+(Y(V[e].h)-7)+'" class="ptlb" fill="#c2261f" text-anchor="end">'+(x[4]==='go'?'🚀':x[4]==='brk'?'✅':'⏳')+'</text></svg>';
-      el.innerHTML=s+'<div class="ptd">'+PTD[x[3]]+'<br><small>최근 '+K+'거래일 · 빨강 양봉 / 파랑 음봉 · 아래 막대 거래량</small></div><button type="button" class="ptgo" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'">📊 이 종목 분석 보기</button>'}).catch(function(){el.innerHTML='<div class="stg2">차트를 불러오지 못했어요.</div>'})}
-  saEl('ptBtn').addEventListener('click',function(){saEl('ptm').classList.add('on');saEl('ptB').innerHTML='<div class="stg2">⏳ 불러오는 중…</div>';stLoad().then(ptRender).catch(ptRender)});
+      if(x[3]==='gc'){var pl=function(a,c){var q=[];a.forEach(function(v,i){if(isFinite(v))q.push(XI(i).toFixed(1)+','+Y(v).toFixed(1))});return '<polyline points="'+q.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="2"/>'};
+        s+=pl(m60,'#2f6fd6')+pl(m20,'#e0a800')+lb(X0+4,16,'— 20일선','#e0a800','start')+lb(X0+66,16,'— 60일선','#2f6fd6','start');if(P.x){var j=ix(P.x[0]);if(j>=0)s+='<circle cx="'+XI(j)+'" cy="'+Y(P.x[1])+'" r="9" fill="none" stroke="#e0a800" stroke-width="2.4"/>'}}
+      var e=K-1;s+=lb(XI(e)-2,Y(V[e].h)-8,x[4]==='go'?'🚀 포착':'⏳ 임박',x[4]==='go'?'#c2261f':'#b45309','end')+'</svg>';
+      el.innerHTML=s+'<div class="ptd">'+PTD[x[3]]+'<br><small>패턴 구간 '+K+'거래일 · 빨강 양봉 / 파랑 음봉 · 아래 막대 거래량</small></div><button type="button" class="ptgo" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'">📊 이 종목 분석 보기</button>'}).catch(function(){el.innerHTML='<div class="stg2">차트를 불러오지 못했어요.</div>'})}
+  saEl('ptBtn').addEventListener('click',function(){PTF='';saEl('ptm').classList.add('on');saEl('ptB').innerHTML='<div class="stg2">⏳ 불러오는 중…</div>';stLoad().then(ptRender).catch(ptRender)});
   saEl('ptX').addEventListener('click',function(){saEl('ptm').classList.remove('on')});
-  saEl('ptI').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-f]');if(!b)return;PTF=b.getAttribute('data-f');ptRender()});
+  saEl('ptI').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-f]');if(!b)return;e.preventDefault();var f=b.getAttribute('data-f');PTF=PTF===f?'':f;ptRender()});
   saEl('ptB').addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.ptgo');if(g){stPick(g.getAttribute('data-id'),g.getAttribute('data-n'),0,'kr');return}
     var r=e.target.closest&&e.target.closest('.ptr');if(!r)return;var id=r.getAttribute('data-id'),v=saEl('ptv_'+id),P=ptSrc();if(!v||!P)return;
     if(v.classList.contains('on')){v.classList.remove('on');v.innerHTML='';r.classList.remove('on');return}

@@ -495,7 +495,7 @@ function patSummary(L) {
 async function patLedger(P, asof) {
   const L = loadPL();
   if (dayLocked(L, asof)) console.log('패턴 장부', asof, '이미 기록됨 → 유지');
-  else { L.days = L.days.filter(x => x.d !== asof); L.days.push({ d: asof, picks: P.rows.filter(x => x[4] !== 'near').map(x => [x[0], x[3], x[4]]) }); }
+  else { L.days = L.days.filter(x => x.d !== asof); L.days.push({ d: asof, picks: P.rows.map(x => [x[0], x[3], x[4]]) }); }
   await patSettle(L, new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10));
   L.days.sort((p, q) => p.d < q.d ? -1 : 1); L.days = L.days.slice(-120);
   fs.writeFileSync('pat_ledger.json', JSON.stringify(L));

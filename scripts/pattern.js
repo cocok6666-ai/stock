@@ -2,7 +2,7 @@
 /* 상승 전환 차트 패턴 4종 자동 판별 (12/09)
  *  1 이중바닥(dbl) · 2 역헤드앤숄더(ihs) · 3 하락쐐기(wdg) · 4 골든크로스(gc, 20일선↑60일선)
  *  단계: go = 🚀포착(넥라인·추세선 돌파 + 거래량 20일 평균 1.5배↑ + 오늘 상승, 돌파 후 2거래일 이내, 과열 12% 미만)
- *        brk = ✅돌파(돌파는 했지만 거래량·상승 조건 미달)   near = ⏳임박(패턴 완성, 돌파선까지 3% 이내)
+ *        near = ⏳임박(패턴 완성, 돌파선까지 3% 이내 + 최근 3일 상승 → 2~3일 안 도달 예상). 돌파했지만 거래량 미달(brk)은 표시 안 함
  *  입력: 네이버 일봉 페이지(최신순) → 오래된 순 봉 배열. 판별 근거 좌표는 [날짜, 가격]으로 남겨 앱이 차트에 같은 선을 그린다. */
 const N = s => { if (s == null) return NaN; const m = String(s).replace(/[,\s%+]/g, '').match(/-?\d+(?:\.\d+)?/); return m ? parseFloat(m[0]) : NaN; };
 
@@ -45,7 +45,7 @@ function stage(B, lv, from, ctx) {
     return ctx.vr >= 1.5 && ctx.chg > 0 ? 'go' : 'brk';
   }
   if (first >= 0) return null;                                /* 돌파했다가 다시 밀림 → 실패 */
-  return c >= L * 0.97 ? 'near' : null;
+  return c >= L * 0.97 && c > B[t - 3].c ? 'near' : null;                     /* 3% 이내 + 최근 3일 올라오는 중 → 2~3일 안 도달 예상 */
 }
 
 function dbl(B, ctx) {
@@ -147,6 +147,7 @@ function detect(pages) {
   let best = null;
   for (const f of [dbl, ihs, wdg, gc]) {
     let r = null; try { r = f(B, ctx); } catch (e) { r = null; }
+    if (r && r.s === 'brk') r = null;                                            /* 거래량·상승 확인 없는 돌파는 표시하지 않음(포착·임박만) */
     if (r && (!best || rank[r.s] > rank[best.s])) best = r;
   }
   if (!best) return null;
