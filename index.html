@@ -925,6 +925,11 @@ html body .ctfab{background:#e8ddff!important}
 html body #sam #saSim,html body .sarl #stSimB{background:linear-gradient(rgba(255,240,212,.9),rgba(255,240,212,.9)),url(img/btn-sim.jpg?v=1) center/cover no-repeat!important}
 html body .sab .sarl #saStat::before,html body .sab .sarl #saStat::after,html body #sam #saSim::before,html body #sam #saSim::after{box-shadow:none!important}
 html body #saPick i,html body #saPickUs i{box-shadow:none!important}
+
+/* 12/09 주제·시뮬 버튼 입체 효과 제거: 평면 금색 테두리만 */
+html body #saPick,html body #saPickUs,html body .sab .sarl #saStat,html body .sarl.duo #ldBtn.ldbtn,html body .sarl.duo #ptBtn.ptbtn,html body #sam #saSim,html body .sarl #stSimB,html body .chfab,html body .ctfab{box-shadow:0 0 0 1px #c9a04a!important}
+html body #saPick:active,html body #saPickUs:active,html body .sab .sarl #saStat:active,html body .sarl.duo #ldBtn.ldbtn:active,html body .sarl.duo #ptBtn.ptbtn:active,html body #sam #saSim:active,html body .sarl #stSimB:active{transform:none!important;box-shadow:0 0 0 1px #c9a04a!important;opacity:.85}
+html body .chfab:active,html body .ctfab:active{transform:translateX(-50%)!important;box-shadow:0 0 0 1px #c9a04a!important;opacity:.85}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1791,7 +1796,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.13',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.14',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
