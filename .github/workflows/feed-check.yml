@@ -1,0 +1,26 @@
+name: feed-check
+# 시세 수집 서버 상태 확인(수동) — 서버 값과 GitHub 수집값 비교
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          U=https://arvis-feed.cocok6666.workers.dev
+          curl -sS "$U/health"; echo
+          curl -sS "$U/quotes.json" -o w.json; curl -sS "https://raw.githubusercontent.com/cocok6666-ai/stock/data/quotes.json" -o g.json
+          curl -sS "$U/rt.json" | head -c 300; echo
+          python3 - <<'P'
+          import json
+          w=json.load(open('w.json'));g=json.load(open('g.json'))
+          wi=w.get('items',{});gi=g.get('items',{})
+          print('서버',w.get('updated') or w.get('t'),len(wi),'| GitHub',g.get('updated') or g.get('t'),len(gi))
+          n=0
+          for k in list(wi)[:40]:
+            if k in gi:
+              a=wi[k];b=gi[k]
+              pa=a.get('price') if isinstance(a,dict) else a; pb=b.get('price') if isinstance(b,dict) else b
+              print(k,pa,pb); n+=1
+              if n>=12: break
+          P
