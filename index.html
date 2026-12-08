@@ -772,6 +772,8 @@ html body .sab .sarl #saStat .tapf{display:none}
 
 /* v126: 주도주 버튼 — 가로폭만 내용에 맞게 최소, 가운데 정렬 (높이·글씨는 원래대로) */
 #ldBtn.ldbtn{width:auto!important;max-width:100%;margin:0 auto;padding:9px 18px!important}
+#ptBtn.ptbtn{width:auto;max-width:100%;margin:6px auto 4px;padding:9px 18px}
+.sarl:has(> #ptBtn){display:flex;justify-content:center;margin-top:14px}
 .sarl:has(> #ldBtn){display:flex;justify-content:center}
 
 /* v129: 제목 뒤 › 대신 원 모양 물결 아이콘 */
@@ -1658,7 +1660,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.1',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
