@@ -25,7 +25,17 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::error::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID 시크릿이 없습니다"; exit 1; fi
+          set -o pipefail
+          export CLOUDFLARE_API_TOKEN=$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::CLOUDFLARE_API_TOKEN 시크릿이 없습니다"; exit 1; fi
+          # 계정 ID: 붙여 넣을 때 공백·주소가 섞여도 32자리만 뽑아 씀. 없으면 토큰으로 계정 목록에서 찾음
+          ACC=$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | grep -oiE '[0-9a-f]{32}' | head -1 || true)
+          if [ -z "$ACC" ]; then
+            ACC=$(curl -fsS https://api.cloudflare.com/client/v4/accounts -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | python3 -c "import json,sys;r=json.load(sys.stdin).get('result') or [];print(r[0]['id'] if r else '')" || true)
+            echo "시크릿의 계정 ID 형식이 맞지 않아 토큰으로 계정을 찾았습니다(${#ACC}자)"
+          fi
+          [ -n "$ACC" ] || { echo "::error::계정 ID를 찾지 못했습니다"; exit 1; }
+          export CLOUDFLARE_ACCOUNT_ID="$ACC"
           npx --yes wrangler@4 deploy 2>&1 | tee /tmp/deploy.log
           grep -Eo 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1 > /tmp/url.txt || true
           echo "배포 주소: $(cat /tmp/url.txt)"
