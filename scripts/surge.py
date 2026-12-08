@@ -239,15 +239,15 @@ def lead_live(D, today):
         hp = P / max(h59 or P, P)
         tv5 = (t4 + tvT) / 5.0
         al = (s19 + P) / 20 > (s59 + P) / 60 > (s119 + P) / 120
-        if tv5 >= 1e11 and hp >= 0.85 and r20 > 0 and al:
+        if tv5 >= 1e11 and hp >= 0.85 and r20 > 0 and al and (pct or 0) > -5:   # 당일 -5% 이하로 밀리면 '주도'에서 제외(12/08)
             ok.append([c, n, r5, r20, r60, tv5, hp, pct, P])
     if not ok:
         return {"asof": base["asof"], "rows": []}
     def rk(i):
         a = sorted(range(len(ok)), key=lambda k: ok[k][i])
         return {k: (j / (len(ok) - 1) if len(ok) > 1 else 1.0) for j, k in enumerate(a)}
-    A, Bq, C, Dd = rk(4), rk(3), rk(5), rk(6)
-    rows = sorted(([x[0], x[1], round(A[k] * 30 + Bq[k] * 25 + C[k] * 30 + Dd[k] * 15, 1), round(x[2], 2), round(x[3], 2), round(x[4], 2), round(x[5] / 1e8), round(x[6] * 100, 1), 1, round(x[7], 2), x[8]]
+    A, Bq, C, Dd, Ee = rk(4), rk(3), rk(5), rk(6), rk(7)
+    rows = sorted(([x[0], x[1], round(A[k] * 25 + Bq[k] * 20 + C[k] * 25 + Dd[k] * 15 + Ee[k] * 15, 1), round(x[2], 2), round(x[3], 2), round(x[4], 2), round(x[5] / 1e8), round(x[6] * 100, 1), 1, round(x[7], 2), x[8]]
                    for k, x in enumerate(ok)), key=lambda r: -r[2])[:10]
     return {"asof": base["asof"], "rows": rows, "pool": len(ok)}
 
