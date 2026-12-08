@@ -4,6 +4,7 @@
  * 사용: node scripts/screen.js [kr|us|all]   (환경변수 LIMIT=n 이면 시장별 n개만) */
 const fs = require('fs');
 const SaPro = require('../research.js');
+const Pat = require('./pattern.js');
 const MODE = process.argv[2] || 'all';
 const LIMIT = +process.env.LIMIT || 0;
 const H = { 'User-Agent': 'Mozilla/5.0' };
@@ -62,7 +63,9 @@ async function one(us, id, usx) {
   const last = pages[0][0] && String(pages[0][0].localTradedAt || '').slice(0, 10);
   let gf = null;
   if (!us) { try { gf = gapFactors(bs, pages, (ig.dealTrendInfos || []), Array.isArray(dc) ? dc : []); } catch (e) { gf = null; } }
-  return { meta: out.meta, last, lead: out.lead, gf };
+  let pt = null;
+  if (!us) { try { pt = Pat.detect(pages); } catch (e) { pt = null; } }
+  return { meta: out.meta, last, lead: out.lead, gf, pt };
 }
 async function pool(items, fn, n = 12) {
   const res = new Array(items.length); let i = 0, done = 0;
@@ -447,6 +450,58 @@ async function gapRise(u, r, asof, kr) {
     rows: picks.map(b => [b.c, b.n, +b.f.g.toFixed(2), b.s, b.fl, +b.f.vr.toFixed(1), Math.round(b.f.tv), b.f.hot3 ? 1 : 0]) };
 }
 
+/* ---------- 상승 전환 차트 패턴(이중바닥·역헤드앤숄더·하락쐐기·골든크로스) — 12/09 ----------
+   rows: [코드, 이름, 시장, 패턴, 단계, 돌파선, 돌파선 대비%, 거래량 배수, 오늘%, 근거 좌표] — 포착(go)·돌파(brk)·임박(near) */
+function patBuild(u, r, asof) {
+  const rows = [], n = { dbl: 0, ihs: 0, wdg: 0, gc: 0 }, rk = { go: 0, brk: 1, near: 2 };
+  u.forEach((x, i) => { const v = r[i] && r[i].pt; if (!v || v.d !== asof) return; n[v.p]++; rows.push([x[0], x[1], x[3] || '', v.p, v.s, v.lv, v.bp, v.vr, v.chg, v.pts]); });
+  rows.sort((a, b) => rk[a[4]] - rk[b[4]] || b[7] - a[7]);
+  return { asof, at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00', n, rows: rows.slice(0, 80) };
+}
+function loadPL() { try { const o = JSON.parse(fs.readFileSync('pat_ledger.json', 'utf8')); if (Array.isArray(o.days)) return o; } catch (e) {} return { v: 1, days: [] }; }
+/* 검증 장부: 포착·돌파 종목의 선정일 KRX 종가 → 다음날 시가·다음날 종가·5거래일 뒤 종가 */
+async function patSettle(L, today) {
+  for (const day of L.days) {
+    if (day.full || day.d >= today) continue;
+    const from = day.d.replace(/-/g, ''), res = day.res || {}; let all = true;
+    for (const p of day.picks) {
+      const c = p[0], old = res[c];
+      if (old && old[2] != null) continue;
+      try {
+        const a = await sise(c, from), i = a.findIndex(x => x.d === from);
+        if (i < 0 || !a[i + 1]) { all = false; continue; }
+        const kc = await krxClose(c, from), base = isFinite(kc) ? kc : a[i].c, P = v => isFinite(v) && v > 0 ? +((v / base - 1) * 100).toFixed(2) : null;
+        const t8 = today.replace(/-/g, ''), d1 = a[i + 1].d;
+        let o1 = old ? old[0] : null; if (o1 == null) { const ko = await krxOpen(c, d1); o1 = P(isFinite(ko) ? ko : a[i + 1].o); }
+        let c1 = old ? old[1] : null; if (c1 == null && d1 < t8) { const k = await krxClose(c, d1); c1 = P(isFinite(k) ? k : a[i + 1].c); }
+        let c5 = null; if (a[i + 5] && a[i + 5].d < t8) { const k = await krxClose(c, a[i + 5].d); c5 = P(isFinite(k) ? k : a[i + 5].c); }
+        res[c] = [o1, c1, c5, base];
+        if (c5 == null) all = false;
+      } catch (e) { all = false; }
+    }
+    day.res = res;
+    const age = (Date.parse(today) - Date.parse(day.d)) / 864e5;
+    if (all || age > 16) day.full = 1;
+  }
+}
+function patSummary(L) {
+  const S = {};
+  L.days.forEach(d => { if (!d.res) return; d.picks.forEach(p => { const x = d.res[p[0]]; if (!x) return; const k = p[1] + '_' + p[2];
+    const g = S[k] = S[k] || { n: 0, o: [], c1: [], c5: [] }; g.n++; if (x[0] != null) g.o.push(x[0]); if (x[1] != null) g.c1.push(x[1]); if (x[2] != null) g.c5.push(x[2]); }); });
+  const A = a => a.length ? +(a.reduce((s, v) => s + v, 0) / a.length).toFixed(2) : null, W = a => a.length ? Math.round(a.filter(v => v > 0).length / a.length * 100) : null;
+  const out = {}; Object.keys(S).forEach(k => { const g = S[k]; out[k] = { n: g.n, o: A(g.o), ow: W(g.o), c1: A(g.c1), c1w: W(g.c1), c5: A(g.c5), c5w: W(g.c5), n5: g.c5.length }; });
+  return { days: L.days.length, by: out };
+}
+async function patLedger(P, asof) {
+  const L = loadPL();
+  if (dayLocked(L, asof)) console.log('패턴 장부', asof, '이미 기록됨 → 유지');
+  else { L.days = L.days.filter(x => x.d !== asof); L.days.push({ d: asof, picks: P.rows.filter(x => x[4] !== 'near').map(x => [x[0], x[3], x[4]]) }); }
+  await patSettle(L, new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10));
+  L.days.sort((p, q) => p.d < q.d ? -1 : 1); L.days = L.days.slice(-120);
+  fs.writeFileSync('pat_ledger.json', JSON.stringify(L));
+  return patSummary(L);
+}
+
 (async () => {
   const t0 = Date.now();
   let cur = {};
@@ -464,6 +519,19 @@ async function gapRise(u, r, asof, kr) {
     console.log('주도주 TOP10', L10 ? L10.map(x => x[1]).join(', ') : '조건 충족 10종목 미만');
     return;
   }
+  /* 패턴만 다시 계산(수동 확인용 · 장부는 건드리지 않음) */
+  if (MODE === 'pat') {
+    let u = JSON.parse(fs.readFileSync('stocks.json', 'utf8')).kr.filter(x => (x[2] === 'P' || x[2] === 'D') && x[4] >= 5 && !/스팩|SPAC/i.test(x[1]));
+    if (LIMIT) u = u.slice(0, LIMIT);
+    const r = await pool(u, async x => { const B = 'https://m.stock.naver.com/api/stock/' + x[0] + '/price?pageSize=60&page=';
+      const pg = (await Promise.all([1, 2, 3].map(p => soft(B + p)))).filter(Array.isArray); return pg.length >= 2 ? { pt: Pat.detect(pg) } : null; });
+    const dts = {}; r.forEach(v => { if (v && v.pt) dts[v.pt.d] = (dts[v.pt.d] || 0) + 1; });
+    const asof = Object.keys(dts).sort().pop() || '';
+    const P = patBuild(u, r, asof); if (cur.pat && cur.pat.hit) P.hit = cur.pat.hit;
+    cur.pat = P; fs.writeFileSync('stats.json', JSON.stringify(cur));
+    console.log('패턴', asof, JSON.stringify(P.n), P.rows.map(x => x[1] + ':' + x[3] + '/' + x[4]).join(', '));
+    return;
+  }
   if (MODE === 'settle') {
     const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
     let L = { v: 1, days: [] }; try { L = JSON.parse(fs.readFileSync('ledger.json', 'utf8')); } catch (e) {}
@@ -475,11 +543,12 @@ async function gapRise(u, r, asof, kr) {
     cur.meta = cur.meta || {}; cur.meta.ft = ftMeta();
     if (cur.gap) { try { cur.gap.hit = glSummary(G); } catch (e) {} }
     try { const RB = tuneB(G); if (cur.gap) cur.gap.bnext = { desc: RB.B.desc, at: RB.B.at, why: RB.why, bt: RB.btB, btA: RB.btA, evo: RB.evo }; } catch (e) { console.log('B 조정 실패', e.message); }
+    try { const PL = loadPL(); await patSettle(PL, today); fs.writeFileSync('pat_ledger.json', JSON.stringify(PL)); if (cur.pat) cur.pat.hit = patSummary(PL); } catch (e) { console.log('패턴 정산 실패', e.message); }
     fs.writeFileSync('stats.json', JSON.stringify(cur));
     console.log('FT 정산', 'Overnight', b1, '→', L.days.filter(x => x.res).length, '· Gap', b2, '→', G.days.filter(x => x.res).length, JSON.stringify(cur.meta.ft));
     return;
   }
-  const out = { updated: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00', kr: cur.kr || [], us: cur.us || [], meta: cur.meta || {}, gap: cur.gap || null, lead: cur.lead || null };
+  const out = { updated: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00', kr: cur.kr || [], us: cur.us || [], meta: cur.meta || {}, gap: cur.gap || null, lead: cur.lead || null, pat: cur.pat || null };
   const dates = {};
   if (MODE === 'kr' || MODE === 'all') {
     let u = JSON.parse(fs.readFileSync('stocks.json', 'utf8')).kr.filter(x => (x[2] === 'P' || x[2] === 'D') && x[4] >= 5 && !/스팩|SPAC/i.test(x[1]));
@@ -494,6 +563,7 @@ async function gapRise(u, r, asof, kr) {
     out.meta.kr = { universe: u.length, ok, at: out.updated, asof: Object.keys(dates).sort().pop() || '' };
     try { leadBase(u, r); } catch (e) { console.log('주도주 기준값 오류', e.message); }
     try { const L10 = lead10(u, r, await idxPct()); if (L10) out.lead = { asof: out.meta.kr.asof, at: out.updated, rows: L10 }; } catch (e) { console.log('주도주 TOP10 오류', e.message); }
+    try { if (out.meta.kr.asof && ok > 100) { const P = patBuild(u, r, out.meta.kr.asof); P.hit = await patLedger(P, out.meta.kr.asof); out.pat = P; console.log('패턴', JSON.stringify(P.n)); } } catch (e) { console.log('패턴 오류', e.message); }
     console.log('KR 완료', ok, '/', u.length);
     try { if (out.meta.kr.asof && ok > 100) await ledger(out.kr, out.meta.kr.asof); } catch (e) { console.log('장부 오류', e.message); }
     try { if (out.meta.kr.asof && ok > 100) out.gap = await gapRise(u, r, out.meta.kr.asof, out.kr); } catch (e) { console.log('Gap Rise-Pre 오류', e.message); }

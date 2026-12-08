@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'kr | us | all | settle(FT 정산만)'
+        description: 'kr | us | all | settle(FT 정산만) | lead | pat(패턴만)'
         default: 'all'
       limit:
         description: '시장별 종목 수 제한(시험용, 0=전체)'
@@ -44,7 +44,7 @@ jobs:
           MODE_IN: ${{ github.event.inputs.mode }}
         run: |
           # 입력값은 환경변수로만 받고 허용 값만 통과(명령 주입 방지)
-          case "$MODE_IN" in kr|us|all|settle|lead|"") MODE="$MODE_IN";; *) echo "::error::허용되지 않는 mode"; exit 1;; esac; S="${{ github.event.schedule }}"
+          case "$MODE_IN" in kr|us|all|settle|lead|pat|"") MODE="$MODE_IN";; *) echo "::error::허용되지 않는 mode"; exit 1;; esac; S="${{ github.event.schedule }}"
           if [ "$MODE" = "kr" ] || [ "$S" = "10 6 * * 1-5" ]; then
             D=$(TZ=Asia/Seoul date +%F)
             AT=$(python3 -c "import json;print(((json.load(open('stats.json')).get('meta') or {}).get('kr') or {}).get('at',''))" 2>/dev/null)
@@ -63,7 +63,7 @@ jobs:
           LIMIT: ${{ github.event.inputs.limit || '0' }}
           MODE_IN: ${{ github.event.inputs.mode }}
         run: |
-          case "$MODE_IN" in kr|us|all|settle|lead|"") MODE="$MODE_IN";; *) echo "::error::허용되지 않는 mode"; exit 1;; esac
+          case "$MODE_IN" in kr|us|all|settle|lead|pat|"") MODE="$MODE_IN";; *) echo "::error::허용되지 않는 mode"; exit 1;; esac
           case "$LIMIT" in ''|*[!0-9]*) LIMIT=0;; esac; export LIMIT
           if [ -z "$MODE" ]; then
             if [ "${{ github.event.schedule }}" = "10 6 * * 1-5" ]; then MODE=kr; elif [ "${{ github.event.schedule }}" = "7 0 * * 1-5" ]; then MODE=settle; elif [ -n "${{ github.event.schedule }}" ]; then MODE=us; else MODE=all; fi
@@ -79,15 +79,16 @@ jobs:
           [ -f gap_ledger.json ] && git add gap_ledger.json
           [ -f gap_rules.json ] && git add gap_rules.json
           [ -f lead_base.json ] && git add lead_base.json
+          [ -f pat_ledger.json ] && git add pat_ledger.json
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git commit -qm "stats.json 갱신(종목 3관점 스크리닝)"
           # 동시에 다른 갱신이 올라와 충돌해도 실패하지 않게: 이번에 만든 파일을 보관 → 최신 main 위에 다시 올려 push (최대 5회)
-          mkdir -p /tmp/keep && cp stats.json ledger.json gap_ledger.json gap_rules.json lead_base.json /tmp/keep/ 2>/dev/null || true
+          mkdir -p /tmp/keep && cp stats.json ledger.json gap_ledger.json gap_rules.json lead_base.json pat_ledger.json /tmp/keep/ 2>/dev/null || true
           for i in 1 2 3 4 5; do
             git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
             git rebase --abort 2>/dev/null || true
             git fetch -q origin main && git reset -q --hard origin/main
-            cp /tmp/keep/* . && git add stats.json ledger.json gap_ledger.json gap_rules.json lead_base.json 2>/dev/null || true
+            cp /tmp/keep/* . && git add stats.json ledger.json gap_ledger.json gap_rules.json lead_base.json pat_ledger.json 2>/dev/null || true
             git diff --cached --quiet && { echo "최신 main 과 같음"; exit 0; }
             git commit -qm "stats.json 갱신(종목 3관점 스크리닝)" || true
             git push -q origin HEAD:main && exit 0
