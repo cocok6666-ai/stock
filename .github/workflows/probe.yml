@@ -1,8 +1,25 @@
 name: probe
-on: workflow_dispatch
+# 개발용: 네이버 응답 구조 확인(수동)
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: '종목코드'
+        default: '005930'
 jobs:
   p:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 scripts/probe.py
+      - env:
+          C: ${{ github.event.inputs.code }}
+        run: |
+          case "$C" in [0-9A-Z][0-9A-Z][0-9A-Z][0-9A-Z][0-9A-Z][0-9A-Z]) ;; *) exit 1;; esac
+          for c in $C 900110 032940; do
+            echo "== $c basic"; curl -s "https://m.stock.naver.com/api/stock/$c/basic" -H 'User-Agent: Mozilla/5.0' | python3 -c "import json,sys;j=json.load(sys.stdin);print(sorted(j.keys()));print({k:j[k] for k in j if 'nxt' in k.lower() or 'over' in k.lower() or 'trad' in k.lower() or 'market' in k.lower()})"
+          done
+          echo "== integration deal"; curl -s "https://m.stock.naver.com/api/stock/$C/integration" -H 'User-Agent: Mozilla/5.0' | python3 -c "import json,sys;j=json.load(sys.stdin);print(sorted(j.keys()));print(json.dumps((j.get('dealTrendInfos') or [])[:2],ensure_ascii=False))"
+          d=$(TZ=Asia/Seoul date -d yesterday +%Y%m%d); [ $(TZ=Asia/Seoul date -d yesterday +%u) -gt 5 ] && d=$(TZ=Asia/Seoul date -d '3 days ago' +%Y%m%d)
+          echo "== minute $d 1500-1530"; curl -s "https://api.stock.naver.com/chart/domestic/item/$C/minute?startDateTime=${d}1500&endDateTime=${d}1530" -H 'User-Agent: Mozilla/5.0' | python3 -c "import json,sys;j=json.load(sys.stdin);print(len(j));print(json.dumps(j[:2]+j[-2:],ensure_ascii=False))"
+          echo "== minute $d 1530-2000"; curl -s "https://api.stock.naver.com/chart/domestic/item/$C/minute?startDateTime=${d}1531&endDateTime=${d}2000" -H 'User-Agent: Mozilla/5.0' | python3 -c "import json,sys;j=json.load(sys.stdin);print(len(j));print(json.dumps(j[:1]+j[-1:],ensure_ascii=False))"
+          echo "== daily"; curl -s "https://m.stock.naver.com/api/stock/$C/price?pageSize=2&page=1" -H 'User-Agent: Mozilla/5.0'; echo
