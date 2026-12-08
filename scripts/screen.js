@@ -86,11 +86,18 @@ function leaders(vals) {
 /* 오늘의 주도주 TOP10: 분석 대상 전체에서 '추세 지속 + 돈이 몰림 + 고점권' 순위 합산.
    점수 = 60일 수익률 순위 30% + 20일 수익률 순위 25% + 5일 평균 거래대금 순위 30% + 60일 고점 근접도 15%
    조건: 20일선 > 60일선(정배열 null 허용 시 20일 수익률 > 0), 5일 평균 거래대금 1,000억 이상, 60일 고점의 85% 이상 */
-/* 주도주: 당일 등락률도 반영(12/08) — 오늘 -5% 이하로 밀린 종목은 '주도'에서 제외, 점수에 오늘 등락률 15% 반영 */
-const LEAD_DROP = -5;
-function lead10(u, vals) {
+/* 주도주: 당일 등락률 반영(12/08) — 오늘 '그 종목 시장 지수보다 강하고(코스피 P·코스닥 Q) -3% 초과'인 종목만, 점수에 오늘 등락률 15% */
+const LEAD_FLOOR = -3;
+async function idxPct() {
+  const one = async c => { const j = await soft('https://m.stock.naver.com/api/index/' + c + '/basic'); if (!j) return NaN;
+    let r = N(j.fluctuationsRatio); const f = String(((j.compareToPreviousPrice || {}).name) || '').toUpperCase();
+    if (isFinite(r) && (f === 'FALLING' || f === 'LOWER_LIMIT')) r = -Math.abs(r); return r; };
+  return { P: await one('KOSPI'), Q: await one('KOSDAQ') };
+}
+function leadOkToday(pct, mk, IX) { const ix = IX ? IX[mk] : NaN; return pct > LEAD_FLOOR && (!isFinite(ix) || pct > ix); }
+function lead10(u, vals, IX) {
   const pc = i => { const v = +u[i][3]; return isFinite(v) ? v : 0; };
-  const ok = vals.map((v, i) => [v, i]).filter(x => { const l = x[0] && x[0].lead; return l && [l.r60, l.r20, l.tv5, l.hp].every(isFinite) && l.tv5 >= 1e11 && l.hp >= 0.85 && l.r20 > 0 && l.al !== false && pc(x[1]) > LEAD_DROP; });
+  const ok = vals.map((v, i) => [v, i]).filter(x => { const l = x[0] && x[0].lead; return l && [l.r60, l.r20, l.tv5, l.hp].every(isFinite) && l.tv5 >= 1e11 && l.hp >= 0.85 && l.r20 > 0 && l.al !== false && leadOkToday(pc(x[1]), u[x[1]][2], IX); });
   if (!ok.length) return [];   /* 조건을 만족하는 종목이 10개 미만이면 있는 만큼만 */
   const rank = (f) => { const a = ok.slice().sort((p, q) => f(p[0].lead) - f(q[0].lead)), r = {}; a.forEach((x, k) => r[x[1]] = k / Math.max(1, a.length - 1)); return r; };
   const A = rank(l => l.r60), B = rank(l => l.r20), C = rank(l => l.tv5), D = rank(l => l.hp);
@@ -103,7 +110,7 @@ function lead10(u, vals) {
 function leadBase(u, vals) {
   const by = {};                                          // 기준일(마지막 봉 날짜)별로 묶기: nb(마지막 봉 포함) · nbp(마지막 봉 제외)
   vals.forEach((v, i) => { ['nb', 'nbp'].forEach(k => { const b = v && v.lead && v.lead[k]; if (!b || !b.d || !(b.t4 / 4 >= 2e10)) return;
-    (by[b.d] = by[b.d] || []).push([u[i][0], u[i][1], b.c5, b.c20, b.c60, b.h59, Math.round(b.t4), +b.s19.toFixed(2), +b.s59.toFixed(2), +b.s119.toFixed(2)]); }); });
+    (by[b.d] = by[b.d] || []).push([u[i][0], u[i][1], b.c5, b.c20, b.c60, b.h59, Math.round(b.t4), +b.s19.toFixed(2), +b.s59.toFixed(2), +b.s119.toFixed(2), u[i][2] || '']); }); });
   const ds = Object.keys(by).filter(d => by[d].length >= 30).sort();   // 소수 종목만 있는 날짜(정지 종목 등)는 버림
   if (!ds.length) return;
   let o = { sets: [] }; try { o = JSON.parse(fs.readFileSync('lead_base.json', 'utf8')); if (!Array.isArray(o.sets)) o = { sets: [] }; } catch (e) {}
@@ -451,7 +458,7 @@ async function gapRise(u, r, asof, kr) {
     const usx = { sox: await usIdx('.SOX'), nq: await usIdx('.IXIC') };
     const r = await pool(u, x => one(false, x[0], usx)), dts = {};
     r.forEach(v => { if (v) dts[v.last] = (dts[v.last] || 0) + 1; });
-    const L10 = lead10(u, r);
+    const L10 = lead10(u, r, await idxPct());
     try { leadBase(u, r); } catch (e) { console.log('주도주 기준값 오류', e.message); }
     if (L10) { cur.lead = { asof: Object.keys(dts).sort().pop() || '', at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00', rows: L10 }; fs.writeFileSync('stats.json', JSON.stringify(cur)); }
     console.log('주도주 TOP10', L10 ? L10.map(x => x[1]).join(', ') : '조건 충족 10종목 미만');
@@ -486,7 +493,7 @@ async function gapRise(u, r, asof, kr) {
       out.kr.push([x[0], x[1], x[3]].concat(flat(v.meta[0]), flat(v.meta[1]), flat(v.meta[2]), [ldk[i] || 0])); });
     out.meta.kr = { universe: u.length, ok, at: out.updated, asof: Object.keys(dates).sort().pop() || '' };
     try { leadBase(u, r); } catch (e) { console.log('주도주 기준값 오류', e.message); }
-    try { const L10 = lead10(u, r); if (L10) out.lead = { asof: out.meta.kr.asof, at: out.updated, rows: L10 }; } catch (e) { console.log('주도주 TOP10 오류', e.message); }
+    try { const L10 = lead10(u, r, await idxPct()); if (L10) out.lead = { asof: out.meta.kr.asof, at: out.updated, rows: L10 }; } catch (e) { console.log('주도주 TOP10 오류', e.message); }
     console.log('KR 완료', ok, '/', u.length);
     try { if (out.meta.kr.asof && ok > 100) await ledger(out.kr, out.meta.kr.asof); } catch (e) { console.log('장부 오류', e.message); }
     try { if (out.meta.kr.asof && ok > 100) out.gap = await gapRise(u, r, out.meta.kr.asof, out.kr); } catch (e) { console.log('Gap Rise-Pre 오류', e.message); }

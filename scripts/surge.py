@@ -221,15 +221,32 @@ def accel(ref, c, pct, tv, vol, ts, open_min, dp_min):
 #   조건: 정배열(20>60>120일선) · 5일 평균 거래대금 1,000억↑(오늘은 지금까지 체결분) · 60일 고점의 85%↑ · 20일 상승
 #   점수: 후보 사이 순위 합산(60일 30 · 20일 25 · 5일 대금 30 · 고점 근접 15). 15:30 종가로 마감된다.
 LEAD_BASE = "/tmp/lead_base.json"
+def idx_pct():
+    # 지수 등락률(코스피 P·코스닥 Q): 같은 루프의 /tmp/quotes.json
+    try:
+        it = (load("/tmp/quotes.json", {}) or {}).get("items") or {}
+        f = lambda k: float(str((it.get(k) or {}).get("p", "")).replace(",", "").replace("+", ""))
+        out = {}
+        for k, m in (("KOSPI", "P"), ("KOSDAQ", "Q")):
+            try:
+                out[m] = f(k)
+            except Exception:
+                pass
+        return out
+    except Exception:
+        return {}
+
 def lead_live(D, today):
     B = load(LEAD_BASE, {})
     sets = [x for x in (B.get("sets") or []) if x.get("asof", "") < today]
     if not sets:
         return None
     base = sets[-1]
+    IX = idx_pct()
     ok = []
     for r in base["rows"]:
-        c, n, c5, c20, c60, h59, t4, s19, s59, s119 = r
+        c, n, c5, c20, c60, h59, t4, s19, s59, s119 = r[:10]
+        mk = r[10] if len(r) > 10 else ""
         if c not in D or not (c20 and c60 and c5):
             continue
         P, pct, tvT = D[c][1], D[c][2], D[c][3]
@@ -239,7 +256,10 @@ def lead_live(D, today):
         hp = P / max(h59 or P, P)
         tv5 = (t4 + tvT) / 5.0
         al = (s19 + P) / 20 > (s59 + P) / 60 > (s119 + P) / 120
-        if tv5 >= 1e11 and hp >= 0.85 and r20 > 0 and al and (pct or 0) > -5:   # 당일 -5% 이하로 밀리면 '주도'에서 제외(12/08)
+        # 당일 기준(12/08): -3% 초과이면서 그 종목 시장 지수(코스피·코스닥)보다 강해야 '주도'. 시장을 모르면 두 지수 중 높은 쪽과 비교
+        ix = IX.get(mk) if mk in IX else (max(IX.values()) if IX else None)
+        today_ok = (pct or 0) > -3 and (ix is None or (pct or 0) > ix)
+        if tv5 >= 1e11 and hp >= 0.85 and r20 > 0 and al and today_ok:
             ok.append([c, n, r5, r20, r60, tv5, hp, pct, P])
     if not ok:
         return {"asof": base["asof"], "rows": []}
