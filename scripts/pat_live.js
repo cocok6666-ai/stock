@@ -8,7 +8,9 @@ const fs = require('fs');
 const Pat = require('./pattern.js');
 const OUT = process.argv[2] || '/tmp/pat_live.json', CACHE = '/tmp/pat_cache.json';
 const H = { 'User-Agent': 'Mozilla/5.0' };
-const get = u => fetch(u, { headers: H, signal: AbortSignal.timeout(12000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+const get1 = u => fetch(u, { headers: H, signal: AbortSignal.timeout(12000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+const get = async u => (await get1(u)) || (await new Promise(r => setTimeout(r, 600)), get1(u));   /* 한 번 재시도 */
+let GOT = 0;
 async function pool(a, fn, n = 16) { const out = new Array(a.length); let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < a.length) { const k = i++; out[k] = await fn(a[k]); } })); return out; }
 (async () => {
   const k = new Date(Date.now() + 9 * 3600e3).toISOString(), day = k.slice(0, 10), hm = k.slice(11, 16);
@@ -24,6 +26,7 @@ async function pool(a, fn, n = 16) { const out = new Array(a.length); let i = 0;
     if (!old) { const pg = await Promise.all([2, 3].map(p => get(B + p))); if (pg.every(Array.isArray)) old = C.p[x[0]] = pg; }
     const p1 = await get(B + 1);
     if (!Array.isArray(p1) || !old) return null;
+    GOT++;
     try { return Pat.detect([p1].concat(old), { frac }); } catch (e) { return null; }
   });
   fs.writeFileSync(CACHE + '.tmp', JSON.stringify(C)); fs.renameSync(CACHE + '.tmp', CACHE);
@@ -35,7 +38,7 @@ async function pool(a, fn, n = 16) { const out = new Array(a.length); let i = 0;
     rows.push([x[0], x[1], x[2] || '', v.p, v.s, v.lv, v.bp, v.vr, v.chg, v.pts, f[v.s], f.near && v.s === 'go' ? f.near : '']);
   });
   rows.sort((a, b) => rk[a[4]] - rk[b[4]] || (a[10] > b[10] ? -1 : a[10] < b[10] ? 1 : b[7] - a[7]));   /* 최근 포착 먼저 */
-  S.t = hm; S.fin = hm >= '15:30' ? 1 : 0; S.ok = r.filter(Boolean).length; S.rows = rows;
+  S.t = hm; S.fin = hm >= '15:30' ? 1 : 0; S.ok = GOT; S.n = u.length; S.rows = rows;
   fs.writeFileSync(OUT + '.tmp', JSON.stringify(S)); fs.renameSync(OUT + '.tmp', OUT);   /* 게시 중 반쪽 파일 방지 */
   console.log('실시간 패턴', hm, '포착', rows.filter(x => x[4] === 'go').length, '임박', rows.filter(x => x[4] === 'near').length, '/', S.ok);
 })();
