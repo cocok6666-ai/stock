@@ -1633,7 +1633,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.25',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.26',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2808,6 +2808,10 @@ function simViewHtml(){
     if(!r){SIMVIEW=null;return simViewHtml()}
     h+='<div class="simsg" style="background:rgba(255,154,60,.15)">📂 저장된 기록 · '+esc(r.at)+' 저장 (보기 전용)</div>'+simSumHtml(r.days);
     r.days.forEach(function(d,i){h+=simDayHtml(d,i,true)});
+    /* 이어서 진행: 5일 미만 기록이고, 지금 회차보다 앞선 날짜이며 합쳐서 5일 이하일 때(실수로 '저장하고 새로 시작'을 눌렀을 때 되돌리기) */
+    var cur=(SIM&&SIM.days)||[],last=r.days.length?r.days[r.days.length-1].date:'',first=cur.length?cur[0].date:'9999';
+    if(r.days.length<5&&r.days.length+cur.length<=5&&last<first)
+      h+='<div style="margin:12px 12px 0"><button class="sibtn go" type="button" data-sim="aresume" data-id="'+esc(String(r.id))+'" style="height:44px;font-size:14px">▶ 이 기록을 지금 회차 앞에 붙여 이어서 진행'+(cur.length?' ('+r.days.length+'일 + 지금 '+cur.length+'일)':'')+'</button></div>';
     return h+'<div style="margin:12px"><button class="sibtn alt" type="button" data-sim="alist" style="height:40px;font-size:13px">← 저장된 기록 목록</button></div>';
   }
   h+='<div class="sid"><h5><span>📂 저장된 과거 기록</span><small>'+A.runs.length+'건</small></h5><div class="bd">';
@@ -3002,6 +3006,10 @@ function simOpen(){
     else if(a==='alist'){SIMVIEW=null;simRender();saEl('siB').scrollTop=0}
     else if(a==='aopen'){SIMVIEW=b.getAttribute('data-id');simRender();saEl('siB').scrollTop=0}
     else if(a==='aback'){SIMVIEW='';SIMDEL='';simRender();saEl('siB').scrollTop=0}
+    else if(a==='aresume'){var rid=b.getAttribute('data-id'),AR=simArchLoad(),rr=AR.runs.filter(function(x){return String(x.id)===rid})[0];
+      if(rr){SIM.days=JSON.parse(JSON.stringify(rr.days)).concat(SIM.days);SIM.days.forEach(function(d,k){d.n=k+1});simSave();AR.runs=AR.runs.filter(function(x){return String(x.id)!==rid});simArchPut(AR);
+        SIMVIEW='';SIMMSG='저장된 '+rr.days.length+'일을 이어 붙였어요. 지금 '+SIM.days.length+'일차까지 진행 중이에요.'}
+      simRender();saEl('siB').scrollTop=0}
     else if(a==='adel'){var id=b.getAttribute('data-id');
       if(SIMDEL===id){var A=simArchLoad();A.runs=A.runs.filter(function(r){return String(r.id)!==id});simArchPut(A);SIMDEL=''}else SIMDEL=id;simRender()}
   });
