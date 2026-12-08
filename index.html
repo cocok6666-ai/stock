@@ -890,6 +890,21 @@ html body #sam #saSim small,html body .sarl #stSimB small{color:#8a5a1f!importan
 html body #sam #saSim .swv,html body .sarl #stSimB .swv{background:radial-gradient(circle,#fff 0 30%,#f5b942 32% 100%);box-shadow:0 0 6px rgba(230,160,40,.6)}
 html body #sam #saSim .swv::before,html body #sam #saSim .swv b,html body .sarl #stSimB .swv::before,html body .sarl #stSimB .swv b{border-color:rgba(230,160,40,.8)}
 html body .sab .sarl #saStat *,html body #sam #saSim *,html body .sarl #stSimB *,html body .chfab *,html body .ctfab *{text-shadow:none!important}
+
+/* 12/09 턴 시그널 버튼 설명 + 차트 설명 팝업 */
+html body .sarl.duo #ptBtn .pt2{font-size:11px;line-height:1.35;color:#2f5d4c;word-break:keep-all}
+html body .sarl.duo #ptBtn .ptcnt{font-size:12px;font-weight:800;color:#134e3a}html body .sarl.duo #ptBtn .ptcnt:empty{display:none}
+.pthelp{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:10px;border:1.5px solid #d6b45e;background:linear-gradient(160deg,#fffaf0,#ffefc8);color:#7a5200;-webkit-text-fill-color:#7a5200;font:inherit;font-size:11px;font-weight:900;cursor:pointer;vertical-align:1px;box-shadow:0 2px 0 #c9a04a}
+.pthelp:active{transform:translateY(2px);box-shadow:none}
+html body #pdT{font-size:clamp(20px,6.2vw,24px)!important;font-weight:900!important;color:#0b6b4a;-webkit-text-fill-color:#0b6b4a;background:none}
+.pdl{padding:10px 12px}.pdi{padding:9px 11px;border-radius:12px;background:#eef8f3;font-size:12px;line-height:1.6;color:#2f4d40;text-align:left}
+.pdc{margin-top:12px;padding:10px 12px 12px;border-radius:14px;background:#fff;border:1.5px solid #e6dcc4;box-shadow:0 2px 0 #e6dfcf;text-align:left}
+.pdc h4{margin:0 0 6px}.pdc h4 .ptb{font-size:13px;padding:2px 9px}
+.pdg{display:block;width:100%;height:auto;background:linear-gradient(180deg,#fbfdfc,#f2f7f4);border-radius:10px;border:1px solid #e3ece7}
+.pdg .pk{fill:none;stroke:#e0101f;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.pdg .pn{stroke:#0f9d58;stroke-width:2;stroke-dasharray:6 4}.pdg .pr{stroke:#c2261f;stroke-width:2;opacity:.6}.pdg .pb{stroke:#1f5fe0;stroke-width:2;opacity:.6}
+.pdg .pb2{fill:none;stroke:#2f6fd6;stroke-width:3}.pdg .py{fill:none;stroke:#e0a800;stroke-width:3.2}.pdg .pc{fill:none;stroke:#c2261f;stroke-width:2.2}
+.pdg text{font-size:11px;font-weight:800;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3px}.pdg .tn{fill:#0f9d58}.pdg .tl{fill:#c2261f}.pdg .tg{fill:#e0101f;font-size:12.5px}.pdg .tn2{fill:#c2261f;text-anchor:start}.pdg .tb{fill:#1f5fe0;text-anchor:start}.pdg .ty{fill:#b98900;text-anchor:start}
+.pdc dl{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:#3d3528}.pdc dt{margin-top:6px;font-weight:900;color:#0b6b4a;font-size:12px}.pdc dd{margin:1px 0 0}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -950,6 +965,12 @@ html body .sab .sarl #saStat *,html body #sam #saSim *,html body .sarl #stSimB *
   </div>
 </div>
 <i id="ptfx" hidden></i>
+<div class="pkm" id="pdm" role="dialog" aria-modal="true" aria-labelledby="pdT" style="z-index:86">
+  <div class="pkb stb">
+    <div class="sah"><h3 id="pdT">📘 차트 패턴 설명</h3><button class="sax" id="pdX" type="button">창닫기</button></div>
+    <div class="stl pdl" id="pdB"></div>
+  </div>
+</div>
 <div class="pkm" id="ctm" role="dialog" aria-modal="true" aria-labelledby="ctT" style="z-index:85">
   <div class="pkb stb">
     <div class="sah"><h3 id="ctT">💼 CT SIMULATOR</h3><button class="sax" id="ctX" type="button">창닫기</button></div>
@@ -958,7 +979,7 @@ html body .sab .sarl #saStat *,html body #sam #saSim *,html body .sarl #stSimB *
 </div>
 <div class="pkm" id="ptm" role="dialog" aria-modal="true" aria-labelledby="ptT">
   <div class="pkb stb">
-    <div class="sah"><h3 id="ptT">🚦 실시간 턴 시그널<small class="ptts">상승 전환 패턴 실시간 포착</small></h3><button class="sax" id="ptX" type="button">창닫기</button></div>
+    <div class="sah"><h3 id="ptT">🚦 실시간 턴 시그널<small class="ptts">상승 전환 패턴 실시간 포착 <button type="button" class="pthelp" id="ptHelp">📘 차트 설명 보기</button></small></h3><button class="sax" id="ptX" type="button">창닫기</button></div>
     <div class="stinfo" id="ptI"></div>
     <div class="stl" id="ptB"></div>
     <button type="button" class="ctfab" id="ctFab" aria-label="CT SIMULATOR 열기"><img class="ctcat" src="img/arvis/char/owl-mag-240.png" alt=""><b class="cttx">CT SIMULATOR</b><small class="ctsm">Chart Trading 턴 시그널 모의투자<br><span id="ctFabS">포착 종목 골라 가상투자 · 성적 누적</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
@@ -1044,7 +1065,7 @@ html body .sab .sarl #saStat *,html body #sam #saSim *,html body .sarl #stSimB *
       <li>아래 <u>핵심 투자 종목 분석 자료 보기</u>에서 별 많은 종목 선택</li></ol>
     </div>
     <div class="sarl"><button id="saStat" type="button" class="sast"><img class="stch" src="img/arvis/admin-char-128.png?v=1" alt=""><span class="sttl" id="stTtl"><span class="st1"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심투자종목</span><span class="st2"><b id="stCnt">—</b>종목 분석 통계 보기 <b class="stgo">›</b></span></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
-    <div class="sarl duo"><button id="ptBtn" type="button" class="ptbtn"><span class="pt1">🚦 실시간 턴 시그널</span><span class="pt2" id="ptSub">4가지 상승 전환 모양 자동 판별</span><span class="pt3" id="ptAt">🕒 평일 15:10 게시</span></button><button id="ldBtn" type="button" class="ldbtn"><span class="ld1" id="ldTop">🔥 실시간 주도주 TOP</span><span class="ld2" id="ldSub">추세·거래대금·고점권으로 고른 시장 주도 10종목</span><span class="ld3" id="ldAt">🕒 평일 15:10 게시</span></button></div>
+    <div class="sarl duo"><button id="ptBtn" type="button" class="ptbtn"><span class="pt1">🚦 실시간 턴 시그널</span><span class="pt2">바닥 다지고 돌아서는 4가지 차트 패턴 실시간 포착</span><span class="pt2 ptcnt" id="ptSub"></span><span class="pt3" id="ptAt">🕒 평일 09:05~ 실시간</span></button><button id="ldBtn" type="button" class="ldbtn"><span class="ld1" id="ldTop">🔥 실시간 주도주 TOP</span><span class="ld2" id="ldSub">추세·거래대금·고점권으로 고른 시장 주도 10종목</span><span class="ld3" id="ldAt">🕒 평일 15:10 게시</span></button></div>
     <div class="sahelp" id="saHelp2">
       <b><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심 투자 종목 분석 자료는 이렇게 만들어져요</b>
       <ul><li><b>대상</b> 시가총액·거래대금이 큰 국내 약 <span id="stUk">420</span>종목, 미국 약 <span id="stUu">500</span>종목 (스팩 제외, 거래대금 국내 50억원·미국 500만달러 이상)</li>
@@ -1750,7 +1771,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.10',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.11',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2756,8 +2777,8 @@ function stClose(){saEl('stm').classList.remove('on')}
   function ptSeen(){var P=ptSrc();if(!P||!P.live)return;var m='';P.rows.forEach(function(x){var v=P.asof+' '+x[10];if(x[4]==='go'&&v>m)m=v});try{if(m)localStorage.setItem('pt_seen',m)}catch(e){}}
   function ptRows(){var P=ptSrc();if(!P||!P.rows)return null;return P.rows.filter(function(x){return x[4]==='go'||x[4]==='near'}).sort(function(a,b){return (a[4]==='go'?0:1)-(b[4]==='go'?0:1)||(+b[12]||0)-(+a[12]||0)||b[7]-a[7]})}   /* 단계 → 예시 모양 유사도 점수 순 */
   function ptSc(x){var v=+x[12];if(!(v>0))return '';var c=v>=80?'hi':v>=65?'md':'lo';return '<i class="ptsc '+c+'" title="예시 그래프와 모양 유사도"><u style="width:'+v+'%"></u><span>유사도 '+v+'</span></i>'}
-  function ptBtnTxt(){var R=ptRows(),s=saEl('ptSub'),a=saEl('ptAt'),P=ptSrc();if(!s)return;if(!R){s.textContent='4가지 상승 전환 모양 자동 판별';return}
-    var g=R.filter(function(x){return x[4]==='go'}).length,nw=ptNew();s.innerHTML='🚀 포착 <b>'+g+'</b> · ⏳ 임박 <b>'+(R.length-g)+'</b>'+(nw?' <i class="ptnew">NEW '+nw+'</i>':'');
+  function ptBtnTxt(){var R=ptRows(),s=saEl('ptSub'),a=saEl('ptAt'),P=ptSrc();if(!s)return;if(!R){s.textContent='';return}
+    var g=R.filter(function(x){return x[4]==='go'}).length,nw=ptNew();s.innerHTML='🚀 <b>'+g+'</b> · ⏳ <b>'+(R.length-g)+'</b>'+(nw?' <i class="ptnew">NEW '+nw+'</i>':'');
     var d=String(P.asof||'');if(a&&d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()],md=d.slice(5).replace('-','/')+'('+w+')';a.textContent=P.live?(P.fin?'🏁 '+md+' 15:30 마감':'🔴 실시간 '+(P.t||'')+' 기준'):'🕒 '+md+' 일봉'}}
   function ptHit(P){var H=P&&P.hit&&P.hit.by;if(!H)return '<div class="pth">📊 <b>검증 장부</b> — 포착·임박 종목의 다음날 시가·종가·5일 뒤 종가를 매일 자동 기록해요. 표본이 쌓이면 여기에 패턴별 성적이 나와요.</div>';
     var f=function(v,w){return v==null?'—':'<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</em>'+(w==null?'':'<small> ('+w+'%)</small>')};
@@ -2823,6 +2844,21 @@ function stClose(){saEl('stm').classList.remove('on')}
     if(v.classList.contains('on')){v.classList.remove('on');v.innerHTML='';r.classList.remove('on');return}
     v.classList.add('on');r.classList.add('on');var x=P.rows.filter(function(q){return q[0]===id})[0];if(x)ptChart(v,x)});
   Promise.all([stLoad().catch(function(){}),ptLive()]).then(ptBtnTxt).catch(function(){});
+
+  /* 📘 차트 설명 팝업 — 4가지 유형 큰 예시 그림 + 읽는 법 + 앱 판정 기준 */
+  var PDG={dbl:'<polyline points="10,20 40,40 70,92 100,58 130,46 160,92 190,60 220,48 250,22 280,10" class="pk"/><line x1="40" y1="46" x2="300" y2="46" class="pn"/><text x="232" y="40" class="tn">넥라인</text><circle cx="70" cy="92" r="5" class="pc"/><circle cx="160" cy="92" r="5" class="pc"/><text x="70" y="110" class="tl">1차 저점</text><text x="160" y="110" class="tl">2차 저점</text><text x="262" y="30" class="tg">돌파!</text>',
+    ihs:'<polyline points="10,16 40,48 60,78 85,52 115,100 145,52 170,78 195,50 230,30 270,10" class="pk"/><line x1="50" y1="52" x2="300" y2="50" class="pn"/><text x="250" y="44" class="tn">넥라인</text><text x="60" y="96" class="tl">왼쪽 어깨</text><text x="115" y="118" class="tl">머리</text><text x="170" y="96" class="tl">오른쪽 어깨</text><text x="250" y="22" class="tg">돌파!</text>',
+    wdg:'<line x1="15" y1="10" x2="270" y2="70" class="pr"/><line x1="15" y1="58" x2="270" y2="96" class="pb"/><polyline points="15,12 45,62 80,26 115,74 150,42 180,84 210,56 235,86 260,58 290,14" class="pk"/><text x="40" y="12" class="tn2">저항 추세선</text><text x="40" y="78" class="tb">지지선</text><text x="262" y="12" class="tg">돌파!</text>',
+    gc:'<path d="M10 40 C90 46,160 66,300 58" class="pb2"/><path d="M10 104 C110 104,150 78,300 18" class="py"/><circle cx="196" cy="62" r="11" class="pc"/><text x="40" y="34" class="tb">60일 이동평균선</text><text x="40" y="118" class="ty">20일 이동평균선</text><text x="196" y="88" class="tl">골든크로스</text>'};
+  var PDX={dbl:['W자 모양. 떨어지던 주가가 한 번 바닥(1차 저점)을 찍고 반등했다가 다시 비슷한 자리(2차 저점)까지 내려온 뒤 버티고 올라가는 모양이에요.','두 저점 사이의 반등 고점을 이은 선이 <b>넥라인</b>. 이 선을 거래량과 함께 넘는 순간이 전환 신호예요.','2차 저점이 1차 저점보다 확 낮아지면(신저가) 실패. 2차 저점 아래가 손절 기준이 돼요.','두 저점 차이 4% 이내 · 앞서 12% 이상 하락 · 넥라인이 바닥보다 6% 이상 위 · 2차 저점 뒤 신저가 없음'],
+    ihs:['가운데 바닥(머리)이 가장 깊고, 양쪽 바닥(어깨)이 비슷한 높이인 모양이에요. 하락 힘이 점점 약해지는 걸 보여줘요.','왼쪽·오른쪽 어깨 사이 두 반등 고점을 이은 선이 <b>넥라인</b>. 넥라인을 뚫으면 추세 전환으로 봐요.','오른쪽 어깨가 머리 근처까지 다시 떨어지면 실패. 오른쪽 어깨 아래가 손절 기준이에요.','머리가 양 어깨보다 3% 이상 깊음 · 두 어깨 차이 8% 이내 · 넥라인 기울기 완만(하루 0.4% 이내) · 앞서 10% 이상 하락'],
+    wdg:['고점도 저점도 함께 내려가지만, 고점 쪽이 더 가파르게 내려와 폭이 점점 좁아지는 모양이에요. 파는 힘이 지쳐 가는 신호예요.','위쪽 <b>저항 추세선</b>을 뚫는 순간 급반등이 잦아요. 좁아질수록 돌파 힘이 커요.','돌파 뒤 다시 추세선 아래로 들어오면 실패. 마지막 저점 아래가 손절 기준이에요.','두 선 모두 내려가고 위쪽이 더 가파름 · 폭이 시작의 65% 미만으로 좁아짐 · 쐐기 안에서 12% 이상 하락'],
+    gc:['짧은 기간 평균(20일선)이 긴 기간 평균(60일선)을 아래에서 위로 뚫는 신호예요. 하락 흐름이 상승 흐름으로 바뀌는 걸 이동평균으로 확인해요.','교차 직후 주가가 20일선 위에 있고 60일선도 고개를 드는 게 좋아요.','교차 뒤 바로 20일선 아래로 밀리면 속임수(가짜 신호)일 수 있어요.','직전 20일 중 12일 이상 역배열 · 60일선 하락 중이면 제외 · 60일선보다 20% 넘게 오른 종목 제외']};
+  function pdRender(){saEl('pdB').innerHTML='<div class="pdi">🚀 <b>포착</b> 돌파선을 막 넘고(2거래일 이내) 거래량이 20일 평균 1.5배↑(골든크로스 1.2배)·오늘 상승 → 내일 상승 기대<br>⏳ <b>임박</b> 패턴은 완성, 돌파선까지 3% 이내로 최근 3일 올라오는 중 → 2~3일 안 돌파 예상<br>📊 <b>유사도</b> 아래 예시 모양과 실제 주가 흐름의 닮은 정도(60%) + 패턴 품질(40%), 100점 만점</div>'
+    +['dbl','ihs','wdg','gc'].map(function(k){var x=PDX[k];return '<div class="pdc '+k+'"><h4><i class="ptb '+k+'">'+PTN[k]+'</i></h4><svg viewBox="0 0 310 124" class="pdg">'+PDG[k]+'</svg><dl><dt>모양</dt><dd>'+x[0]+'</dd><dt>매수 신호</dt><dd>'+x[1]+'</dd><dt>실패·손절</dt><dd>'+x[2]+'</dd><dt>턴 시그널 판정 기준</dt><dd>'+x[3]+'</dd></dl></div>'}).join('')
+    +'<div class="note" style="margin:10px 4px">차트 패턴은 확률을 높여 주는 참고 신호일 뿐 오를 거라는 보장은 없어요. 손절선을 먼저 정하고 들어가세요.</div>'}
+  saEl('ptHelp').addEventListener('click',function(e){e.stopPropagation();pdRender();saEl('pdm').classList.add('on');saEl('pdB').scrollTop=0});
+  saEl('pdX').addEventListener('click',function(){saEl('pdm').classList.remove('on')});
   /* 💼 CT Simulator (Chart Trading, 12/09): 패턴 포착 종목을 가상으로 사고팔아 성적을 이 기기에 누적.
      매수 = 누른 순간 현재가. 자동매도 = 다음 거래일부터 일봉 고·저로 손절·익절 판정(같은 날 둘 다 닿으면 손절 먼저), 보유 기간 끝나면 그날 종가. 수수료·세금 0.25%(매도금액) */
   var CTK='ct_v2',CTFEE=0.0025,CTPER=1e7,CTMAX=4,CTSEL={};   /* 종목당 1,000만원 · 최대 4종목(시드 4,000만원) */
@@ -3616,7 +3652,7 @@ function simOpen(){
    기록 구조: [base, main, 팝업1, 팝업2 …]. 새로고침·복귀 등으로 기록이 어긋나도 ②가 깨지지 않도록
    첫 화면으로 돌아올 때마다 main 가드를 다시 쌓는다. */
 (function(){
-  var PS=[],ign=0,ignT=0,IDS=['sam','pkm','stm','sdm','sim','nfm','unm','jpm','chm','arvm','mim','nwm','ldm','ntm','ptm','ptfx','ctm'];
+  var PS=[],ign=0,ignT=0,IDS=['sam','pkm','stm','sdm','sim','nfm','unm','jpm','chm','arvm','mim','nwm','ldm','ntm','ptm','ptfx','ctm','pdm'];
   function el(i){return document.getElementById(i)}
   function st(){try{return history.state&&history.state.r}catch(e){return null}}
   function si(){try{return (history.state&&history.state.i)||0}catch(e){return 0}}
