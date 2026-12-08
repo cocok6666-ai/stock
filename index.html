@@ -911,6 +911,20 @@ html body .sarl.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
 html body .sarl.duo>button{box-sizing:border-box!important;width:100%!important;min-width:0!important;height:auto!important;min-height:100px!important;align-self:stretch!important;margin:0!important;padding:10px 6px!important;justify-content:center!important}
 html body .sarl.duo>button .pt1,html body .sarl.duo>button .ld1{white-space:normal!important;word-break:keep-all;font-size:clamp(13.5px,4.1vw,15.5px)!important;line-height:1.25!important}
 html body .sarl.duo>button .pt2,html body .sarl.duo>button .ld2{font-size:clamp(10px,2.9vw,11px)!important}
+
+/* 12/09 주제·시뮬 버튼: 안쪽은 평면(단색·그림자 없음), 금색 테두리만 입체 */
+html body #saPick,html body #saPickUs,html body .sab .sarl #saStat,html body .sarl.duo #ldBtn.ldbtn,html body .sarl.duo #ptBtn.ptbtn,html body #sam #saSim,html body .sarl #stSimB,html body .chfab,html body .ctfab{border:2.5px solid #e2bd62!important;box-shadow:0 0 0 1.5px #b8893a,0 3px 0 1.5px #a87a2e!important;filter:none!important}
+html body #saPick:active,html body #saPickUs:active,html body .sab .sarl #saStat:active,html body .sarl.duo #ldBtn.ldbtn:active,html body .sarl.duo #ptBtn.ptbtn:active,html body #sam #saSim:active,html body .sarl #stSimB:active,html body .chfab:active,html body .ctfab:active{box-shadow:0 0 0 1.5px #b8893a,0 1px 0 1.5px #a87a2e!important}
+html body #saPick{background:#e3ecff!important}
+html body #saPickUs{background:#dcf3ea!important}
+html body .sab .sarl #saStat{background:#dcf2e4!important}
+html body .sarl.duo #ldBtn.ldbtn{background:#ffe4d9!important}
+html body .sarl.duo #ptBtn.ptbtn{background:#d9f2e6!important}
+html body .chfab{background:#ffe2d4!important}
+html body .ctfab{background:#e8ddff!important}
+html body #sam #saSim,html body .sarl #stSimB{background:linear-gradient(rgba(255,240,212,.9),rgba(255,240,212,.9)),url(img/btn-sim.jpg?v=1) center/cover no-repeat!important}
+html body .sab .sarl #saStat::before,html body .sab .sarl #saStat::after,html body #sam #saSim::before,html body #sam #saSim::after{box-shadow:none!important}
+html body #saPick i,html body #saPickUs i{box-shadow:none!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1777,7 +1791,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.12',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.13',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
