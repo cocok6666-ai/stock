@@ -294,13 +294,14 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(var(--g),.1
     <div class="sp" id="s-ntc">
       <h2>📢 새 공지 보내기</h2>
       <div class="card">
+ <div id="ntE" class="mut" style="display:none;margin-bottom:6px;color:var(--warn,#d9822b);font-weight:800">✏️ 공지 수정 중 — 고친 뒤 '수정 재전송'을 누르세요</div>
         <input id="ntH" type="text" maxlength="40" placeholder="제목 한 줄 (최대 40자 · 요약창에 보임)" style="margin:0 0 8px">
         <textarea id="ntT" rows="8" maxlength="1000" placeholder="내용 (최대 1,000자 · 폰 화면 절반 정도 · 제목을 누르면 팝업으로 보임)" style="margin:0 0 4px"></textarea>
         <div class="mut" id="ntN" style="text-align:right;margin-bottom:8px">0 / 1,000자</div>
         <div class="row" style="gap:6px;flex-wrap:wrap">
           <select id="ntL" style="flex:1;min-width:110px"><option value="info">📢 일반</option><option value="warn">⚠️ 중요·주의</option><option value="good">🎉 좋은 소식</option></select>
-          <select id="ntD" style="flex:1;min-width:110px"><option value="0">삭제할 때까지</option><option value="1">오늘만</option><option value="3">3일</option><option value="7">7일</option><option value="30">30일</option></select>
-          <button id="ntS" type="button" style="flex:none">전송</button>
+          <select id="ntD" style="flex:1;min-width:110px"><option value="-1" id="ntKeep" hidden>기간 유지</option><option value="0">삭제할 때까지</option><option value="1">오늘만</option><option value="3">3일</option><option value="7">7일</option><option value="30">30일</option></select>
+          <button id="ntS" type="button" style="flex:none">전송</button><button id="ntX" class="s" type="button" style="flex:none;display:none">수정 취소</button>
         </div>
         <div class="mut" id="ntM" style="margin-top:6px">앱 요약창에는 제목 한 줄만 보이고, 누르면 팝업으로 내용이 열려요. 제목을 비우면 내용 첫 줄이 제목이 돼요. 전송하면 약 1~2분 뒤 앱에 나타나요. 공지가 하나도 없으면 앱에는 아무것도 표시되지 않아요.</div>
       </div>
@@ -394,7 +395,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-08.3',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-08.4',NEED_SRV='2026-12-01.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -587,19 +588,27 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     function load(){
       var h=tok()?{Authorization:'Bearer '+tok(),Accept:'application/vnd.github.raw'}:{Accept:'application/vnd.github.raw'};
       return fetch(NAPI+'&_='+Date.now(),{headers:h,cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){draw(j)}).catch(function(){$('ntList').innerHTML='<div class="mut">공지 목록을 불러오지 못했어요.</div>'})}
-    function draw(j){
+    var ITEMS=[],EDIT=null;
+    function edMode(x){EDIT=x?x.id:null;$('ntE').style.display=x?'block':'none';$('ntX').style.display=x?'':'none';$('ntS').textContent=x?'수정 재전송':'전송';$('ntKeep').hidden=!x;
+      if(x){$('ntH').value=x.t||'';$('ntT').value=x.text||'';$('ntL').value=x.lv||'info';$('ntD').value='-1';$('ntT').oninput&&$('ntT').oninput.call($('ntT'));$('ntH').scrollIntoView({block:'center',behavior:'smooth'})}
+      else{$('ntH').value='';$('ntT').value='';$('ntD').value='0';$('ntT').oninput&&$('ntT').oninput.call($('ntT'))}}
+    function draw(j){ITEMS=(j&&j.items)||[];
       var d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),a=(j&&j.items)||[];
       $('ntC').textContent=a.length?'· '+a.length+'건':'';
       if(!a.length){$('ntList').innerHTML='<div class="card mut">게시 중인 공지가 없어요 — 앱에는 공지창이 보이지 않아요.</div>';return}
-      $('ntList').innerHTML=a.map(function(x){var ex=x.until&&x.until<d;return '<div class="card" style="'+(ex?'opacity:.55':'')+'"><div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div style="font-weight:900;margin-bottom:3px">'+esc(x.t||String(x.text).split('\n')[0])+'</div><div style="white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font-size:13px">'+esc(x.text)+'</div><div class="mut" style="margin-top:4px">'+(LV[x.lv]||LV.info)+' · '+esc(String(x.at||'').slice(5,16).replace('T',' '))+' 게시 · '+(x.until?(ex?'기간 지남(앱에 안 보임)':x.until.slice(5)+'까지'):'삭제할 때까지')+'</div></div><button class="s" type="button" data-nd="'+esc(x.id)+'" style="flex:none">삭제</button></div></div>'}).join('')}
+      $('ntList').innerHTML=a.map(function(x){var ex=x.until&&x.until<d;return '<div class="card" style="'+(ex?'opacity:.55':'')+'"><div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div style="font-weight:900;margin-bottom:3px">'+esc(x.t||String(x.text).split('\n')[0])+'</div><div style="white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font-size:13px">'+esc(x.text)+'</div><div class="mut" style="margin-top:4px">'+(LV[x.lv]||LV.info)+' · '+esc(String(x.at||'').slice(5,16).replace('T',' '))+(x.ed?' 수정':'')+' 게시 · '+(x.until?(ex?'기간 지남(앱에 안 보임)':x.until.slice(5)+'까지'):'삭제할 때까지')+'</div></div><div style="display:flex;flex-direction:column;gap:5px;flex:none"><button class="s" type="button" data-ne="'+esc(x.id)+'">수정</button><button class="s" type="button" data-nd="'+esc(x.id)+'">삭제</button></div></div></div>'}).join('')}
     function poll(n){setTimeout(function(){load().then(function(){if(n>1&&PEND)poll(n-1)})},20000)}
     function send(inp,okMsg){if(!tok()){toast('운영점검 탭에서 GitHub 토큰을 먼저 저장해 주세요');return Promise.resolve(false)}
       return AA.dispatch('notice.yml',tok(),inp).then(function(r){if(r.ok){toast(okMsg);PEND=1;poll(4);setTimeout(function(){PEND=null},90000);return true}toast('실패: '+(r.msg||r.status));return false})}
     $('ntS').onclick=function(){var t=$('ntT').value.trim();if(!t){toast('공지 내용을 입력해 주세요');return}
-      var b=this;b.disabled=true;send({op:'add',title:$('ntH').value.trim(),text:t,lv:$('ntL').value,days:$('ntD').value},'공지를 보냈어요 · 1~2분 뒤 앱에 나타나요').then(function(ok){b.disabled=false;if(ok){$('ntT').value='';$('ntH').value=''}})};
+      var b=this;b.disabled=true;
+      var inp=EDIT?{op:'edit',id:EDIT,title:$('ntH').value.trim(),text:t,lv:$('ntL').value,days:$('ntD').value}:{op:'add',title:$('ntH').value.trim(),text:t,lv:$('ntL').value,days:$('ntD').value==='-1'?'0':$('ntD').value};
+      send(inp,EDIT?'수정해서 다시 보냈어요 · 1~2분 뒤 앱에 반영돼요':'공지를 보냈어요 · 1~2분 뒤 앱에 나타나요').then(function(ok){b.disabled=false;if(ok)edMode(null)})};
+    $('ntX').onclick=function(){edMode(null)};
     $('ntR').onclick=load;
     $('ntT').oninput=function(){var n=this.value.length;$('ntN').textContent=n.toLocaleString()+' / 1,000자';$('ntN').style.color=n>900?'var(--bad)':''};
-    $('ntList').onclick=function(e){var b=e.target.closest('button[data-nd]');if(!b)return;if(!confirm('이 공지를 삭제할까요?'))return;b.disabled=true;b.textContent='삭제 중…';
+    $('ntList').onclick=function(e){var be=e.target.closest('button[data-ne]');if(be){var it=ITEMS.filter(function(x){return x.id===be.getAttribute('data-ne')})[0];if(it)edMode(it);return}
+      var b=e.target.closest('button[data-nd]');if(!b)return;if(!confirm('이 공지를 삭제할까요?'))return;b.disabled=true;b.textContent='삭제 중…';
       send({op:'del',id:b.getAttribute('data-nd')},'삭제했어요 · 1~2분 뒤 앱에서 사라져요')};
     window.__ntLoad=load;
   })();

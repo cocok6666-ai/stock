@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       op:
-        description: 'add | del | clear'
+        description: 'add | edit | del | clear'
         default: 'add'
       title:
         description: '제목 한 줄(최대 40자, 비우면 내용 첫 줄)'
@@ -16,10 +16,10 @@ on:
         description: 'info | warn | good'
         default: 'info'
       days:
-        description: '표시 기간(일). 0 = 삭제할 때까지 계속'
+        description: '표시 기간(일). 0 = 삭제할 때까지 계속, -1 = (수정 시) 기존 기간 유지'
         default: '0'
       id:
-        description: '삭제할 공지 id'
+        description: '수정·삭제할 공지 id'
         default: ''
 permissions:
   contents: write
@@ -49,7 +49,7 @@ jobs:
           let o = { items: [] };
           try { o = JSON.parse(fs.readFileSync('notice.json', 'utf8')); if (!Array.isArray(o.items)) o = { items: [] }; } catch (e) {}
           const now = new Date(Date.now() + 9 * 3600e3), iso = now.toISOString().slice(0, 19) + '+09:00';
-          const op = ['add', 'del', 'clear'].includes(process.env.OP) ? process.env.OP : 'add';
+          const op = ['add', 'edit', 'del', 'clear'].includes(process.env.OP) ? process.env.OP : 'add';
           // 만료된 공지는 정리
           const today = iso.slice(0, 10);
           o.items = o.items.filter((x) => !x.until || x.until >= today);
@@ -64,6 +64,22 @@ jobs:
             if (days) it.until = new Date(now.getTime() + (days - 1) * 864e5).toISOString().slice(0, 10);
             o.items.unshift(it);
             o.items = o.items.slice(0, 10);
+          } else if (op === 'edit') {
+            // 같은 id 공지를 고쳐서 다시 게시(목록 맨 위로, 게시 시각 갱신·수정 표시)
+            const k = o.items.findIndex((x) => x.id === process.env.NID);
+            if (k < 0) { console.log('수정할 공지 없음:', process.env.NID); process.exit(0); }
+            const text = String(process.env.TEXT || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, 1000);
+            if (!text) { console.log('내용 없음'); process.exit(0); }
+            const it = Object.assign({}, o.items[k]);
+            it.text = text;
+            it.lv = ['info', 'warn', 'good'].includes(process.env.LV) ? process.env.LV : it.lv || 'info';
+            const title = String(process.env.TITLE || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 40);
+            if (title) it.t = title; else delete it.t;
+            const dv = parseInt(process.env.DAYS || '-1', 10);
+            if (dv === 0) delete it.until;
+            else if (dv > 0) it.until = new Date(now.getTime() + (Math.min(365, dv) - 1) * 864e5).toISOString().slice(0, 10);
+            it.at = iso; it.ed = 1;
+            o.items.splice(k, 1); o.items.unshift(it);
           } else if (op === 'del') {
             const n0 = o.items.length;
             o.items = o.items.filter((x) => x.id !== process.env.NID);

@@ -1553,7 +1553,7 @@ function ntHtml(){var a=ntAct();if(!a.length)return '';
   return '<div class="ntc">'+a.map(function(x){return '<div class="nti '+(x.lv==='warn'?'w':x.lv==='good'?'g':'i')+'" role="button" tabindex="0" data-nt="'+esc(x.id)+'"><span class="nic">'+ntIc(x)+'</span><b class="ntb">공지</b><span class="ntx">'+esc(ntTitle(x))+'</span><span class="ntg">›</span></div>'}).join('')+'</div>'}
 function ntOpen(id){var x=ntAct().filter(function(y){return y.id===id})[0];if(!x)return;
   document.getElementById('ntmT').textContent=ntIc(x)+' '+ntTitle(x);
-  document.getElementById('ntmI').textContent=String(x.at||'').slice(0,16).replace('T',' ')+' 게시'+(x.until?' · '+x.until.slice(5).replace('-','/')+'까지':'');
+  document.getElementById('ntmI').textContent=String(x.at||'').slice(0,16).replace('T',' ')+(x.ed?' 수정':'')+' 게시'+(x.until?' · '+x.until.slice(5).replace('-','/')+'까지':'');
   var body=String(x.text),tt=ntTitle(x);if(!x.t&&body.indexOf(tt)===0)body=body.slice(tt.length).replace(/^\s+/,'');
   document.getElementById('ntmB').innerHTML='<div class="ntbody">'+(esc(body||tt).replace(/\n/g,'<br>'))+'</div>';
   document.getElementById('ntm').classList.add('on')}
@@ -1607,7 +1607,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.9',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.10',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
