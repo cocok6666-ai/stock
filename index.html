@@ -787,11 +787,9 @@ background:linear-gradient(135deg,#7a0f1c,#c2261f 55%,#ff6a3d)!important;color:#
 .ctgo{display:block;position:sticky;bottom:6px;z-index:2;box-shadow:0 4px 12px rgba(91,33,182,.3);width:100%;margin-top:8px;padding:10px;border:0;border-radius:10px;background:#5b21b6;color:#fff;font:inherit;font-size:13.5px;font-weight:900;cursor:pointer}.ctgo:disabled{background:#b9aed6;color:#fff;box-shadow:none}.ctmsg2{margin-top:6px;font-size:12px;color:#5b21b6;text-align:left}
 .ptsc{position:relative;display:inline-block;width:92px;height:16px;margin-left:2px;border-radius:8px;background:#eef0f2;overflow:hidden;vertical-align:-3px;font-style:normal}.ptsc u{position:absolute;left:0;top:0;bottom:0;border-radius:8px}.ptsc span{position:relative;display:block;text-align:center;font-size:10.5px;font-weight:900;line-height:16px;color:#1b2333}
 .ptsc.hi u{background:linear-gradient(90deg,#ffb3a1,#ff7a5c)}.ptsc.md u{background:linear-gradient(90deg,#ffe2a1,#ffc94d)}.ptsc.lo u{background:#d7dbe0}
-#ptm .pkb{position:relative}#ptm #ptB{padding-bottom:86px}
+#ptm .pkb{position:relative}#ptm #ptB{padding-bottom:100px}
 #ptm #ptT{font-size:23px!important;font-weight:900!important;letter-spacing:-.5px;color:#0b6b4a;background:none;-webkit-text-fill-color:#0b6b4a;line-height:1.15}
 #ptm #ptT .ptts{display:block;font-size:11.5px;font-weight:700;color:#5b7a6c;-webkit-text-fill-color:#5b7a6c;letter-spacing:0;margin-top:2px}
-.ctfab{position:absolute;left:16px;right:16px;bottom:14px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:1px;padding:12px 10px;border:0;border-radius:16px;background:linear-gradient(135deg,#7c3aed,#5b21b6 60%,#4c1d95);color:#fff;font:inherit;cursor:pointer;box-shadow:0 4px 0 #3b0f7a,0 10px 24px rgba(76,29,149,.45);-webkit-tap-highlight-color:transparent}
-.ctfab:active{transform:translateY(3px);box-shadow:0 1px 0 #3b0f7a}.ctfab b{font-size:18px;font-weight:900;letter-spacing:.8px}.ctfab small{font-size:11.5px;font-weight:700;color:#e9ddff}
 #ldB .ldr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(0,0,0,.08);cursor:pointer}
 #ldB .ldk{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;background:#e7e2d6;color:#5a4a2a}
 #ldB .ldk.t3{background:linear-gradient(135deg,#ff6a3d,#c2261f);color:#fff}
@@ -851,6 +849,21 @@ html[data-theme=light] .untz select{background:#fff;color:#0b2a4a}
 .jvt{margin:6px 0 0;padding:5px 12px;border-radius:999px;border:1px solid rgba(127,233,255,.45);background:rgba(127,233,255,.08);color:inherit;font:inherit;font-size:12px;font-weight:700}
 .jvh{font-size:11.5px;line-height:1.5;margin-top:5px;color:#9a4b00}
 html[data-theme=light] .jvh{color:#9a4b00}
+/* 12/09 CT SIMULATOR 떠 있는 버튼 — CHASER 버튼과 같은 모양, 파스텔 보라 */
+.ctfab{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;width:min(88%,330px);min-height:76px;padding:8px 30px 8px 100px;border-radius:36px;border:2px solid #cdb8ff;background:linear-gradient(135deg,#f6f0ff,#e4d6ff 60%,#d3bfff);color:#4c1d95;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(91,33,182,.25),0 0 0 3px rgba(196,170,255,.3);-webkit-tap-highlight-color:transparent;animation:ctfp 2.4s ease-in-out infinite}
+.ctfab:active{transform:translateX(-50%) translateY(2px)}
+.ctfab .ctcat{position:absolute;left:12px;top:50%;transform:translateY(-50%);height:64px;width:auto;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(76,29,149,.25))}
+.ctfab .cttx{font-size:clamp(15px,4.6vw,18px);font-weight:900;white-space:nowrap;letter-spacing:-.2px;line-height:1;color:#4c1d95}
+.ctfab .ctsm{font-size:clamp(9.5px,2.9vw,11px);font-weight:700;line-height:1.3;color:#6d4aa8;text-align:center}
+.ctfab .chwv{position:absolute;right:16px;top:50%;width:14px;height:14px;margin:-7px 0 0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#f1e8ff,#a78bfa)}.ctfab .chwv i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:1.5px solid rgba(139,92,246,.85);opacity:0;animation:chwave 2.1s ease-out infinite}.ctfab .chwv i:nth-child(2){animation-delay:.7s}.ctfab .chwv i:nth-child(3){animation-delay:1.4s}
+@keyframes ctfp{0%,100%{box-shadow:0 6px 16px rgba(91,33,182,.25),0 0 0 3px rgba(196,170,255,.3)}50%{box-shadow:0 6px 16px rgba(91,33,182,.25),0 0 0 8px rgba(196,170,255,.1)}}
+/* 12/09 CHASER 버튼 파스텔(복숭아) */
+.chfab{border-color:#ffc2a8!important;background:linear-gradient(135deg,#fff3ea,#ffd9c6 60%,#ffc3a8)!important;color:#b42318!important;box-shadow:0 6px 16px rgba(226,90,50,.25),0 0 0 3px rgba(255,190,160,.3)!important;animation:chfp2 2.4s ease-in-out infinite!important}
+.chfab .chtx{color:#b42318!important;text-shadow:none!important}.chfab .chsm{color:#9a4a33!important;text-shadow:none!important}
+.chfab .chcat{filter:drop-shadow(0 3px 5px rgba(180,35,24,.22))!important}
+.chfab .chwv{background:radial-gradient(circle at 35% 30%,#ffe7d6,#ff9a6b)!important}.chfab .chwv i{border-color:rgba(240,110,70,.8)!important}
+@keyframes chfp2{0%,100%{box-shadow:0 6px 16px rgba(226,90,50,.25),0 0 0 3px rgba(255,190,160,.3)}50%{box-shadow:0 6px 16px rgba(226,90,50,.25),0 0 0 8px rgba(255,190,160,.1)}}
+@media (prefers-reduced-motion:reduce){.ctfab,.chfab{animation:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -922,7 +935,7 @@ html[data-theme=light] .jvh{color:#9a4b00}
     <div class="sah"><h3 id="ptT">🚦 실시간 턴 시그널<small class="ptts">상승 전환 패턴 실시간 포착</small></h3><button class="sax" id="ptX" type="button">창닫기</button></div>
     <div class="stinfo" id="ptI"></div>
     <div class="stl" id="ptB"></div>
-    <button type="button" class="ctfab" id="ctFab"><b>💼 CT SIMULATOR</b><small id="ctFabS">포착 종목 골라 가상투자 · 성적 누적</small></button>
+    <button type="button" class="ctfab" id="ctFab" aria-label="CT SIMULATOR 열기"><img class="ctcat" src="img/arvis/char/owl-mag-240.png" alt=""><b class="cttx">CT SIMULATOR</b><small class="ctsm">Chart Trading 턴 시그널 모의투자<br><span id="ctFabS">포착 종목 골라 가상투자 · 성적 누적</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
   </div>
 </div>
 <div class="pkm" id="ldm" role="dialog" aria-modal="true" aria-labelledby="ldT">
@@ -1711,7 +1724,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.8',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.9',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
