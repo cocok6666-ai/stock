@@ -276,6 +276,7 @@ html[data-theme=light] .evr em{background:#eef1f7}html[data-theme=light] .evr.so
 .skv span{color:var(--mut);white-space:nowrap}.skv b{text-align:right;font-variant-numeric:tabular-nums;word-break:keep-all}
 .sig{display:flex;gap:8px;margin-bottom:8px}
 .sig i{flex:none;font-style:normal;width:22px;text-align:center}
+.sig .sgw{font-size:15px}.sig .sgn{opacity:.6}.sglg{font-weight:600;font-size:11px;color:var(--mut);margin-left:4px}
 .sig p{margin:0}.sig b{display:block}
 .svd{display:inline-block;padding:2px 10px;border-radius:8px;font-size:12.5px;font-weight:800;margin-left:6px}
 .svd.g{background:var(--up);color:#2a0709}.svd.w{background:var(--dn);color:#06121f}.svd.n{background:var(--mut);color:#0b1220}
@@ -1618,7 +1619,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.16',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.17',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2018,7 +2019,7 @@ function saRender(code,nm,bs,ig,nw,errs,us){
   var rank={warn:0,good:1,info:2};S=S.map(function(x,i){x.i=i;return x}).sort(function(a,b){return rank[a.t]-rank[b.t]||a.i-b.i});
   var g=S.filter(function(x){return x.t==='good'}).length,w=S.filter(function(x){return x.t==='warn'}).length;
   var nt=g-w,LV=[[1,'🚨','위험'],[2,'⚠️','주의'],[3,'⚖️','중립'],[4,'📈','우호'],[5,'🚀','강력 우호']],vl=nt>=3?5:nt>=2?4:nt<=-3?1:nt<=-2?2:3,vd=LV[vl-1];
-  var cl=!isFinite(rt)||rt===0?'flat':rt>0?'up':'dn',ic={good:'<span class="ar u">▲</span>',warn:'<span class="ar d">▼</span>',info:'➖'};
+  var cl=!isFinite(rt)||rt===0?'flat':rt>0?'up':'dn',ic={good:'<span class="ar u">▲</span>',warn:'<span class="sgw">⚠️</span>',info:'<span class="sgn">➖</span>'};   /* 주의는 파란 ▼ 대신 ⚠️(급등 경고에 ▼가 붙어 '하락'으로 읽히던 문제) */
   function stars(n,ch,cl){n=Math.min(5,n);var o='';for(var i=0;i<5;i++)o+='<span class="ar '+cl+(i<n?'':' off')+'">'+ch+'</span>';return o}
   function sigs(a){return a.map(function(x){return '<div class="sig"><i>'+ic[x.t]+'</i><p><b>'+esc(x.h)+'</b>'+esc(x.b)+'</p></div>'}).join('')}
   var h='<div class="sas"><div class="sat"><b><a href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(name)+'</a></b><span>'+esc(mkt)+(mkt?' · ':'')+esc(code)+(SA_SEC?' <em class="sec">('+esc(SA_SEC)+')</em>':'')+'</span></div>'
@@ -2056,7 +2057,7 @@ function saComposite(base,meta){
   var sub='<div style="font-size:11.5px;color:var(--mut);margin:4px 0 8px;line-height:1.5">'+parts.join(' · ')+'<br>단기 25% · 중기 35% · 장기 40% 가중평균 (판단 근거는 각 탭의 체크리스트)</div>';
   var r=base.replace(/<h4 class="svt">종합 판단[\s\S]*?<\/h4>/,head);
   r=r.replace(/(<div class="svh">[\s\S]*?<\/h4>\s*<\/div>)/,'$1'+sub);
-  return r.replace('<b style="font-size:12.5px">핵심 3가지</b>','<b style="font-size:12.5px">오늘의 핵심 신호 3가지</b>');
+  return r.replace('<b style="font-size:12.5px">핵심 3가지</b>','<b style="font-size:12.5px">오늘의 핵심 신호 3가지</b> <small class="sglg"><span class="ar u">▲</span> 긍정 · ⚠️ 주의 · ➖ 참고</small>');
 }
 function saTabs(base,pro){
   if(!pro)return base;
