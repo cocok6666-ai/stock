@@ -1633,7 +1633,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.26',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.27',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2815,7 +2815,7 @@ function simViewHtml(){
     return h+'<div style="margin:12px"><button class="sibtn alt" type="button" data-sim="alist" style="height:40px;font-size:13px">← 저장된 기록 목록</button></div>';
   }
   h+='<div class="sid"><h5><span>📂 저장된 과거 기록</span><small>'+A.runs.length+'건</small></h5><div class="bd">';
-  if(!A.runs.length)h+='<div class="simsg">저장된 기록이 없어요. “기록 모두 지우고 처음부터”를 누를 때 저장할 수 있어요.</div>';
+  if(!A.runs.length)h+='<div class="simsg">저장된 기록이 없어요. “🔚 이번 회차 끝내고 새 회차 시작”을 누를 때 저장할 수 있어요.</div>';
   A.runs.forEach(function(r){
     var m=simRunSum(r.days),d0=r.days[0]?r.days[0].date.slice(5).replace('-','/'):'',d1=r.days.length?r.days[r.days.length-1].date.slice(5).replace('-','/'):'';
     h+='<div class="sid" style="margin:8px 0"><h5><span>'+d0+(d1&&d1!==d0?' ~ '+d1:'')+' · '+r.days.length+'일</span><small>'+esc(r.at)+' 저장</small></h5><div class="bd">'
@@ -2851,11 +2851,11 @@ function simRender(){
   var NA=simArchLoad().runs.length;
   h+='<div style="margin:12px"><button class="sibtn alt" type="button" data-sim="arch" style="height:40px;font-size:13px">📂 저장된 과거 기록 보기 ('+NA+')</button></div>';
   if(SIM.days.length){
-    if(SIMRST)h+='<div class="sid" style="margin:12px"><h5><span>기록을 지우기 전에</span></h5><div class="bd"><div style="font-size:13px;line-height:1.5">지금 기록을 <b>이 폰에 저장</b>해 둘까요?<br>저장하면 나중에 “저장된 과거 기록 보기”에서 다시 볼 수 있어요.</div>'
-      +'<button class="sibtn go" type="button" data-sim="rsave" style="margin-top:10px">💾 저장하고 지우기</button>'
-      +'<button class="sibtn alt" type="button" data-sim="rnosave" style="margin-top:8px;color:#c2261f">🗑 저장하지 않고 지우기</button>'
-      +'<button class="sibtn alt" type="button" data-sim="rcancel" style="margin-top:8px">취소</button></div></div>';
-    else h+='<div style="margin:12px"><button class="sibtn alt" type="button" data-sim="reset" style="height:40px;font-size:13px">기록 모두 지우고 처음부터</button></div>';
+    if(SIMRST)h+='<div class="sid" style="margin:12px"><h5><span>이번 회차를 끝낼까요?'+(SIM.days.length<5?' <small style="color:#c2261f">아직 '+SIM.days.length+'일차예요 — 5일 테스트 중이면 취소하세요</small>':'')+'</span></h5><div class="bd"><div style="font-size:13px;line-height:1.5">지금 기록을 <b>이 폰에 저장</b>해 둘까요?<br>저장하면 나중에 “저장된 과거 기록 보기”에서 다시 볼 수 있어요.</div>'
+      +'<button class="sibtn go" type="button" data-sim="rsave" style="margin-top:10px">💾 이번 회차 보관하고 새로 시작</button>'
+      +'<button class="sibtn alt" type="button" data-sim="rnosave" style="margin-top:8px;color:#c2261f">🗑 보관 없이 버리고 새로 시작</button>'
+      +'<button class="sibtn alt" type="button" data-sim="rcancel" style="margin-top:8px">↩ 취소 (이번 회차 계속)</button></div></div>';
+    else h+='<div style="margin:12px"><button class="sibtn alt" type="button" data-sim="reset" style="height:40px;font-size:13px">🔚 이번 회차 끝내고 새 회차 시작'+(SIM.days.length<5?' <small>(아직 '+SIM.days.length+'/5일)</small>':'')+'</button></div>';
   }
   B.innerHTML=h;
 }
