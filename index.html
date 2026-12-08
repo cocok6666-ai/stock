@@ -1417,14 +1417,17 @@ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function wm(){var c=String(lsGet('gt_code')||'').replace(/[^A-Za-z0-9]/g,''),el=document.getElementById('arWm');
     if(c.length<4){if(el)el.remove();return}
     var t='ARVIS · '+c.slice(-4).toUpperCase(),dk=document.documentElement.getAttribute('data-theme')!=='light',col=dk?'rgba(255,255,255,.11)':'rgba(60,40,10,.19)',sk=dk?'rgba(0,0,0,.10)':'rgba(255,255,255,.22)';   /* 12/08: 밝은 바탕에서도 살짝 보이게 + 반대색 테두리로 색 있는 바탕·밝은 바탕 모두에서 보이게 */
-    var svg='<svg xmlns="http://www.w3.org/2000/svg" width="230" height="150"><text x="115" y="80" fill="'+col+'" stroke="'+sk+'" stroke-width="0.8" paint-order="stroke" font-size="17" font-weight="700" font-family="sans-serif" text-anchor="middle" transform="rotate(-24 115 75)">'+t+'</text></svg>';
+ /* 폰 한 화면에 15개(가로 3 × 세로 5): 칸 크기를 화면 크기로 계산 */
+    var W=Math.max(110,Math.round((window.innerWidth||390)/3)),Hh=Math.max(120,Math.round((window.innerHeight||800)/5)),fs=Math.max(12,Math.min(16,Math.round(W/9)));
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+Hh+'"><text x="'+(W/2)+'" y="'+(Hh/2+fs/3)+'" fill="'+col+'" stroke="'+sk+'" stroke-width="0.8" paint-order="stroke" font-size="'+fs+'" font-weight="700" font-family="sans-serif" text-anchor="middle" transform="rotate(-24 '+(W/2)+' '+(Hh/2)+')">'+t+'</text></svg>';
     if(!el){el=document.createElement('div');el.id='arWm';el.setAttribute('aria-hidden','true');document.body.appendChild(el)}
-    el.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")'}
+    el.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")';el.style.backgroundSize=W+'px '+Hh+'px'}
   function ok(e){var t=e.target;return t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')}
   document.addEventListener('contextmenu',function(e){if(!ok(e))e.preventDefault()});
   document.addEventListener('copy',function(e){if(!ok(e))e.preventDefault()});
   document.addEventListener('cut',function(e){if(!ok(e))e.preventDefault()});
   document.addEventListener('dragstart',function(e){if(!ok(e))e.preventDefault()});
+  var wmT=0;window.addEventListener('resize',function(){clearTimeout(wmT);wmT=setTimeout(wm,200)});
   function start(){wm();try{new MutationObserver(wm).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}setInterval(wm,30000)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
@@ -1619,7 +1622,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-08.20',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-08.21',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
