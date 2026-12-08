@@ -223,12 +223,19 @@ function learnW(L) {
   }
   return { w, n: all.length, learned: true, info };
 }
+/* 자동매도(손절) 가정: 매수가 대비 SL% 에 닿으면 그 가격에 매도, 시가가 이미 그 아래면 시가에 매도, 안 닿으면 09:10 가격 */
+function stopSell(open, m10, SL, p910) {
+  if (open == null) return null;
+  if (open <= SL) return { r: open, t: '0900', hit: 1 };
+  for (const b of m10 || []) if (b[2] != null && b[2] <= SL) return { r: SL, t: b[0], hit: 1 };
+  return p910 == null ? null : { r: p910, t: '0910', hit: 0 };
+}
 async function settleGL(L, asof) {
   /* NXT 프리마켓 08:10 가격(quotes 루프가 08:10~08:30에 기록, data 브랜치 pre810.json) */
   const PRE = (await soft('https://raw.githubusercontent.com/cocok6666-ai/stock/data/pre810.json?_=' + Date.now())) || {};
   for (const day of L.days) {
     /* m10: 09:00~09:10 고·저 + 09:10 매도 + NXT 08:10 기록이 들어간 정산(12/08 추가). 없는 최근 정산은 한 번 다시 */
-    if ((day.res && ((day.krx && day.m10) || day.d < KRX_FROM)) || day.d >= asof) continue;
+    if ((day.res && ((day.krx && day.m10 >= 2) || day.d < KRX_FROM)) || day.d >= asof) continue;
     const from = day.d.replace(/-/g, ''), res = {}; let nd = '';
     const list = day.cand.slice(); (day.on3 || []).forEach(c => { if (!list.some(x => x[0] === c)) list.push([c]); });
     for (const c of list) {
@@ -247,11 +254,14 @@ async function settleGL(L, asof) {
         const w = bars.filter(x => x.t >= '0900' && x.t < '0910' && x.h > 0 && x.l > 0);
         let hi = null, lo = null; w.forEach(x => { if (!hi || x.h > hi.h) hi = x; if (!lo || x.l < lo.l) lo = x; });
         const n8 = ((PRE.days || {})[d1.slice(0, 4) + '-' + d1.slice(4, 6) + '-' + d1.slice(6)] || {}).px || {}, n810 = n8[c[0]] ? n8[c[0]][0] : NaN;
-        /* [갭, 09:05, 매수가, 09:05가, 09:10, 10분 최고, 10분 최저, NXT 08:10, 최고 시각, 최저 시각] (%, 매수가 대비) */
-        res[c[0]] = [+((op / close - 1) * 100).toFixed(2), P(p5), close, isFinite(p5) ? p5 : null, P(p10), hi ? P(hi.h) : null, lo ? P(lo.l) : null, P(n810), hi ? hi.t : null, lo ? lo.t : null];
+        /* 10분 동안 분봉 전부 기록(손절선에 걸린 뒤에도 09:10까지): [시각, 고, 저, 종] (%, 매수가 대비) — 손절선 조정 분석용 */
+        const m10 = w.map(x => [x.t, P(x.h), P(x.l), P(x.c)]);
+        const sl = stopSell(P(op), m10, -2, P(p10));
+        /* [갭, 09:05, 매수가, 09:05가, 09:10, 10분 최고, 10분 최저, NXT 08:10, 최고 시각, 최저 시각, 10분 분봉, -2% 자동매도 결과{r,t}] */
+        res[c[0]] = [+((op / close - 1) * 100).toFixed(2), P(p5), close, isFinite(p5) ? p5 : null, P(p10), hi ? P(hi.h) : null, lo ? P(lo.l) : null, P(n810), hi ? hi.t : null, lo ? lo.t : null, m10, sl];
       } catch (e) {}
     }
-    if (Object.keys(res).length) { day.res = res; day.nd = nd; day.krx = 1; day.m10 = 1; }
+    if (Object.keys(res).length) { day.res = res; day.nd = nd; day.krx = 1; day.m10 = 2; }
   }
 }
 function glSummary(L) {
@@ -281,6 +291,18 @@ function glSummary(L) {
     out.m10 = { n: M.length, hi: { avg: mean(hi), p25: q(hi, .25), p50: q(hi, .5), p75: q(hi, .75) }, lo: { avg: mean(lo), p25: q(lo, .25), p50: q(lo, .5), p75: q(lo, .75) },
       dd: { avg: mean(dd), p50: q(dd, .5), p25: q(dd, .25) }, upFirst: +(M.filter(x => x[8] && x[9] && x[8] < x[9]).length / M.length * 100).toFixed(0),
       sell: { n810: sel(7), s905: sel(1), s910: sel(4), open: sel(0) } };
+    /* 손절선(자동매도) 비교: 기준 -2%로 정산하되, 손절에 걸린 뒤 다시 오른 사례를 세어 더 낮은 손절선이 나은지 본다 */
+    const MB = M.filter(x => Array.isArray(x[10]) && x[10].length);
+    if (MB.length) {
+      const grid = [-1, -1.5, -2, -2.5, -3, -4, -5].map(SL => { const v = MB.map(x => stopSell(x[0], x[10], SL, x[4])).filter(Boolean);
+        return { sl: SL, n: v.length, hit: +(v.filter(z => z.hit).length / v.length * 100).toFixed(0), avg: mean(v.map(z => z.r)), win: +(v.filter(z => z.r > FEE).length / v.length * 100).toFixed(1) }; });
+      /* -2%에 걸린 종목 중, 걸린 뒤 10분 안에 다시 매수가 위로(또는 09:10에 손절가보다 위) 올라온 사례 */
+      const hit2 = MB.map(x => ({ x, s: stopSell(x[0], x[10], -2, x[4]) })).filter(o => o.s && o.s.hit);
+      const back = hit2.filter(o => { const after = o.x[10].filter(b => b[0] > o.s.t); return after.some(b => b[1] != null && b[1] > 0); }).length;
+      const above = hit2.filter(o => o.x[4] != null && o.x[4] > -2).length;
+      const best = grid.slice().sort((a, b) => b.avg - a.avg)[0];
+      out.stop = { base: -2, grid, n: MB.length, hit2: hit2.length, back, above, best: best.sl };
+    }
   }
   /* 날짜별 실제 갭상승 출발 비율 추이(진화 기준 B vs 고정 A) — 목표 100% */
   out.tr = L.days.filter(d => d.res).slice(-15).map(d => { const q = a => { const v = a.map(c => d.res[c]).filter(x => x && isFinite(x[0])); return v.length ? [+(v.filter(x => x[0] > 0).length / v.length * 100).toFixed(0), v.length] : null; };
