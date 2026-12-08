@@ -199,11 +199,16 @@ function gapFactors(bs, pages, deal, disc) {
   const c5 = H.slice(-5, -1).map(x => x.c).concat([P]), m5 = c5.reduce((s, x) => s + x, 0) / 5;
   const hi20 = Math.max.apply(null, past.map(x => x.h || x.c));
   const up2 = prev.c > (H[H.length - 3] || prev).c && g > 0;
+  /* ⚠️ 주목 상황(12/08 기록, 규칙 아님): 이틀 연속 강세(주도주 역할) 뒤 3일차 급등 → 4일차 급락 사례(지니언스 12/03~12/07: 3일차 +29% → 다음 날 갭 -4.95%, 09:10 -9.9%).
+     선정에서 빼지 않고 표시·장부 기록만 해서 다음 날 결과를 따로 집계한다 */
+  const p2 = H[H.length - 3], p3 = H[H.length - 4];
+  const g1 = p2 && p2.c > 0 ? (prev.c / p2.c - 1) * 100 : 0, g2 = p3 && p3.c > 0 && p2 ? (p2.c / p3.c - 1) * 100 : 0;
+  const hot3 = g >= 15 && g1 > 0 && g2 > 0 && g1 + g2 >= 5;
   const dz = deal.map(x => ({ d: String(x.bizdate || ''), fi: N(x.foreignerPureBuyQuant) + N(x.organPureBuyQuant) })).filter(x => isFinite(x.fi));
   const today8 = kD.replace(/-/g, ''), dt = dz.find(x => x.d === today8), d3 = dz.slice(0, 3).reduce((s, x) => s + x.fi, 0);
   const since = ymd8(new Date(Date.now() + 9 * 3600e3 - 3 * 864e5));
   const dr = disc.filter(x => String(x.datetime || '').replace(/\D/g, '').slice(0, 8) >= since).map(x => T.discClass(x.title));
-  return { g, vr, tv, cs, P, ab5: P > m5, hi20: P >= hi20, up2, sdT: dt ? dt.fi : null, sd3: d3, sev: dr.includes('sev'), pos: dr.includes('pos') };
+  return { g, vr, tv, cs, P, ab5: P > m5, hi20: P >= hi20, up2, hot3, g1: +g1.toFixed(2), g2: +g2.toFixed(2), sdT: dt ? dt.fi : null, sd3: d3, sev: dr.includes('sev'), pos: dr.includes('pos') };
 }
 function gapFlags(f) {
   return { vr3: f.vr >= 3, vr2: f.vr >= 2 && f.vr < 3, sd1: f.sdT != null && f.sdT > 0, sd3: f.sd3 > 0, nw2: f.nd >= 2, nw3: f.nn >= 3, dpos: !!f.pos,
@@ -289,6 +294,10 @@ function glSummary(L) {
   const BA = [], BB = [];
   L.days.forEach(d => { if (!d.res || !d.picksB) return; d.picks.forEach(c => { const x = d.res[c]; if (x && x[1] != null) BA.push(x); }); d.picksB.forEach(c => { const x = d.res[c]; if (x && x[1] != null) BB.push(x); }); });
   out.ab = { a: st(BA), b: st(BB) };
+  /* ⚠️ 주목 상황: 2일 강세 뒤 3일차 급등(hot3) 후보의 다음 날 성적 vs 나머지 후보 — 표본이 쌓이면 선정 기준에 넣을지 판단 */
+  const HT = [], HR = [], HC = [];
+  L.days.forEach(d => { if (!d.res) return; (d.cand || []).forEach(c => { const x = d.res[c[0]]; if (!x || x[1] == null) return; if (c[7]) { HT.push(x); HC.push({ d: d.d, n: c[1], g: c[4], gap: x[0], s910: x[4] }); } else HR.push(x); }); });
+  out.hot = { hot: st(HT), rest: st(HR), cases: HC.slice(-8) };
   /* 장 시작 10분 고·저 통계 + 매도 시점 비교(NXT 08:10 / 09:05 / 09:10) — 기준 A 선정 종목, 매수가(KRX 종가) 대비 % */
   const M = []; L.days.forEach(d => { if (!d.res) return; d.picks.forEach(c => { const x = d.res[c]; if (x && x[5] != null && x[6] != null) M.push(x); }); });
   if (M.length) {
@@ -407,7 +416,7 @@ async function gapRise(u, r, asof, kr) {
   const hb = picks.map(b => b.c).filter(c => on3.includes(c));
   /* 기준 B(실험): 같은 후보에 B 규칙 적용 */
   let RB = loadRules(); if (!RB || String(RB.B && RB.B.at || '').slice(0, 10) < asof) { try { RB = tuneB(L); } catch (e) { RB = RB || null; } }
-  const candRows = base.map(b => [b.c, b.n, b.s, b.fl, +b.f.g.toFixed(2), +b.f.vr.toFixed(1), Math.round(b.f.tv)]);
+  const candRows = base.map(b => [b.c, b.n, b.s, b.fl, +b.f.g.toFixed(2), +b.f.vr.toFixed(1), Math.round(b.f.tv), b.f.hot3 ? 1 : 0]);
   const pickB = RB ? rulePick(RB.B, candRows) : [];
   /* 장부: 후보 전체(최대 40) 요인 기록 + 지난 후보 정산 */
   if (dayLocked(L, asof)) console.log('Gap 장부', asof, '이미 기록됨 → 선정 목록 유지(덮어쓰지 않음)');
@@ -422,8 +431,8 @@ async function gapRise(u, r, asof, kr) {
   console.log('Gap Rise-Pre', picks.length, '/', base.length, '장부', L.days.length, '일', JSON.stringify(sm));
   const bm = {}; base.forEach(b => { bm[b.c] = b; });
   return { asof, n: picks.length, learned: lw.learned, ln: lw.n, hit: sm, lbl: GLBL,
-    b: RB ? { desc: RB.B.desc, at: RB.B.at, why: RB.why, bt: RB.btB, btA: RB.btA, evo: RB.evo, rows: pickB.map(c => { const b = bm[c]; return [b.c, b.n, +b.f.g.toFixed(2), b.s, b.fl, +b.f.vr.toFixed(1), Math.round(b.f.tv)]; }) } : null,
-    rows: picks.map(b => [b.c, b.n, +b.f.g.toFixed(2), b.s, b.fl, +b.f.vr.toFixed(1), Math.round(b.f.tv)]) };
+    b: RB ? { desc: RB.B.desc, at: RB.B.at, why: RB.why, bt: RB.btB, btA: RB.btA, evo: RB.evo, rows: pickB.map(c => { const b = bm[c]; return [b.c, b.n, +b.f.g.toFixed(2), b.s, b.fl, +b.f.vr.toFixed(1), Math.round(b.f.tv), b.f.hot3 ? 1 : 0]; }) } : null,
+    rows: picks.map(b => [b.c, b.n, +b.f.g.toFixed(2), b.s, b.fl, +b.f.vr.toFixed(1), Math.round(b.f.tv), b.f.hot3 ? 1 : 0]) };
 }
 
 (async () => {
