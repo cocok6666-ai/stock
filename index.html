@@ -1227,6 +1227,10 @@ html body #sam .samust .stdet>summary>span:not(.rq){white-space:nowrap}
 html body #stm .stmrow{display:flex;justify-content:center;margin:0 0 10px}
 html body #stm #stM.mtg{width:min(78%,320px);display:flex!important;padding:4px}
 html body #stm #stM.mtg button{flex:1 1 0!important;height:38px!important;font-size:16px!important;letter-spacing:1px}
+
+/* 12/10 요약창 탭 색 정리: 공지=노랑+검정 글씨, 속보=흰 바탕+빨강 글씨 */
+html body .nti .ntb{background:#fde047!important;color:#111!important;border:1px solid #e0b800}
+html body .nw1 u,html body .nwm u{background:#fff!important;color:#dc2626!important;border:1px solid #f1a5a5;font-weight:900}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2131,7 +2135,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.79',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.1',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
