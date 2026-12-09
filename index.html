@@ -2079,7 +2079,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.61',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.62',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3015,7 +3015,6 @@ function stRender(){
   var atD=mt.at?new Date(mt.at):null,agoT='';
   if(atD&&isFinite(atD)){var mn=Math.max(0,Math.round((Date.now()-atD.getTime())/60000));agoT=mn<60?mn+'분 전':mn<2880?Math.floor(mn/60)+'시간 전':Math.floor(mn/1440)+'일 전'}
   h+='<div class="stgen"><div class="stg1">🕒 생성 <b>'+(at||'—')+'</b>'+(agoT?' <span>('+agoT+')</span>':'')+' · <span>'+(STM==='kr'?'평일 15:10경':'美 마감 10분 전')+' 게시</span></div>📅 기준 <b>'+(d||'—')+' 종가</b> 데이터 · 🔎 분석 '+(mt.ok||0)+'/'+(mt.universe||0)+'종목</div>';
-  if(STM==='kr'&&STK===1)h+='<div class="stmv">🌅 <b>갭 라이즈 프리</b>는 종목분석 화면의 전용 버튼으로 옮겼어요. ★5·★4 종목은 ⭐ 오버나잇 버튼에서도 골라 모의투자할 수 있어요.</div>';
   [5,4,3,2,1].forEach(function(l){
     var a=g[l],v=STLV[l];
     h+='<details class="stg" data-l="'+l+'"><summary><span class="stn"><span class="ico">'+v[0]+'</span>'+STARS(l)+'</span><em class="l'+l+'">'+a.length+'개</em><i class="stgb"></i></summary><div class="stb2" data-l="'+l+'">'
