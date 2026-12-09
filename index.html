@@ -1138,7 +1138,7 @@ html body .chfab .chwv,html body .ctfab .chwv{right:14px!important}
     <div class="sah"><h3 id="ptT">🚦 실시간 턴 시그널<small class="ptts">상승 전환 패턴 실시간 포착 <button type="button" class="pthelp" id="ptHelp">📘 차트 설명 보기</button></small></h3><button class="sax" id="ptX" type="button">창닫기</button></div>
     <div class="stinfo" id="ptI"></div>
     <div class="stl" id="ptB"></div>
-    <button type="button" class="ctfab" id="ctFab" aria-label="CT SIMULATOR 열기"><img class="ctcat" src="img/arvis/owl/b2.webp?v=1" alt=""><b class="cttx">턴 시그널 모의투자</b><small class="ctsm"><em class="sen"><i class="ini">C</i><i class="ini">T</i> SIMULATOR</em> · <i class="ini">C</i>hart <i class="ini">T</i>rading<br><span id="ctFabS">포착 종목 바로 담기 · 성적 누적</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
+    <button type="button" class="ctfab" id="ctFab" aria-label="CT SIMULATOR 열기"><img class="ctcat" src="img/arvis/owl/b2.webp?v=1" alt=""><b class="cttx">턴 시그널 모의투자</b><small class="ctsm"><em class="sen"><i class="ini">C</i><i class="ini">T</i> SIMULATOR</em> · <i class="ini">C</i>hart <i class="ini">T</i>rading<br><span id="ctFabS">포착 종목 골라 담기 · 개수 제한 없음</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
   </div>
 </div>
 <div class="pkm" id="ldm" role="dialog" aria-modal="true" aria-labelledby="ldT">
@@ -1932,7 +1932,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.38',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.39',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3110,7 +3110,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   })();
   /* 💼 CT Simulator (Chart Trading, 12/09): 패턴 포착 종목을 가상으로 사고팔아 성적을 이 기기에 누적.
      매수 = 누른 순간 현재가. 자동매도 = 다음 거래일부터 일봉 고·저로 손절·익절 판정(같은 날 둘 다 닿으면 손절 먼저), 보유 기간 끝나면 그날 종가. 수수료·세금 0.25%(매도금액) */
-  var CTK='ct_v2',CTFEE=0.0025,CTPER=1e7,CTMAX=4,CTSEL={};   /* 종목당 1,000만원 · 최대 4종목(시드 4,000만원) */
+  var CTK='ct_v2',CTFEE=0.0025,CTPER=1e7,CTMAX=1e9,CTSEL={};   /* 종목당 1,000만원 · 종목 수·횟수 제한 없음(12/09: 하루 여러 번, 원하는 만큼 테스트) */
   function ctLoad(){try{var o=JSON.parse(lsGet(CTK)||'null');if(o&&o.pos&&o.hist)return o}catch(e){}return {v:2,start:kst().d,seed:CTPER*CTMAX,cash:CTPER*CTMAX,rule:{sl:-3,tp:6,hold:5},pos:[],hist:[],runs:[]}}
   var CT=ctLoad();function ctSave(){lsSet(CTK,JSON.stringify(CT))}
   var W=function(v){return (v<0?'-':'')+Math.round(Math.abs(v)).toLocaleString('ko-KR')+'원'},PC=function(v){return '<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</em>'};
@@ -3119,18 +3119,18 @@ function stClose(){saEl('stm').classList.remove('on')}
     CT.hist.unshift({c:p.c,n:p.n,p:p.p,s:p.s,d:p.d,t:p.t,px:p.px,qty:p.qty,xd:xd,xt:xt,xpx:xpx,why:why,pnl:Math.round(pnl),pct:+((pnl/(p.qty*p.px))*100).toFixed(2)});CT.hist=CT.hist.slice(0,500)}
   function ctOpenMkt(){var k=kst(),w=new Date(k.d+'T12:00:00Z').getUTCDay();return w>=1&&w<=5&&k.hm>='09:00'&&k.hm<'15:30'}
   async function ctBuy(x,amt,msg){if(!ctOpenMkt()){msg('⏰ 가상매수는 정규장(평일 09:00~15:30) 시간에만 할 수 있어요.');return}var k=kst(),px=await ctPx(x[0]);if(!(px>0)){msg('현재가를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.');return}
-    amt=Math.min(amt,CT.cash);var q=Math.floor(amt/px);if(q<1){msg('가상 현금이 부족해요.');return}
+    var q=Math.max(1,Math.floor(amt/px));
     CT.cash-=q*px;CT.pos.push({id:Date.now(),c:x[0],n:x[1],p:x[3],s:x[4],d:k.d,t:k.hm,px:px,qty:q,r:{sl:CT.rule.sl,tp:CT.rule.tp,hold:CT.rule.hold}});ctSave();
     msg('✅ '+esc(x[1])+' '+px.toLocaleString('ko-KR')+'원 × '+q+'주 가상매수 ('+k.hm+')');ptBtnTxt()}
   async function ctSell(id){var i=CT.pos.findIndex(function(p){return p.id===id});if(i<0)return;if(!ctOpenMkt()){alert('가상매도는 정규장(평일 09:00~15:30) 시간에만 할 수 있어요. 자동매도 규칙은 계속 적용돼요.');ctRender();return}var p=CT.pos[i],px=await ctPx(p.c);if(!(px>0))return;var k=kst();CT.pos.splice(i,1);ctClose(p,px,k.d,k.hm,'직접');ctSave();ctRender()}
   /* 자동매도 판정: 매수 다음 거래일부터 */
   /* 오늘 담기: 자동 담기(포착되는 순서대로 그때 가격에 매수, 최대 4종목) · 마감 전엔 오늘 담은 종목 취소 가능 · '오늘 마감' 또는 15:30에 확정
      공정하게: 그날 앱을 처음 연 시각(since) 이후에 포착된 종목만 자동으로 담음 */
-  function ctDay(){var k=kst();if(!CT.day||CT.day.d!==k.d)CT.day={d:k.d,closed:0,skip:[],since:k.hm};if(CT.auto==null)CT.auto=1;if(k.hm>='15:30')CT.day.closed=1;return CT.day}
+  function ctDay(){var k=kst();if(!CT.day||CT.day.d!==k.d)CT.day={d:k.d,closed:0,skip:[],since:k.hm};if(CT.auto==null||!CT.v3){CT.auto=0;CT.v3=1}CT.day.closed=0;return CT.day}   /* 개수 제한이 없어져 자동 담기는 꺼진 상태로 시작(켜면 포착 종목 전부 담음) */
   async function ctAuto(){var D=ctDay();if(!CT.auto||D.closed||!ctOpenMkt())return 0;var P=ptSrc();if(!P||!P.live||P.asof!==D.d)return 0;
-    var R=(P.rows||[]).filter(function(x){return x[4]==='go'&&x[10]&&x[10]>=D.since}).sort(function(a,b){return a[10]<b[10]?-1:a[10]>b[10]?1:(+b[12]||0)-(+a[12]||0)}),n=0;
+    var R=(P.rows||[]).filter(function(x){return x[4]==='go'&&x[10]&&x[10]>=D.since&&!CT.pos.some(function(p){return p.c===x[0]&&p.d===D.d})&&!CT.hist.some(function(h){return h.c===x[0]&&h.d===D.d})}).sort(function(a,b){return a[10]<b[10]?-1:a[10]>b[10]?1:(+b[12]||0)-(+a[12]||0)}),n=0;
     for(var i=0;i<R.length&&CT.pos.length<CTMAX;i++){var x=R[i];if(CT.pos.some(function(p){return p.c===x[0]})||D.skip.indexOf(x[0])>=0)continue;
-      var px=+x[13]>0?+x[13]:await ctPx(x[0]);if(!(px>0))continue;var q=Math.floor(Math.min(CTPER,CT.cash)/px);if(q<1)break;
+      var px=+x[13]>0?+x[13]:await ctPx(x[0]);if(!(px>0))continue;var q=Math.max(1,Math.floor(CTPER/px));
       CT.cash-=q*px;CT.pos.push({id:Date.now()+i,c:x[0],n:x[1],p:x[3],s:'go',d:D.d,t:x[10],px:px,qty:q,auto:1,r:{sl:CT.rule.sl,tp:CT.rule.tp,hold:CT.rule.hold}});n++}
     if(n)ctSave();return n}
   window.ctAutoRun=function(){return ctAuto().then(function(n){if(n){ctFabTxt();if(saEl('ctm').classList.contains('on'))ctRender()}}).catch(function(){})};
@@ -3148,18 +3148,19 @@ function stClose(){saEl('stm').classList.remove('on')}
     var tot=ev-CT.seed,st=ctStat(CT.hist),all=CT.runs.reduce(function(a,r){return a+r.pnl},0)+tot;
     var chip=function(k,a,f){return a.map(function(v){return '<button type="button" class="ctch'+(CT.rule[k]===v?' on':'')+'" data-k="'+k+'" data-v="'+v+'">'+f(v)+'</button>'}).join('')};
     var M=function(v){return (v<0?'-':'')+(Math.abs(v)>=1e4?(Math.abs(v)/1e4).toLocaleString('ko-KR',{maximumFractionDigits:0})+'만':Math.round(Math.abs(v)).toLocaleString('ko-KR'))};
-    var h='<div class="ctsum"><div><small>평가금액</small><b>'+M(ev)+'</b>'+PC(tot/CT.seed*100)+'</div><div><small>회차 손익</small><b class="'+(tot>0?'pu':tot<0?'pd':'')+'">'+M(tot)+'</b><small>'+esc(CT.start.slice(5))+'~</small></div>'
-      +'<div><small>실현</small><b>'+st.n+'건 '+st.w+'%</b><small>평균 '+(st.n?(st.ap>0?'+':'')+st.ap.toFixed(1)+'%':'—')+'</small></div><div><small>현금</small><b>'+M(CT.cash)+'</b><small>누적 '+M(all)+'</small></div></div>'
+    var inv=0,un=0;CT.pos.forEach(function(p){var c=cur[p.id]>0?cur[p.id]:p.px;inv+=p.qty*p.px;un+=p.qty*(c-p.px)});
+    var h='<div class="ctsum"><div><small>보유</small><b>'+CT.pos.length+'종목</b><small>원금 '+M(inv)+'</small></div><div><small>평가손익</small><b class="'+(un>0?'pu':un<0?'pd':'')+'">'+M(un)+'</b>'+PC(inv?un/inv*100:0)+'</div>'
+      +'<div><small>실현</small><b>'+st.n+'건 '+st.w+'%</b><small>평균 '+(st.n?(st.ap>0?'+':'')+st.ap.toFixed(1)+'%':'—')+'</small></div><div><small>회차 손익</small><b class="'+(tot>0?'pu':tot<0?'pd':'')+'">'+M(tot)+'</b><small>'+esc(CT.start.slice(5))+'~ · 누적 '+M(all)+'</small></div></div>'
       +'<div class="ctrule"><b>자동매도</b><div>손절 '+chip('sl',[-2,-3,-5],function(v){return v+'%'})+'</div><div>익절 '+chip('tp',[4,6,10],function(v){return '+'+v+'%'})+'</div><div>보유 '+chip('hold',[1,3,5],function(v){return v+'일'})+'</div></div>';
     var D=ctDay(),tp=CT.pos.filter(function(p){return p.d===D.d});
-    h+='<div class="ctday"><div><b>📥 오늘 담기</b> <button type="button" class="ctch'+(CT.auto?' on':'')+'" id="ctAuto">자동 담기 '+(CT.auto?'ON':'OFF')+'</button></div><small>'+(D.closed?'✅ 오늘 마감됨 — 내일 다시 담아요':(CT.auto?'🚀 '+esc(D.since)+' 이후 포착되는 순서대로 그때 가격에 자동 매수 · ':'직접 골라 담기 · ')+'오늘 '+tp.length+'종목 · 보유 '+CT.pos.length+'/'+CTMAX+' · 마감 전엔 ✕로 취소·교체')+'</small>'+(D.closed?'':'<button type="button" class="ctclose" id="ctDayClose">✅ 오늘 마감</button>')+'</div>';
-    var slots=D.closed?0:CTMAX-CT.pos.length,R0=(ptRows()||[]).filter(function(x){return x[4]==='go'}),held={};CT.pos.forEach(function(p){held[p.c]=1});
+    h+='<div class="ctday"><div><b>📥 담기</b> <button type="button" class="ctch'+(CT.auto?' on':'')+'" id="ctAuto">자동 담기 '+(CT.auto?'ON':'OFF')+'</button></div><small>'+(CT.auto?'🚀 '+esc(D.since)+' 이후 포착되는 종목을 모두 그때 가격에 자동 매수 · ':'원하는 종목을 골라 담아요 · ')+'종목당 1,000만원 · 개수·횟수 제한 없음 · 오늘 '+tp.length+'종목 · 오늘 담은 종목은 ✕로 취소(기록 삭제)</small></div>';
+    var slots=1e9,R0=(ptRows()||[]).filter(function(x){return x[4]==='go'}),held={};CT.pos.forEach(function(p){held[p.c]=1});
     Object.keys(CTSEL).forEach(function(c){if(held[c]||!R0.some(function(x){return x[0]===c}))delete CTSEL[c]});var ns=Object.keys(CTSEL).length;
-    h+='<h5 class="cth">🚀 포착 종목에서 고르기 <small>최대 '+CTMAX+'종목 · 종목당 '+W(CTPER)+' · 빈자리 '+slots+'</small></h5>'
+    h+='<h5 class="cth">🚀 포착 종목에서 고르기 <small>종목당 '+W(CTPER)+' · 원하는 만큼</small></h5>'
       +(R0.length?R0.map(function(x){var on=!!CTSEL[x[0]],off=held[x[0]]||(!on&&ns>=slots);return '<label class="ctpk'+(off?' off':'')+'"><input type="checkbox" data-c="'+esc(x[0])+'"'+(on?' checked':'')+(off?' disabled':'')+'><div><b>'+esc(x[1])+'</b> <i class="ptb '+x[3]+'">'+PTN[x[3]]+'</i>'+(x[10]?' <small>🚀'+esc(x[10])+'</small>':'')+'<span>'+ptSc(x)+'</span><span>오늘 '+PC(+x[8])+' · 거래량 '+(+x[7]).toFixed(1)+'배'+(held[x[0]]?' · <b>보유 중</b>':'')+'</span></div></label>'}).join('')
         +'<button type="button" class="ctgo" id="ctGo"'+(ns?'':' disabled')+'>선택한 '+ns+'종목 가상매수 ('+W(ns*CTPER)+')</button><div class="ctmsg2" id="ctMsg"></div>'
       :'<p class="empty" style="margin:8px 0">지금은 포착 종목이 없어요. 장중(09:05~15:30)에 3분마다 새로 찾아요.</p>');
-    h+='<h5 class="cth">📂 보유 '+CT.pos.length+'종목</h5>'+(CT.pos.length?CT.pos.map(function(p){var c=cur[p.id],r=c>0?(c/p.px-1)*100:0;return '<div class="ctp"><div><b>'+esc(p.n)+'</b> <i class="ptb '+p.p+'">'+PTN[p.p]+'</i><span>'+p.d.slice(5).replace('-','/')+' '+p.t+' · '+p.px.toLocaleString('ko-KR')+'원 × '+p.qty+'주 · 손절'+p.r.sl+'% 익절+'+p.r.tp+'% '+p.r.hold+'일</span><span>현재 '+(c>0?c.toLocaleString('ko-KR')+'원 ':'— ')+PC(r)+' '+W(p.qty*((c>0?c:p.px)-p.px))+'</span></div>'+(p.d===D.d&&!D.closed?'<button type="button" class="ctcan" data-id="'+p.id+'">✕ 취소</button>':'<button type="button" class="ctsell" data-id="'+p.id+'">매도</button>')+'</div>'}).join(''):'<p class="empty" style="margin:8px 0">보유 종목이 없어요. 위 포착 종목에서 골라 가상매수해 보세요.</p>');
+    h+='<h5 class="cth">📂 보유 '+CT.pos.length+'종목</h5>'+(CT.pos.length?CT.pos.map(function(p){var c=cur[p.id],r=c>0?(c/p.px-1)*100:0;return '<div class="ctp"><div><b>'+esc(p.n)+'</b> <i class="ptb '+p.p+'">'+PTN[p.p]+'</i><span>'+p.d.slice(5).replace('-','/')+' '+p.t+' · '+p.px.toLocaleString('ko-KR')+'원 × '+p.qty+'주 · 손절'+p.r.sl+'% 익절+'+p.r.tp+'% '+p.r.hold+'일</span><span>현재 '+(c>0?c.toLocaleString('ko-KR')+'원 ':'— ')+PC(r)+' '+W(p.qty*((c>0?c:p.px)-p.px))+'</span></div>'+(p.d===D.d?'<button type="button" class="ctcan" data-id="'+p.id+'">✕ 취소</button>':'<button type="button" class="ctsell" data-id="'+p.id+'">매도</button>')+'</div>'}).join(''):'<p class="empty" style="margin:8px 0">보유 종목이 없어요. 위 포착 종목에서 골라 가상매수해 보세요.</p>');
     var by={},allH=CT.hist.slice();CT.runs.forEach(function(r){allH=allH.concat(r.hist||[])});allH.forEach(function(x){(by[x.p]=by[x.p]||[]).push(x);var k='s_'+x.s;(by[k]=by[k]||[]).push(x)});
     var rows=['dbl','ihs','wdg','gc','s_go','s_near'].filter(function(k){return by[k]}).map(function(k){var s=ctStat(by[k]);return '<tr><td>'+(PTN[k]||(k==='s_go'?'🚀 포착':'⏳ 임박'))+'</td><td>'+s.n+'</td><td>'+s.w+'%</td><td>'+PC(s.ap)+'</td><td>'+W(s.pnl)+'</td></tr>'}).join('');
     h+='<h5 class="cth">📊 패턴별 성적 <small>(전 회차 누적)</small></h5>'+(rows?'<table class="sit"><tr><th>구분</th><th>건수</th><th>승률</th><th>평균</th><th>손익</th></tr>'+rows+'</table>':'<p class="empty" style="margin:8px 0">매도된 거래가 생기면 여기에 쌓여요.</p>');
@@ -3171,8 +3172,8 @@ function stClose(){saEl('stm').classList.remove('on')}
   saEl('ctX').addEventListener('click',function(){saEl('ctm').classList.remove('on');ptBtnTxt()});
   saEl('ctB').addEventListener('change',function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c)return;if(e.target.checked)CTSEL[c]=1;else delete CTSEL[c];var y=saEl('ctB').scrollTop;ctRender().then(function(){saEl('ctB').scrollTop=y})});
   saEl('ctB').addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');if(!t)return;
-    if(t.id==='ctGo'){var m=saEl('ctMsg');if(ctDay().closed){m.textContent='오늘 담기는 마감됐어요. 내일 다시 담아요.';return}if(!ctOpenMkt()){m.textContent='⏰ 가상매수는 정규장(평일 09:00~15:30) 시간에만 할 수 있어요.';return}t.disabled=true;m.textContent='⏳ 현재가로 매수 중…';
-      (async function(){var R0=ptRows()||[],out=[];for(var c in CTSEL){if(CT.pos.length>=CTMAX)break;var x=R0.filter(function(q){return q[0]===c})[0];if(x)await ctBuy(x,CTPER,function(t){out.push(t)})}CTSEL={};await ctRender();var mm=saEl('ctMsg');if(mm)mm.innerHTML=out.join('<br>')})();return}
+    if(t.id==='ctGo'){var m=saEl('ctMsg');if(!ctOpenMkt()){m.textContent='⏰ 가상매수는 정규장(평일 09:00~15:30) 시간에만 할 수 있어요.';return}t.disabled=true;m.textContent='⏳ 현재가로 매수 중…';
+      (async function(){var R0=ptRows()||[],out=[];for(var c in CTSEL){var x=R0.filter(function(q){return q[0]===c})[0];if(x)await ctBuy(x,CTPER,function(t){out.push(t)})}CTSEL={};await ctRender();var mm=saEl('ctMsg');if(mm)mm.innerHTML=out.join('<br>')})();return}
     if(t.id==='ctAuto'){CT.auto=CT.auto?0:1;var D0=ctDay();if(CT.auto)D0.since=kst().hm;ctSave();ctAuto().then(ctRender);return}
     if(t.id==='ctDayClose'){if(!confirm('오늘 담기를 마감할까요?\n마감하면 오늘 담은 종목을 바꿀 수 없고, 자동 담기도 내일까지 멈춰요.'))return;ctDay().closed=1;ctSave();ctRender();return}
     if(t.classList.contains('ctcan')){var id=+t.getAttribute('data-id'),i=CT.pos.findIndex(function(p){return p.id===id});if(i>=0){var p=CT.pos[i];CT.cash+=p.qty*p.px;CT.pos.splice(i,1);var D1=ctDay();if(D1.skip.indexOf(p.c)<0)D1.skip.push(p.c);ctSave();ctRender()}return}
@@ -3185,7 +3186,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   window.ctBuyBtns=function(x){var held=CT.pos.filter(function(p){return p.c===x[0]}).length;return '<div class="ctbuy" data-c="'+esc(x[0])+'"><b>💼 CT 가상매수</b>'+[100,300,500].map(function(m){return '<button type="button" data-amt="'+m*1e4+'">'+m+'만원</button>'}).join('')+'<small class="ctmsg">'+(held?'보유 중 '+held+'건 · ':'')+'현금 '+W(CT.cash)+'</small></div>'};
   window.ctBuyClick=function(btn,x){var box=btn.closest('.ctbuy'),m=box.querySelector('.ctmsg');btn.disabled=true;ctBuy(x,+btn.getAttribute('data-amt'),function(t){m.innerHTML=t;btn.disabled=false})};
   window.ctSum=function(){return CT.pos.length?'보유 '+CT.pos.length+' · ':''};
-  window.ctFabTxt=function(){var e=saEl('ctFabS');if(!e)return;var r=ctStat(CT.hist);e.textContent=CT.pos.length||r.n?'보유 '+CT.pos.length+'/'+CTMAX+'종목 · 실현 '+r.n+'건 승률 '+r.w+'% · 현금 '+Math.round(CT.cash/1e4).toLocaleString('ko-KR')+'만':'포착 종목 바로 담기 · 성적 누적'};ctFabTxt();
+  window.ctFabTxt=function(){var e=saEl('ctFabS');if(!e)return;var r=ctStat(CT.hist);e.textContent=CT.pos.length||r.n?'보유 '+CT.pos.length+'종목 · 실현 '+r.n+'건 승률 '+r.w+'%':'포착 종목 골라 담기 · 개수 제한 없음'};ctFabTxt();
   ctSettle().catch(function(){});ptLive().then(function(){window.ctAutoRun()});
   saEl('saStat').addEventListener('click',function(){saEl('stm').classList.add('on');saEl('stL').innerHTML='<div class="stg2">⏳ 분석통계를 불러오는 중…</div>';stLoad().then(stRender)});
   saEl('stX').addEventListener('click',stClose);
