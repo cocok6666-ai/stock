@@ -1177,6 +1177,25 @@ html body .sarl.duo>button .pt1 .pti{width:1.75em!important;height:1.75em!import
 html body .samust{margin:10px 12px 4px}html body .samust .stdet{margin:0 0 10px}
 html body .sthelp{margin:12px 12px 6px;text-align:left}
 html body .sahelp.sthelp{background:#fffdf7;border:1px solid #d8cdb2;color:#4d4435;font-size:12px}html body .sahelp.sthelp b{color:#0f766e}
+
+/* 12/09 종목분석 화면 한 화면 맞춤: 박스 사이 여백·안쪽 여백 축소, 필독 박스 한 줄 */
+html body #sam .sarl{margin-top:6px}
+html body #sam .sar{margin-top:6px}
+html body #sam .sarl #saStat{padding-top:6px!important;padding-bottom:8px!important}
+html body #sam .sarl.duo{gap:8px}
+html body #sam .sarl.duo>button{padding-top:7px!important;padding-bottom:7px!important;gap:1px}
+html body #sam .sarl.duo>button .pt2{line-height:1.3!important}
+html body #sam .samust{margin:8px 0 2px}
+html body #sam .samust .stdet{margin:0 0 6px;border-radius:13px}
+html body #sam .samust .stdet>summary{padding:7px 10px;gap:7px;white-space:nowrap}
+html body #sam .samust .stdet>summary>span:not(.rq){min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+html body #sam .samust .stdet>summary small{display:none}
+html body #sam .samust .stdet>summary .rq{padding:2px 8px;font-size:11px}
+html body #sam .samust .stdet>summary::after{min-width:0;height:26px;padding:0 11px;font-size:12px;border-radius:13px}
+html body #sam .sarl.ldtk{margin-top:6px!important}
+html body #sam .sarl button.sapk{height:44px}
+html body #sam .sar input,html body #sam .sar button{height:42px;min-height:0}
+html body #sam .sarl #saStat{min-height:0}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2080,7 +2099,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.67',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.68',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
