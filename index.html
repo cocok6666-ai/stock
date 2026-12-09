@@ -1187,9 +1187,9 @@ html body #sam .sarl.duo>button{padding-top:7px!important;padding-bottom:7px!imp
 html body #sam .sarl.duo>button .pt2{line-height:1.3!important}
 html body #sam .samust{margin:8px 0 2px}
 html body #sam .samust .stdet{margin:0 0 6px;border-radius:13px}
-html body #sam .samust .stdet>summary{padding:7px 10px;gap:7px;white-space:nowrap}
+html body #sam .samust .stdet>summary{padding:5px 10px;gap:7px;white-space:nowrap}
 html body #sam .samust .stdet>summary>span:not(.rq){min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
-html body #sam .samust .stdet>summary small{display:none}
+html body #sam .samust .stdet>summary small{display:block;font-size:11px;font-weight:600;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body #sam .samust .stdet>summary .rq{padding:2px 8px;font-size:11px}
 html body #sam .samust .stdet>summary::after{min-width:0;height:26px;padding:0 11px;font-size:12px;border-radius:13px}
 html body #sam .sarl.ldtk{margin-top:6px!important}
@@ -2107,7 +2107,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.69',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.70',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2925,7 +2925,7 @@ function stLedger(){
 }
 function stGuide(m){
   var mt=(STD&&STD.meta&&STD.meta[m])||{},nk=(STD&&STD.meta&&STD.meta.kr)?STD.meta.kr.universe:'약 650',nu=(STD&&STD.meta&&STD.meta.us)?STD.meta.us.universe:500;
-  return '<details class="stdet" id="stDet"><summary><span class="rq">필독</span><span>진화형 분석엔진 설계 과정<small>터치하여 꼭 읽어보세요</small></span></summary><div class="stg2">'
+  return '<details class="stdet" id="stDet"><summary><span class="rq">필독</span><span>진화형 분석엔진 설계 과정<small>매일 결과로 채점하며 규칙을 고쳐 가요</small></span></summary><div class="stg2">'
   +stEvo()+stLedger()+stV2()
   +'<h6>이 통계는 무엇인가요?</h6><ul><li>종목분석의 <b>3가지 투자방식</b> 체크리스트를 대상 종목 전체에 <b>같은 규칙으로 계산</b>해 단계별로 묶은 목록입니다. 종목을 누르면 해당 방식의 종목분석 세부자료가 열립니다.</li><li>종목분석 화면의 등급과 <b>같은 계산 코드</b>를 쓰므로 목록과 상세 화면의 단계가 일치합니다(데이터 시점이 다르면 달라질 수 있음).</li></ul>'
   +'<h6>5단계 기준</h6><ul><li>체크리스트 <b>통과 비율</b>로 나눕니다: 84%↑ 🚀 ★★★★★ · 67%↑ 📈 ★★★★ · 40%↑ ⚖️ ★★★ · 20%↑ ⚠️ ★★ · 그 미만 🚨 ★ (별이 많을수록 우호적).</li><li>목록의 “통과 6/8”은 판정 가능한 항목 8개 중 6개 충족이라는 뜻이며, 같은 단계 안에서는 통과 비율이 높은 순입니다.</li><li>데이터가 모자라 판정 항목이 3개 미만인 종목은 그 방식에서 제외됩니다.</li></ul>'
@@ -2937,7 +2937,7 @@ function stGuide(m){
 /* 12/09 필독 박스 2개는 종목분석 화면(saHelp2 자리)에, '이렇게 만들어져요' 설명은 핵심종목 창 아래로 자리 교체 */
 function saMustR(){var e=document.getElementById('saHelp2');if(!e||!STD)return;var o=[].map.call(e.querySelectorAll('details'),function(d){return d.open});try{e.innerHTML=stGuide('kr')+stWarn();[].forEach.call(e.querySelectorAll('details'),function(d,i){if(o[i])d.open=true})}catch(x){}}
 function stWarn(){
-  return '<details class="stdet"><summary><span class="rq">필독</span><span>투자 전 꼭 확인하세요<small>터치하여 꼭 읽어보세요 · 매수·매도 추천이 아닙니다</small></span></summary><div class="stg2"><ul style="margin:0;padding-left:17px">'
+  return '<details class="stdet"><summary><span class="rq">필독</span><span>투자 전 꼭 확인하세요<small>참고용 분류예요 · 매수·매도 추천이 아닙니다</small></span></summary><div class="stg2"><ul style="margin:0;padding-left:17px">'
   +'<li>이 목록은 규칙으로 계산한 <b>참고용 분류</b>이며 <b>매수·매도 추천이 아닙니다</b>. 투자 판단과 책임은 본인에게 있습니다.</li>'
   +'<li><b>높은 단계 ≠ 상승 보장, 낮은 단계 ≠ 하락 보장.</b> 단계는 “조건 충족 비율”일 뿐 예측이 아니며, 🚨위험은 매도 신호가 아닙니다.</li>'
   +'<li>과거 통계(갭·수익률·이동평균 등)는 미래를 보장하지 않고, 표본이 적으면 신뢰도가 낮습니다.</li>'
