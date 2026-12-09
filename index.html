@@ -1071,6 +1071,24 @@ html body #stm #stM.mtg .cu{display:none!important}
 #stm .pkb{position:relative}#stm #stL{padding-bottom:100px}
 html body #stm .sarl.stgof{position:absolute;left:0;right:0;bottom:14px;z-index:5;margin:0!important;display:flex;justify-content:center;pointer-events:none}
 html body #stm .sarl.stgof #stSimB{pointer-events:auto;margin:0!important}
+
+/* 12/09 실시간 주도주: 국내·미국 찾기 아래 흐르는 띠 */
+html body .sarl.ldtk{margin-top:8px}
+html body #ldBtn.ldtick{display:flex!important;align-items:center;width:100%!important;height:38px!important;min-height:0!important;max-width:none!important;padding:0 8px 0 0!important;margin:0!important;border-radius:12px!important;border:2px solid #e2bd62!important;box-shadow:0 0 0 1px #c9a04a!important;background:#fff4ee!important;overflow:hidden;cursor:pointer;font:inherit;position:static!important;animation:none!important;-webkit-tap-highlight-color:transparent}
+#ldBtn.ldtick:active{opacity:.85}
+.ldtl{flex:none;display:flex;align-items:center;gap:4px;height:100%;padding:0 9px 0 10px;background:#ffd9ca;color:#b42318;font-size:13px;font-weight:900;white-space:nowrap;border-right:1.5px solid #f0b9a5}
+.ldtl b{font-size:11px;font-weight:900;color:#fff;background:#e0101f;border-radius:8px;padding:0 5px;line-height:16px}.ldtl b:empty{display:none}
+.ldtv{flex:1;min-width:0;overflow:hidden;position:relative;height:100%;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+.ldtt{flex:none;width:max-content;display:inline-flex;align-items:center;white-space:nowrap;font-size:13px;font-weight:800;color:#3a2a20;padding-left:8px}
+.ldtt.run{animation:ldmq 30s linear infinite}
+@keyframes ldmq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ldtt>span{flex:none;display:inline-flex;align-items:center;gap:3px;margin-right:14px}
+.ldtt i{font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#c2261f;border-radius:50%;width:15px;height:15px;display:inline-grid;place-items:center}
+.ldtt em{font-style:normal;font-weight:900}.ldtt em.pu{color:#e0101f}.ldtt em.pd{color:#1f5fe0}
+.ldtt .ldtg b{font-size:11px;color:#7a4a3a}.ldtt .ldtg b.lv{color:#fff;background:#e0101f;border-radius:6px;padding:0 5px}
+.ldsp{display:inline-block;width:18px}
+.ldgo{flex:none;font-size:18px;font-weight:900;color:#b42318;padding-left:4px}
+@media (prefers-reduced-motion:reduce){.ldtt.run{animation:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1242,7 +1260,7 @@ html body #stm .sarl.stgof #stSimB{pointer-events:auto;margin:0!important}
     <div class="sah"><h3 id="saT"><span class="saE"><img class="aic" src="img/arvis/icons/magnifier-candle.png" alt=""></span> 종목분석</h3><span id="saCfg" aria-live="polite"></span><button class="sax" id="saX" type="button" aria-label="닫기">창닫기</button></div>
     <div class="sar"><input id="saI" type="text" placeholder="예: 삼성전자 또는 005930" autocomplete="off" enterkeyhint="search" aria-label="종목명 또는 종목코드"><button id="saGo" type="button">분석</button></div>
     <div class="sarl" style="display:flex;gap:8px"><button id="saPick" type="button" class="sapk kr"><i>₩</i>국내주식 찾기</button><button id="saPickUs" type="button" class="sapk us"><i>$</i>미국주식 찾기</button></div>
-    <div class="sarl ldrow"><span></span><button id="ldBtn" type="button" class="ldbtn ldcirc" aria-label="실시간 주도주 TOP"><span class="ld1" id="ldTop">🔥 실시간<br>주도주</span><span class="ldcnt" id="ldCnt"></span><span id="ldSub" hidden></span><span id="ldAt" hidden></span></button></div>
+    <div class="sarl ldtk"><button id="ldBtn" type="button" class="ldtick" aria-label="실시간 주도주 TOP 보기"><span class="ldtl"><span id="ldTop">🔥 주도주</span><b id="ldCnt"></b></span><span class="ldtv"><span class="ldtt" id="ldTick">불러오는 중…</span></span><span class="ldgo">›</span><span id="ldSub" hidden></span><span id="ldAt" hidden></span></button></div>
     <div class="sahelp" id="saHelp">
       <b><img class="aic" src="img/arvis/icons/magnifier-candle.png" alt=""> 종목 선택 방법</b>
       <ol><li>위 <u>찾기</u> 버튼으로 선택, 또는 종목명·코드 입력 후 <u>분석</u></li>
@@ -1958,7 +1976,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.48',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.49',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2919,8 +2937,16 @@ function stClose(){saEl('stm').classList.remove('on')}
   /* 주도주 버튼 제목: 그날 선정 수(최대 10)로 TOP n, 0이면 제목 아래에 '선정 없음' 설명 */
   /* 실시간 주도주(장중 매분, 15:30 종가 마감) 우선, 없으면 15:10 분석본 */
   function ldSrc(){var S=STD&&STD.lead,V=window.LDLIVE&&window.LDLIVE();if(V&&V.rows&&V.d&&(!S||!S.asof||V.d>=S.asof))return {live:1,asof:V.d,t:V.t,fin:V.fin,rows:V.rows.slice(0,10),pool:V.pool};return S?{live:0,asof:S.asof,at:S.at,rows:(S.rows||[]).slice(0,10)}:null}
+  /* 주도주 실시간 띠: 1~10위 종목명·오늘 등락률이 흐름(실시간 자료 우선) */
+  var LDTK='';
+  function ldTick(){var e=saEl('ldTick');if(!e)return;var L=ldSrc();if(!L||!L.rows||!L.rows.length){e.textContent=L&&L.rows?'오늘은 조건을 만족한 주도주가 없어요':'주도주 자료 준비 중';e.classList.remove('run');LDTK='';return}
+    var it=L.rows.slice(0,10).map(function(x,i){var p=+x[9];var c=isFinite(p)?'<em class="'+(p>0?'pu':p<0?'pd':'')+'">'+(p>0?'+':'')+p.toFixed(2)+'%</em>':'';return '<span><i>'+(i+1)+'</i>'+esc(x[1])+' '+c+'</span>'}).join('');
+    var head=L.live?(L.fin?'🏁 마감':'<b class="lv">LIVE '+esc(L.t||'')+'</b>'):'<b>'+esc(String(L.asof||'').slice(5).replace('-','/'))+' 15:10</b>';
+    var key=it+head;if(key===LDTK)return;LDTK=key;
+    var one='<span class="ldtg">'+head+'</span>'+it;e.innerHTML=one+'<span class="ldsp"></span>'+one+'<span class="ldsp"></span>';e.classList.add('run');e.style.animationDuration=Math.max(14,L.rows.slice(0,10).length*3.2)+'s'}
+  setInterval(function(){if(!document.hidden&&saEl('sam').classList.contains('on'))ldTick()},20e3);
   function ldN(){var L=ldSrc();return L&&L.rows?Math.min(10,L.rows.length):null}
-  function ldBtnTxt(){var n=ldN(),t=saEl('ldTop'),u=saEl('ldSub');if(!t)return;t.innerHTML='🔥 실시간<br>주도주';u.innerHTML=n===0?'오늘은 조건 충족<br>주도주 없음':'추세·거래대금·고점권<br>시장 주도 종목 선정';var cn=saEl('ldCnt');if(cn)cn.innerHTML=n==null?'':'🏆 TOP <b>'+n+'</b>';var a=saEl('ldAt');if(a){var L=ldSrc(),d=L&&String(L.asof||'').slice(0,10);if(d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()],md=d.slice(5).replace('-','/')+'('+w+')';a.textContent=L.live?(L.fin?'🏁 '+md+' 15:30 종가 마감':'🔴 실시간 '+esc(L.t||'')+' · 15:30 종가 마감'):'🕒 '+md+' 15:10 게시'}else a.textContent='🕒 장중 실시간 · 15:30 종가 마감'}}
+  function ldBtnTxt(){var n=ldN(),t=saEl('ldTop'),u=saEl('ldSub');if(!t)return;t.innerHTML='🔥 주도주';ldTick();u.innerHTML=n===0?'오늘은 조건 충족<br>주도주 없음':'추세·거래대금·고점권<br>시장 주도 종목 선정';var cn=saEl('ldCnt');if(cn)cn.textContent=n==null?'':'TOP'+n;var a=saEl('ldAt');if(a){var L=ldSrc(),d=L&&String(L.asof||'').slice(0,10);if(d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()],md=d.slice(5).replace('-','/')+'('+w+')';a.textContent=L.live?(L.fin?'🏁 '+md+' 15:30 종가 마감':'🔴 실시간 '+esc(L.t||'')+' · 15:30 종가 마감'):'🕒 '+md+' 15:10 게시'}else a.textContent='🕒 장중 실시간 · 15:30 종가 마감'}}
   new MutationObserver(function(){if(saEl('sam').classList.contains('on'))stCnt()}).observe(saEl('sam'),{attributes:true,attributeFilter:['class']});stCnt();
   /* 오늘의 주도주 TOP10 (stats.json lead: 15:10 분석 때 함께 계산) */
   var LDKEY='';
@@ -3127,14 +3153,6 @@ function stClose(){saEl('stm').classList.remove('on')}
   window.nsAutoRun=function(){if(nsAuto()){nsFabTxt();if(saEl('nscm').classList.contains('on'))nsSimRender()}};
   nsFabTxt();nsLive().then(function(){window.nsAutoRun()});
 
-  /* 실시간 주도주 원형 버튼 위치: 창을 열 때 미국주식 찾기 버튼 바로 아래 가운데 → 화면에 고정(떠 있음) */
-  (function(){var sam=saEl('sam'),b=saEl('ldBtn'),off=null;
-    function sc(){var x=sam.querySelector('.sab'),e=saEl('saPickUs');while(e&&e!==sam){var cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight)return e;e=e.parentElement}return x}
-    function place(){if(!sam.classList.contains('on'))return;var u=saEl('saPickUs').getBoundingClientRect(),S=sc(),r=S.getBoundingClientRect();
-      if(off==null||S.scrollTop<4)off=u.bottom-r.top+S.scrollTop;b.style.top=Math.round(r.top+off-S.scrollTop*0+10)+'px';b.style.left=Math.round(u.right-b.offsetWidth)+'px'}
-    new MutationObserver(function(){if(sam.classList.contains('on')){off=null;setTimeout(place,30);setTimeout(place,300)}}).observe(sam,{attributes:true,attributeFilter:['class']});
-    window.addEventListener('resize',function(){off=null;place()});if(window.visualViewport)visualViewport.addEventListener('resize',function(){off=null;place()});
-  })();
   /* 💼 CT Simulator (Chart Trading, 12/09): 패턴 포착 종목을 가상으로 사고팔아 성적을 이 기기에 누적.
      매수 = 누른 순간 현재가. 자동매도 = 다음 거래일부터 일봉 고·저로 손절·익절 판정(같은 날 둘 다 닿으면 손절 먼저), 보유 기간 끝나면 그날 종가. 수수료·세금 0.25%(매도금액) */
   var CTK='ct_v2',CTFEE=0.0025,CTPER=1e7,CTMAX=1e9,CTSEL={};   /* 종목당 1,000만원 · 종목 수·횟수 제한 없음(12/09: 하루 여러 번, 원하는 만큼 테스트) */
