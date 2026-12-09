@@ -74,8 +74,12 @@ async function scan() {
     return [c, x[1], sc, R2(chg * 100), Math.round(pos * 100), R2(li), R2(vs), b.both, R2(lr * 100), Math.round(val / 1e8)];
   });
   const rows = r.filter(Boolean).sort((a, b) => b[2] - a[2]).slice(0, 15);
-  rows.forEach(x => { if (!S.first[x[0]]) S.first[x[0]] = HM; x.push(S.first[x[0]], x[2] >= 75 ? 1 : 0); if (S.seen.indexOf(x[0]) < 0) S.seen.push(x[0]); });
-  S.t = HM; S.fin = 0; S.n = uu.length; S.rows = rows;
+  rows.forEach(x => { if (!S.first[x[0]]) S.first[x[0]] = HM; x.push(S.first[x[0]], x[2] >= 75 ? 1 : 0, ''); if (S.seen.indexOf(x[0]) < 0) S.seen.push(x[0]); });
+  /* 한 번 잡힌 종목은 그날 목록에서 빼지 않는다(12/09): 지금 조건 밖이면 마지막 값으로 남기고 12번째 칸에 이탈 시각 */
+  S.keep = S.keep || {}; const now = {};
+  rows.forEach(x => { S.keep[x[0]] = x; now[x[0]] = 1; });
+  const off = Object.keys(S.keep).filter(c => !now[c]).map(c => { const k = S.keep[c]; if (!k[12]) k[12] = HM; return k; });
+  S.t = HM; S.fin = 0; S.n = uu.length; S.rows = rows.concat(off.sort((a, b) => b[2] - a[2]));
   save(LIVE, S);
   /* 장부: 15:20까지의 마지막 목록 상위 10종목이 그날 선정(종가 매수 대상) */
   const L = load(LEDG, { v: 1, days: [] });
