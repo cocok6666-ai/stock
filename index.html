@@ -1091,6 +1091,20 @@ html body #ldBtn.ldtick{display:flex!important;align-items:center;width:100%!imp
 @media (prefers-reduced-motion:reduce){.ldtt.run{animation:none}}
 
 .nsrf{font-size:11px!important;color:#4b4f7a!important}
+
+/* 12/09 나이트 시그널 분홍 파스텔 · 매도 버튼 빨강 · 매수함 */
+html body .sarl.duo #nsBtn.nsbtn{background:#ffe1ec!important;color:#9d174d}
+html body .sarl.duo #nsBtn .pt1{color:#9d174d!important}html body .sarl.duo #nsBtn .pt2{color:#be185d!important}html body .sarl.duo #nsBtn .ptcnt{color:#9d174d!important}
+html body .sarl.duo #nsBtn .pt3{background:rgba(190,24,93,.1)!important;color:#9d174d!important}
+html body #nsT,html body #nscT{color:#9d174d!important;-webkit-text-fill-color:#9d174d!important}html body #nsT .ptts{color:#a8557a!important;-webkit-text-fill-color:#a8557a!important}
+.ns6>div{background:#ffeef4!important;border-color:#f7c6d9!important}.ns6 b{color:#9d174d!important}.ns6 b em{background:#db2777!important}.ns6 span{color:#7a4a5e!important}
+.nsbg i{background:#ffeef4!important;color:#9d174d!important}
+#nsB .ptk{color:#db2777!important}
+.ctday.ns{background:#ffeef4!important;border-color:#f7c6d9!important}.ctday.ns small{color:#7a4a5e!important}
+html body .ctfab.nsfab{background:#ffe1ec!important}html body .nsfab .cttx{color:#9d174d!important}html body .nsfab .ctsm{color:#be185d!important}
+html body .nsfab .chwv{background:radial-gradient(circle at 35% 30%,#ffe9f1,#f472b6)!important}html body .nsfab .chwv i{border-color:rgba(219,39,119,.8)!important}
+.nsgo{background:#db2777!important}.nsgo:disabled{background:#f2b8cf!important}
+.ctsell{background:#e0101f!important;color:#fff!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1978,7 +1992,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.50',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.51',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3097,7 +3111,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     if(!live)h='<p class="empty" style="margin:14px">오늘 판별은 평일 14:30부터 시작해요. 3분마다 다시 훑어 종가 매수 후보를 보여줘요.</p>';
     R.forEach(function(x){var b=[];if(x[5]>=1.5)b.push('🔥막판 '+x[5].toFixed(1)+'배');if(x[4]>=85)b.push('📈고가 '+x[4]+'%');if(x[6]>=1.5)b.push('💰대금 '+x[6].toFixed(1)+'배');if(x[7]>=2)b.push('🤝매집 '+x[7]+'일');if(x[8]>=1)b.push('⏫막판 +'+x[8].toFixed(1)+'%');
       var v=x[2],cl=v>=80?'hi':v>=65?'md':'lo';
-      h+='<div class="nsr" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'"><div class="ptc"><b>'+(x[11]?'⭐ ':'')+esc(x[1])+'<small>'+esc(x[0])+'</small><i class="pttm go">🌙'+esc(x[10]||'')+' 포착</i></b><span><i class="ptsc '+cl+'"><u style="width:'+v+'%"></u><span>점수 '+v+'</span></i> 오늘 <em class="pu">+'+(+x[3]).toFixed(2)+'%</em> · 대금 '+x[9].toLocaleString('ko-KR')+'억</span><span class="nsbg">'+b.map(function(t){return '<i>'+t+'</i>'}).join('')+'</span></div><em class="ptk">분석 ›</em></div>'});
+      h+='<div class="nsr" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'"><div class="ptc"><b>'+(x[11]?'⭐ ':'')+esc(x[1])+'<small>'+esc(x[0])+'</small><i class="pttm go">🌙'+esc(x[10]||'')+' 포착</i>'+((typeof NS!=='undefined'&&NS&&NS.pos||[]).some(function(q){return q.c===x[0]})?'<i class="pthold">매수함</i>':'')+'</b><span><i class="ptsc '+cl+'"><u style="width:'+v+'%"></u><span>점수 '+v+'</span></i> 오늘 <em class="pu">+'+(+x[3]).toFixed(2)+'%</em> · 대금 '+x[9].toLocaleString('ko-KR')+'억</span><span class="nsbg">'+b.map(function(t){return '<i>'+t+'</i>'}).join('')+'</span></div><em class="ptk">분석 ›</em></div>'});
     B.innerHTML=h+nsHit(NSG)+'<div class="note" style="margin:10px 14px">장 막판 수급으로 찾은 참고 자료예요. 애프터·프리마켓은 거래가 적어 원하는 가격에 못 팔 수 있어요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
   saEl('nsBtn').addEventListener('click',function(){saEl('nsm').classList.add('on');saEl('nsB').innerHTML='<div class="stg2">⏳ 불러오는 중…</div>';NSLT=0;Promise.all([nsLive(),nsLedg()]).then(function(){nsRender();nsBtnTxt()})});
   saEl('nsX').addEventListener('click',function(){saEl('nsm').classList.remove('on')});
