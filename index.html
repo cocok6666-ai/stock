@@ -1240,6 +1240,27 @@ html body .csum .gap.flat b,html body .csum .mood,html body .csum .gap.lvc b{bac
 html[data-theme=light] body .card.csum{background:linear-gradient(135deg,#eef5fb 0%,#e3eef8 60%,#d9e8f5 100%)!important;border-color:rgba(16,150,110,.45)!important;box-shadow:0 3px 12px rgba(30,60,100,.14)!important}
 html[data-theme=light] body .csum .gap{background:rgba(255,255,255,.6);border-color:rgba(80,130,180,.35);color:inherit}
 html[data-theme=light] body .csum .nti{background:#fff;border-color:#b9cfe4}
+
+/* 12/10 종목분석 화면: 박스·버튼 테두리를 가는 선(1px)으로, 색은 각 버튼 바탕과 같은 계열 */
+html body #sam .sab{border-width:1.5px!important}
+html body #sam .sarl>button,html body #sam .sarl.duo>button,html body #sam #ldBtn.ldtick{border-width:1px!important;border-style:solid!important;box-shadow:0 1px 3px rgba(60,40,10,.08)!important}
+html body #sam #ldBtn.ldtick{border-color:#f0b9a6!important}
+html body #sam #saPick{border-color:#a9bfe6!important}
+html body #sam #saPickUs{border-color:#9fd3bd!important}
+html body #sam #saStat{border-color:#d9bd8c!important}
+html body #sam .sarl.duo #gpBtn{border-color:#e8cf7a!important}
+html body #sam .sarl.duo #ovBtn{border-color:#a8c8ec!important}
+html body #sam .sarl.duo #ptBtn{border-color:#8fcfb6!important}
+html body #sam .sarl.duo #nsBtn{border-color:#efbfd0!important}
+html body #sam .sar input{border-width:1px!important;border-color:#ddd3c0!important}
+html body #sam .samust .stdet{border-width:1px!important;border-color:#dcc58f!important;box-shadow:0 1px 3px rgba(60,40,10,.08)!important}
+html body #sam .samust .stdet>summary{box-shadow:none!important}
+html body #sam .samust .stdet::before,html body #sam .samust .stdet::after{border-width:0!important;box-shadow:none!important}
+html body #sam .sab .sarl.sarl #saStat.sast, html body #sam .sab .sarl.duo.duo #saStat.sast{border:1px solid #d9bd8c!important;box-shadow:0 1px 3px rgba(60,40,10,.08)!important}
+html body #sam .sab .sarl.sarl #gpBtn.gpbtn, html body #sam .sab .sarl.duo.duo #gpBtn.gpbtn{border:1px solid #e8cf7a!important;box-shadow:0 1px 3px rgba(60,40,10,.08)!important}
+html body #sam .sab .sarl.sarl #ovBtn.ovbtn, html body #sam .sab .sarl.duo.duo #ovBtn.ovbtn{border:1px solid #a8c8ec!important;box-shadow:0 1px 3px rgba(60,40,10,.08)!important}
+html body #sam .sab .sarl.sarl #ptBtn.ptbtn, html body #sam .sab .sarl.duo.duo #ptBtn.ptbtn{border:1px solid #8fcfb6!important;box-shadow:0 1px 3px rgba(60,40,10,.08)!important}
+html body #sam .sab .sarl.sarl #nsBtn.nsbtn, html body #sam .sab .sarl.duo.duo #nsBtn.nsbtn{border:1px solid #efbfd0!important;box-shadow:0 1px 3px rgba(60,40,10,.08)!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2144,7 +2165,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
