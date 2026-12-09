@@ -986,6 +986,18 @@ html body #ldBtn.ldbtn.ldcirc{position:fixed!important;z-index:7!important;box-s
 .arvg.nw{background:rgba(34,211,238,.07);border-color:rgba(255,211,106,.35)}
 .arvg>b{display:block;font-size:13.5px;font-weight:900;color:#fff;margin-bottom:2px}.arvg span b{color:#7fe9ff;font-weight:900}.arvg u{text-decoration:none;color:#ffd36a;font-weight:800}
 .arvc{margin-bottom:6px}
+
+/* 12/09 앱 설명 팝업 한 화면에: 여백·크기 축소 */
+.arvh{padding:8px 10px 7px 12px!important;gap:10px!important}.arvh img{width:48px!important;height:48px!important;border-radius:12px!important}
+.arvh .n{font-size:24px!important}.arvh .k{font-size:12px!important;margin-top:2px!important}.arvh .arvx{padding:6px 12px!important}
+.arvp{margin:4px auto 0!important;width:62%;aspect-ratio:480/300}
+.arvl{margin:6px 12px 0!important;gap:5px!important}
+.arvl li{padding:5px 9px!important;gap:8px!important;font-size:12.5px!important;line-height:1.35!important;border-radius:11px!important}
+.arvl li img{width:28px!important;height:28px!important;border-radius:7px!important}
+.arvt{margin:8px 10px 0!important;font-size:clamp(10px,2.9vw,13px)!important}
+.arvc{margin:4px 12px 0!important;font-size:10px!important;line-height:1.4!important}
+.arvb{padding-bottom:8px!important}
+.arvm{padding:10px!important}.arvb{max-height:calc(var(--vvh,100vh) - 20px)!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1870,7 +1882,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.23',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.24',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
