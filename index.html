@@ -1277,6 +1277,10 @@ html body #sam .saseg button{flex:1 1 0;min-width:74px}
 html body #sam .safind{margin-left:auto;border:1px solid #d6cbb4;background:#fff;border-radius:999px;height:34px;padding:0 12px;font:inherit;font-size:12.5px;font-weight:800;color:#5c4a24;cursor:pointer;white-space:nowrap}
 html body #sam .safind b{color:#b07800}
 html body #sam .sabox .sar{margin:0!important}
+
+html body #sam .sar{position:relative}
+html body #sam .saph{position:absolute;left:15px;top:50%;transform:translateY(-50%);pointer-events:none;color:#b7ad9c;font-size:14px;font-weight:500;letter-spacing:-.3px;white-space:nowrap;z-index:1}
+html body #sam .saph small{font-size:10.5px;font-weight:700;color:#c9bfae;margin:0 1px;font-style:italic}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1477,7 +1481,7 @@ html body #sam .sabox .sar{margin:0!important}
     <div class="sah"><h3 id="saT"><span class="saE"><img class="aic" src="img/arvis/icons/magnifier-candle.png" alt=""></span> 종목분석</h3><span id="saCfg" aria-live="polite"></span><button class="sax" id="saX" type="button" aria-label="닫기">창닫기</button></div>
     <div class="sarl ldtk"><button id="ldBtn" type="button" class="ldtick" aria-label="실시간 주도주 TOP 보기"><span class="ldtl"><span id="ldTop">🔥 주도주</span><b id="ldCnt"></b></span><span class="ldtv"><span class="ldtt" id="ldTick">불러오는 중…</span></span><span class="ldgo">›</span><span id="ldSub" hidden></span><span id="ldAt" hidden></span></button></div>
     <div class="sabox"><div class="sasr"><div class="saseg" id="saSeg" role="tablist" aria-label="시장 선택"><i class="sasl"></i><button type="button" data-m="kr" class="on" role="tab">🇰🇷 국내</button><button type="button" data-m="us" role="tab">🇺🇸 미국</button></div><button type="button" id="saFind" class="safind">📋 목록에서 찾기 <b>›</b></button></div>
-    <div class="sar"><input id="saI" type="text" placeholder="종목명·코드 입력 또는 목록에서 찾기" autocomplete="off" enterkeyhint="search" aria-label="종목명 또는 종목코드"><button id="saGo" type="button">분석</button></div>
+    <div class="sar"><span class="saph" id="saPh" aria-hidden="true">종목명 <small>or</small> 코드 <small>or</small> 초성 입력 후 분석</span><input id="saI" type="text" placeholder="" autocomplete="off" enterkeyhint="search" aria-label="종목명 또는 종목코드"><button id="saGo" type="button">분석</button></div>
     <div hidden><button id="saPick" type="button" class="sapk kr">국내주식 찾기</button><button id="saPickUs" type="button" class="sapk us">미국주식 찾기</button></div></div>
     <div id="saHelp" hidden></div>
     <div class="sarl"><button id="saStat" type="button" class="sast"><img class="stch" src="img/arvis/admin-char-128.png?v=1" alt=""><span class="sttl" id="stTtl"><span class="st1"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심투자종목</span><span class="st2"><b id="stCnt">—</b>종목 분석 통계 보기 <b class="stgo">›</b></span></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
@@ -2182,7 +2186,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.5',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.6',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2706,6 +2710,8 @@ function saErr(e){
 }
 async function saGo(){
   var q=saEl('saI').value.trim(),o=saEl('saO');
+  /* 12/10 초성(ㅅㅅ 등)은 선택한 시장 목록 창을 그 초성으로 걸러서 연다 */
+  if(/^[ㄱ-ㅎ\s]+$/.test(q)){var mk='kr';try{mk=lsGet('sa_mk')==='us'?'us':'kr'}catch(e){}saEl(mk==='us'?'saPickUs':'saPick').click();setTimeout(function(){var qi=document.getElementById('pkQ');if(qi){qi.value=q.replace(/\s+/g,'');qi.dispatchEvent(new Event('input',{bubbles:true}))}},60);return}
   if(!q){o.innerHTML='<div class="sas sae">종목명 또는 6자리 종목코드를 입력하세요.</div>';return}
   lsSet('sa_last',q);
   if(!saWorker()){o.innerHTML='<div class="sas sae">분석 서버에 연결되어 있지 않습니다. 잠시 뒤 다시 시도해 주세요.<br><a href="https://search.naver.com/search.naver?query='+encodeURIComponent(q+' 주가')+'" target="_blank" rel="noopener" style="text-decoration:underline">그동안은 네이버에서 검색</a></div>';saCfgRender();return}
@@ -3461,6 +3467,9 @@ function stClose(){saEl('stm').classList.remove('on')}
   window.ctSum=function(){return CT.pos.length?'보유 '+CT.pos.length+' · ':''};
   window.ctFabTxt=function(){var e=saEl('ctFabS');if(!e)return;var r=ctStat(CT.hist);e.textContent=CT.pos.length||r.n?'보유 '+CT.pos.length+'종목 · 실현 '+r.n+'건 승률 '+r.w+'%':'포착 종목 골라 담기 · 개수 제한 없음'};ctFabTxt();
   ctSettle().catch(function(){});ptLive().then(function(){window.ctAutoRun()});
+
+  /* 12/10 검색창 안내: 'or'를 작은 글씨로 쓰려고 placeholder 대신 겹쳐 놓은 문구 — 글자가 있으면 숨김 */
+  (function(){var I=saEl('saI'),P=saEl('saPh');if(!I||!P)return;function u(){P.style.display=I.value?'none':''}I.addEventListener('input',u);setInterval(u,800);u()})();
 
   /* 12/10 국내/미국 슬라이딩 선택 + 목록에서 찾기(기존 찾기 버튼 동작 그대로 사용) — 선택은 기기에 기억 */
   (function(){var G=saEl('saSeg');if(!G)return;var M='kr';try{M=lsGet('sa_mk')==='us'?'us':'kr'}catch(e){}
