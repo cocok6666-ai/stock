@@ -1117,6 +1117,9 @@ html body .ctfab.nsfab{background:#fff6f9!important}
 
 #nsB .nsr.off .ptc{opacity:.62}
 #nsB .ptc>b{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}#nsB .ptc>b small{font-size:10px!important;margin-left:3px!important}#nsB .ptc>b .pttm,#nsB .ptc>b .pthold,#nsB .ptc>b .ptoff{font-size:10px!important;padding:0 5px!important;margin-left:3px!important;letter-spacing:-.3px}
+
+.ptsold{display:inline-block;margin-left:5px;padding:0 7px;border-radius:9px;background:#6b7280;color:#fff;font-style:normal;font-size:10.5px;font-weight:900;vertical-align:2px}.ctpk .ptsold{margin-left:0;margin-top:2px}
+#ptB .ptc>b .ptsold,#nsB .ptc>b .ptsold{font-size:10px!important;padding:0 5px!important;margin-left:3px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2004,7 +2007,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.53',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.54',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3035,7 +3038,7 @@ function stClose(){saEl('stm').classList.remove('on')}
       var cc=function(v){return '<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+(+v).toFixed(2)+'%</em>'};
       var tm=x[10]?'<i class="pttm'+(x[4]==='go'?' go':'')+'">'+(x[11]?'⏳'+esc(x[11])+' → ':'')+(x[4]==='go'?'🚀':'⏳')+esc(x[10])+' 포착</i>':'';
       if(x[14])tm+='<i class="ptoff">⚠️'+esc(x[14])+' 조건 이탈</i>';
-      var hp=(typeof CT!=='undefined'&&CT&&CT.pos||[]).filter(function(q){return q.c===x[0]});if(hp.length)tm+='<i class="pthold">매수함</i>';
+      var hp=(typeof CT!=='undefined'&&CT&&CT.pos||[]).filter(function(q){return q.c===x[0]});if(hp.length)tm+='<i class="pthold">매수함</i>';else{var sdm=window.ctSold&&ctSold()[x[0]];if(sdm)tm+='<i class="ptsold">매도·'+esc(sdm)+'</i>'}
       h+='<div class="ptr'+(x[14]?' off':'')+'" data-id="'+esc(x[0])+'"><div class="ptc"><b>'+esc(x[1])+'<small>'+esc(x[0])+'</small>'+tm+'</b><span><i class="ptb '+x[3]+'">'+PTN[x[3]]+'</i>'+ptSc(x)+'</span><span>오늘 '+cc(x[8])+' · 거래량 '+(+x[7]).toFixed(1)+'배</span><span>'+(x[3]==='gc'?'60일선 ':'돌파선 ')+Math.round(x[5]).toLocaleString('ko-KR')+'원 '+(x[6]<0?'까지 '+cc(-x[6]):'대비 '+cc(x[6]))+'</span></div><em class="ptk">차트 ▾</em></div><div class="ptv" id="ptv_'+esc(x[0])+'"></div>'});
     B.innerHTML=(h||'<p class="empty" style="margin:14px">오늘은 이 패턴의 포착·임박 종목이 없어요.</p>')+ptHit(P)+'<div class="note" style="margin:10px 14px">차트 패턴은 과거 모양을 규칙으로 찾은 참고 자료예요. 돌파 뒤 다시 밀리는 경우도 많으니 손절선을 먼저 정하세요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
   function ptBars(pg){var m={};[].concat.apply([],pg.filter(Array.isArray)).forEach(function(x){var d=String(x&&x.localTradedAt||'').slice(0,10),c=saN(x&&x.closePrice);if(!d||m[d]||!(c>0))return;var o=saN(x.openPrice),hh=saN(x.highPrice),l=saN(x.lowPrice),v=saN(x.accumulatedTradingVolume);m[d]={d:d,o:o>0?o:c,h:hh>0?hh:c,l:l>0?l:c,c:c,v:v>0?v:0}});
@@ -3123,7 +3126,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     if(!live)h='<p class="empty" style="margin:14px">오늘 판별은 평일 14:30부터 시작해요. 3분마다 다시 훑어 종가 매수 후보를 보여줘요.</p>';
     R.forEach(function(x){var b=[];if(x[5]>=1.5)b.push('🔥막판 '+x[5].toFixed(1)+'배');if(x[4]>=85)b.push('📈고가 '+x[4]+'%');if(x[6]>=1.5)b.push('💰대금 '+x[6].toFixed(1)+'배');if(x[7]>=2)b.push('🤝매집 '+x[7]+'일');if(x[8]>=1)b.push('⏫막판 +'+x[8].toFixed(1)+'%');
       var v=x[2],cl=v>=80?'hi':v>=65?'md':'lo';
-      h+='<div class="nsr'+(x[12]?' off':'')+'" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'"><div class="ptc"><b>'+(x[11]?'⭐ ':'')+esc(x[1])+'<small>'+esc(x[0])+'</small><i class="pttm go">🌙'+esc(x[10]||'')+' 포착</i>'+(x[12]?'<i class="ptoff">⚠️'+esc(x[12])+' 조건 이탈</i>':'')+''+((typeof NS!=='undefined'&&NS&&NS.pos||[]).some(function(q){return q.c===x[0]})?'<i class="pthold">매수함</i>':'')+'</b><span><i class="ptsc '+cl+'"><u style="width:'+v+'%"></u><span>점수 '+v+'</span></i> 오늘 <em class="pu">+'+(+x[3]).toFixed(2)+'%</em> · 대금 '+x[9].toLocaleString('ko-KR')+'억</span><span class="nsbg">'+b.map(function(t){return '<i>'+t+'</i>'}).join('')+'</span></div><em class="ptk">분석 ›</em></div>'});
+      h+='<div class="nsr'+(x[12]?' off':'')+'" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'"><div class="ptc"><b>'+(x[11]?'⭐ ':'')+esc(x[1])+'<small>'+esc(x[0])+'</small><i class="pttm go">🌙'+esc(x[10]||'')+' 포착</i>'+(x[12]?'<i class="ptoff">⚠️'+esc(x[12])+' 조건 이탈</i>':'')+''+((typeof NS!=='undefined'&&NS&&NS.pos||[]).some(function(q){return q.c===x[0]})?'<i class="pthold">매수함</i>':(window.nsSold&&nsSold()[x[0]]?'<i class="ptsold">매도·'+esc(nsSold()[x[0]])+'</i>':''))+'</b><span><i class="ptsc '+cl+'"><u style="width:'+v+'%"></u><span>점수 '+v+'</span></i> 오늘 <em class="pu">+'+(+x[3]).toFixed(2)+'%</em> · 대금 '+x[9].toLocaleString('ko-KR')+'억</span><span class="nsbg">'+b.map(function(t){return '<i>'+t+'</i>'}).join('')+'</span></div><em class="ptk">분석 ›</em></div>'});
     B.innerHTML=h+nsHit(NSG)+'<div class="note" style="margin:10px 14px">장 막판 수급으로 찾은 참고 자료예요. 애프터·프리마켓은 거래가 적어 원하는 가격에 못 팔 수 있어요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
   saEl('nsBtn').addEventListener('click',function(){saEl('nsm').classList.add('on');saEl('nsB').innerHTML='<div class="stg2">⏳ 불러오는 중…</div>';NSLT=0;Promise.all([nsLive(),nsLedg()]).then(function(){nsRender();nsBtnTxt()})});
   saEl('nsX').addEventListener('click',function(){saEl('nsm').classList.remove('on')});
@@ -3164,7 +3167,7 @@ function stClose(){saEl('stm').classList.remove('on')}
       +'<div><small>실현</small><b>'+st.n+'건 '+st.w+'%</b><small>평균 '+(st.n?(st.ap>0?'+':'')+st.ap.toFixed(1)+'%':'—')+'</small></div><div><small>회차 실현</small><b class="'+(st.pnl>0?'pu':st.pnl<0?'pd':'')+'">'+M(st.pnl)+'</b><small>'+esc(NS.start.slice(5))+'~ · 누적 '+M(all)+'</small></div></div>';
     h+='<div class="ctday ns"><small>🌙 후보를 골라 담으면 그 순간 가격에 매수 · 종목당 1,000만원 · 개수 제한 없음 · 매도는 평일 08:00~20:00 언제든(정규장 밖은 NXT 가격)</small></div>';
     h+='<h5 class="cth">🌙 오늘 후보에서 고르기 <small>평일 14:30~15:30 · 원하는 만큼</small></h5>'
-      +(live.length?live.map(function(x){var on=!!NSSEL[x[0]],off=held[x[0]];return '<label class="ctpk'+(off?' off':'')+'"><input type="checkbox" data-c="'+esc(x[0])+'"'+(on?' checked':'')+(off?' disabled':'')+'><div><b>'+(x[11]?'⭐ ':'')+esc(x[1])+'</b> <small>🌙'+esc(x[10]||'')+'</small><span>점수 '+x[2]+' · 오늘 +'+(+x[3]).toFixed(2)+'%'+(off?' · <b>매수함</b>':'')+'</span></div></label>'}).join('')
+      +(live.length?live.map(function(x){var sd=soldMap(NS.hist)[x[0]],on=!!NSSEL[x[0]],off=held[x[0]]||sd;return '<label class="ctpk'+(off?' off':'')+'"><input type="checkbox" data-c="'+esc(x[0])+'"'+(on?' checked':'')+(off?' disabled':'')+'><div><b>'+(x[11]?'⭐ ':'')+esc(x[1])+'</b> <small>🌙'+esc(x[10]||'')+'</small><span>점수 '+x[2]+' · 오늘 +'+(+x[3]).toFixed(2)+'%'+(held[x[0]]?' · <b>매수함</b>':'')+'</span>'+(sd?'<span><i class="ptsold">매도함 · '+esc(sd)+'</i></span>':'')+'</div></label>'}).join('')
         +'<button type="button" class="ctgo nsgo" id="nsGo"'+(ns?'':' disabled')+'>선택한 '+ns+'종목 가상매수 ('+M(ns*NSPER)+')</button><div class="ctmsg2" id="nsMsg"></div>':'<p class="empty" style="margin:8px 0">후보는 평일 14:30부터 3분마다 나와요.</p>');
     var rf=function(p,i){var r=p.ref||[],v=r[i]>0?(r[i]/p.px-1)*100-0.25:null;return v==null?'<small>대기</small>':PC(v)};
     h+='<h5 class="cth">📂 보유 '+NS.pos.length+'종목 <small>참고: NXT 종가 · 다음 날 08:05 · 09:05에 팔았다면(수수료 차감)</small></h5>'+(NS.pos.length?NS.pos.map(function(p){var c=cur[p.id],r=c>0?(c/p.px-1)*100:0;
@@ -3180,13 +3183,13 @@ function stClose(){saEl('stm').classList.remove('on')}
   saEl('nscB').addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');if(!t)return;
     if(t.classList.contains('ctsell')){t.disabled=true;t.textContent='…';nsSell(+t.getAttribute('data-id'));return}
     if(t.id==='nsGo'){var m=saEl('nsMsg');if(!nsBuyOk()){m.textContent='⏰ 가상매수는 평일 14:30~15:30에 할 수 있어요.';return}t.disabled=true;m.textContent='⏳ 현재가로 매수 중…';
-      (async function(){var L=NSL||{},k=kst(),out=[];for(var c in NSSEL){var x=(L.rows||[]).filter(function(q){return q[0]===c})[0];if(!x)continue;var px=await ctPx(c);if(!(px>0)){out.push('⚠️ '+esc(x[1])+' 현재가를 받지 못했어요');continue}
+      (async function(){var L=NSL||{},k=kst(),out=[],SD=soldMap(NS.hist);for(var c in NSSEL){if(SD[c])continue;var x=(L.rows||[]).filter(function(q){return q[0]===c})[0];if(!x)continue;var px=await ctPx(c);if(!(px>0)){out.push('⚠️ '+esc(x[1])+' 현재가를 받지 못했어요');continue}
         var q=Math.max(1,Math.floor(NSPER/px));NS.pos.push({id:Date.now()+out.length,c:x[0],n:x[1],d:k.d,t:k.hm,px:px,qty:q,sc:x[2],ref:null});out.push('✅ '+esc(x[1])+' '+px.toLocaleString('ko-KR')+'원 × '+q+'주')}
         NSSEL={};nsSave();await nsSimRender();var mm=saEl('nsMsg');if(mm)mm.innerHTML=out.join('<br>')})();return}
     if(t.id==='nsNew'){if(!confirm('이번 회차를 마감하고 새로 시작할까요?\n보유 종목은 지금 가격으로 모두 매도 처리돼요.'))return;
       (async function(){var k=kst();for(var i=NS.pos.length-1;i>=0;i--){var p=NS.pos[i],px=await ctPx(p.c);nsClose(p,px>0?px:p.px,k.d,k.hm,'회차 마감')}NS.pos=[];
         var s=nsHStat(NS.hist);NS.runs.unshift({from:NS.start,to:k.d,pnl:s.pnl,n:s.n,w:s.w,hist:NS.hist.slice(0,300)});NS.runs=NS.runs.slice(0,30);NS.start=k.d;NS.hist=[];nsSave();nsSimRender()})()}});
-  window.nsAutoRun=function(){};
+  window.nsAutoRun=function(){};window.nsSold=function(){return soldMap(NS.hist)};
   nsFabTxt();
 
   /* 💼 CT Simulator (Chart Trading, 12/09): 패턴 포착 종목을 가상으로 사고팔아 성적을 이 기기에 누적.
@@ -3198,6 +3201,9 @@ function stClose(){saEl('stm').classList.remove('on')}
   function ctPx(c){return saGet('https://m.stock.naver.com/api/stock/'+encodeURIComponent(c)+'/basic').then(function(j){var p=saN(j&&j.closePrice);return p>0?p:NaN}).catch(function(){return NaN})}
   function ctClose(p,xpx,xd,xt,why){var g=p.qty*xpx,fee=Math.round(g*CTFEE),pnl=g-fee-p.qty*p.px;CT.cash+=g-fee;
     CT.hist.unshift({c:p.c,n:p.n,p:p.p,s:p.s,d:p.d,t:p.t,px:p.px,qty:p.qty,xd:xd,xt:xt,xpx:xpx,why:why,pnl:Math.round(pnl),pct:+((pnl/(p.qty*p.px))*100).toFixed(2)});CT.hist=CT.hist.slice(0,500)}
+  /* 오늘 판 종목: 코드 → 매도 종류(직접·손절·익절·n일 보유·회차 마감) — 같은 날 다시 사지 않게 목록에 표시 */
+  function soldMap(H){var d=kst().d,o={};(H||[]).forEach(function(x){if((x.d===d||x.xd===d)&&!o[x.c])o[x.c]=String(x.why||'매도').split(' · ')[0]});return o}
+  window.ctSold=function(){return soldMap(CT.hist)};
   function ctOpenMkt(){var k=kst(),w=new Date(k.d+'T12:00:00Z').getUTCDay();return w>=1&&w<=5&&k.hm>='09:00'&&k.hm<'15:30'}
   async function ctBuy(x,amt,msg){if(!ctOpenMkt()){msg('⏰ 가상매수는 정규장(평일 09:00~15:30) 시간에만 할 수 있어요.');return}var k=kst(),px=await ctPx(x[0]);if(!(px>0)){msg('현재가를 받지 못했어요. 잠시 뒤 다시 눌러 주세요.');return}
     var q=Math.max(1,Math.floor(amt/px));
@@ -3248,7 +3254,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     var slots=1e9,R0=(ptRows()||[]).filter(function(x){return x[4]==='go'}),held={};CT.pos.forEach(function(p){held[p.c]=1});
     Object.keys(CTSEL).forEach(function(c){if(held[c]||!R0.some(function(x){return x[0]===c}))delete CTSEL[c]});var ns=Object.keys(CTSEL).length;
     h+='<h5 class="cth">🚀 포착 종목에서 고르기 <small>종목당 '+W(CTPER)+' · 원하는 만큼</small></h5>'
-      +(R0.length?R0.map(function(x){var on=!!CTSEL[x[0]],off=held[x[0]]||(!on&&ns>=slots);return '<label class="ctpk'+(off?' off':'')+'"><input type="checkbox" data-c="'+esc(x[0])+'"'+(on?' checked':'')+(off?' disabled':'')+'><div><b>'+esc(x[1])+'</b> <i class="ptb '+x[3]+'">'+PTN[x[3]]+'</i>'+(x[10]?' <small>🚀'+esc(x[10])+'</small>':'')+'<span>'+ptSc(x)+'</span><span>오늘 '+PC(+x[8])+' · 거래량 '+(+x[7]).toFixed(1)+'배'+(held[x[0]]?' · <b>보유 중</b>':'')+'</span></div></label>'}).join('')
+      +(R0.length?R0.map(function(x){var SD=soldMap(CT.hist),sd=SD[x[0]],on=!!CTSEL[x[0]],off=held[x[0]]||sd||(!on&&ns>=slots);return '<label class="ctpk'+(off?' off':'')+'"><input type="checkbox" data-c="'+esc(x[0])+'"'+(on?' checked':'')+(off?' disabled':'')+'><div><b>'+esc(x[1])+'</b> <i class="ptb '+x[3]+'">'+PTN[x[3]]+'</i>'+(x[10]?' <small>🚀'+esc(x[10])+'</small>':'')+'<span>'+ptSc(x)+'</span><span>오늘 '+PC(+x[8])+' · 거래량 '+(+x[7]).toFixed(1)+'배'+(held[x[0]]?' · <b>보유 중</b>':'')+'</span>'+(sd?'<span><i class="ptsold">매도함 · '+esc(sd)+'</i></span>':'')+'</div></label>'}).join('')
         +'<button type="button" class="ctgo" id="ctGo"'+(ns?'':' disabled')+'>선택한 '+ns+'종목 가상매수 ('+W(ns*CTPER)+')</button><div class="ctmsg2" id="ctMsg"></div>'
       :'<p class="empty" style="margin:8px 0">지금은 포착 종목이 없어요. 장중(09:05~15:30)에 3분마다 새로 찾아요.</p>');
     h+='<h5 class="cth">📂 보유 '+CT.pos.length+'종목</h5>'+(CT.pos.length?CT.pos.map(function(p){var c=cur[p.id],r=c>0?(c/p.px-1)*100:0;return '<div class="ctp"><div><b>'+esc(p.n)+'</b> <i class="ptb '+p.p+'">'+PTN[p.p]+'</i><span>'+p.d.slice(5).replace('-','/')+' '+p.t+' · '+p.px.toLocaleString('ko-KR')+'원 × '+p.qty+'주 · 손절'+p.r.sl+'% 익절+'+p.r.tp+'% '+p.r.hold+'일</span><span>현재 '+(c>0?c.toLocaleString('ko-KR')+'원 ':'— ')+PC(r)+' '+W(p.qty*((c>0?c:p.px)-p.px))+'</span></div>'+('<button type="button" class="ctsell" data-id="'+p.id+'">매도</button>')+'</div>'}).join(''):'<p class="empty" style="margin:8px 0">보유 종목이 없어요. 위 포착 종목에서 골라 가상매수해 보세요.</p>');
@@ -3264,7 +3270,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   saEl('ctB').addEventListener('change',function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c)return;if(e.target.checked)CTSEL[c]=1;else delete CTSEL[c];var y=saEl('ctB').scrollTop;ctRender().then(function(){saEl('ctB').scrollTop=y})});
   saEl('ctB').addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');if(!t)return;
     if(t.id==='ctGo'){var m=saEl('ctMsg');if(!ctOpenMkt()){m.textContent='⏰ 가상매수는 정규장(평일 09:00~15:30) 시간에만 할 수 있어요.';return}t.disabled=true;m.textContent='⏳ 현재가로 매수 중…';
-      (async function(){var R0=ptRows()||[],out=[];for(var c in CTSEL){var x=R0.filter(function(q){return q[0]===c})[0];if(x)await ctBuy(x,CTPER,function(t){out.push(t)})}CTSEL={};await ctRender();var mm=saEl('ctMsg');if(mm)mm.innerHTML=out.join('<br>')})();return}
+      (async function(){var R0=ptRows()||[],out=[],SD=soldMap(CT.hist);for(var c in CTSEL){if(SD[c])continue;var x=R0.filter(function(q){return q[0]===c})[0];if(x)await ctBuy(x,CTPER,function(t){out.push(t)})}CTSEL={};await ctRender();var mm=saEl('ctMsg');if(mm)mm.innerHTML=out.join('<br>')})();return}
     if(t.id==='ctAuto'){CT.auto=CT.auto?0:1;var D0=ctDay();if(CT.auto)D0.since=kst().hm;ctSave();ctAuto().then(ctRender);return}
     if(t.id==='ctDayClose'){if(!confirm('오늘 담기를 마감할까요?\n마감하면 오늘 담은 종목을 바꿀 수 없고, 자동 담기도 내일까지 멈춰요.'))return;ctDay().closed=1;ctSave();ctRender();return}
     if(t.classList.contains('ctcan')){var id=+t.getAttribute('data-id'),i=CT.pos.findIndex(function(p){return p.id===id});if(i>=0){var p=CT.pos[i];CT.cash+=p.qty*p.px;CT.pos.splice(i,1);var D1=ctDay();if(D1.skip.indexOf(p.c)<0)D1.skip.push(p.c);ctSave();ctRender()}return}
