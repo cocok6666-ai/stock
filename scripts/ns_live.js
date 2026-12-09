@@ -36,7 +36,8 @@ async function base(u) {
       const av = days.slice(0, 20), av20 = av.length ? av.reduce((s, r) => s + r.c * r.v, 0) / av.length : 0;
       const dt = ((it && it.dealTrendInfos) || []).slice(0, 5).map(r => [N(r.foreignerPureBuyQuant) || 0, N(r.organPureBuyQuant) || 0]);
       const both = dt.filter(r => r[0] > 0 && r[1] > 0).length, net = dt.reduce((s, r) => s + r[0] + r[1], 0);
-      C.b[c] = { nxt: bs.overMarketPriceInfo ? 1 : 0, pc: days[0] ? days[0].c : 0, av20, both, net: net > 0 ? 1 : 0 };
+      const mn10 = Math.min.apply(null, days.slice(0, 10).map(r => r.c));
+      C.b[c] = { nxt: bs.overMarketPriceInfo ? 1 : 0, pc: days[0] ? days[0].c : 0, pc2: days[1] ? days[1].c : 0, mn10: isFinite(mn10) ? mn10 : 0, av20, both, net: net > 0 ? 1 : 0 };
     });
     save(CACHE, C);
   }
@@ -56,6 +57,9 @@ async function scan() {
     if (m.length < 120 || !(b.pc > 0)) return null;
     const px = m[m.length - 1].c, hi = Math.max(...m.map(z => z.h || z.c)), lo = Math.min(...m.map(z => z.l || z.c)), chg = px / b.pc - 1;
     if (!(chg > 0.005 && chg < 0.25)) return null;                                  /* 오르는 중 · 상한가 근처(매수 불가) 제외 */
+    /* 과열 제외(12/09): 이틀 연속 +15%↑ · 이틀 합계 +40%↑ · 오늘 +15%↑ 이면서 10일 저점 대비 +60%↑ → 다음 날 갭하락이 잦음 */
+    const g1 = b.pc2 > 0 ? b.pc / b.pc2 - 1 : 0, r10 = b.mn10 > 0 ? px / b.mn10 - 1 : 0;
+    if ((chg >= 0.15 && g1 >= 0.15) || chg + g1 >= 0.40 || (chg >= 0.15 && r10 >= 0.60)) return null;
     const val = m.reduce((s, z) => s + z.c * z.v, 0); if (val < 3e9) return null;     /* 거래대금 30억 미만 제외(애프터 유동성) */
     const late = m.filter(z => z.t >= '1430'), mid = m.filter(z => z.t >= '1000' && z.t < '1430');
     const pm = a => a.length ? a.reduce((s, z) => s + z.v, 0) / a.length : 0;

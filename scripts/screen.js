@@ -218,11 +218,15 @@ function gapFactors(bs, pages, deal, disc) {
   const p2 = H[H.length - 3], p3 = H[H.length - 4];
   const g1 = p2 && p2.c > 0 ? (prev.c / p2.c - 1) * 100 : 0, g2 = p3 && p3.c > 0 && p2 ? (p2.c / p3.c - 1) * 100 : 0;
   const hot3 = g >= 15 && g1 > 0 && g2 > 0 && g1 + g2 >= 5;
+  /* 과열 제외(12/09): 이틀 연속 급등(오늘·어제 모두 +15%↑) · 이틀 합계 +40%↑ · 오늘 +15%↑ 이면서 10일 저점 대비 +60%↑
+     → 다음 날 갭하락이 잦음(12/08 이글루·휴네시온·에스피소프트 모두 이틀 +20%대 연속 상승 뒤 다음 날 하락) */
+  const mn10 = Math.min.apply(null, H.slice(-11, -1).map(x => x.c).filter(v => v > 0)), r10 = mn10 > 0 ? (P / mn10 - 1) * 100 : 0;
+  const oh = (g >= 15 && g1 >= 15) || g + g1 >= 40 || (g >= 15 && r10 >= 60);
   const dz = deal.map(x => ({ d: String(x.bizdate || ''), fi: N(x.foreignerPureBuyQuant) + N(x.organPureBuyQuant) })).filter(x => isFinite(x.fi));
   const today8 = kD.replace(/-/g, ''), dt = dz.find(x => x.d === today8), d3 = dz.slice(0, 3).reduce((s, x) => s + x.fi, 0);
   const since = ymd8(new Date(Date.now() + 9 * 3600e3 - 3 * 864e5));
   const dr = disc.filter(x => String(x.datetime || '').replace(/\D/g, '').slice(0, 8) >= since).map(x => T.discClass(x.title));
-  return { g, vr, tv, cs, P, ab5: P > m5, hi20: P >= hi20, up2, hot3, g1: +g1.toFixed(2), g2: +g2.toFixed(2), sdT: dt ? dt.fi : null, sd3: d3, sev: dr.includes('sev'), pos: dr.includes('pos') };
+  return { g, vr, tv, cs, P, ab5: P > m5, hi20: P >= hi20, up2, hot3, oh, r10: +r10.toFixed(1), g1: +g1.toFixed(2), g2: +g2.toFixed(2), sdT: dt ? dt.fi : null, sd3: d3, sev: dr.includes('sev'), pos: dr.includes('pos') };
 }
 function gapFlags(f) {
   return { vr3: f.vr >= 3, vr2: f.vr >= 2 && f.vr < 3, sd1: f.sdT != null && f.sdT > 0, sd3: f.sd3 > 0, nw2: f.nd >= 2, nw3: f.nn >= 3, dpos: !!f.pos,
@@ -424,15 +428,16 @@ async function gapRise(u, r, asof, kr) {
   await pool(base, async b => { Object.assign(b.f, await newsInfo(b.c)); }, 8);
   base.forEach(b => { b.fl = Object.keys(W).filter(k => gapFlags(b.f)[k]); b.s = Math.round(b.fl.reduce((s, k) => s + W[k], 0) / MAX * 100); });
   base.sort((p, q) => q.s - p.s || q.f.vr - p.f.vr);
-  const picks = base.filter(b => b.s >= 40).slice(0, 10);
+  const picks = base.filter(b => b.s >= 40 && !b.f.oh).slice(0, 10);   /* 과열(oh) 종목은 선정 제외 — 후보 장부에는 표시해 결과를 계속 집계 */
+  const OH = {}; u.forEach((x, i) => { const f = r[i] && r[i].gf; if (f && f.oh) OH[x[0]] = 1; });
   /* Overnight 자동 5종목(앱 시뮬레이터와 같은 순서: 단기 단계 → 통과 비율 → 이름) */
-  const on3 = (kr || []).filter(x => x[3] != null).map(x => ({ c: x[0], n: x[1], lv: x[3], r: x[5] ? x[4] / x[5] : 0 }))
+  const on3 = (kr || []).filter(x => x[3] != null && !OH[x[0]]).map(x => ({ c: x[0], n: x[1], lv: x[3], r: x[5] ? x[4] / x[5] : 0 }))
     .sort((p, q) => q.lv - p.lv || q.r - p.r || (p.n < q.n ? -1 : 1)).slice(0, 5).map(x => x.c);
   const hb = picks.map(b => b.c).filter(c => on3.includes(c));
   /* 기준 B(실험): 같은 후보에 B 규칙 적용 */
   let RB = loadRules(); if (!RB || String(RB.B && RB.B.at || '').slice(0, 10) < asof) { try { RB = tuneB(L); } catch (e) { RB = RB || null; } }
-  const candRows = base.map(b => [b.c, b.n, b.s, b.fl, +b.f.g.toFixed(2), +b.f.vr.toFixed(1), Math.round(b.f.tv), b.f.hot3 ? 1 : 0]);
-  const pickB = RB ? rulePick(RB.B, candRows) : [];
+  const candRows = base.map(b => [b.c, b.n, b.s, b.fl, +b.f.g.toFixed(2), +b.f.vr.toFixed(1), Math.round(b.f.tv), b.f.hot3 ? 1 : 0, b.f.oh ? 1 : 0]);
+  const pickB = RB ? rulePick(RB.B, candRows.filter(x => !x[8])) : [];
   /* 장부: 후보 전체(최대 40) 요인 기록 + 지난 후보 정산 */
   if (dayLocked(L, asof)) console.log('Gap 장부', asof, '이미 기록됨 → 선정 목록 유지(덮어쓰지 않음)');
   else {
@@ -445,7 +450,7 @@ async function gapRise(u, r, asof, kr) {
   const sm = glSummary(L);
   console.log('Gap Rise-Pre', picks.length, '/', base.length, '장부', L.days.length, '일', JSON.stringify(sm));
   const bm = {}; base.forEach(b => { bm[b.c] = b; });
-  return { asof, n: picks.length, learned: lw.learned, ln: lw.n, hit: sm, lbl: GLBL,
+  return { asof, n: picks.length, oh: Object.keys(OH), learned: lw.learned, ln: lw.n, hit: sm, lbl: GLBL,
     b: RB ? { desc: RB.B.desc, at: RB.B.at, why: RB.why, bt: RB.btB, btA: RB.btA, evo: RB.evo, rows: pickB.map(c => { const b = bm[c]; return [b.c, b.n, +b.f.g.toFixed(2), b.s, b.fl, +b.f.vr.toFixed(1), Math.round(b.f.tv), b.f.hot3 ? 1 : 0]; }) } : null,
     rows: picks.map(b => [b.c, b.n, +b.f.g.toFixed(2), b.s, b.fl, +b.f.vr.toFixed(1), Math.round(b.f.tv), b.f.hot3 ? 1 : 0]) };
 }
