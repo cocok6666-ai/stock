@@ -1231,6 +1231,15 @@ html body #stm #stM.mtg button{flex:1 1 0!important;height:38px!important;font-s
 /* 12/10 요약창 탭 색 정리: 공지=노랑+검정 글씨, 속보=흰 바탕+빨강 글씨 */
 html body .nti .ntb{background:#fde047!important;color:#111!important;border:1px solid #e0b800}
 html body .nw1 u,html body .nwm u{background:#fff!important;color:#dc2626!important;border:1px solid #f1a5a5;font-weight:900}
+
+/* 12/10 브리핑 요약창: 시장지표 카드와 같은 남색·청록 계열 */
+html body .card.csum{background:linear-gradient(135deg,#22385a 0%,#1c2e4c 55%,#17263f 100%)!important;border:1px solid rgba(52,211,153,.45)!important;box-shadow:0 4px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(160,220,255,.12)!important}
+html body .csum .gap{background:rgba(0,0,0,.2);border-color:rgba(120,175,220,.32);color:#d6e2f0}
+html body .csum .nti{background:rgba(120,175,220,.12);border-color:rgba(120,175,220,.42)}
+html body .csum .gap.flat b,html body .csum .mood,html body .csum .gap.lvc b{background:#4b6385}
+html[data-theme=light] body .card.csum{background:linear-gradient(135deg,#eef5fb 0%,#e3eef8 60%,#d9e8f5 100%)!important;border-color:rgba(16,150,110,.45)!important;box-shadow:0 3px 12px rgba(30,60,100,.14)!important}
+html[data-theme=light] body .csum .gap{background:rgba(255,255,255,.6);border-color:rgba(80,130,180,.35);color:inherit}
+html[data-theme=light] body .csum .nti{background:#fff;border-color:#b9cfe4}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2135,7 +2144,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.1',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
