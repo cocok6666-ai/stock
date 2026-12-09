@@ -1932,7 +1932,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.40',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.41',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3122,7 +3122,17 @@ function stClose(){saEl('stm').classList.remove('on')}
     var q=Math.max(1,Math.floor(amt/px));
     CT.cash-=q*px;CT.pos.push({id:Date.now(),c:x[0],n:x[1],p:x[3],s:x[4],d:k.d,t:k.hm,px:px,qty:q,r:{sl:CT.rule.sl,tp:CT.rule.tp,hold:CT.rule.hold}});ctSave();
     msg('✅ '+esc(x[1])+' '+px.toLocaleString('ko-KR')+'원 × '+q+'주 가상매수 ('+k.hm+')');ptBtnTxt()}
-  async function ctSell(id){var i=CT.pos.findIndex(function(p){return p.id===id});if(i<0)return;if(!ctOpenMkt()){alert('가상매도는 정규장(평일 09:00~15:30) 시간에만 할 수 있어요. 자동매도 규칙은 계속 적용돼요.');ctRender();return}var p=CT.pos[i],px=await ctPx(p.c);if(!(px>0))return;var k=kst();CT.pos.splice(i,1);ctClose(p,px,k.d,k.hm,'직접');ctSave();ctRender()}
+  /* 직접 매도 가능 시간(12/09): 평일 NXT 프리마켓 08:00 ~ NXT 애프터마켓 20:00. 정규장 밖에선 NXT 체결가로, NXT 미거래 종목은 정규장(09:00~15:30)만 */
+  function ctSellPx(c){var k=kst(),hm=k.hm;return saGet('https://m.stock.naver.com/api/stock/'+encodeURIComponent(c)+'/basic').then(function(j){
+      var reg=hm>='09:00'&&hm<'15:30',m=j&&j.overMarketPriceInfo;
+      if(reg){var p=saN(j&&j.closePrice);return {px:p>0?p:NaN,s:'정규장'}}
+      if(m&&String(m.overMarketStatus||'').toUpperCase()==='OPEN'&&String(m.localTradedAt||'').slice(0,10)===k.d){var q=saN(m.overPrice);return {px:q>0?q:NaN,s:String(m.tradingSessionType||'').toUpperCase()==='PRE_MARKET'?'NXT 프리마켓':'NXT 애프터마켓'}}
+      return {px:NaN,s:m?'NXT 거래 대기':'NXT 미거래 종목'}}).catch(function(){return {px:NaN,s:'조회 실패'}})}
+  async function ctSell(id){var i=CT.pos.findIndex(function(p){return p.id===id});if(i<0)return;var k=kst(),w=new Date(k.d+'T12:00:00Z').getUTCDay();
+    if(w<1||w>5||k.hm<'08:00'||k.hm>='20:00'){alert('직접 매도는 평일 08:00~20:00(NXT 프리마켓~애프터마켓)에 할 수 있어요. 그 밖의 시간엔 자동매도 규칙이 계속 적용돼요.');ctRender();return}
+    var p=CT.pos[i],r=await ctSellPx(p.c);
+    if(!(r.px>0)){alert(r.s==='NXT 미거래 종목'?'이 종목은 NXT에서 거래되지 않아 정규장(09:00~15:30)에만 매도할 수 있어요.':'지금 체결가를 받지 못했어요('+r.s+'). 잠시 뒤 다시 눌러 주세요.');ctRender();return}
+    CT.pos.splice(i,1);ctClose(p,r.px,k.d,k.hm,'직접 · '+r.s);ctSave();ctRender()}
   /* 자동매도 판정: 매수 다음 거래일부터 */
   /* 오늘 담기: 자동 담기(포착되는 순서대로 그때 가격에 매수, 최대 4종목) · 마감 전엔 오늘 담은 종목 취소 가능 · '오늘 마감' 또는 15:30에 확정
      공정하게: 그날 앱을 처음 연 시각(since) 이후에 포착된 종목만 자동으로 담음 */
@@ -3153,7 +3163,7 @@ function stClose(){saEl('stm').classList.remove('on')}
       +'<div><small>실현</small><b>'+st.n+'건 '+st.w+'%</b><small>평균 '+(st.n?(st.ap>0?'+':'')+st.ap.toFixed(1)+'%':'—')+'</small></div><div><small>회차 손익</small><b class="'+(tot>0?'pu':tot<0?'pd':'')+'">'+M(tot)+'</b><small>'+esc(CT.start.slice(5))+'~ · 누적 '+M(all)+'</small></div></div>'
       +'<div class="ctrule"><b>자동매도</b><div>손절 '+chip('sl',[-2,-3,-5],function(v){return v+'%'})+'</div><div>익절 '+chip('tp',[4,6,10],function(v){return '+'+v+'%'})+'</div><div>보유 '+chip('hold',[1,3,5],function(v){return v+'일'})+'</div></div>';
     var D=ctDay(),tp=CT.pos.filter(function(p){return p.d===D.d});
-    h+='<div class="ctday"><div><b>📥 담기</b> <button type="button" class="ctch'+(CT.auto?' on':'')+'" id="ctAuto">자동 담기 '+(CT.auto?'ON':'OFF')+'</button></div><small>'+(CT.auto?'🚀 '+esc(D.since)+' 이후 포착되는 종목을 모두 그때 가격에 자동 매수 · ':'원하는 종목을 골라 담아요 · ')+'종목당 1,000만원 · 개수·횟수 제한 없음 · 오늘 '+tp.length+'종목 · 마음에 안 들면 매도(현재가로 정산해 성적에 기록)</small></div>';
+    h+='<div class="ctday"><div><b>📥 담기</b> <button type="button" class="ctch'+(CT.auto?' on':'')+'" id="ctAuto">자동 담기 '+(CT.auto?'ON':'OFF')+'</button></div><small>'+(CT.auto?'🚀 '+esc(D.since)+' 이후 포착되는 종목을 모두 그때 가격에 자동 매수 · ':'원하는 종목을 골라 담아요 · ')+'종목당 1,000만원 · 개수·횟수 제한 없음 · 오늘 '+tp.length+'종목 · 매도는 평일 08:00~20:00 언제든(정규장 밖은 NXT 가격) · 성적에 기록</small></div>';
     var slots=1e9,R0=(ptRows()||[]).filter(function(x){return x[4]==='go'}),held={};CT.pos.forEach(function(p){held[p.c]=1});
     Object.keys(CTSEL).forEach(function(c){if(held[c]||!R0.some(function(x){return x[0]===c}))delete CTSEL[c]});var ns=Object.keys(CTSEL).length;
     h+='<h5 class="cth">🚀 포착 종목에서 고르기 <small>종목당 '+W(CTPER)+' · 원하는 만큼</small></h5>'
