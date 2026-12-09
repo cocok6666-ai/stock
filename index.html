@@ -1394,7 +1394,7 @@ html body .sarl.duo #nsBtn .ptcnt b{color:#be185d}
     <div class="stl" id="stL"></div>
   </div>
 </div>
-<div class="pkm" id="sim" role="dialog" aria-modal="true" aria-labelledby="siT">
+<div class="pkm" id="sim" role="dialog" aria-modal="true" aria-labelledby="siT" style="z-index:90">
   <div class="pkb sib">
     <div class="sah"><h3 id="siT"><span class="saE"><img class="aic" src="img/arvis/icons/hex-up.png" alt=""></span> 갭·오버나잇 모의투자</h3><button class="sax" id="siX" type="button">창닫기</button></div>
     <div class="stl" id="siB"></div>
@@ -2121,7 +2121,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.74',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.75',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
