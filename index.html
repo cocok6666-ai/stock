@@ -1041,6 +1041,9 @@ html body .chfab .chwv,html body .ctfab .chwv{right:14px!important}
 
 /* 12/09 모의투자 한글 제목 + 작은 영문 이름 */
 .sen{font-style:normal;font-weight:900;letter-spacing:.3px;opacity:.9}
+
+/* 12/09 턴 시그널: 포착 뒤 조건을 벗어난 종목도 목록에 남김(흐리게 + 이탈 시각) */
+#ptB .ptr.off .ptc{opacity:.62}.ptoff{display:inline-block;margin-left:6px;padding:0 6px;border-radius:7px;background:#eef0f2;color:#6b7280;font-style:normal;font-size:10.5px;font-weight:800;vertical-align:2px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1929,7 +1932,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.37',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.38',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2946,13 +2949,14 @@ function stClose(){saEl('stm').classList.remove('on')}
     if(!R){I.textContent='';B.innerHTML='<p class="empty" style="margin:14px">아직 패턴 자료가 없어요. 평일 15:10 분석 때 함께 만들어져요.</p>';return}
     var c={};R.forEach(function(x){var k=x[3];c[k]=c[k]||{go:0,near:0};c[k][x[4]]++});
     I.innerHTML='<div class="ptcs">'+['dbl','ihs','wdg','gc'].map(function(k){var n=c[k]||{go:0,near:0};return '<button type="button" class="ptcd '+k+(PTF===k?' on':'')+'" data-f="'+k+'"><svg viewBox="0 0 84 50" class="pti">'+PTI[k]+'</svg><span class="ptcx"><b>'+PTN[k]+'</b><span><i>🚀'+n.go+'</i><i>⏳'+n.near+'</i></span></span></button>'}).join('')+'</div>'
-      +'<div class="ptinfo">'+(P.live?(P.fin?'🏁 <b>'+esc(P.asof)+' 마감</b> · ':'<i class="ldlv">LIVE</i><b>'+esc(P.t||'')+'</b> 3분마다 · '):'<b>'+esc(P.asof)+'</b> 일봉 · ')+'🚀 내일 상승 기대 · ⏳ 2~3일 안 돌파'+(PTF?' · <a href="#" data-f="">전체 보기</a>':'')+'</div>';
+      +'<div class="ptinfo">'+(P.live?(P.fin?'🏁 <b>'+esc(P.asof)+' 마감</b> · ':'<i class="ldlv">LIVE</i><b>'+esc(P.t||'')+'</b> 3분마다 · '):'<b>'+esc(P.asof)+'</b> 일봉 · ')+'🚀 내일 상승 기대 · ⏳ 2~3일 안 돌파 · 한 번 잡힌 종목은 그날 끝까지 표시'+(PTF?' · <a href="#" data-f="">전체 보기</a>':'')+'</div>';
     var rows=R.filter(function(x){return !PTF||x[3]===PTF}),h='',last='';
     if(PTF)h+='<div class="ptd" style="margin:8px 14px">'+PTD[PTF]+'</div>';
     rows.forEach(function(x){if(x[4]!==last){last=x[4];h+='<div class="ptg">'+PTS[x[4]]+(x[4]==='go'?' <small>내일 상승 기대</small>':' <small>2~3일 안 돌파 예상</small>')+'</div>'}
       var cc=function(v){return '<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+(+v).toFixed(2)+'%</em>'};
       var tm=x[10]?'<i class="pttm'+(x[4]==='go'?' go':'')+'">'+(x[11]?'⏳'+esc(x[11])+' → ':'')+(x[4]==='go'?'🚀':'⏳')+esc(x[10])+' 포착</i>':'';
-      h+='<div class="ptr" data-id="'+esc(x[0])+'"><div class="ptc"><b>'+esc(x[1])+'<small>'+esc(x[0])+'</small>'+tm+'</b><span><i class="ptb '+x[3]+'">'+PTN[x[3]]+'</i>'+ptSc(x)+'</span><span>오늘 '+cc(x[8])+' · 거래량 '+(+x[7]).toFixed(1)+'배</span><span>'+(x[3]==='gc'?'60일선 ':'돌파선 ')+Math.round(x[5]).toLocaleString('ko-KR')+'원 '+(x[6]<0?'까지 '+cc(-x[6]):'대비 '+cc(x[6]))+'</span></div><em class="ptk">차트 ▾</em></div><div class="ptv" id="ptv_'+esc(x[0])+'"></div>'});
+      if(x[14])tm+='<i class="ptoff">⚠️'+esc(x[14])+' 조건 이탈</i>';
+      h+='<div class="ptr'+(x[14]?' off':'')+'" data-id="'+esc(x[0])+'"><div class="ptc"><b>'+esc(x[1])+'<small>'+esc(x[0])+'</small>'+tm+'</b><span><i class="ptb '+x[3]+'">'+PTN[x[3]]+'</i>'+ptSc(x)+'</span><span>오늘 '+cc(x[8])+' · 거래량 '+(+x[7]).toFixed(1)+'배</span><span>'+(x[3]==='gc'?'60일선 ':'돌파선 ')+Math.round(x[5]).toLocaleString('ko-KR')+'원 '+(x[6]<0?'까지 '+cc(-x[6]):'대비 '+cc(x[6]))+'</span></div><em class="ptk">차트 ▾</em></div><div class="ptv" id="ptv_'+esc(x[0])+'"></div>'});
     B.innerHTML=(h||'<p class="empty" style="margin:14px">오늘은 이 패턴의 포착·임박 종목이 없어요.</p>')+ptHit(P)+'<div class="note" style="margin:10px 14px">차트 패턴은 과거 모양을 규칙으로 찾은 참고 자료예요. 돌파 뒤 다시 밀리는 경우도 많으니 손절선을 먼저 정하세요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
   function ptBars(pg){var m={};[].concat.apply([],pg.filter(Array.isArray)).forEach(function(x){var d=String(x&&x.localTradedAt||'').slice(0,10),c=saN(x&&x.closePrice);if(!d||m[d]||!(c>0))return;var o=saN(x.openPrice),hh=saN(x.highPrice),l=saN(x.lowPrice),v=saN(x.accumulatedTradingVolume);m[d]={d:d,o:o>0?o:c,h:hh>0?hh:c,l:l>0?l:c,c:c,v:v>0?v:0}});
     return Object.keys(m).sort().map(function(k){return m[k]})}
