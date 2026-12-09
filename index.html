@@ -1170,6 +1170,9 @@ html body .sarl.duo>button .pt1{display:flex;align-items:center;justify-content:
 html body .sarl.duo>button .pt1 .pti{width:1.3em;height:1.3em;flex:none;border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 
 html body .sarl.duo>button .pt1 .pti{margin-right:5px}html body .sarl.duo #ptBtn .pt1{display:flex!important;align-items:center;justify-content:center;letter-spacing:-.5px}
+
+html body .sarl.duo>button .pt1{white-space:nowrap!important;word-break:keep-all;font-size:var(--pt1fs,20px)!important;line-height:1.2!important;letter-spacing:-.6px!important;max-width:100%;height:auto!important;min-height:1.9em;overflow:visible!important}
+html body .sarl.duo>button .pt1 .pti{width:1.75em!important;height:1.75em!important;margin-right:4px;border-radius:8px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2082,7 +2085,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.65',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.66',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3359,6 +3362,11 @@ function stClose(){saEl('stm').classList.remove('on')}
   window.ctSum=function(){return CT.pos.length?'보유 '+CT.pos.length+' · ':''};
   window.ctFabTxt=function(){var e=saEl('ctFabS');if(!e)return;var r=ctStat(CT.hist);e.textContent=CT.pos.length||r.n?'보유 '+CT.pos.length+'종목 · 실현 '+r.n+'건 승률 '+r.w+'%':'포착 종목 골라 담기 · 개수 제한 없음'};ctFabTxt();
   ctSettle().catch(function(){});ptLive().then(function(){window.ctAutoRun()});
+
+  /* 12/09 포착 4버튼 제목: 아이콘 크게·한 줄 유지 — 넷 중 가장 긴 제목이 들어가는 크기로 4개를 똑같이 맞춤(최대 21px, 최소 13px) */
+  (function(){function fit(){var L=[].slice.call(document.querySelectorAll('.sarl.duo>button .pt1'));if(!L.length||!L[0].offsetWidth)return;var r=document.documentElement,f=21;
+    r.style.setProperty('--pt1fs',f+'px');while(f>13&&L.some(function(e){return e.scrollWidth>e.clientWidth+1})){f-=.5;r.style.setProperty('--pt1fs',f+'px')}}
+    window.addEventListener('resize',fit);new MutationObserver(function(){setTimeout(fit,30)}).observe(saEl('sam'),{attributes:true,attributeFilter:['class']});setTimeout(fit,300)})();
 
   /* 12/09 NXT 미거래 종목 표시 — 정규장(09:00~15:30) 밖에서는 팔 수 없으니 미리 알려 주고 매도 버튼을 잠근다. 모든 모의투자(CT·NS·갭·오버나잇) 공통 */
   var NXM={};try{NXM=JSON.parse(lsGet('nxt_map')||'{}')||{}}catch(e){NXM={}}
