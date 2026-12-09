@@ -1173,6 +1173,10 @@ html body .sarl.duo>button .pt1 .pti{margin-right:5px}html body .sarl.duo #ptBtn
 
 html body .sarl.duo>button .pt1{white-space:nowrap!important;word-break:keep-all;font-size:var(--pt1fs,20px)!important;line-height:1.2!important;letter-spacing:-.6px!important;max-width:100%;height:auto!important;min-height:1.9em;overflow:visible!important}
 html body .sarl.duo>button .pt1 .pti{width:1.75em!important;height:1.75em!important;margin-right:4px;border-radius:8px}
+
+html body .samust{margin:10px 12px 4px}html body .samust .stdet{margin:0 0 10px}
+html body .sthelp{margin:12px 12px 6px;text-align:left}
+html body .sahelp.sthelp{background:#fffdf7;border:1px solid #d8cdb2;color:#4d4435;font-size:12px}html body .sahelp.sthelp b{color:#0f766e}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1377,16 +1381,7 @@ html body .sarl.duo>button .pt1 .pti{width:1.75em!important;height:1.75em!import
     <div class="sarl"><button id="saStat" type="button" class="sast"><img class="stch" src="img/arvis/admin-char-128.png?v=1" alt=""><span class="sttl" id="stTtl"><span class="st1"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심투자종목</span><span class="st2"><b id="stCnt">—</b>종목 분석 통계 보기 <b class="stgo">›</b></span></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
     <div class="sarl duo duo2"><button id="gpBtn" type="button" class="gpbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/bolt-up.png" alt="">갭 라이즈 프리</span><span class="pt2">다음 날 시가 갭상승<br>후보 종가 매수</span><span class="pt2 ptcnt" id="gpSub"></span><span class="pt3" id="gpAt">🕒 평일 15:10 게시</span></button><button id="ovBtn" type="button" class="ovbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/three-stars.png" alt="">오버나잇 패턴</span><span class="pt2">단기 ★5·★4 종목<br>종가 매수 → 익일 장중 매도</span><span class="pt2 ptcnt" id="ovSub"></span><span class="pt3" id="ovAt">🕒 평일 15:10 게시</span></button></div>
     <div class="sarl duo"><button id="ptBtn" type="button" class="ptbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-scan.png" alt="">실시간 턴 시그널</span><span class="pt2">바닥 다지고 돌아서는<br>4가지 차트 패턴 포착</span><span class="pt2 ptcnt" id="ptSub"></span><span class="pt3" id="ptAt">🕒 평일 09:05~ 실시간</span></button><button id="nsBtn" type="button" class="nsbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-ring.png" alt="">나이트 시그널</span><span class="pt2">장 막판 수급·큰손 매집<br>종가 매수 후보 포착</span><span class="pt2 ptcnt" id="nsSub"></span><span class="pt3" id="nsAt">🕒 평일 14:30~ 실시간</span></button></div>
-    <div class="sahelp" id="saHelp2">
-      <b><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심 투자 종목 분석 자료는 이렇게 만들어져요</b>
-      <ul><li><b>대상</b> 시가총액·거래대금이 큰 국내 약 <span id="stUk">420</span>종목, 미국 약 <span id="stUu">500</span>종목 (스팩 제외, 거래대금 국내 50억원·미국 500만달러 이상)</li>
-      <li><b>자료</b> 네이버 금융 공개 시세·재무·수급·컨센서스를 전 종목에 같은 규칙으로 계산, 평일 1회 자동 갱신</li>
-      <li><b>세 가지 투자방식</b> 단기=거래량·추세·고점·갭 / 중기=추세·모멘텀·실적·목표가 / 장기=재무·밸류에이션·성장·배당</li>
-      <li><b>별 개수</b> 방식별 체크 항목 중 통과한 비율로 ★1~5개. 별이 많을수록 그 방식의 조건에 더 많이 부합</li></ul>
-      <b>⚠️ 알아두세요</b>
-      <ul><li>규칙 기반 참고 자료이며 수익을 보장하지 않습니다. 매수·매도 판단과 책임은 본인에게 있습니다.</li>
-      <li>미국 종목은 외국인·기관 수급이 제공되지 않습니다. 시세는 지연·오류가 있을 수 있습니다.</li></ul>
-    </div>
+    <div class="samust" id="saHelp2"></div>
   </div>
 </div>
 <div class="sam" id="sdm" role="dialog" aria-modal="true" aria-labelledby="sdT">
@@ -2085,7 +2080,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.66',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.67',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2859,7 +2854,7 @@ setInterval(stWatch,20000);setTimeout(stWatch,3000);document.addEventListener('v
 function stLoad(){
   if(STP&&Date.now()-STT<180000)return STP;   /* 3분이 지나면 다시 받아 옴(앱을 켜 둔 채로 두어도 오래된 자료가 남지 않게) */
   STT=Date.now();
-  STP=fetch('stats.json?_='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){STD=j;try{var m=j.meta||{},k=document.getElementById('stUk'),u=document.getElementById('stUu');if(k&&m.kr&&m.kr.universe)k.textContent=m.kr.universe;if(u&&m.us&&m.us.universe)u.textContent=m.us.universe}catch(e){};return fetch('ledger.json?_='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(l){window.STL=l}).catch(function(){})}).catch(function(){STP=null;STT=0});
+  STP=fetch('stats.json?_='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){STD=j;try{var m=j.meta||{},k=document.getElementById('stUk'),u=document.getElementById('stUu');if(k&&m.kr&&m.kr.universe)k.textContent=m.kr.universe;if(u&&m.us&&m.us.universe)u.textContent=m.us.universe}catch(e){};return fetch('ledger.json?_='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(l){window.STL=l}).catch(function(){}).then(saMustR)}).catch(function(){STP=null;STT=0});
   STP.then(function(){setTimeout(stWatch,0)},function(){setTimeout(stWatch,0)});
   return STP;
 }
@@ -2912,6 +2907,8 @@ function stGuide(m){
   +'<h6>갱신 시각</h6><ul><li>🇰🇷 국내: 평일 <b>오후 3시 10분경</b>(오후 3시 시세 기준) 자동 게시. 🇺🇸 미국: 미국장 마감 20분 전 목록을 갱신하고 <b>마감 10분 전</b>(겨울 새벽 5시 50분경, 서머타임 4시 50분경) 분석을 게시합니다.</li><li>별점 목록은 장중 시세 변동을 실시간 반영하지 않습니다(실시간은 주도주 TOP·CHASER). 오후 3시 10분 값은 종가와 다를 수 있으니 <b>종가베팅은 장 마감 후 종목분석 화면에서 다시 확인</b>하세요.</li></ul>'
   +'</div></details>';
 }
+/* 12/09 필독 박스 2개는 종목분석 화면(saHelp2 자리)에, '이렇게 만들어져요' 설명은 핵심종목 창 아래로 자리 교체 */
+function saMustR(){var e=document.getElementById('saHelp2');if(!e||!STD)return;var o=[].map.call(e.querySelectorAll('details'),function(d){return d.open});try{e.innerHTML=stGuide('kr')+stWarn();[].forEach.call(e.querySelectorAll('details'),function(d,i){if(o[i])d.open=true})}catch(x){}}
 function stWarn(){
   return '<details class="stdet"><summary><span class="rq">필독</span><span>투자 전 꼭 확인하세요<small>터치하여 꼭 읽어보세요 · 매수·매도 추천이 아닙니다</small></span></summary><div class="stg2"><ul style="margin:0;padding-left:17px">'
   +'<li>이 목록은 규칙으로 계산한 <b>참고용 분류</b>이며 <b>매수·매도 추천이 아닙니다</b>. 투자 판단과 책임은 본인에게 있습니다.</li>'
@@ -3026,7 +3023,7 @@ function stRender(){
     h+='<details class="stg" data-l="'+l+'"><summary><span class="stn"><span class="ico">'+v[0]+'</span>'+STARS(l)+'</span><em class="l'+l+'">'+a.length+'개</em><i class="stgb"></i></summary><div class="stb2" data-l="'+l+'">'
       +(a.length?a.slice(0,30).map(function(x){return stRow(x)}).join('')+(a.length>30?'<div class="stmore" data-l="'+l+'">+ '+(a.length-30)+'개 더 보기</div>':''):'<div class="stg2" style="padding:10px 13px">해당 종목 없음</div>')+'</div></details>';
   });
-  L.innerHTML=h+stGuide(STM)+stWarn();
+  L.innerHTML=h+'<div class="sahelp sthelp"><b><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심 투자 종목 분석 자료는 이렇게 만들어져요</b> <ul><li><b>대상</b> 시가총액·거래대금이 큰 국내 약 '+((STD&&STD.meta&&STD.meta.kr&&STD.meta.kr.universe)||420)+'종목, 미국 약 '+((STD&&STD.meta&&STD.meta.us&&STD.meta.us.universe)||500)+'종목 (스팩 제외, 거래대금 국내 50억원·미국 500만달러 이상)</li> <li><b>자료</b> 네이버 금융 공개 시세·재무·수급·컨센서스를 전 종목에 같은 규칙으로 계산, 평일 1회 자동 갱신</li> <li><b>세 가지 투자방식</b> 단기=거래량·추세·고점·갭 / 중기=추세·모멘텀·실적·목표가 / 장기=재무·밸류에이션·성장·배당</li> <li><b>별 개수</b> 방식별 체크 항목 중 통과한 비율로 ★1~5개. 별이 많을수록 그 방식의 조건에 더 많이 부합</li></ul> <b>⚠️ 알아두세요</b> <ul><li>규칙 기반 참고 자료이며 수익을 보장하지 않습니다. 매수·매도 판단과 책임은 본인에게 있습니다.</li> <li>미국 종목은 외국인·기관 수급이 제공되지 않습니다. 시세는 지연·오류가 있을 수 있습니다.</li></ul></div>';
   STX=g;L.scrollTop=0;
 }
 /* tab: 분석통계 단·중·장 목록에서 연 경우에만 그 탭(1~3), 그 밖(Gap Rise-Pre·주도주 등)은 0 = 종합 */
