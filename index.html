@@ -1059,6 +1059,18 @@ html body .chfab .chwv,html body .ctfab .chwv{right:14px!important}
 .ns6 b{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12.5px;font-weight:900;color:#312e81;white-space:nowrap}
 .ns6 b em{font-style:normal;font-size:11px;font-weight:900;color:#fff;background:#4338ca;border-radius:8px;padding:0 6px}
 .ns6 span{display:block;margin-top:2px;font-size:10.5px;line-height:1.35;color:#4b4f7a;word-break:keep-all}
+
+/* 12/09 핵심종목: 국내/미국 선택을 제목 줄에 좌우 토글로 · 갭·오버나잇 모의투자 버튼은 이 창 아래에 떠 있게 */
+html body #stm .sah{flex-wrap:nowrap!important;gap:6px!important;align-items:center}
+html body #stm #stT{flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-size:clamp(16px,5vw,22px)!important}
+html body #stm #stM.mtg{flex:none;display:inline-flex!important;margin:0!important;padding:3px;gap:0!important;border-radius:999px;background:#e8e2d3;border:1.5px solid #d6b45e;overflow:visible}
+html body #stm #stM.mtg button{flex:none!important;max-width:none!important;width:auto!important;height:30px!important;min-height:0!important;padding:0 12px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#7a6a48!important;font-size:13.5px!important;font-weight:900!important;box-shadow:none!important;gap:0!important}
+html body #stm #stM.mtg button.on[data-m="kr"]{background:#1f3a5f!important;color:#fff!important}
+html body #stm #stM.mtg button.on[data-m="us"]{background:#15594b!important;color:#fff!important}
+html body #stm #stM.mtg .cu{display:none!important}
+#stm .pkb{position:relative}#stm #stL{padding-bottom:100px}
+html body #stm .sarl.stgof{position:absolute;left:0;right:0;bottom:14px;z-index:5;margin:0!important;display:flex;justify-content:center;pointer-events:none}
+html body #stm .sarl.stgof #stSimB{pointer-events:auto;margin:0!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1200,11 +1212,11 @@ html body .chfab .chwv,html body .ctfab .chwv{right:14px!important}
 </div>
 <div class="pkm" id="stm" role="dialog" aria-modal="true" aria-labelledby="stT">
   <div class="pkb stb">
-    <div class="sah"><h3 id="stT"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심종목 분석통계</h3><button class="sax" id="stX" type="button">창닫기</button></div>
-    <div class="pkfl" id="stM"></div>
+    <div class="sah"><h3 id="stT"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심종목 분석통계</h3><div class="pkfl mtg" id="stM"></div><button class="sax" id="stX" type="button">창닫기</button></div>
     <div class="stt c1" id="stS"></div>
     <div class="stinfo" id="stI"></div>
     <div class="stl" id="stL"></div>
+    <div class="sarl stgof"><button id="stSimB" type="button" class="sast sasim"><img class="gocat" src="img/arvis/owl/b4.webp?v=1" alt=""><i class="swv r"><b></b></i><span class="simt">갭·오버나잇 모의투자</span><small><em class="sen"><i class="ini">G</i><i class="ini">O</i> SIMULATOR</em> · <i class="ini">G</i>ap-Rise-Pre, <i class="ini">O</i>vernight<br>종가 매수 → 다음 날 아침 매도 검증</small></button></div>
   </div>
 </div>
 <div class="pkm" id="sim" role="dialog" aria-modal="true" aria-labelledby="siT">
@@ -1248,7 +1260,6 @@ html body .chfab .chwv,html body .ctfab .chwv{right:14px!important}
       <ul><li>규칙 기반 참고 자료이며 수익을 보장하지 않습니다. 매수·매도 판단과 책임은 본인에게 있습니다.</li>
       <li>미국 종목은 외국인·기관 수급이 제공되지 않습니다. 시세는 지연·오류가 있을 수 있습니다.</li></ul>
     </div>
-    <div class="sarl sasimw" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><img class="gocat" src="img/arvis/owl/b4.webp?v=1" alt=""><i class="swv r"><b></b></i><span class="simt">갭·오버나잇 모의투자</span><small><em class="sen"><i class="ini">G</i><i class="ini">O</i> SIMULATOR</em> · <i class="ini">G</i>ap-Rise-Pre, <i class="ini">O</i>vernight<br>종가 매수 → 다음 날 아침 매도 검증</small></button></div>
   </div>
 </div>
 <div class="sam" id="sdm" role="dialog" aria-modal="true" aria-labelledby="sdT">
@@ -1947,7 +1958,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.47',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.48',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2872,7 +2883,7 @@ function gapBlock(mt){
 }
 function stRender(){
   var L=saEl('stL'),M=saEl('stM'),S=saEl('stS'),I=saEl('stI');
-  M.innerHTML=[['kr','₩','국내주식'],['us','$','미국주식']].map(function(a){return '<button type="button" data-m="'+a[0]+'" class="'+(a[0]===STM?'on':'')+'" aria-pressed="'+(a[0]===STM)+'"><i class="cu">'+(a[0]===STM?'✓':'')+'</i>'+a[2]+'</button>'}).join('');
+  M.innerHTML=[['kr','₩','국내'],['us','$','미국']].map(function(a){return '<button type="button" data-m="'+a[0]+'" class="'+(a[0]===STM?'on':'')+'" aria-pressed="'+(a[0]===STM)+'">'+a[2]+'</button>'}).join('');
   S.innerHTML=STKS.map(function(a){return '<button type="button" data-k="'+a[0]+'" class="'+(a[0]===STK?'on':'')+'">'+a[1]+'<small>'+a[4]+'</small></button>'}).join('');
   if(!STD){I.innerHTML='';L.innerHTML='<div class="stg2">분석통계를 불러오지 못했습니다. 잠시 후 다시 열어 주세요. (국내는 평일 15:10경, 미국은 미국장 마감 10분 전에 자동 생성되며, 처음 설정 직후에는 아직 없을 수 있습니다.)</div>'+stWarn();return}
   var mt=(STD.meta&&STD.meta[STM])||{},ks=STKS.filter(function(a){return a[0]===STK})[0],g=stRows(STM,STK);
@@ -2889,7 +2900,6 @@ function stRender(){
     h+='<details class="stg" data-l="'+l+'"><summary><span class="stn"><span class="ico">'+v[0]+'</span>'+STARS(l)+'</span><em class="l'+l+'">'+a.length+'개</em><i class="stgb"></i></summary><div class="stb2" data-l="'+l+'">'
       +(a.length?a.slice(0,30).map(function(x){return stRow(x)}).join('')+(a.length>30?'<div class="stmore" data-l="'+l+'">+ '+(a.length-30)+'개 더 보기</div>':''):'<div class="stg2" style="padding:10px 13px">해당 종목 없음</div>')+'</div></details>';
   });
-  if(STM==='kr'&&STK===1)h+='<div class="sarl stsim"><button type="button" class="sast sasim" id="stSimB"><img class="gocat" src="img/arvis/owl/b4.webp?v=1" alt=""><i class="swv r"><b></b></i><span class="simt">갭·오버나잇 모의투자</span><small><em class="sen"><i class="ini">G</i><i class="ini">O</i> SIMULATOR</em> · <i class="ini">G</i>ap-Rise-Pre, <i class="ini">O</i>vernight<br>종가 매수 → 다음 날 아침 매도 검증</small></button></div>';
   L.innerHTML=h+stGuide(STM)+stWarn();
   STX=g;L.scrollTop=0;
 }
@@ -3217,12 +3227,12 @@ function stClose(){saEl('stm').classList.remove('on')}
   ctSettle().catch(function(){});ptLive().then(function(){window.ctAutoRun()});
   saEl('saStat').addEventListener('click',function(){saEl('stm').classList.add('on');saEl('stL').innerHTML='<div class="stg2">⏳ 분석통계를 불러오는 중…</div>';stLoad().then(stRender)});
   saEl('stX').addEventListener('click',stClose);
+  saEl('stSimB').addEventListener('click',simOpen);
   saEl('stM').addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('button');if(!b)return;STM=b.getAttribute('data-m');stRender()});
   saEl('stS').addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('button');if(!b)return;STK=+b.getAttribute('data-k');stRender()});
   saEl('stL').addEventListener('click',function(ev){
     var t=ev.target,more=t&&t.closest&&t.closest('.stmore');
     if(more){var l=more.getAttribute('data-l'),box=more.parentNode,a=STX[l]||[];box.innerHTML=a.map(function(x){return stRow(x)}).join('');return}
-    if(t&&t.closest&&t.closest('#stSimB')){simOpen();return}
     var r=t&&t.closest&&t.closest('.str');if(r)stPick(r.getAttribute('data-id'),r.getAttribute('data-n'),r.closest('.gapg')?0:STK);   /* 별점 목록 → 지금 탭, Gap Rise-Pre 등 → 종합 */
   });
 })();
@@ -3573,7 +3583,7 @@ function simOpen(){
   stLoad().then(function(){simRender();simSettleAll()});
 }
 (function(){
-  saEl('saSim').addEventListener('click',simOpen);
+
   saEl('siX').addEventListener('click',function(){saEl('sim').classList.remove('on')});
   saEl('siB').addEventListener('click',function(ev){
     var b=ev.target&&ev.target.closest&&ev.target.closest('[data-sim]');if(!b)return;
