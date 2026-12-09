@@ -1212,6 +1212,12 @@ html body #sam .samust .stdet>summary{flex:1 0 auto}
 html body #sam .samust .stdet[open]>summary{flex:0 0 auto}
 
 html body .sab .sarl #saStat .sttl .st1{color:#be185d!important}
+
+/* 12/09 포착 4버튼: 포착 숫자 크게 강조 */
+html body .sarl.duo>button .ptcnt{min-height:28px!important;line-height:28px!important;font-size:13px!important}
+html body .sarl.duo>button .ptcnt b{font-size:22px!important;font-weight:900;vertical-align:-2px;margin:0 1px;letter-spacing:-.5px}
+html body .sarl.duo #ptBtn .ptcnt b{color:#c2410c}
+html body .sarl.duo #nsBtn .ptcnt b{color:#be185d}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2115,7 +2121,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.72',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.73',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
