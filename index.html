@@ -960,6 +960,10 @@ html body .ctfab.nsfab{background:#e4e6ff!important}html body .nsfab .cttx{color
 #nsB em.pu{color:var(--up);font-style:normal;font-weight:800}
 .nsbg i{display:inline-block;margin:2px 4px 0 0;padding:0 6px;border-radius:7px;background:#eef0ff;color:#312e81;font-style:normal;font-size:10.5px;font-weight:800}
 .nsgo{background:#4338ca!important}.nsgo:disabled{background:#b9b6e6!important}
+
+/* 12/09 실시간 주도주 원형 버튼: 미국주식 찾기 아래 자리에 떠 있게(목록이 스크롤돼도 그 자리 유지) */
+html body .sarl.ldrow{height:0!important;margin:0!important;overflow:visible}
+html body #ldBtn.ldbtn.ldcirc{position:fixed!important;z-index:7!important;box-shadow:0 0 0 1px #c9a04a,0 6px 14px rgba(60,40,10,.28)!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1841,7 +1845,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.16',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.17',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2996,6 +3000,15 @@ function stClose(){saEl('stm').classList.remove('on')}
       NSSEL={};nsSave();nsSimRender().then(function(){var mm=saEl('nsMsg');if(mm)mm.textContent='✅ 담았어요. 15:30 정규 종가로 매수가가 정해져요.'});return}
     if(t.id==='nsNew'){if(!confirm('이번 회차를 마감하고 새로 시작할까요?'))return;var T=nsTrades(NS.pos),k2=kst(),r={from:NS.start,to:k2.d,cnt:NS.pos.length};NSX.forEach(function(e){var a=T[e[0]];r[e[0]]=a.length?a.reduce(function(s,v){return s+v},0)/100*1e7:null});NS.runs.unshift(r);NS.runs=NS.runs.slice(0,30);NS.pos=[];NS.start=k2.d;nsSave();nsSimRender()}});
   nsFabTxt();
+
+  /* 실시간 주도주 원형 버튼 위치: 창을 열 때 미국주식 찾기 버튼 바로 아래 가운데 → 화면에 고정(떠 있음) */
+  (function(){var sam=saEl('sam'),b=saEl('ldBtn'),off=null;
+    function sc(){var x=sam.querySelector('.sab'),e=saEl('saPickUs');while(e&&e!==sam){var cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight)return e;e=e.parentElement}return x}
+    function place(){if(!sam.classList.contains('on'))return;var u=saEl('saPickUs').getBoundingClientRect(),S=sc(),r=S.getBoundingClientRect();
+      if(off==null||S.scrollTop<4)off=u.bottom-r.top+S.scrollTop;b.style.top=Math.round(r.top+off-S.scrollTop*0+10)+'px';b.style.left=Math.round(u.left+u.width/2-b.offsetWidth/2)+'px'}
+    new MutationObserver(function(){if(sam.classList.contains('on')){off=null;setTimeout(place,30);setTimeout(place,300)}}).observe(sam,{attributes:true,attributeFilter:['class']});
+    window.addEventListener('resize',function(){off=null;place()});if(window.visualViewport)visualViewport.addEventListener('resize',function(){off=null;place()});
+  })();
   /* 💼 CT Simulator (Chart Trading, 12/09): 패턴 포착 종목을 가상으로 사고팔아 성적을 이 기기에 누적.
      매수 = 누른 순간 현재가. 자동매도 = 다음 거래일부터 일봉 고·저로 손절·익절 판정(같은 날 둘 다 닿으면 손절 먼저), 보유 기간 끝나면 그날 종가. 수수료·세금 0.25%(매도금액) */
   var CTK='ct_v2',CTFEE=0.0025,CTPER=1e7,CTMAX=4,CTSEL={};   /* 종목당 1,000만원 · 최대 4종목(시드 4,000만원) */
