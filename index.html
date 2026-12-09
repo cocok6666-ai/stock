@@ -2195,7 +2195,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.9',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.10',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3524,7 +3524,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     A.concat(B.filter(function(x){return !m[x.c]})).forEach(function(x){var inA=!!m[x.c],inB=B.some(function(y){return y.c===x.c});
       out.push({c:x.c,n:x.n,sc:x.s,chg:x.g,tag:(inA?'<i class="gst a">A</i>':'')+(inB?'<i class="gst b">B</i>':'')+(x.hot?'<i class="gst w">⚠️3일차</i>':''),
         sub:'거래량 '+(+x.vr||0).toFixed(1)+'배 · 대금 '+(Math.round(x.tv)||0).toLocaleString('ko-KR')+'억',fl:(x.fl||[]).slice(0,5).map(function(k){return ((G.lbl||{})[k])||k})})});
-    out.sort(function(a,b){return (/gst w/.test(a.tag)?1:0)-(/gst w/.test(b.tag)?1:0)||b.sc-a.sc});return {asof:G.asof,rows:out.slice(0,TOP5),all:out.length}}   /* 3일차(⚠️)는 뒤로 */
+    out.sort(function(a,b){return (/gst w/.test(a.tag)?1:0)-(/gst w/.test(b.tag)?1:0)||b.sc-a.sc});return {asof:G.asof,rows:out.filter(function(x){return x.sc>=60&&!/gst w/.test(x.tag)}).slice(0,TOP5),all:out.length}}   /* 3일차(⚠️)는 뒤로 */
   function gsOv(){if(!STD||!STD.kr)return null;var m=STD.meta&&STD.meta.kr||{};var R=ovList().filter(function(x){return x.lv>=4}).sort(function(a,b){return b.lv-a.lv||(b.r||0)-(a.r||0)}).slice(0,TOP5);
     return {asof:m.asof,rows:R.map(function(x){return {c:x.c,n:x.n,sc:x.lv,chg:x.chg,tag:'<i class="gst s">★'+x.lv+'</i>',sub:'',fl:[]}})}}
   function mkSim(C){
@@ -3593,7 +3593,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   var GPC={id:'gp',key:'gpsim_v1',icon:'🌅',list:gsGap,refs:[['09:05','0905'],['09:10','0910']],scl:function(x){return '점수 '+x.sc},after:function(){if(saEl('gpm').classList.contains('on'))GPL.render()}};
   var OVC={id:'ov',key:'ovsim_v1',icon:'⭐',list:gsOv,refs:[['시가','0900o'],['09:05','0905']],scl:function(x){var o=ovList().filter(function(q){return q.c===x.c})[0];return o&&o.r?'단기 항목 '+Math.round(o.r*100)+'% 통과':'단기 ★'+x.sc},after:function(){if(saEl('ovm').classList.contains('on'))OVL.render()}};
   GPS=mkSim(GPC);OVS=mkSim(OVC);
-  GPL=mkList({id:'gp',list:gsGap,scl:GPC.scl,desc:'🎯 <b>점수 상위 5종목</b>만 표시 · 다음 날 시가 갭상승 후보(A 기준·B 실험) · 종가 매수 → 다음 날 아침 매도',none:'갭상승 후보',cnt:function(L){var a=L.rows.filter(function(x){return /gst a/.test(x.tag)}).length;return '🌅 후보 <b>'+L.rows.length+'</b> · A <b>'+a+'</b>'}},GPS);
+  GPL=mkList({id:'gp',list:gsGap,scl:GPC.scl,desc:'🎯 <b>점수 60점↑ 상위 5종목</b>만 표시(⚠️3일차 제외) · 다음 날 시가 갭상승 후보(A 기준·B 실험) · 종가 매수 → 다음 날 아침 매도',none:'갭상승 후보',cnt:function(L){var a=L.rows.filter(function(x){return /gst a/.test(x.tag)}).length;return '🌅 후보 <b>'+L.rows.length+'</b> · A <b>'+a+'</b>'}},GPS);
   OVL=mkList({id:'ov',list:gsOv,scl:OVC.scl,desc:'🎯 <b>★5 우선 상위 5종목</b>만 표시 · 단기 ★5·★4 · 종가 매수 → 익일 장중 매도',none:'단기 ★5·★4 종목',cnt:function(L){var f=L.rows.filter(function(x){return x.sc>=5}).length;return '★5 <b>'+f+'</b> · ★4 <b>'+(L.rows.length-f)+'</b>'}},OVS);
   saEl('saStat').addEventListener('click',function(){saEl('stm').classList.add('on');saEl('stL').innerHTML='<div class="stg2">⏳ 분석통계를 불러오는 중…</div>';stLoad().then(stRender)});
   saEl('stX').addEventListener('click',stClose);
