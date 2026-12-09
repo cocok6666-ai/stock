@@ -1222,6 +1222,11 @@ html body .sarl.duo #nsBtn .ptcnt b{color:#be185d}
 html body #sam .samust .stdet>summary small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35;word-break:keep-all}
 html body #sam .samust .stdet>summary{white-space:normal!important}
 html body #sam .samust .stdet>summary>span:not(.rq){white-space:nowrap}
+
+/* 12/09 국내/미국 토글: 제목 아래 줄 가운데, 가로로 길게 */
+html body #stm .stmrow{display:flex;justify-content:center;margin:0 0 10px}
+html body #stm #stM.mtg{width:min(78%,320px);display:flex!important;padding:4px}
+html body #stm #stM.mtg button{flex:1 1 0!important;height:38px!important;font-size:16px!important;letter-spacing:1px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1392,7 +1397,8 @@ html body #sam .samust .stdet>summary>span:not(.rq){white-space:nowrap}
 </div>
 <div class="pkm" id="stm" role="dialog" aria-modal="true" aria-labelledby="stT">
   <div class="pkb stb">
-    <div class="sah"><h3 id="stT"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심종목 분석통계</h3><div class="pkfl mtg" id="stM"></div><button class="sax" id="stX" type="button">창닫기</button></div>
+    <div class="sah"><h3 id="stT"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심종목 분석통계</h3><button class="sax" id="stX" type="button">창닫기</button></div>
+    <div class="stmrow"><div class="pkfl mtg" id="stM"></div></div>
     <div class="stt c1" id="stS"></div>
     <div class="stinfo" id="stI"></div>
     <div class="stl" id="stL"></div>
@@ -2125,7 +2131,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.77',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.78',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
