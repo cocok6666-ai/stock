@@ -1853,7 +1853,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.18',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.19',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3024,7 +3024,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   (function(){var sam=saEl('sam'),b=saEl('ldBtn'),off=null;
     function sc(){var x=sam.querySelector('.sab'),e=saEl('saPickUs');while(e&&e!==sam){var cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight)return e;e=e.parentElement}return x}
     function place(){if(!sam.classList.contains('on'))return;var u=saEl('saPickUs').getBoundingClientRect(),S=sc(),r=S.getBoundingClientRect();
-      if(off==null||S.scrollTop<4)off=u.bottom-r.top+S.scrollTop;b.style.top=Math.round(r.top+off-S.scrollTop*0+10)+'px';b.style.left=Math.round(u.left+u.width/2-b.offsetWidth/2)+'px'}
+      if(off==null||S.scrollTop<4)off=u.bottom-r.top+S.scrollTop;b.style.top=Math.round(r.top+off-S.scrollTop*0+10)+'px';b.style.left=Math.round(u.right-b.offsetWidth)+'px'}
     new MutationObserver(function(){if(sam.classList.contains('on')){off=null;setTimeout(place,30);setTimeout(place,300)}}).observe(sam,{attributes:true,attributeFilter:['class']});
     window.addEventListener('resize',function(){off=null;place()});if(window.visualViewport)visualViewport.addEventListener('resize',function(){off=null;place()});
   })();
