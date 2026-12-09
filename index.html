@@ -1051,6 +1051,14 @@ html body .chfab .chwv,html body .ctfab .chwv{right:14px!important}
 #ptB .ptc>b{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
 #ptB .ptc>b small{font-size:10px!important;margin-left:3px!important}
 #ptB .ptc>b .pttm,#ptB .ptc>b .pthold,#ptB .ptc>b .ptoff{font-size:10px!important;padding:0 5px!important;margin-left:3px!important;letter-spacing:-.3px}
+
+/* 12/09 나이트 시그널 신호 설명 6칸 고정 */
+#nsm .stinfo{padding-top:2px;padding-bottom:6px}
+.ns6{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ns6>div{padding:6px 8px;border-radius:10px;background:#eef0ff;border:1px solid #d6d9f7;text-align:left;min-width:0}
+.ns6 b{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12.5px;font-weight:900;color:#312e81;white-space:nowrap}
+.ns6 b em{font-style:normal;font-size:11px;font-weight:900;color:#fff;background:#4338ca;border-radius:8px;padding:0 6px}
+.ns6 span{display:block;margin-top:2px;font-size:10.5px;line-height:1.35;color:#4b4f7a;word-break:keep-all}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1939,7 +1947,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.46',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.47',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3044,8 +3052,9 @@ function stClose(){saEl('stm').classList.remove('on')}
     if(!A.days)return '<div class="pth">📊 <b>검증 장부</b> — 매일 15:20 목록 상위 10종목을 정규 종가에 산 것으로 보고 NXT 종가·다음날 08:05·09:05 매도 성적을 자동 기록해요(수수료·세금 0.25% 차감). 내일 아침부터 쌓여요.</div>';
     return '<div class="pth">📊 <b>검증 장부</b> '+A.days+'일 — 정규 종가 매수 기준(괄호: 오른 비율·건수, 수수료 0.25% 차감)<table class="sit"><tr><th>매도</th><th>전체 상위 10</th><th>⭐ 75점↑</th></tr>'+NSX.map(function(e){return '<tr><td>'+e[1]+'</td><td>'+c(A[e[0]])+'</td><td>'+c(S[e[0]])+'</td></tr>'}).join('')+'</table></div>'}
   function nsRender(){var L=NSL,B=saEl('nsB'),I=saEl('nsI'),k=kst(),live=L&&L.d===k.d&&L.rows;
-    I.innerHTML='<div class="ptinfo">'+(live?(L.fin?'🏁 <b>15:20 확정</b> · ':'<i class="ldlv">LIVE</i><b>'+esc(L.t||'')+'</b> 3분마다 · '):'⏰ 평일 <b>14:30~15:20</b> 실시간 · ')+'NXT 거래 종목 '+(L&&L.n||'')+'개 중 점수 50↑ · 정규 종가 매수 → NXT 종가·08:05·09:05 매도</div>'
-      +'<details class="nsd"><summary>📘 신호 설명</summary><div>🔥 <b>막판 수급</b> 14:30 이후 분당 거래량 ÷ 장중(10:00~14:30) — 30점<br>📈 <b>고가 마감</b> 오늘 저가~고가 중 현재 위치(100% = 고가) — 25점<br>💰 <b>거래대금</b> 20일 평균 대비(시간 환산) — 20점<br>🤝 <b>큰손 매집</b> 최근 5일 외국인·기관 동반 순매수 일수 — 15점<br>⏫ <b>막판 상승</b> 14:30 이후 상승률 — 10점<br>⭐ 75점 이상 · 상한가 근처(+25%↑)·거래대금 30억 미만·NXT 미거래 종목 제외<br>15:20(종가 동시호가 시작) 목록이 그날 확정 선정이에요.</div></details>';
+    var C6=[['🔥','막판 수급','30점','14:30 이후 분당 거래량 ÷ 장중(10:00~14:30)'],['📈','고가 마감','25점','오늘 저가~고가 중 현재 위치(100% = 고가)'],['💰','거래대금','20점','20일 평균 대비 오늘 거래대금(시간 환산)'],
+      ['🤝','큰손 매집','15점','최근 5일 외국인·기관 동반 순매수 일수'],['⏫','막판 상승','10점','14:30 이후 상승률'],['⭐','선정 기준','75점↑ ⭐','50점↑ 표시 · 15:20 목록 확정 · 상한가 근처·대금 30억 미만·과열·NXT 미거래 제외']];
+    I.innerHTML='<div class="ns6">'+C6.map(function(c){return '<div><b>'+c[0]+' '+c[1]+'<em>'+c[2]+'</em></b><span>'+c[3]+'</span></div>'}).join('')+'</div>';
     var R=live?L.rows:[],h='';
     if(!live)h='<p class="empty" style="margin:14px">오늘 판별은 평일 14:30부터 시작해요. 3분마다 다시 훑어 종가 매수 후보를 보여줘요.</p>';
     R.forEach(function(x){var b=[];if(x[5]>=1.5)b.push('🔥막판 '+x[5].toFixed(1)+'배');if(x[4]>=85)b.push('📈고가 '+x[4]+'%');if(x[6]>=1.5)b.push('💰대금 '+x[6].toFixed(1)+'배');if(x[7]>=2)b.push('🤝매집 '+x[7]+'일');if(x[8]>=1)b.push('⏫막판 +'+x[8].toFixed(1)+'%');
