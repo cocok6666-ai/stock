@@ -1035,6 +1035,9 @@ html body .chfab .chwv,html body .ctfab .chwv{right:14px!important}
 #ntm .pkb::after{content:"";position:absolute;left:50%;top:55%;width:min(78%,360px);aspect-ratio:1/1;transform:translate(-50%,-50%);background:url(img/arvis/owl/logo3.webp?v=2) center/contain no-repeat;opacity:.28;pointer-events:none;z-index:0}
 #ntm .pkb>*{position:relative;z-index:1}
 #ntm #ntmB{background:rgba(255,253,247,.35)!important}#ntm .ntbody{text-shadow:0 0 3px #fffdf7,0 0 6px #fffdf7}
+
+/* 12/09 공지 제목 한 줄 */
+#ntm .sah{flex-wrap:nowrap!important}#ntm #ntmT{flex:1;min-width:0;white-space:nowrap!important;overflow:hidden;text-overflow:clip;font-size:24px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1868,7 +1871,11 @@ function ntOpen(id){var x=ntAct().filter(function(y){return y.id===id})[0];if(!x
   document.getElementById('ntmI').textContent=String(x.at||'').slice(0,16).replace('T',' ')+(x.ed?' 수정':'')+' 게시'+(x.until?' · '+x.until.slice(5).replace('-','/')+'까지':'');
   var body=String(x.text),f1=body.split('\n')[0];if(!x.t)body=body.slice(f1.length).replace(/^\s+/,'');
   document.getElementById('ntmB').innerHTML='<div class="ntbody">'+ntFmt(body||f1)+'</div>';
-  document.getElementById('ntm').classList.add('on')}
+  document.getElementById('ntm').classList.add('on');ntFitT()}
+/* 공지 제목 한 줄 자동 맞춤: 창 폭에 맞게 글자 크기를 줄임(최소 14px) */
+function ntFitT(){var e=document.getElementById('ntmT');if(!e)return;e.style.removeProperty('font-size');
+  requestAnimationFrame(function(){var fs=parseFloat(getComputedStyle(e).fontSize)||24;while(e.scrollWidth>e.clientWidth+1&&fs>14){fs-=0.5;e.style.setProperty('font-size',fs+'px','important')}})}
+addEventListener('resize',function(){if(document.getElementById('ntm').classList.contains('on'))ntFitT()});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-nt]');if(t)ntOpen(t.getAttribute('data-nt'))});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'){var t=e.target.closest&&e.target.closest('[data-nt]');if(t)ntOpen(t.getAttribute('data-nt'))}});
 setInterval(loadNotice,120000);
@@ -1919,7 +1926,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.34',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.35',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
