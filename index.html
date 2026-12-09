@@ -1120,6 +1120,13 @@ html body .ctfab.nsfab{background:#fff6f9!important}
 
 .ptsold{display:inline-block;margin-left:5px;padding:0 7px;border-radius:9px;background:#6b7280;color:#fff;font-style:normal;font-size:10.5px;font-weight:900;vertical-align:2px}.ctpk .ptsold{margin-left:0;margin-top:2px}
 #ptB .ptc>b .ptsold,#nsB .ptc>b .ptsold{font-size:10px!important;padding:0 5px!important;margin-left:3px!important}
+
+/* 12/09 핵심투자종목 버튼 옅은 갈색(턴 시그널 민트와 구분) */
+html body .sab .sarl #saStat{background:#f3e7d6!important}
+html body .sab .sarl #saStat .sttl,html body .sab .sarl #saStat .sttl .st2{color:#5a3a1a!important}
+html body .sab .sarl #saStat .sttl .st1{color:#8a5a2b!important}
+html body .sab .sarl #saStat .sd,html body .sab .sarl #saStat .sd em{color:#6b4a2b!important}html body .sab .sarl #saStat .sd b{color:#5a3a1a!important}
+html body .sarl.ldtk{margin-top:2px;margin-bottom:0}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1290,8 +1297,8 @@ html body .ctfab.nsfab{background:#fff6f9!important}
   <div class="sab">
     <div class="sah"><h3 id="saT"><span class="saE"><img class="aic" src="img/arvis/icons/magnifier-candle.png" alt=""></span> 종목분석</h3><span id="saCfg" aria-live="polite"></span><button class="sax" id="saX" type="button" aria-label="닫기">창닫기</button></div>
     <div class="sar"><input id="saI" type="text" placeholder="예: 삼성전자 또는 005930" autocomplete="off" enterkeyhint="search" aria-label="종목명 또는 종목코드"><button id="saGo" type="button">분석</button></div>
-    <div class="sarl" style="display:flex;gap:8px"><button id="saPick" type="button" class="sapk kr"><i>₩</i>국내주식 찾기</button><button id="saPickUs" type="button" class="sapk us"><i>$</i>미국주식 찾기</button></div>
     <div class="sarl ldtk"><button id="ldBtn" type="button" class="ldtick" aria-label="실시간 주도주 TOP 보기"><span class="ldtl"><span id="ldTop">🔥 주도주</span><b id="ldCnt"></b></span><span class="ldtv"><span class="ldtt" id="ldTick">불러오는 중…</span></span><span class="ldgo">›</span><span id="ldSub" hidden></span><span id="ldAt" hidden></span></button></div>
+    <div class="sarl" style="display:flex;gap:8px"><button id="saPick" type="button" class="sapk kr"><i>₩</i>국내주식 찾기</button><button id="saPickUs" type="button" class="sapk us"><i>$</i>미국주식 찾기</button></div>
     <div class="sahelp" id="saHelp">
       <b><img class="aic" src="img/arvis/icons/magnifier-candle.png" alt=""> 종목 선택 방법</b>
       <ol><li>위 <u>찾기</u> 버튼으로 선택, 또는 종목명·코드 입력 후 <u>분석</u></li>
@@ -2007,7 +2014,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.54',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.55',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
