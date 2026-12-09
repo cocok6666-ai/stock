@@ -1281,6 +1281,13 @@ html body #sam .sabox .sar{margin:0!important}
 html body #sam .sar{position:relative}
 html body #sam .saph{position:absolute;left:15px;top:50%;transform:translateY(-50%);pointer-events:none;color:#b7ad9c;font-size:14px;font-weight:500;letter-spacing:-.3px;white-space:nowrap;z-index:1}
 html body #sam .saph small{font-size:10.5px;font-weight:700;color:#c9bfae;margin:0 1px;font-style:italic}
+
+/* 12/10 시장 선택·목록에서 찾기: 같은 크기, 가운데 정렬 */
+html body #sam .sasr{justify-content:center;gap:10px}
+html body #sam .sasr .saseg,html body #sam .sasr .safind{flex:1 1 0;max-width:172px;height:40px;box-sizing:border-box;margin:0}
+html body #sam .sasr .saseg{display:flex}
+html body #sam .sasr .saseg button{height:32px;min-width:0;padding:0 6px}
+html body #sam .sasr .safind{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:0 8px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2186,7 +2193,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.6',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.7',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
