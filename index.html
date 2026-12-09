@@ -1148,7 +1148,7 @@ html body #gpT .ptts,html body #ovT .ptts{display:block;font-size:11.5px;font-we
 .gsr em.pu{color:var(--up);font-style:normal;font-weight:800}.gsr em.pd{color:var(--dn);font-style:normal;font-weight:800}
 #gpB .nsbg i{background:#fff4d6!important;color:#8a5a00!important}#ovB .nsbg i{background:#eaf4ff!important;color:#1e4f8a!important}
 #gpB .ptk{color:#b07800!important}#ovB .ptk{color:#2f68a8!important}
-.gst{display:inline-block;margin-right:4px;padding:0 6px;border-radius:6px;font-style:normal;font-size:10.5px;font-weight:900;color:#fff;vertical-align:1px}.gst.a{background:#d97706}.gst.b{background:#7c3aed}.gst.w{background:#6b7280}
+.gst{display:inline-block;margin-right:4px;padding:0 6px;border-radius:6px;font-style:normal;font-size:10.5px;font-weight:900;color:#fff;vertical-align:1px}.gst.a{background:#d97706}.gst.b{background:#7c3aed}.gst.w{background:#6b7280}.gst.s{background:#2563eb}
 html body .ctfab.gpfab{background:#fff8dc!important}html body .gpfab .cttx{color:#8a5a00!important}html body .gpfab .ctsm{color:#a0700f!important}
 html body .ctfab.ovfab{background:#eaf4ff!important}html body .ovfab .cttx{color:#1e4f8a!important}html body .ovfab .ctsm{color:#2f68a8!important}
 .gsday.gp{background:#fffbea!important;border-color:#f3dfa0!important}.gsday.gp small{color:#6b4a00!important}
@@ -2079,7 +2079,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.60',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.61',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3378,7 +3378,7 @@ function stClose(){saEl('stm').classList.remove('on')}
         sub:'거래량 '+(+x.vr||0).toFixed(1)+'배 · 대금 '+(Math.round(x.tv)||0).toLocaleString('ko-KR')+'억',fl:(x.fl||[]).slice(0,5).map(function(k){return ((G.lbl||{})[k])||k})})});
     out.sort(function(a,b){return b.sc-a.sc});return {asof:G.asof,rows:out}}
   function gsOv(){if(!STD||!STD.kr)return null;var m=STD.meta&&STD.meta.kr||{};var R=ovList().filter(function(x){return x.lv>=4});
-    return {asof:m.asof,rows:R.map(function(x){return {c:x.c,n:x.n,sc:x.lv,chg:x.chg,tag:STARS(x.lv),sub:'단기 통과 '+x.p+'개 항목',fl:[]}})}}
+    return {asof:m.asof,rows:R.map(function(x){return {c:x.c,n:x.n,sc:x.lv,chg:x.chg,tag:'<i class="gst s">★'+x.lv+'</i>',sub:'',fl:[]}})}}
   function mkSim(C){
     var S;function ld(){try{var o=JSON.parse(lsGet(C.key)||'null');if(o&&o.pos&&o.hist)return o}catch(e){}return {v:1,start:kst().d,pos:[],hist:[],runs:[]}}S=ld();
     function sv(){lsSet(C.key,JSON.stringify(S))}var SEL={},PER=1e7,FEE=0.0025;
@@ -3443,7 +3443,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     stLoad().then(btn).catch(function(){});return {render:rows,btn:btn}}
   var GPL,OVL,GPS,OVS;
   var GPC={id:'gp',key:'gpsim_v1',icon:'🌅',list:gsGap,refs:[['09:05','0905'],['09:10','0910']],scl:function(x){return '점수 '+x.sc},after:function(){if(saEl('gpm').classList.contains('on'))GPL.render()}};
-  var OVC={id:'ov',key:'ovsim_v1',icon:'⭐',list:gsOv,refs:[['시가','0900o'],['09:05','0905']],scl:function(x){return '단기 ★'+x.sc},after:function(){if(saEl('ovm').classList.contains('on'))OVL.render()}};
+  var OVC={id:'ov',key:'ovsim_v1',icon:'⭐',list:gsOv,refs:[['시가','0900o'],['09:05','0905']],scl:function(x){var o=ovList().filter(function(q){return q.c===x.c})[0];return o&&o.r?'단기 항목 '+Math.round(o.r*100)+'% 통과':'단기 ★'+x.sc},after:function(){if(saEl('ovm').classList.contains('on'))OVL.render()}};
   GPS=mkSim(GPC);OVS=mkSim(OVC);
   GPL=mkList({id:'gp',list:gsGap,scl:GPC.scl,desc:'다음 날 시가 갭상승 후보(A 기준·B 실험) · 종가 매수 → 다음 날 아침 매도',none:'갭상승 후보',cnt:function(L){var a=L.rows.filter(function(x){return /gst a/.test(x.tag)}).length;return '🌅 후보 <b>'+L.rows.length+'</b> · A <b>'+a+'</b>'}},GPS);
   OVL=mkList({id:'ov',list:gsOv,scl:OVC.scl,desc:'단기 ★5·★4 종목 · 종가 매수 → 다음 날 시가 매도',none:'단기 ★5·★4 종목',cnt:function(L){var f=L.rows.filter(function(x){return x.sc>=5}).length;return '★5 <b>'+f+'</b> · ★4 <b>'+(L.rows.length-f)+'</b>'}},OVS);
