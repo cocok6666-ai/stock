@@ -998,6 +998,9 @@ html body #ldBtn.ldbtn.ldcirc{position:fixed!important;z-index:7!important;box-s
 .arvc{margin:4px 12px 0!important;font-size:10px!important;line-height:1.4!important}
 .arvb{padding-bottom:8px!important}
 .arvm{padding:10px!important}.arvb{max-height:calc(var(--vvh,100vh) - 20px)!important}
+
+/* 12/09 시뮬레이터 약자(GO·CT·NS) 머리글자 빨간색 */
+.ini{font-style:normal;color:#e0101f!important;-webkit-text-fill-color:#e0101f;font-weight:900}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1066,7 +1069,7 @@ html body #ldBtn.ldbtn.ldcirc{position:fixed!important;z-index:7!important;box-s
     <div class="sah"><h3 id="nsT">🌙 나이트 시그널<small class="ptts">정규 종가 매수 → NXT 종가·08:05·09:05 매도</small></h3><button class="sax" id="nsX" type="button">창닫기</button></div>
     <div class="stinfo" id="nsI"></div>
     <div class="stl" id="nsB"></div>
-    <button type="button" class="ctfab nsfab" id="nsFab" aria-label="NS SIMULATOR 열기"><img class="ctcat" src="img/arvis/char/owl-mag-240.png" alt=""><b class="cttx">NS SIMULATOR</b><small class="ctsm">Night Signal 종가 매수 모의투자<br><span id="nsFabS">NXT 종가·08:05·09:05 매도 비교</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
+    <button type="button" class="ctfab nsfab" id="nsFab" aria-label="NS SIMULATOR 열기"><img class="ctcat" src="img/arvis/char/owl-mag-240.png" alt=""><b class="cttx">NS SIMULATOR</b><small class="ctsm"><i class="ini">N</i>ight <i class="ini">S</i>ignal 종가 매수 모의투자<br><span id="nsFabS">NXT 종가·08:05·09:05 매도 비교</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
   </div>
 </div>
 <div class="pkm" id="nscm" role="dialog" aria-modal="true" aria-labelledby="nscT" style="z-index:85">
@@ -1092,7 +1095,7 @@ html body #ldBtn.ldbtn.ldcirc{position:fixed!important;z-index:7!important;box-s
     <div class="sah"><h3 id="ptT">🚦 실시간 턴 시그널<small class="ptts">상승 전환 패턴 실시간 포착 <button type="button" class="pthelp" id="ptHelp">📘 차트 설명 보기</button></small></h3><button class="sax" id="ptX" type="button">창닫기</button></div>
     <div class="stinfo" id="ptI"></div>
     <div class="stl" id="ptB"></div>
-    <button type="button" class="ctfab" id="ctFab" aria-label="CT SIMULATOR 열기"><img class="ctcat" src="img/arvis/char/owl-mag-240.png" alt=""><b class="cttx">CT SIMULATOR</b><small class="ctsm">Chart Trading 턴 시그널 모의투자<br><span id="ctFabS">포착 종목 골라 가상투자 · 성적 누적</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
+    <button type="button" class="ctfab" id="ctFab" aria-label="CT SIMULATOR 열기"><img class="ctcat" src="img/arvis/char/owl-mag-240.png" alt=""><b class="cttx">CT SIMULATOR</b><small class="ctsm"><i class="ini">C</i>hart <i class="ini">T</i>rading 턴 시그널 모의투자<br><span id="ctFabS">포착 종목 골라 가상투자 · 성적 누적</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
   </div>
 </div>
 <div class="pkm" id="ldm" role="dialog" aria-modal="true" aria-labelledby="ldT">
@@ -1187,7 +1190,7 @@ html body #ldBtn.ldbtn.ldcirc{position:fixed!important;z-index:7!important;box-s
       <ul><li>규칙 기반 참고 자료이며 수익을 보장하지 않습니다. 매수·매도 판단과 책임은 본인에게 있습니다.</li>
       <li>미국 종목은 외국인·기관 수급이 제공되지 않습니다. 시세는 지연·오류가 있을 수 있습니다.</li></ul>
     </div>
-    <div class="sarl sasimw" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">GO SIMULATOR</span><small>Gap-Rise-Pre, Overnight Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>
+    <div class="sarl sasimw" style="margin:12px 0 4px"><button id="saSim" type="button" class="sast sasim"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">GO SIMULATOR</span><small><i class="ini">G</i>ap-Rise-Pre, <i class="ini">O</i>vernight Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>
   </div>
 </div>
 <div class="sam" id="sdm" role="dialog" aria-modal="true" aria-labelledby="sdT">
@@ -1882,7 +1885,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.26',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.27',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2824,7 +2827,7 @@ function stRender(){
     h+='<details class="stg" data-l="'+l+'"><summary><span class="stn"><span class="ico">'+v[0]+'</span>'+STARS(l)+'</span><em class="l'+l+'">'+a.length+'개</em><i class="stgb"></i></summary><div class="stb2" data-l="'+l+'">'
       +(a.length?a.slice(0,30).map(function(x){return stRow(x)}).join('')+(a.length>30?'<div class="stmore" data-l="'+l+'">+ '+(a.length-30)+'개 더 보기</div>':''):'<div class="stg2" style="padding:10px 13px">해당 종목 없음</div>')+'</div></details>';
   });
-  if(STM==='kr'&&STK===1)h+='<div class="sarl stsim"><button type="button" class="sast sasim" id="stSimB"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">GO SIMULATOR</span><small>Gap-Rise-Pre, Overnight Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>';
+  if(STM==='kr'&&STK===1)h+='<div class="sarl stsim"><button type="button" class="sast sasim" id="stSimB"><i class="swv l"><b></b></i><i class="swv r"><b></b></i><span class="simt">GO SIMULATOR</span><small><i class="ini">G</i>ap-Rise-Pre, <i class="ini">O</i>vernight Trading<br>분석자료 신뢰검증용 모의투자</small></button></div>';
   L.innerHTML=h+stGuide(STM)+stWarn();
   STX=g;L.scrollTop=0;
 }
