@@ -1,0 +1,24 @@
+name: ns-check
+# 나이트 시그널 수동 점검: 지정 시각(지난 거래일 15:15)으로 판별해 결과 확인(게시 안 함)
+on:
+  workflow_dispatch:
+    inputs:
+      at:
+        description: '판별 시각(KST) 예 2026-12-08T15:15'
+        default: '2026-12-08T15:15'
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          AT: ${{ github.event.inputs.at }}
+        run: |
+          case "$AT" in 20[0-9][0-9]-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]) ;; *) exit 1;; esac
+          NS_AT="$AT" time node scripts/ns_live.js scan /tmp/nl.json /tmp/nd.json
+          python3 -c "
+          import json;S=json.load(open('/tmp/nl.json'))
+          print('대상',S.get('n'),'선정',len(S.get('rows',[])))
+          for r in S.get('rows',[]): print(r)
+          "
