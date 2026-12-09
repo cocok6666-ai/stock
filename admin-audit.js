@@ -406,13 +406,13 @@
         var d = Math.round((A - E) / 60000);
         if (A - E > 3 * 3600e3) return { st: 'ok', txt: '정상', note: '이후 다시 갱신됨 ' + hmd(A) };
         if (A - E <= G) return { st: 'ok', txt: '정상', note: '게시 ' + hmd(A) + ' · 예정 대비 +' + Math.max(d, 0) + '분' };
-        if (A - E <= G * 4) return { st: 'warn', posted: 1, txt: '지연(게시됨)', note: '게시 ' + hmd(A) + ' · 예정 대비 +' + d + '분' };
-        return { st: 'warn', posted: 1, txt: '많이 지연(게시됨)', note: '게시 ' + hmd(A) + ' · 예정 대비 +' + d + '분' };
+        /* 늦게라도 이미 게시됨 → 지금 할 일은 없으므로 '대기'(다음 예정 기다림)로 두고, 지연은 횟수로만 센다(12/09) */
+        return { st: 'wait', posted: 1, late: d, txt: '지난 게시 +' + d + '분 지연 · 게시됨', note: '게시 ' + hmd(A) + ' · 예정 ' + hm(E) };
       }
       var late = Math.round((now - E) / 60000);
       return { st: now - E > G * 3 ? 'bad' : 'warn', txt: '미게시', note: '예정 ' + hm(E) + ' 후 ' + late + '분 경과 · 마지막 게시 ' + hmd(A) };
     }
-    function push(name, rule, o) { var j = judge(o); add({ n: name, rule: rule, st: j.st, txt: j.txt, note: j.note, posted: j.posted || 0, wf: j.posted ? null : (o.wf || null) }); }
+    function push(name, rule, o) { var j = judge(o); add({ n: name, rule: rule, st: j.st, txt: j.txt, note: j.note, posted: j.posted || 0, late: j.late || 0, wf: j.posted ? null : (o.wf || null) }); }
 
     /* 1) 시세 수집 — 장중 10분 이상 정체 */
     var qa = Q && ts(Q.updated), mk = isWd && now >= at('09:00') && now <= at('15:40');
@@ -460,6 +460,21 @@
     /* 10) 경제지표(PPI) */
     var pA = PP && ts(PP.updated); add({ n: '경제지표(PPI·CPI)', rule: '매일 09:20 확인', st: !PP ? 'bad' : (now - pA) <= 36 * 3600e3 ? 'ok' : 'warn', txt: !PP ? '읽기 실패' : (now - pA) <= 36 * 3600e3 ? '정상' : '오래됨', note: pA ? '마지막 확인 ' + hmd(pA) : '' });
 
+    /* 지연 횟수: 늦게 게시된 날을 항목별로 기록(이 기기, 최근 14일 보관) → 최근 7일 3회 이상이면 '주의'로 올려 수정 여부를 판단하게 함 */
+    var LH = {}, hasLS = typeof localStorage !== 'undefined';
+    try { if (hasLS) LH = JSON.parse(localStorage.getItem('ad_sch_late') || '{}') || {}; } catch (e) { LH = {}; }
+    var d14 = ymd(new Date(kn.getTime() - 14 * 864e5)), d7 = ymd(new Date(kn.getTime() - 6 * 864e5));
+    rows.forEach(function (r) {
+      var a = (LH[r.n] || []).filter(function (x) { return x.d >= d14; });
+      if (r.late) { a = a.filter(function (x) { return x.d !== today; }); a.push({ d: today, m: r.late }); }
+      LH[r.n] = a;
+      var w = a.filter(function (x) { return x.d >= d7; }); r.lateN = w.length;
+      if (!w.length || r.st === 'bad') return;
+      var mx = Math.max.apply(null, w.map(function (x) { return x.m; }));
+      if (w.length >= 3 && r.st !== 'warn') { r.st = 'warn'; r.rep = 1; r.txt = '최근 7일 지연 ' + w.length + '회(최대 +' + mx + '분)'; r.note = (r.note ? r.note + ' · ' : '') + '지연일 ' + w.map(function (x) { return x.d.slice(5) + '(+' + x.m + '분)'; }).join(', '); }
+      else if (r.st === 'wait' || r.st === 'ok') r.note = (r.note ? r.note + ' · ' : '') + '최근 7일 지연 ' + w.length + '회';
+    });
+    try { if (hasLS) localStorage.setItem('ad_sch_late', JSON.stringify(LH)); } catch (e) { }
     var c = { ok: 0, warn: 0, bad: 0, idle: 0, wait: 0 }; rows.forEach(function (r) { c[r.st] = (c[r.st] || 0) + 1; });
     /* 관리자 할 일: 담당(자동 수집=GitHub, 글 작성=클로드 예약 작업)과 자동 복구 여부에 따라 안내 */
     var OWN = {
@@ -481,6 +496,7 @@
       r.own = o[0];
       if (r.st !== 'bad' && r.st !== 'warn') return;
       var late = r.st === 'bad';
+      if (r.rep) { r.todo = '최근 7일 동안 ' + r.lateN + '번 늦게 게시됐어요(지금은 게시돼 있어요). <b>반복되는 지연이라 원인을 고치는 게 좋아요</b> — 운영점검 탭 아래 🛠 수정실행 요청을 누르면 클로드가 예약 시각·작업 설정을 점검해 고쳐요.'; return; }
       if (r.posted) { r.todo = '이미 게시됐어요(약속보다 늦게). <b>지금 할 일은 없어요.</b> 다시 실행할 필요도 없어요. 며칠 계속 늦으면 운영점검 탭 아래 🛠 수정실행 요청으로 원인을 고치게 하세요.'; return; }
       r.todo = o[0] === 'cl'
         ? o[1] + (late ? ' <b>복구 시각이 지났는데도 미게시면</b> 운영점검 탭 아래 🛠 수정실행 요청을 누르거나, 클로드 앱의 예약 작업 화면에서 해당 작업을 직접 실행하세요.' : ' <b>지금은 기다리면 돼요.</b>')
