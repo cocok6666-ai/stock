@@ -1032,9 +1032,9 @@ html body .chfab .chwv,html body .ctfab .chwv{right:14px!important}
 #ntm #ntmB{position:relative;isolation:isolate}
 #ntm #ntmB::before{content:"";position:sticky;top:0;display:block;height:0;margin:0}
 #ntm .pkb{position:relative}
-#ntm .pkb::after{content:"";position:absolute;left:50%;top:55%;width:min(78%,360px);aspect-ratio:1/1;transform:translate(-50%,-50%);background:url(img/arvis/owl/logo3.webp?v=2) center/contain no-repeat;opacity:.13;pointer-events:none;z-index:0}
+#ntm .pkb::after{content:"";position:absolute;left:50%;top:55%;width:min(78%,360px);aspect-ratio:1/1;transform:translate(-50%,-50%);background:url(img/arvis/owl/logo3.webp?v=2) center/contain no-repeat;opacity:.28;pointer-events:none;z-index:0}
 #ntm .pkb>*{position:relative;z-index:1}
-#ntm #ntmB{background:rgba(255,253,247,.55)!important}
+#ntm #ntmB{background:rgba(255,253,247,.35)!important}#ntm .ntbody{text-shadow:0 0 3px #fffdf7,0 0 6px #fffdf7}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1919,7 +1919,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.33',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.34',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
