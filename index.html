@@ -1210,6 +1210,8 @@ html body #sam .samust{flex:1 0 auto;display:flex;flex-direction:column;gap:8px}
 html body #sam .samust .stdet{flex:1 0 auto;display:flex;flex-direction:column;margin:0!important;min-height:58px}
 html body #sam .samust .stdet>summary{flex:1 0 auto}
 html body #sam .samust .stdet[open]>summary{flex:0 0 auto}
+
+html body .sab .sarl #saStat .sttl .st1{color:#be185d!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2113,7 +2115,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-09.71',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-09.72',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
