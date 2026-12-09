@@ -34,8 +34,8 @@ async function pool(a, fn, n = 16) { const out = new Array(a.length); let i = 0;
   u.forEach((x, i) => {
     const v = r[i]; if (!v || v.d !== day) return;
     const f = S.first[x[0]] = S.first[x[0]] || {};
-    if (!f[v.s]) f[v.s] = hm;                                   /* 이 단계로 처음 잡힌 시각 */
-    rows.push([x[0], x[1], x[2] || '', v.p, v.s, v.lv, v.bp, v.vr, v.chg, v.pts, f[v.s], f.near && v.s === 'go' ? f.near : '', v.sc]);
+    if (!f[v.s]) { f[v.s] = hm; f[v.s + 'p'] = v.c; }           /* 이 단계로 처음 잡힌 시각·그때 가격(CT 자동 담기 매수가) */
+    rows.push([x[0], x[1], x[2] || '', v.p, v.s, v.lv, v.bp, v.vr, v.chg, v.pts, f[v.s], f.near && v.s === 'go' ? f.near : '', v.sc, f[v.s + 'p'] || v.c]);
   });
   rows.sort((a, b) => rk[a[4]] - rk[b[4]] || b[12] - a[12] || b[7] - a[7]);   /* 단계 → 예시 모양 유사도 점수 순 */
   S.t = hm; S.fin = hm >= '15:30' ? 1 : 0; S.ok = GOT; S.n = u.length; S.rows = rows;
