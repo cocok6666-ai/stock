@@ -1261,6 +1261,9 @@ html body #sam .sab .sarl.sarl #gpBtn.gpbtn, html body #sam .sab .sarl.duo.duo #
 html body #sam .sab .sarl.sarl #ovBtn.ovbtn, html body #sam .sab .sarl.duo.duo #ovBtn.ovbtn{border:1px solid #a8c8ec!important;box-shadow:0 1px 3px rgba(60,40,10,.08)!important}
 html body #sam .sab .sarl.sarl #ptBtn.ptbtn, html body #sam .sab .sarl.duo.duo #ptBtn.ptbtn{border:1px solid #8fcfb6!important;box-shadow:0 1px 3px rgba(60,40,10,.08)!important}
 html body #sam .sab .sarl.sarl #nsBtn.nsbtn, html body #sam .sab .sarl.duo.duo #nsBtn.nsbtn{border:1px solid #efbfd0!important;box-shadow:0 1px 3px rgba(60,40,10,.08)!important}
+
+/* 12/10 주도주 띠: 제목줄 쪽으로 붙이고 아래 찾기 버튼과 간격 */
+html body #sam .sab .sarl.ldtk{margin-top:-6px!important;margin-bottom:8px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2165,7 +2168,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.4',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
