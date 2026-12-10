@@ -37,6 +37,10 @@ jobs:
           [ -n "$ACC" ] || { echo "::error::계정 ID를 찾지 못했습니다"; exit 1; }
           export CLOUDFLARE_ACCOUNT_ID="$ACC"
           npx --yes wrangler@4 deploy 2>&1 | tee /tmp/deploy.log
+          # 분석 자료 즉시 게시용 키: 새 시크릿 없이 기존 Cloudflare 토큰에서 만든 해시(워크플로 screen 이 같은 방법으로 계산)
+          PUBK=$(printf '%s:arvis-pub' "$CLOUDFLARE_API_TOKEN" | sha256sum | cut -c1-48)
+          printf '%s' "$PUBK" | npx --yes wrangler@4 secret put PUB_KEY 2>&1 | tail -2 || echo "::warning::PUB_KEY 등록 실패"
+
           grep -Eo 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1 > /tmp/url.txt || true
           echo "배포 주소: $(cat /tmp/url.txt)"
       - name: 동작 확인

@@ -2292,7 +2292,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.41',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.42',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3044,6 +3044,13 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&Dat
    GitHub 원본을 직접 읽고(승인 모드면 승인 서버 경유), 오늘 자료가 오면 바로 화면에 반영하고 알린다. */
 var STW={busy:false,n:0,done:''};
 function stKrToday(j){var m=j&&j.meta&&j.meta.kr;return !!(m&&m.asof===kst().d)}
+/* 12/10 분석 자료 빠른 수신: 수집 서버(계산 끝나는 즉시 올라옴)와 GitHub Pages(커밋 뒤 1~4분)를 함께 받아 더 최신 것을 쓴다 */
+var STFEED='https://arvis-feed.cocok6666.workers.dev/stats.json';
+function stAt(j){var m=j&&j.meta||{};return [m.kr&&m.kr.at,m.us&&m.us.at].filter(Boolean).sort().pop()||''}
+function stFetchBest(){var to=function(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])};
+  var a=to(fetch(STFEED+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),6000);
+  var b=to(fetch('stats.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),8000);
+  return Promise.all([a,b]).then(function(x){var f=x[0]&&x[0].meta?x[0]:null,g=x[1]&&x[1].meta?x[1]:null;if(f&&g)return stAt(f)>=stAt(g)?f:g;return f||g})}
 function stWatch(){
   var t=kst(),w=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Seoul',weekday:'short'});
   if(w==='Sat'||w==='Sun'||document.hidden||STW.busy||STW.done===t.d)return;
@@ -3052,8 +3059,7 @@ function stWatch(){
   if(STD&&stKrToday(STD)){STW.done=t.d;return}
   STW.busy=true;STW.n++;
   /* 승인 모드에서도 GitHub 원본(API)을 먼저 읽는다 — 승인 서버 경유 원본(raw)은 GitHub 쪽 캐시로 최대 5분 늦게 보여서 15:16에야 뜨던 문제의 원인 */
-  var p=(STW.n<80)?fetch('https://api.github.com/repos/cocok6666-ai/stock/contents/stats.json?ref=main&_='+Date.now(),{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch('stats.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})})
-    :fetch('stats.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null});
+  var p=stFetchBest();   /* 수집 서버 즉시 게시분 우선(GitHub API는 사용자당 시간 60회 제한이라 막히면 Pages 배포까지 몇 분 늦었음) */
   p.then(function(j){
     if(!j||!stKrToday(j))return;
     STD=j;STT=Date.now();STP=Promise.resolve(j);STW.done=t.d;
@@ -3068,7 +3074,7 @@ setInterval(stWatch,20000);setTimeout(stWatch,3000);document.addEventListener('v
 function stLoad(){
   if(STP&&Date.now()-STT<180000)return STP;   /* 3분이 지나면 다시 받아 옴(앱을 켜 둔 채로 두어도 오래된 자료가 남지 않게) */
   STT=Date.now();
-  STP=fetch('stats.json?_='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){STD=j;try{var m=j.meta||{},k=document.getElementById('stUk'),u=document.getElementById('stUu');if(k&&m.kr&&m.kr.universe)k.textContent=m.kr.universe;if(u&&m.us&&m.us.universe)u.textContent=m.us.universe}catch(e){};return fetch('ledger.json?_='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(l){window.STL=l}).catch(function(){}).then(saMustR)}).catch(function(){STP=null;STT=0});
+  STP=stFetchBest().then(function(j){if(!j)throw 0;STD=j;try{var m=j.meta||{},k=document.getElementById('stUk'),u=document.getElementById('stUu');if(k&&m.kr&&m.kr.universe)k.textContent=m.kr.universe;if(u&&m.us&&m.us.universe)u.textContent=m.us.universe}catch(e){};return fetch('ledger.json?_='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(l){window.STL=l}).catch(function(){}).then(saMustR)}).catch(function(){STP=null;STT=0});
   STP.then(function(){setTimeout(stWatch,0)},function(){setTimeout(stWatch,0)});
   return STP;
 }

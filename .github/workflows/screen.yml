@@ -70,6 +70,19 @@ jobs:
           fi
           echo "mode=$MODE"
           node scripts/screen.js "$MODE"
+      - name: 분석 자료 즉시 게시(아르비스 수집 서버)
+        # GitHub 커밋·Pages 배포를 기다리지 않고 바로 앱에 보이게. 실패해도 아래 커밋으로 게시됨
+        if: steps.gate.outputs.run == '1' && steps.hold.outputs.run == '1'
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          T=$(printf '%s' "$CF" | tr -d '[:space:]'); [ -n "$T" ] || { echo "토큰 없음 → 건너뜀"; exit 0; }
+          K=$(printf '%s:arvis-pub' "$T" | sha256sum | cut -c1-48)
+          for i in 1 2 3; do
+            curl -fsS -m 20 -X POST https://arvis-feed.cocok6666.workers.dev/pub/stats.json -H "X-Pub: $K" -H 'Content-Type: application/json' --data-binary @stats.json && { echo; echo "즉시 게시 $(TZ=Asia/Seoul date +%T)"; exit 0; }
+            sleep 2
+          done
+          echo "::warning::즉시 게시 실패 — 커밋 게시로 진행"
       - if: steps.gate.outputs.run == '1' && steps.hold.outputs.run == '1'
         run: |
           git config user.name "github-actions[bot]"

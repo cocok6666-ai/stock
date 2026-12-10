@@ -15,7 +15,7 @@ function cors(req) {
   const ok = ORIGINS.some((x) => o === x || o.startsWith(x + ':'));
   return {
     'Access-Control-Allow-Origin': ok ? o : ORIGINS[0],
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',   /* POST /pub/* 는 워크플로(서버 간) 전용 — 브라우저 허용 안 함 */
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -68,6 +68,23 @@ export class Feed {
     const u = new URL(req.url), M = await this.load();
     await this.ensureAlarm();
     const H = Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, cors(req));
+    /* 12/10 분석 자료 즉시 게시: GitHub 커밋·Pages 배포(1~4분)를 기다리지 않고, 계산이 끝나는 즉시 워크플로가 여기에 올린다 */
+    const PUB = { '/stats.json': 'pub_stats' };
+    if (req.method === 'POST' && u.pathname.startsWith('/pub/')) {
+      const key = PUB['/' + u.pathname.slice(5)];
+      if (!key || !this.env.PUB_KEY || req.headers.get('X-Pub') !== this.env.PUB_KEY) return new Response('{"error":"forbidden"}', { status: 403, headers: H });
+      const body = await req.text();
+      if (body.length < 100 || body.length > 1800000) return new Response('{"error":"size"}', { status: 400, headers: H });
+      try { JSON.parse(body); } catch (e) { return new Response('{"error":"json"}', { status: 400, headers: H }); }
+      await this.state.storage.put(key, body);
+      await this.state.storage.put(key + '_at', Date.now());
+      return new Response(JSON.stringify({ ok: true, bytes: body.length, at: kst(Date.now()).iso }), { headers: H });
+    }
+    if (PUB[u.pathname]) {
+      const b = await this.state.storage.get(PUB[u.pathname]);
+      if (!b) return new Response('{"error":"empty"}', { status: 404, headers: H });
+      return new Response(b, { headers: H });
+    }
     if (u.pathname === '/quotes.json') return new Response(JSON.stringify(M.quotes || {}), { headers: H });
     if (u.pathname === '/rt.json') return new Response(JSON.stringify(M.rt || {}), { headers: H });
     if (u.pathname === '/health') {
