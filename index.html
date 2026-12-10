@@ -1339,6 +1339,20 @@ html body #sam .sarl.duo>button .ptcnt{display:flex!important;flex-wrap:wrap;jus
 html body #sam .sarl.duo>button .ptcnt .pthn{margin-left:4px;vertical-align:0}
 html body #sam .sarl.duo>button .ptcnt .ptnew{font-size:10px;padding:0 5px}
 html body #sam .sarl.duo>button .ptcnt .ptnew{order:1}html body #sam .sarl.duo>button .ptcnt::after{content:"";order:2;flex-basis:100%;height:0}html body #sam .sarl.duo>button .ptcnt .pthn{order:3;margin-left:0}
+
+/* 12/10 포착 4버튼 상하 여백 축소, 필독과 간격 축소 */
+html body #sam .sarl.duo>button{min-height:0!important;padding-top:8px!important;padding-bottom:8px!important}
+html body #sam .sarl.duo>button .ptday{margin-top:4px}
+html body #sam .sarl.duo>button .pt2{margin-top:1px}
+html body #sam .samust{margin-top:6px!important;padding-top:0!important}html body #sam .samust .stdet{margin-bottom:6px!important}
+html body #sam .sarl.duo>button .ptday{margin-top:3px!important;padding:2px 9px!important}
+html body #sam .sarl.duo>button .pt2{line-height:1.22!important}
+html body #sam .sarl.duo>button .ptcnt{min-height:0!important;row-gap:1px!important;margin:1px 0!important}
+html body #sam .sarl.duo>button .pt3{margin-top:1px!important;padding-top:0!important;padding-bottom:0!important;line-height:1.5}
+html body #sam .sarl.duo>button .pt1{margin-bottom:0!important}
+html body #sam .sarl.duo{margin-top:6px!important}
+html body #sam .sab .sarl #saStat{padding-top:5px!important;padding-bottom:6px!important}
+html body #sam .samust .stdet>summary{padding-top:7px!important;padding-bottom:7px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2244,7 +2258,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.23',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.24',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
