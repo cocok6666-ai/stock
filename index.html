@@ -1323,6 +1323,15 @@ html body #sam .samust{flex:none!important;margin-top:10px!important}html body #
 html body #sam .sarl.duo>button .ptday{max-width:100%;box-sizing:border-box;padding:4px 8px;font-size:clamp(11px,3.1vw,12.5px);letter-spacing:-.3px}html body #sam .sarl.duo>button .ptday b{font-size:clamp(12px,3.5vw,14px)}
 
 html body #chT.chT2{-webkit-text-stroke:0!important;letter-spacing:-.2px!important;font-weight:800!important}
+
+/* 12/10 지난 회차 표 가독성 */
+html body .pkm .sit.runs th{padding:6px 4px;font-size:11.5px}
+html body .pkm .sit.runs td{padding:10px 4px;line-height:1.35;vertical-align:middle;font-size:13px}
+html body .pkm .sit.runs td:first-child{white-space:nowrap;max-width:none;font-weight:700;color:#3d342a}
+html body .pkm .sit.runs td:nth-child(2){text-align:right;font-weight:800}
+html body .pkm .sit.runs td small{display:block;font-size:11px;font-weight:600;color:#8a7a5c;margin-top:2px}
+html body .pkm .sit.runs td:last-child .pnl{font-size:14px}
+html body .pkm .sit.hist td{padding-top:9px;padding-bottom:9px;line-height:1.4}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2228,7 +2237,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.19',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.20',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3428,8 +3437,8 @@ function stClose(){saEl('stm').classList.remove('on')}
     var rf=function(p,i){var r=p.ref||[],v=r[i]>0?(r[i]/p.px-1)*100-0.25:null;return v==null?'<small>대기</small>':PC(v)};
     h+='<h5 class="cth">📂 보유 '+NS.pos.length+'종목 <small>참고: NXT 종가 · 다음 날 08:05 · 09:05에 팔았다면(수수료 차감)</small></h5>'+(NS.pos.length?NS.pos.map(function(p){var c=cur[p.id],r=c>0?(c/p.px-1)*100:0;
       return '<div class="ctp"><div><b>'+esc(p.n)+'</b> <small>점수 '+(p.sc||'')+'</small><span>'+p.d.slice(5).replace('-','/')+' '+p.t+' · '+p.px.toLocaleString('ko-KR')+'원 × '+p.qty+'주</span>'+slTxt(p,p.sl)+'<span>현재 '+(c>0?c.toLocaleString('ko-KR')+'원 ':'— ')+PC(r)+' '+M(p.qty*((c>0?c:p.px)-p.px))+'</span><span class="nsrf">NXT종가 '+rf(p,0)+' · 08:05 '+rf(p,1)+' · 09:05 '+rf(p,2)+'</span></div><button type="button" class="ctsell" data-id="'+p.id+'" data-c="'+esc(p.c)+'">매도</button></div>'}).join(''):'<p class="empty" style="margin:8px 0">보유 종목이 없어요.</p>');
-    h+='<h5 class="cth">🧾 거래 기록</h5>'+(NS.hist.length?'<table class="sit hist"><colgroup><col style="width:37%"><col style="width:38%"><col style="width:25%"></colgroup><tr><th>종목 · 사유</th><th>매수 → 매도</th><th>수익</th></tr>'+NS.hist.slice(0,60).map(function(x){return histRow(x,'',PC(x.pct),pnlH(x.pnl,M(x.pnl)))}).join('')+'</table>':'<p class="empty" style="margin:8px 0">아직 매도한 거래가 없어요.</p>');
-    if(NS.runs.length)h+='<h5 class="cth">🗂 지난 회차</h5><table class="sit"><tr><th>기간</th><th>거래</th><th>승률</th><th>손익</th></tr>'+NS.runs.slice(0,10).map(function(r){return '<tr><td>'+esc(String(r.from).slice(5))+'~'+esc(String(r.to).slice(5))+'</td><td>'+(r.n||r.cnt||0)+'</td><td>'+(r.w!=null?r.w+'%':'—')+'</td><td>'+(r.pnl!=null?pnlH(r.pnl,M(r.pnl)):'—')+'</td></tr>'}).join('')+'</table>';
+    h+='<h5 class="cth">🧾 거래 기록</h5>'+(NS.hist.length?'<table class="sit hist"><colgroup><col style="width:37%"><col style="width:38%"><col style="width:25%"></colgroup><tr><th>종목 · 사유</th><th>매수 → 매도</th><th>수익</th></tr>'+NS.hist.slice(0,60).map(function(x){return histRow(x,'',PC(x.pct),pnlH(x.pnl,KW(x.pnl)))}).join('')+'</table>':'<p class="empty" style="margin:8px 0">아직 매도한 거래가 없어요.</p>');
+    if(NS.runs.length)h+='<h5 class="cth">🗂 지난 회차</h5>'+runsTbl(NS.runs);
     h+='<button type="button" class="ctnew" id="nsNew">🔚 이번 회차 끝내고 새 회차 시작</button><div class="note" style="margin:10px 0">가상 투자예요. 실제 주문은 나가지 않아요. 기록은 이 기기에만 저장돼요.</div>';
     B.innerHTML=h;nsFabTxt()}
   function nsFabTxt(){var e=saEl('nsFabS');if(!e)return;var s=nsHStat(NS.hist);e.textContent=NS.pos.length||s.n?'보유 '+NS.pos.length+'종목 · 실현 '+s.n+'건 승률 '+s.w+'%':'후보 골라 담기 · 언제든 매도'}
@@ -3520,7 +3529,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     var rows=['dbl','ihs','wdg','gc','s_go','s_near'].filter(function(k){return by[k]}).map(function(k){var s=ctStat(by[k]);return '<tr><td>'+(PTN[k]||(k==='s_go'?'🚀 포착':'⏳ 임박'))+'</td><td>'+s.n+'</td><td>'+s.w+'%</td><td>'+PC(s.ap)+'</td><td>'+pnlH(s.pnl,W(s.pnl))+'</td></tr>'}).join('');
     h+='<h5 class="cth">📊 패턴별 성적 <small>(전 회차 누적)</small></h5>'+(rows?'<table class="sit"><tr><th>구분</th><th>건수</th><th>승률</th><th>평균</th><th>손익</th></tr>'+rows+'</table>':'<p class="empty" style="margin:8px 0">매도된 거래가 생기면 여기에 쌓여요.</p>');
     h+='<h5 class="cth">🧾 거래 기록</h5>'+(CT.hist.length?'<table class="sit hist"><colgroup><col style="width:37%"><col style="width:38%"><col style="width:25%"></colgroup><tr><th>종목 · 사유</th><th>매수 → 매도</th><th>수익</th></tr>'+CT.hist.slice(0,40).map(function(x){return histRow(x,PTN[x.p]||'',PC(x.pct),pnlH(x.pnl,KW(x.pnl)))}).join('')+'</table>':'<p class="empty" style="margin:8px 0">아직 매도된 거래가 없어요.</p>');
-    if(CT.runs.length)h+='<h5 class="cth">🗂 지난 회차</h5><table class="sit"><tr><th>기간</th><th>거래</th><th>승률</th><th>손익</th></tr>'+CT.runs.slice(0,10).map(function(r){return '<tr><td>'+esc(String(r.from).slice(5))+'~'+esc(String(r.to).slice(5))+'</td><td>'+r.n+'</td><td>'+r.w+'%</td><td>'+pnlH(r.pnl,W(r.pnl))+'<small><br>'+PC(r.pnl/r.seed*100)+'</small></td></tr>'}).join('')+'</table>';
+    if(CT.runs.length)h+='<h5 class="cth">🗂 지난 회차</h5>'+runsTbl(CT.runs);
     h+='<button type="button" class="ctnew" id="ctNew">🔚 이번 회차 끝내고 새 회차 시작</button><div class="note" style="margin:10px 0">가상 투자예요. 실제 주문은 나가지 않아요. 매수는 누른 순간 현재가, 자동매도는 다음 거래일부터 일봉 고가·저가로 판정해 실제와 조금 다를 수 있어요. 기록은 이 기기에만 저장돼요.</div>';
     B.innerHTML=h;ctFabTxt()}
   window.ctOpen=function(){saEl('ctm').classList.add('on');saEl('ctB').innerHTML='<div class="stg2">⏳ 정산 확인 중…</div>';ctSettle().catch(function(){}).then(function(){return ctAuto().catch(function(){})}).then(ctRender)};
@@ -3609,8 +3618,8 @@ function stClose(){saEl('stm').classList.remove('on')}
       var rf=function(p,f){var v=p.ref&&p.ref[f[1]]>0?(p.ref[f[1]]/p.px-1)*100-0.25:null;return f[0]+' '+(v==null?'<small>대기</small>':PC(v))};
       h+='<h5 class="cth">📂 보유 '+S.pos.length+'종목 <small>참고: 다음 거래일 '+C.refs.map(function(f){return f[0]}).join('·')+'에 팔았다면(수수료 차감)</small></h5>'+(S.pos.length?S.pos.map(function(p){var c=cur[p.id],r=c>0?(c/p.px-1)*100:0;
         return '<div class="ctp"><div><b>'+esc(p.n)+'</b><span>'+p.d.slice(5).replace('-','/')+' '+p.t+' · '+p.px.toLocaleString('ko-KR')+'원 × '+p.qty+'주</span>'+slTxt(p,p.sl)+'<span>현재 '+(c>0?c.toLocaleString('ko-KR')+'원 ':'— ')+PC(r)+' '+M(p.qty*((c>0?c:p.px)-p.px))+'</span><span class="nsrf">'+C.refs.map(function(f){return rf(p,f)}).join(' · ')+'</span></div><button type="button" class="ctsell" data-id="'+p.id+'" data-c="'+esc(p.c)+'">매도</button></div>'}).join(''):'<p class="empty" style="margin:8px 0">보유 종목이 없어요.</p>');
-      h+='<h5 class="cth">🧾 거래 기록</h5>'+(S.hist.length?'<table class="sit hist"><colgroup><col style="width:37%"><col style="width:38%"><col style="width:25%"></colgroup><tr><th>종목 · 사유</th><th>매수 → 매도</th><th>수익</th></tr>'+S.hist.slice(0,60).map(function(x){return histRow(x,'',PC(x.pct),pnlH(x.pnl,M(x.pnl)))}).join('')+'</table>':'<p class="empty" style="margin:8px 0">아직 매도한 거래가 없어요.</p>');
-      if(S.runs.length)h+='<h5 class="cth">🗂 지난 회차</h5><table class="sit"><tr><th>기간</th><th>거래</th><th>승률</th><th>손익</th></tr>'+S.runs.slice(0,10).map(function(r){return '<tr><td>'+esc(String(r.from).slice(5))+'~'+esc(String(r.to).slice(5))+'</td><td>'+r.n+'</td><td>'+r.w+'%</td><td>'+pnlH(r.pnl,M(r.pnl))+'</td></tr>'}).join('')+'</table>';
+      h+='<h5 class="cth">🧾 거래 기록</h5>'+(S.hist.length?'<table class="sit hist"><colgroup><col style="width:37%"><col style="width:38%"><col style="width:25%"></colgroup><tr><th>종목 · 사유</th><th>매수 → 매도</th><th>수익</th></tr>'+S.hist.slice(0,60).map(function(x){return histRow(x,'',PC(x.pct),pnlH(x.pnl,KW(x.pnl)))}).join('')+'</table>':'<p class="empty" style="margin:8px 0">아직 매도한 거래가 없어요.</p>');
+      if(S.runs.length)h+='<h5 class="cth">🗂 지난 회차</h5>'+runsTbl(S.runs);
       h+='<button type="button" class="ctnew" data-new="1">🔚 이번 회차 끝내고 새 회차 시작</button><button type="button" class="ctnew gsold" data-old="1">🗂 이전 방식(GO) 모의투자 기록 보기</button><div class="note" style="margin:10px 0">가상 투자예요. 실제 주문은 나가지 않아요. 기록은 이 기기에만 저장돼요. 15:10 선정 결과의 다음 날 성적은 서버 검증 장부에 따로 계속 쌓여요.</div>';
       B.innerHTML=h;fab()}
     function fab(){var e=saEl(C.id+'FabS');if(!e)return;var s=stat(S.hist);e.textContent=S.pos.length||s.n?'보유 '+S.pos.length+'종목 · 실현 '+s.n+'건 승률 '+s.w+'%':'후보 골라 담기 · 언제든 매도'}
@@ -3746,6 +3755,9 @@ function cc(n){return n>0?'pu':n<0?'pd':''}
 function histRow(x,sub,pc,pn){var F=function(v){return (+v||0).toLocaleString('ko-KR')},D=function(d,t){return esc(String(d||'').slice(5))+(t?' '+esc(t):'')};
   return '<tr><td class="hn"><b>'+esc(x.n)+'</b><small>'+(sub?esc(sub)+' · ':'')+esc(x.why||'')+'</small></td><td class="hd"><span>'+D(x.d,x.t)+'</span><small>'+F(x.px)+'</small><span>→ '+D(x.xd,x.xt)+'</span><small>'+F(x.xpx)+'</small></td><td class="hr">'+pc+'<br>'+pn+'</td></tr>'}
 function KW(v){v=+v||0;var a=Math.abs(v);return (v<0?'-':'')+(a>=1e4?(a/1e4).toLocaleString('ko-KR',{maximumFractionDigits:a>=1e5?0:1})+'만':Math.round(a).toLocaleString('ko-KR'))}
+/* 12/10 지난 회차 표 공통(갭·오버나잇·턴·나이트): 기간 / 거래·승률 / 손익 */
+function runsTbl(R){return '<table class="sit runs"><colgroup><col style="width:42%"><col style="width:28%"><col style="width:30%"></colgroup><tr><th>기간</th><th>거래 · 승률</th><th>손익</th></tr>'+(R||[]).slice(0,10).map(function(r){var n=r.n!=null?r.n:(r.cnt||0);
+  return '<tr><td>'+esc(String(r.from||'').slice(5))+' ~ '+esc(String(r.to||'').slice(5))+'</td><td>'+n+'건<small>승률 '+(r.w!=null?r.w+'%':'—')+'</small></td><td>'+(r.pnl!=null?pnlH(r.pnl,KW(r.pnl)):'—')+'</td></tr>'}).join('')+'</table>'}
 function pnlH(v,t){v=+v||0;t=String(t);return '<b class="pnl '+(v>0?'pu':v<0?'pd':'')+'">'+(v>0&&t.charAt(0)!=='+'?'+':'')+t+'</b>'}
 function simToday(){var k=kst();var w=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Seoul',weekday:'short'});return {d:k.d,hm:k.hm,wk:!(w==='Sat'||w==='Sun')}}
 function simLv(code){var a=STD&&STD.kr;if(!a)return null;for(var i=0;i<a.length;i++)if(a[i][0]===code)return a[i][3];return null}
