@@ -52,6 +52,7 @@ async function scan() {
   const u = JSON.parse(fs.readFileSync('stocks.json', 'utf8')).kr.filter(x => (x[2] === 'P' || x[2] === 'D') && x[4] >= 5 && !/스팩|SPAC/i.test(x[1]));
   const B = await base(u), uu = u.filter(x => B[x[0]] && B[x[0]].nxt);
   const T = HM.replace(':', ''), mins = Math.min(380, (+HM.slice(0, 2) * 60 + +HM.slice(3)) - 540), frac = Math.max(0.5, mins / 380);
+  const PX = {};
   const r = await pool(uu, async x => {
     const c = x[0], b = B[c], m = (await minute(c, D8, '0900', T)).filter(z => z.t < '1520');
     if (m.length < 120 || !(b.pc > 0)) return null;
@@ -71,6 +72,7 @@ async function scan() {
     const acc = b.both / 5 * 0.7 + (b.net ? 0.3 : 0);
     const sc = Math.round(100 * (0.30 * C01((li - 1) / 1.5) + 0.25 * C01((pos - 0.6) / 0.4) + 0.20 * C01((vs - 1) / 2) + 0.15 * acc + 0.10 * C01(lr / 0.02)));
     if (sc < 50) return null;
+    PX[c] = px;
     return [c, x[1], sc, R2(chg * 100), Math.round(pos * 100), R2(li), R2(vs), b.both, R2(lr * 100), Math.round(val / 1e8)];
   });
   const rows = r.filter(Boolean).sort((a, b) => b[2] - a[2]).slice(0, 15);
@@ -79,11 +81,19 @@ async function scan() {
   S.keep = S.keep || {}; const now = {};
   rows.forEach(x => { S.keep[x[0]] = x; now[x[0]] = 1; });
   const off = Object.keys(S.keep).filter(c => !now[c]).map(c => { const k = S.keep[c]; if (!k[12]) k[12] = HM; return k; });
-  S.t = HM; S.fin = 0; S.n = uu.length; S.rows = rows.concat(off.sort((a, b) => b[2] - a[2]));
+  /* 15:20 확정(12/10): 75점에 처음 오른 가격(fp)을 남기고, 그 뒤 한 번이라도 75점 밑으로 내려가거나 조건에서 빠지면 이탈(br).
+   * 앱은 15:20 이후 [75점 유지 · 이탈 없음 · 지금 가격 ≥ 처음 포착 가격] 종목만 확정 추천 → 종가 매수 */
+  S.fp = S.fp || {}; S.br = S.br || {};
+  rows.forEach(x => { const c = x[0]; if (x[2] >= 75 && !S.fp[c]) S.fp[c] = PX[c]; if (S.fp[c] && x[2] < 75 && !S.br[c]) S.br[c] = HM; });
+  off.forEach(x => { if (S.fp[x[0]] && !S.br[x[0]]) S.br[x[0]] = HM; });
+  const all = rows.concat(off.sort((a, b) => b[2] - a[2]));
+  all.forEach(x => { const c = x[0]; x[13] = S.fp[c] || 0; x[14] = S.br[c] || ''; if (PX[c]) x[15] = PX[c]; });
+  S.t = HM; S.fin = 0; S.n = uu.length; S.rows = all;
+  const conf = rows.filter(x => x[2] >= 75 && x[13] > 0 && !x[14] && x[15] >= x[13]).map(x => x[0]);
   save(LIVE, S);
   /* 장부: 15:20까지의 마지막 목록 상위 10종목이 그날 선정(종가 매수 대상) */
   const L = load(LEDG, { v: 1, days: [] });
-  L.days = L.days.filter(x => x.d !== TODAY).concat([{ d: TODAY, t: HM, picks: rows.slice(0, 10).map(x => [x[0], x[1], x[2]]), seen: S.seen.slice() }]).sort((p, q) => p.d < q.d ? -1 : 1).slice(-120);
+  L.days = L.days.filter(x => x.d !== TODAY).concat([{ d: TODAY, t: HM, picks: rows.slice(0, 10).map(x => [x[0], x[1], x[2]]), conf, seen: S.seen.slice() }]).sort((p, q) => p.d < q.d ? -1 : 1).slice(-120);
   save(LEDG, L);
   console.log('나이트 시그널', HM, '대상', uu.length, '선정', rows.length, rows.slice(0, 5).map(x => x[1] + ':' + x[2]).join(', '));
 }

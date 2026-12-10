@@ -2294,7 +2294,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.44',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.45',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3349,7 +3349,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   function nxtLbl(){var k=kst(),t=new Date(k.d+'T12:00:00Z'),n=0;do{t.setUTCDate(t.getUTCDate()+1);n++}while(!krOpen(t.toISOString().slice(0,10))&&n<15);
     return n===1?'내일':(t.getUTCMonth()+1)+'/'+t.getUTCDate()+'('+'일월화수목금토'[t.getUTCDay()]+')'}
   function offH(id,key){var k=kst(),hm=k.hm,sun=!krOpen(k.d),n=nxtLbl();
-    var A={gp:['15:10','20:00','15:10 게시'],ov:['15:10','20:00','15:10 게시'],pt:['09:00','15:40','09:05 수집 시작'],ns:['08:00','15:40','14:30 포착 시작']}[id];
+    var A={gp:['15:10','20:00','15:10 게시'],ov:['15:10','20:00','15:10 게시'],pt:['09:00','15:40','09:05 수집 시작'],ns:['08:00','20:00','14:30 포착 시작']}[id];
     if(sun)return waitH('💤 휴장일',n+' '+A[2],key);
     if(hm>=A[1])return waitH('💤 오늘 운영 종료',n+' '+A[2],key);
     if(hm<A[0]&&(id==='pt'||id==='ns'))return waitH('💤 장 시작 전','오늘 '+A[2],key);
@@ -3485,10 +3485,15 @@ function stClose(){saEl('stm').classList.remove('on')}
   function nsLedg(){if(Date.now()-NSGT<300e3&&NSG)return Promise.resolve(NSG);NSGT=Date.now();return fetch(NSRAW+'ns_ledger.json?_='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j)NSG=j;return NSG}).catch(function(){return NSG})}
   var NSX=[['n','NXT 종가(20:00)'],['p','다음날 08:05'],['o','다음날 09:05']];
   function nsPct(x,i){return x&&x[0]>0&&x[i]>0?(x[i]/x[0]-1)*100:null}
-  function nsRows(L){var ST=stopToday('ns_v2');return pick5('ns_'+L.d,L.rows.filter(function(x){return !ST[x[0]]}),function(x){return x[0]},function(x){return (+x[2]||0)>=75&&!x[12]},function(x){return +x[2]||0},typeof NS!=='undefined'&&NS?NS.pos.map(function(q){return q.c}):[])}
+  /* 12/10 확정 규칙: 75점에 오른 뒤 15:20까지 한 번도 75점 밑으로 안 내려가고(이탈 없음), 지금 가격이 처음 포착 가격 이상인 종목만.
+     15:20 전에는 '관찰'만(매수 불가), 15:20 목록 확정 후 종가 매수 */
+  function nsFixed(L){return !!(L&&(L.fin||kst().hm>='15:20'))}
+  function nsKeep(x){return (+x[2]||0)>=75&&!x[12]&&!x[14]&&x[13]>0}
+  function nsConf(x){return nsKeep(x)&&x[15]>=x[13]}
+  function nsRows(L){var ST=stopToday('ns_v2'),fx=nsFixed(L),ok=fx?nsConf:nsKeep;return pick5('nsc_'+L.d,L.rows.filter(function(x){return !ST[x[0]]&&ok(x)}),function(x){return x[0]},ok,function(x){return +x[2]||0},typeof NS!=='undefined'&&NS?NS.pos.map(function(q){return q.c}):[])}
   function nsBtnTxt(){var L=NSL,s=saEl('nsSub'),a=saEl('nsAt');if(!s)return;var k=kst(),live=L&&L.d===k.d&&L.rows;
-    var OFN=offH('ns','ns_v2');if(OFN){s.innerHTML=OFN;dayPnl()}else if(live){var RR=nsRows(L);s.innerHTML='🎯 <b>'+RR.length+'</b>종목<span class="pthn" data-k="ns_v2"></span>';dayPnl()}else{if(wkd()&&k.hm<'14:30')s.innerHTML=waitH('⏰ 14:30 포착 시작','막판 수급·매집 실시간 포착','ns_v2');else if(wkd()&&k.hm<'15:30')s.innerHTML=waitH('📡 포착 수집 중','곧 첫 결과가 올라와요','ns_v2');else s.innerHTML='🎯 <b>0</b>종목<span class="pthn" data-k="ns_v2"></span>';dayPnl()}
-    if(a)a.textContent=live?(L.fin?'🏁 '+k.d.slice(5).replace('-','/')+' 15:20 확정':'🔴 실시간 '+(L.t||'')+' 기준'):'🕒 평일 14:30~ 실시간'}
+    var OFN=offH('ns','ns_v2');if(OFN){s.innerHTML=OFN;dayPnl()}else if(live){var RR=nsRows(L);s.innerHTML=(nsFixed(L)?'🎯 <b>'+RR.length+'</b>종목':'👀 관찰 <b>'+RR.length+'</b>')+'<span class="pthn" data-k="ns_v2"></span>';dayPnl()}else{if(wkd()&&k.hm<'14:30')s.innerHTML=waitH('⏰ 14:30 포착 시작','막판 수급·매집 실시간 포착','ns_v2');else if(wkd()&&k.hm<'15:30')s.innerHTML=waitH('📡 포착 수집 중','곧 첫 결과가 올라와요','ns_v2');else s.innerHTML='🎯 <b>0</b>종목<span class="pthn" data-k="ns_v2"></span>';dayPnl()}
+    if(a)a.textContent=live?(nsFixed(L)?'✅ 15:20 확정 · '+(nsRows(L).length?'종가 매수':'통과 종목 없음'):'⏱ 관찰 중 '+(L.t||'')+' · 15:20 확정'):'🕒 평일 14:30~ 실시간'}
   function nsStat(G,sub){var o={},days=0;NSX.forEach(function(e,i){o[e[0]]=[]});(G&&G.days||[]).forEach(function(d){if(!d.res)return;var any=0;(d.picks||[]).forEach(function(p){if(sub&&!(p[2]>=75))return;var x=d.res[p[0]];NSX.forEach(function(e,i){var v=nsPct(x,i+1);if(v!=null){o[e[0]].push(v-0.25);any=1}})});if(any)days++});
     var f=function(a){return a.length?{n:a.length,avg:a.reduce(function(s,v){return s+v},0)/a.length,w:Math.round(a.filter(function(v){return v>0}).length/a.length*100)}:null};return {days:days,n:f(o.n),p:f(o.p),o:f(o.o)}}
   function nsHit(G){var A=nsStat(G),S=nsStat(G,1),c=function(r){return r?'<em class="'+(r.avg>0?'pu':r.avg<0?'pd':'')+'">'+(r.avg>0?'+':'')+r.avg.toFixed(2)+'%</em><small> ('+r.w+'% · '+r.n+'건)</small>':'—'};
@@ -3496,9 +3501,9 @@ function stClose(){saEl('stm').classList.remove('on')}
     return '<div class="pth">📊 <b>검증 장부</b> '+A.days+'일 — 정규 종가 매수 기준(괄호: 오른 비율·건수, 수수료 0.25% 차감)<table class="sit"><tr><th>매도</th><th>전체 상위 10</th><th>⭐ 75점↑</th></tr>'+NSX.map(function(e){return '<tr><td>'+e[1]+'</td><td>'+c(A[e[0]])+'</td><td>'+c(S[e[0]])+'</td></tr>'}).join('')+'</table></div>'}
   function nsRender(){var L=NSL,B=saEl('nsB'),I=saEl('nsI'),k=kst(),live=L&&L.d===k.d&&L.rows;
     var C6=[['🔥','막판 수급','30점','14:30 이후 분당 거래량 ÷ 장중(10:00~14:30)'],['📈','고가 마감','25점','오늘 저가~고가 중 현재 위치(100% = 고가)'],['💰','거래대금','20점','20일 평균 대비 오늘 거래대금(시간 환산)'],
-      ['🤝','큰손 매집','15점','최근 5일 외국인·기관 동반 순매수 일수'],['⏫','막판 상승','10점','14:30 이후 상승률'],['⭐','선정 기준','75점↑ ⭐','50점↑ 표시 · 15:20 목록 확정 · 상한가 근처·대금 30억 미만·과열·NXT 미거래 제외']];
+      ['🤝','큰손 매집','15점','최근 5일 외국인·기관 동반 순매수 일수'],['⏫','막판 상승','10점','14:30 이후 상승률'],['⭐','선정 기준','75점↑ ⭐','75점을 15:20까지 유지 + 처음 포착 가격 이상이면 확정 · 종가 매수 · 상한가 근처·대금 30억 미만·과열·NXT 미거래 제외']];
     I.innerHTML='<div class="ns6">'+C6.map(function(c){return '<div><b>'+c[0]+' '+c[1]+'<em>'+c[2]+'</em></b><span>'+c[3]+'</span></div>'}).join('')+'</div>';
-    var R=live?nsRows(L):[],h=live?'<div class="ptinfo" style="margin:8px 14px">🎯 <b>점수 75점↑ 상위 5종목</b>만 표시 · 더 높은 점수가 나오면 교체(산 종목은 고정)'+p5Note('ns')+'</div>'+(R.length?'':'<p class="empty" style="margin:14px">아직 75점 이상 종목이 없어요. 3분마다 다시 훑어요.</p>'):'';
+    var R=live?nsRows(L):[],h=live?'<div class="ptinfo" style="margin:8px 14px">'+(nsFixed(L)?'✅ <b>15:20 확정</b> · 75점 유지 · 처음 포착 가격 이상 · <b>종가 매수</b>':'⏱ <b>관찰 중</b> · 75점↑ 종목을 15:20까지 지켜봐요 · 중간에 75점 밑으로 내려가면 탈락 · 매수는 15:20 확정 후')+p5Note('nsc')+'</div>'+(R.length?'':'<p class="empty" style="margin:14px">'+(nsFixed(L)?'오늘은 확정 종목이 없어요.':'아직 75점을 지키는 종목이 없어요. 3분마다 다시 훑어요.')+'</p>'):'';
     if(!live)h='<p class="empty" style="margin:14px">오늘 판별은 평일 14:30부터 시작해요. 3분마다 다시 훑어 종가 매수 후보를 보여줘요.</p>';
     R.forEach(function(x){var b=[];if(x[5]>=1.5)b.push('🔥막판 '+x[5].toFixed(1)+'배');if(x[4]>=85)b.push('📈고가 '+x[4]+'%');if(x[6]>=1.5)b.push('💰대금 '+x[6].toFixed(1)+'배');if(x[7]>=2)b.push('🤝매집 '+x[7]+'일');if(x[8]>=1)b.push('⏫막판 +'+x[8].toFixed(1)+'%');
       var v=x[2],cl=v>=80?'hi':v>=65?'md':'lo';
@@ -3515,9 +3520,11 @@ function stClose(){saEl('stm').classList.remove('on')}
   var NSK='ns_v2',NSSEL={},NSPER=1e7,NSFEE=0.0025;
   function nsLoad(){try{var o=JSON.parse(lsGet(NSK)||'null');if(o&&o.pos&&o.hist)return o}catch(e){}return {v:2,start:kst().d,pos:[],hist:[],runs:[]}}
   var NS=nsLoad();function nsSave(){lsSet(NSK,JSON.stringify(NS))}
-  function nsBuyOk(){var k=kst(),w=new Date(k.d+'T12:00:00Z').getUTCDay();return w>=1&&w<=5&&k.hm>='14:30'&&k.hm<'15:30'}
+  function nsBuyOk(){var k=kst(),w=new Date(k.d+'T12:00:00Z').getUTCDay();return w>=1&&w<=5&&!KRXH[k.d]&&k.hm>='15:20'&&k.hm<'20:00'}
   /* 참고 시점 가격: [NXT 종가(20:00 전 마지막), 다음 날 NXT 08:05, 다음 날 정규 09:05] — 장부 정산값 우선, 없으면 분봉 */
   async function nsFill(){var G=await nsLedg(),k=kst(),ch=0;
+    /* 15:20~15:30 동시호가 중 산 종목은 정규 종가가 나오면 그 값으로 매수가 확정 */
+    for(var j=0;j<NS.pos.length;j++){var q=NS.pos[j];if(!q.cw||(q.d===k.d&&k.hm<'15:31'))continue;var cp=await ctPx(q.c);if(cp>0){q.px=cp;q.qty=Math.max(1,Math.floor(NSPER/cp));delete q.cw;q.t='종가';ch++}}
     for(var i=0;i<NS.pos.length;i++){var p=NS.pos[i],r=p.ref||[null,null,null];if(r[0]>0&&r[1]>0&&r[2]>0)continue;
       var d=(G&&G.days||[]).filter(function(x){return x.d===p.d})[0],x=d&&d.res&&d.res[p.c];
       if(x){if(!(r[0]>0)&&x[1]>0)r[0]=x[1];if(!(r[1]>0)&&x[2]>0)r[1]=x[2];if(!(r[2]>0)&&x[3]>0)r[2]=x[3]}
@@ -3541,10 +3548,10 @@ function stClose(){saEl('stm').classList.remove('on')}
     var st=nsHStat(NS.hist),all=NS.runs.reduce(function(a,r){return a+(r.pnl||0)},0)+st.pnl;
     var h='<div class="ctsum"><div><small>보유</small><b>'+NS.pos.length+'종목</b><small>원금 '+M(inv)+'</small></div><div><small>평가손익</small><b class="'+(un>0?'pu':un<0?'pd':'')+'">'+M(un)+'</b>'+PC(inv?un/inv*100:0)+'</div>'
       +'<div><small>실현</small><b>'+st.n+'건 '+st.w+'%</b><small>평균 '+(st.n?(st.ap>0?'+':'')+st.ap.toFixed(1)+'%':'—')+'</small></div><div><small>회차 실현</small><b class="'+(st.pnl>0?'pu':st.pnl<0?'pd':'')+'">'+M(st.pnl)+'</b><small>'+esc(NS.start.slice(5))+'~ · 누적 '+M(all)+'</small></div></div>';
-    h+='<div class="ctday ns"><small>🌙 후보를 골라 담으면 그 순간 가격에 매수 · 종목당 1,000만원 · 개수 제한 없음 · 매도는 평일 08:00~20:00 언제든(정규장 밖은 NXT 가격)</small></div>'+slBar(NS.sl);
-    h+='<h5 class="cth">🌙 오늘 후보에서 고르기 <small>평일 14:30~15:30 · 원하는 만큼</small></h5>'
-      +(live.length?live.map(function(x){var sd=soldMap(NS.hist)[x[0]],on=!!NSSEL[x[0]],off=held[x[0]]||sd;return '<label class="ctpk'+(off?' off':'')+'"><input type="checkbox" data-c="'+esc(x[0])+'"'+(on?' checked':'')+(off?' disabled':'')+'><div><b>'+(x[11]?'⭐ ':'')+esc(x[1])+'</b> <small>🌙'+esc(x[10]||'')+'</small><span>점수 '+x[2]+' · 오늘 +'+(+x[3]).toFixed(2)+'%'+(held[x[0]]?' · <b>매수함</b>':'')+'</span>'+(sd?'<span><i class="ptsold">매도함 · '+esc(sd)+'</i></span>':'')+'</div></label>'}).join('')
-        +mkWarnH()+'<button type="button" class="ctgo nsgo" id="nsGo"'+(ns?'':' disabled')+'>선택한 '+ns+'종목 가상매수 ('+M(ns*NSPER)+')</button><div class="ctmsg2" id="nsMsg"></div>':'<p class="empty" style="margin:8px 0">후보는 평일 14:30부터 3분마다 나와요.</p>');
+    h+='<div class="ctday ns"><small>🌙 15:20 확정 종목을 골라 담으면 <b>오늘 정규 종가</b>로 매수(평일 15:20~20:00) · 종목당 1,000만원 · 매도는 평일 08:00~20:00 언제든(정규장 밖은 NXT 가격)</small></div>'+slBar(NS.sl);
+    h+='<h5 class="cth">🌙 '+(nsFixed(L)?'15:20 확정 종목에서 고르기 <small>종가 매수 · 원하는 만큼</small>':'관찰 중 <small>15:20 확정 후 매수할 수 있어요</small>')+'</h5>'
+      +(live.length?live.map(function(x){var sd=soldMap(NS.hist)[x[0]],on=!!NSSEL[x[0]],off=held[x[0]]||sd||!nsFixed(L);return '<label class="ctpk'+(off?' off':'')+'"><input type="checkbox" data-c="'+esc(x[0])+'"'+(on?' checked':'')+(off?' disabled':'')+'><div><b>'+(x[11]?'⭐ ':'')+esc(x[1])+'</b> <small>🌙'+esc(x[10]||'')+'</small><span>점수 '+x[2]+' · 오늘 +'+(+x[3]).toFixed(2)+'%'+(held[x[0]]?' · <b>매수함</b>':'')+'</span>'+(sd?'<span><i class="ptsold">매도함 · '+esc(sd)+'</i></span>':'')+'</div></label>'}).join('')
+        +mkWarnH()+'<button type="button" class="ctgo nsgo" id="nsGo"'+(ns?'':' disabled')+'>선택한 '+ns+'종목 가상매수 ('+M(ns*NSPER)+')</button><div class="ctmsg2" id="nsMsg"></div>':'<p class="empty" style="margin:8px 0">'+(L&&L.d===k.d&&nsFixed(L)?'오늘은 15:20 확정 종목이 없어요.':'평일 14:30부터 관찰하고 15:20에 확정해요.')+'</p>');
     var rf=function(p,i){var r=p.ref||[],v=r[i]>0?(r[i]/p.px-1)*100-0.25:null;return v==null?'<small>대기</small>':PC(v)};
     h+='<h5 class="cth">📂 보유 '+NS.pos.length+'종목 <small>참고: NXT 종가 · 다음 날 08:05 · 09:05에 팔았다면(수수료 차감)</small></h5>'+(NS.pos.length?NS.pos.map(function(p){var c=cur[p.id],r=c>0?(c/p.px-1)*100:0;
       return '<div class="ctp"><div><b>'+esc(p.n)+'</b> <small>점수 '+(p.sc||'')+'</small><span>'+p.d.slice(5).replace('-','/')+' '+p.t+' · '+p.px.toLocaleString('ko-KR')+'원 × '+p.qty+'주</span>'+slTxt(p,p.sl)+'<span>현재 '+(c>0?c.toLocaleString('ko-KR')+'원 ':'— ')+PC(r)+' '+M(p.qty*((c>0?c:p.px)-p.px))+'</span><span class="nsrf">NXT종가 '+rf(p,0)+' · 08:05 '+rf(p,1)+' · 09:05 '+rf(p,2)+'</span></div><button type="button" class="ctsell" data-id="'+p.id+'" data-c="'+esc(p.c)+'">매도</button></div>'}).join(''):'<p class="empty" style="margin:8px 0">보유 종목이 없어요.</p>');
@@ -3559,9 +3566,9 @@ function stClose(){saEl('stm').classList.remove('on')}
   saEl('nscB').addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');if(!t)return;
     if(t.classList.contains('slch')){NS.sl=+t.getAttribute('data-sl');nsSave();var y=saEl('nscB').scrollTop;nsSimRender().then(function(){saEl('nscB').scrollTop=y});return}
     if(t.classList.contains('ctsell')){t.disabled=true;t.textContent='…';nsSell(+t.getAttribute('data-id'));return}
-    if(t.id==='nsGo'){var m=saEl('nsMsg');if(!nsBuyOk()){m.textContent='⏰ 가상매수는 평일 14:30~15:30에 할 수 있어요.';return}t.disabled=true;m.textContent='⏳ 현재가로 매수 중…';
+    if(t.id==='nsGo'){var m=saEl('nsMsg');if(!nsBuyOk()){m.textContent='⏰ 가상매수는 15:20 확정 후 평일 15:20~20:00에 할 수 있어요(오늘 정규 종가).';return}t.disabled=true;m.textContent='⏳ 종가로 매수 중…';
       (async function(){var L=NSL||{},k=kst(),out=[],SD=soldMap(NS.hist);for(var c in NSSEL){if(SD[c])continue;var x=(L.rows||[]).filter(function(q){return q[0]===c})[0];if(!x)continue;var px=await ctPx(c);if(!(px>0)){out.push('⚠️ '+esc(x[1])+' 현재가를 받지 못했어요');continue}
-        var q=Math.max(1,Math.floor(NSPER/px));NS.pos.push({id:Date.now()+out.length,c:x[0],n:x[1],d:k.d,t:k.hm,px:px,qty:q,sc:x[2],ref:null,sl:NS.sl==null?-2:NS.sl});out.push('✅ '+esc(x[1])+' '+px.toLocaleString('ko-KR')+'원 × '+q+'주')}
+        var q=Math.max(1,Math.floor(NSPER/px));var cw=k.hm<'15:30';NS.pos.push({id:Date.now()+out.length,c:x[0],n:x[1],d:k.d,t:cw?k.hm:'종가',px:px,qty:q,sc:x[2],ref:null,sl:NS.sl==null?-2:NS.sl,cw:cw?1:0});out.push('✅ '+esc(x[1])+' '+px.toLocaleString('ko-KR')+'원 × '+q+'주'+(cw?' (15:30 종가로 확정)':' (종가)'))}
         NSSEL={};nsSave();await nsSimRender();var mm=saEl('nsMsg');if(mm)mm.innerHTML=out.join('<br>')})();return}
     if(t.id==='nsNew'){if(!confirm('이번 회차를 마감하고 새로 시작할까요?\n보유 종목은 지금 가격으로 모두 매도 처리돼요.'))return;
       (async function(){var k=kst();for(var i=NS.pos.length-1;i>=0;i--){var p=NS.pos[i],px=await ctPx(p.c);nsClose(p,px>0?px:p.px,k.d,k.hm,'회차 마감')}NS.pos=[];
