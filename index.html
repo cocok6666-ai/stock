@@ -1358,6 +1358,11 @@ html body #sam .samust .stdet>summary{padding-top:7px!important;padding-bottom:7
 html body .sab .sarl #saStat .sd{line-height:1.75!important;row-gap:3px!important}
 html body .sab .sarl #saStat .sd>*{line-height:1.75!important}
 html body .sab .sarl #saStat{padding-top:9px!important;padding-bottom:10px!important}
+
+/* 12/10 지수 약세 주의 */
+.mkwarn{margin:6px 0;padding:7px 10px;border-radius:10px;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;font-size:12px;line-height:1.45;text-align:left}
+.mkwarn b{color:#1d4ed8}
+html body #sam .mkwarnw .mkwarn{margin:6px 0 0}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1562,6 +1567,7 @@ html body .sab .sarl #saStat{padding-top:9px!important;padding-bottom:10px!impor
     <div hidden><button id="saPick" type="button" class="sapk kr">국내주식 찾기</button><button id="saPickUs" type="button" class="sapk us">미국주식 찾기</button></div></div>
     <div id="saHelp" hidden></div>
     <div class="sarl"><button id="saStat" type="button" class="sast"><img class="stch" src="img/arvis/admin-char-128.png?v=1" alt=""><span class="sttl" id="stTtl"><span class="st1"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심투자종목</span><span class="st2"><b id="stCnt">—</b>종목 분석 통계 보기 <b class="stgo">›</b></span></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
+    <div class="mkwarnw" id="mkWarn" hidden></div>
     <div class="sarl duo duo2"><button id="gpBtn" type="button" class="gpbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/bolt-up.png" alt="">갭 라이즈 프리</span><span class="pt2">다음 날 시가 갭상승<br>후보 종가 매수</span><span class="pt2 ptcnt" id="gpSub"></span><span class="pt3" id="gpAt">🕒 평일 15:10 게시</span><span class="ptday" id="gpDay"></span></button><button id="ovBtn" type="button" class="ovbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/three-stars.png" alt="">오버나잇 패턴</span><span class="pt2">단기 ★5·★4 종목<br>종가 매수 → 익일 장중 매도</span><span class="pt2 ptcnt" id="ovSub"></span><span class="pt3" id="ovAt">🕒 평일 15:10 게시</span><span class="ptday" id="ovDay"></span></button></div>
     <div class="sarl duo"><button id="ptBtn" type="button" class="ptbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-scan.png" alt="">실시간 턴 시그널</span><span class="pt2">바닥 다지고 돌아서는<br>4가지 차트 패턴 포착</span><span class="pt2 ptcnt" id="ptSub"></span><span class="pt3" id="ptAt">🕒 평일 09:05~ 실시간</span><span class="ptday" id="ptDay"></span></button><button id="nsBtn" type="button" class="nsbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-ring.png" alt="">나이트 시그널</span><span class="pt2">장 막판 수급·큰손 매집<br>종가 매수 후보 포착</span><span class="pt2 ptcnt" id="nsSub"></span><span class="pt3" id="nsAt">🕒 평일 14:30~ 실시간</span><span class="ptday" id="nsDay"></span></button></div>
     <div class="samust" id="saHelp2"></div>
@@ -2263,7 +2269,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.25',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.26',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3282,6 +3288,15 @@ function stClose(){saEl('stm').classList.remove('on')}
   /* 12/10 자동 손절(실전 자동매매처럼): 매수 때 고른 손절선에 가격이 닿으면 그 시각·가격으로 자동 매도.
      폰을 안 보고 있어도 앱을 다시 열면 매수 이후 1분봉 저가를 훑어 처음 닿은 순간으로 소급 처리(갭 하락으로 시작가가 이미 아래면 시작가에 매도).
      정규장 밖(08:00~09:00·15:30~20:00)은 앱이 열려 있을 때 NXT 체결가로 확인 */
+  /* 12/10 ② 약세장 표시: 장중 코스피·코스닥 중 하나라도 -0.7% 이하이면 포착 버튼 위·모의투자 매수 버튼 위에 주의 표시(기준은 장부 보며 조정) */
+  var MKW=-0.7;function mkWeak(){var k=kst(),w=new Date(k.d+'T12:00:00Z').getUTCDay();if(w<1||w>5||k.hm<'09:00'||k.hm>'15:30'||!Q||!Q.items)return null;
+    var a=[['코스피','KOSPI'],['코스닥','KOSDAQ']].map(function(z){var it=Q.items[z[1]];var v=it?parseFloat(String(it.p||'').replace(/[+%,]/g,'')):NaN;return [z[0],v]}).filter(function(z){return isFinite(z[1])&&z[1]<=MKW});
+    return a.length?a.map(function(z){return z[0]+' '+z[1].toFixed(2)+'%'}).join(' · '):null}
+  function mkWarnH(){var t=mkWeak();return t?'<div class="mkwarn">⚠️ <b>지수 약세</b> ('+esc(t)+') — 신규 매수 주의. 지수가 빠지면 점수 높은 종목도 같이 밀릴 수 있어요.</div>':''}
+  function mkWarnTop(){var e=saEl('mkWarn');if(!e)return;var h=mkWarnH();e.innerHTML=h;e.hidden=!h}
+  /* ③ 장 초반 확인: 09:30 전에 처음 잡힌 턴 시그널은 10분 동안 조건을 유지해야 추천(장 초반 출렁임 거르기) */
+  function ptEarlyOk(x){var t=String(x[10]||'');if(!t||t>='09:30')return true;var k=kst();if(k.d>((ptSrc()||{}).asof||''))return true;var m=function(s){return (+s.slice(0,2))*60+(+s.slice(3,5))};return m(k.hm)-m(t)>=10}
+  function ptWaitN(){var P=ptSrc();if(!P||!P.rows)return 0;return P.rows.filter(function(x){return x[4]==='go'&&(+x[12]||0)>=80&&!x[14]&&!ptEarlyOk(x)}).length}
   var SLOPT=[0,-1,-2,-3,-5];
   function slBar(cur){return '<div class="slrow"><b>🛑 자동 손절</b>'+SLOPT.map(function(v){return '<button type="button" class="slch'+((+cur||0)===v?' on':'')+'" data-sl="'+v+'">'+(v?v+'%':'없음')+'</button>'}).join('')+'</div>'}
   function slTxt(p,sl){if(!(sl<0))return '<span class="sltx">🛑 손절 없음</span>';return '<span class="sltx">🛑 자동 손절 '+sl+'% · '+Math.round(p.px*(1+sl/100)).toLocaleString('ko-KR')+'원 이하</span>'}
@@ -3308,7 +3323,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     var nk={keep:keep,drop:drop};if(JSON.stringify(nk)!==JSON.stringify(o)){try{lsSet(k,JSON.stringify(nk));Object.keys(localStorage).forEach(function(z){if(z.indexOf('p5_'+key.split('_')[0]+'_')===0&&z!==k)localStorage.removeItem(z)})}catch(e){}}
     P5D[key.split('_')[0]]=drop;var S={};keep.forEach(function(c){S[c]=1});return rows.filter(function(x){return S[id(x)]})}
   function p5Note(t){var d=P5D[t]||[];if(!d.length)return '';return '<div class="p5n">↔ 더 높은 점수로 교체 · '+d.slice(-4).reverse().map(function(x){return esc(x.t)+' '+esc(x.n)+' → <b>'+esc(x.to)+'</b>'}).join(' · ')+'</div>'}
-  function ptRows(){var P=ptSrc();if(!P||!P.rows)return null;return pick5('pt_'+P.asof,P.rows.filter(function(x){return x[4]==='go'}),function(x){return x[0]},function(x){return (+x[12]||0)>=80&&!x[14]},function(x){return +x[12]||0},typeof CT!=='undefined'&&CT?CT.pos.map(function(q){return q.c}):[]).sort(function(a,b){return (a[4]==='go'?0:1)-(b[4]==='go'?0:1)||(+b[12]||0)-(+a[12]||0)||b[7]-a[7]})}   /* 단계 → 예시 모양 유사도 점수 순 */
+  function ptRows(){var P=ptSrc();if(!P||!P.rows)return null;return pick5('pt_'+P.asof,P.rows.filter(function(x){return x[4]==='go'}),function(x){return x[0]},function(x){return (+x[12]||0)>=80&&!x[14]&&ptEarlyOk(x)},function(x){return +x[12]||0},typeof CT!=='undefined'&&CT?CT.pos.map(function(q){return q.c}):[]).sort(function(a,b){return (a[4]==='go'?0:1)-(b[4]==='go'?0:1)||(+b[12]||0)-(+a[12]||0)||b[7]-a[7]})}   /* 단계 → 예시 모양 유사도 점수 순 */
   function ptSc(x){var v=+x[12];if(!(v>0))return '';var c=v>=80?'hi':v>=65?'md':'lo';return '<i class="ptsc '+c+'" title="예시 그래프와 모양 유사도"><u style="width:'+v+'%"></u><span>유사도 '+v+'</span></i>'}
   function ptBtnTxt(){var R=ptRows(),s=saEl('ptSub'),a=saEl('ptAt'),P=ptSrc();if(!s)return;if(!R){s.textContent='';return}
     var g=R.filter(function(x){return x[4]==='go'}).length,nw=ptNew();s.innerHTML='🎯 <b>'+g+'</b>종목<span class="pthn" data-k="ct_v2"></span>'+(nw?' <i class="ptnew">NEW '+nw+'</i>':'');dayPnl();
@@ -3321,7 +3336,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     if(!R){I.textContent='';B.innerHTML='<p class="empty" style="margin:14px">아직 패턴 자료가 없어요. 평일 15:10 분석 때 함께 만들어져요.</p>';return}
     var c={};R.forEach(function(x){var k=x[3];c[k]=c[k]||{go:0,near:0};c[k][x[4]]++});
     I.innerHTML='<div class="ptcs">'+['dbl','ihs','wdg','gc'].map(function(k){var n=c[k]||{go:0,near:0};return '<button type="button" class="ptcd '+k+(PTF===k?' on':'')+'" data-f="'+k+'"><svg viewBox="0 0 84 50" class="pti">'+PTI[k]+'</svg><span class="ptcx"><b>'+PTN[k]+'</b><span><i>🚀'+n.go+'</i></span></span></button>'}).join('')+'</div>'
-      +'<div class="ptinfo">'+(P.live?(P.fin?'🏁 <b>'+esc(P.asof)+' 마감</b> · ':'<i class="ldlv">LIVE</i><b>'+esc(P.t||'')+'</b> 3분마다 · '):'<b>'+esc(P.asof)+'</b> 일봉 · ')+'🎯 <b>4개 패턴 합쳐 유사도 80점↑ 높은 순 5종목</b>만 표시 · 더 높은 점수가 나오면 교체(산 종목은 고정) · 🚀 내일 상승 기대'+p5Note('pt')+(PTF?' · <a href="#" data-f="">전체 보기</a>':'')+'</div>';
+      +'<div class="ptinfo">'+(P.live?(P.fin?'🏁 <b>'+esc(P.asof)+' 마감</b> · ':'<i class="ldlv">LIVE</i><b>'+esc(P.t||'')+'</b> 3분마다 · '):'<b>'+esc(P.asof)+'</b> 일봉 · ')+'🎯 <b>4개 패턴 합쳐 유사도 80점↑ 높은 순 5종목</b>만 표시 · 더 높은 점수가 나오면 교체(산 종목은 고정) · 🚀 내일 상승 기대'+(ptWaitN()?' · ⏱ 장 초반 확인 중 <b>'+ptWaitN()+'</b>종목(09:30 전 포착은 10분 유지 뒤 표시)':'')+p5Note('pt')+(PTF?' · <a href="#" data-f="">전체 보기</a>':'')+'</div>';
     var rows=R.filter(function(x){return !PTF||x[3]===PTF}),h='',last='';
     if(PTF)h+='<div class="ptd" style="margin:8px 14px">'+PTD[PTF]+'</div>';
     rows.forEach(function(x){if(x[4]!==last){last=x[4];h+='<div class="ptg">'+PTS[x[4]]+(x[4]==='go'?' <small>내일 상승 기대</small>':' <small>2~3일 안 돌파 예상</small>')+'</div>'}
@@ -3459,7 +3474,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     h+='<div class="ctday ns"><small>🌙 후보를 골라 담으면 그 순간 가격에 매수 · 종목당 1,000만원 · 개수 제한 없음 · 매도는 평일 08:00~20:00 언제든(정규장 밖은 NXT 가격)</small></div>'+slBar(NS.sl);
     h+='<h5 class="cth">🌙 오늘 후보에서 고르기 <small>평일 14:30~15:30 · 원하는 만큼</small></h5>'
       +(live.length?live.map(function(x){var sd=soldMap(NS.hist)[x[0]],on=!!NSSEL[x[0]],off=held[x[0]]||sd;return '<label class="ctpk'+(off?' off':'')+'"><input type="checkbox" data-c="'+esc(x[0])+'"'+(on?' checked':'')+(off?' disabled':'')+'><div><b>'+(x[11]?'⭐ ':'')+esc(x[1])+'</b> <small>🌙'+esc(x[10]||'')+'</small><span>점수 '+x[2]+' · 오늘 +'+(+x[3]).toFixed(2)+'%'+(held[x[0]]?' · <b>매수함</b>':'')+'</span>'+(sd?'<span><i class="ptsold">매도함 · '+esc(sd)+'</i></span>':'')+'</div></label>'}).join('')
-        +'<button type="button" class="ctgo nsgo" id="nsGo"'+(ns?'':' disabled')+'>선택한 '+ns+'종목 가상매수 ('+M(ns*NSPER)+')</button><div class="ctmsg2" id="nsMsg"></div>':'<p class="empty" style="margin:8px 0">후보는 평일 14:30부터 3분마다 나와요.</p>');
+        +mkWarnH()+'<button type="button" class="ctgo nsgo" id="nsGo"'+(ns?'':' disabled')+'>선택한 '+ns+'종목 가상매수 ('+M(ns*NSPER)+')</button><div class="ctmsg2" id="nsMsg"></div>':'<p class="empty" style="margin:8px 0">후보는 평일 14:30부터 3분마다 나와요.</p>');
     var rf=function(p,i){var r=p.ref||[],v=r[i]>0?(r[i]/p.px-1)*100-0.25:null;return v==null?'<small>대기</small>':PC(v)};
     h+='<h5 class="cth">📂 보유 '+NS.pos.length+'종목 <small>참고: NXT 종가 · 다음 날 08:05 · 09:05에 팔았다면(수수료 차감)</small></h5>'+(NS.pos.length?NS.pos.map(function(p){var c=cur[p.id],r=c>0?(c/p.px-1)*100:0;
       return '<div class="ctp"><div><b>'+esc(p.n)+'</b> <small>점수 '+(p.sc||'')+'</small><span>'+p.d.slice(5).replace('-','/')+' '+p.t+' · '+p.px.toLocaleString('ko-KR')+'원 × '+p.qty+'주</span>'+slTxt(p,p.sl)+'<span>현재 '+(c>0?c.toLocaleString('ko-KR')+'원 ':'— ')+PC(r)+' '+M(p.qty*((c>0?c:p.px)-p.px))+'</span><span class="nsrf">NXT종가 '+rf(p,0)+' · 08:05 '+rf(p,1)+' · 09:05 '+rf(p,2)+'</span></div><button type="button" class="ctsell" data-id="'+p.id+'" data-c="'+esc(p.c)+'">매도</button></div>'}).join(''):'<p class="empty" style="margin:8px 0">보유 종목이 없어요.</p>');
@@ -3548,7 +3563,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     Object.keys(CTSEL).forEach(function(c){if(held[c]||!R0.some(function(x){return x[0]===c}))delete CTSEL[c]});var ns=Object.keys(CTSEL).length;
     h+='<h5 class="cth">🚀 포착 종목에서 고르기 <small>종목당 '+W(CTPER)+' · 원하는 만큼</small></h5>'
       +(R0.length?R0.map(function(x){var SD=soldMap(CT.hist),sd=SD[x[0]],on=!!CTSEL[x[0]],off=held[x[0]]||sd||(!on&&ns>=slots);return '<label class="ctpk'+(off?' off':'')+'"><input type="checkbox" data-c="'+esc(x[0])+'"'+(on?' checked':'')+(off?' disabled':'')+'><div><b>'+esc(x[1])+'</b> <i class="ptb '+x[3]+'">'+PTN[x[3]]+'</i>'+(x[10]?' <small>🚀'+esc(x[10])+'</small>':'')+'<span>'+ptSc(x)+'</span><span>오늘 '+PC(+x[8])+' · 거래량 '+(+x[7]).toFixed(1)+'배'+(held[x[0]]?' · <b>보유 중</b>':'')+'</span>'+(sd?'<span><i class="ptsold">매도함 · '+esc(sd)+'</i></span>':'')+'</div></label>'}).join('')
-        +'<button type="button" class="ctgo" id="ctGo"'+(ns?'':' disabled')+'>선택한 '+ns+'종목 가상매수 ('+W(ns*CTPER)+')</button><div class="ctmsg2" id="ctMsg"></div>'
+        +mkWarnH()+'<button type="button" class="ctgo" id="ctGo"'+(ns?'':' disabled')+'>선택한 '+ns+'종목 가상매수 ('+W(ns*CTPER)+')</button><div class="ctmsg2" id="ctMsg"></div>'
       :'<p class="empty" style="margin:8px 0">지금은 포착 종목이 없어요. 장중(09:05~15:30)에 3분마다 새로 찾아요.</p>');
     h+='<h5 class="cth">📂 보유 '+CT.pos.length+'종목</h5>'+(CT.pos.length?CT.pos.map(function(p){var c=cur[p.id],r=c>0?(c/p.px-1)*100:0;return '<div class="ctp"><div><b>'+esc(p.n)+'</b> <i class="ptb '+p.p+'">'+PTN[p.p]+'</i><span>'+p.d.slice(5).replace('-','/')+' '+p.t+' · '+p.px.toLocaleString('ko-KR')+'원 × '+p.qty+'주 · 익절+'+p.r.tp+'% '+p.r.hold+'일</span>'+slTxt(p,p.r.sl)+'<span>현재 '+(c>0?c.toLocaleString('ko-KR')+'원 ':'— ')+PC(r)+' '+W(p.qty*((c>0?c:p.px)-p.px))+'</span></div>'+('<button type="button" class="ctsell" data-id="'+p.id+'" data-c="'+esc(p.c)+'">매도</button>')+'</div>'}).join(''):'<p class="empty" style="margin:8px 0">보유 종목이 없어요. 위 포착 종목에서 골라 가상매수해 보세요.</p>');
     var by={},allH=CT.hist.slice();CT.runs.forEach(function(r){allH=allH.concat(r.hist||[])});allH.forEach(function(x){(by[x.p]=by[x.p]||[]).push(x);var k='s_'+x.s;(by[k]=by[k]||[]).push(x)});
@@ -3640,7 +3655,7 @@ function stClose(){saEl('stm').classList.remove('on')}
       h+='<div class="ctday gsday '+C.id+'"><small>'+C.icon+' 후보를 골라 담으면 그 순간 가격에 매수(15:30~20:00은 오늘 종가) · 종목당 1,000만원 · 개수 제한 없음 · 매도는 평일 08:00~20:00 언제든(정규장 밖은 NXT 가격)</small></div>'+slBar(S.sl);
       h+='<h5 class="cth">'+C.icon+' 후보에서 고르기 <small>'+(L.asof?esc(String(L.asof).slice(5).replace('-','/'))+' 15:10 게시 · ':'')+'평일 09:00~20:00 매수</small></h5>'
         +(L.rows.length?L.rows.map(function(x){var sd=SD[x.c],on=!!SEL[x.c],off=held[x.c]||sd;return '<label class="ctpk'+(off?' off':'')+'"><input type="checkbox" data-c="'+esc(x.c)+'"'+(on?' checked':'')+(off?' disabled':'')+'><div><b>'+esc(x.n)+'</b> '+x.tag+'<span>'+C.scl(x)+' · 오늘 '+PC(+x.chg||0)+(held[x.c]?' · <b>매수함</b>':'')+'</span>'+(sd?'<span><i class="ptsold">매도함 · '+esc(sd)+'</i></span>':'')+'</div></label>'}).join('')
-          +'<button type="button" class="ctgo gsgo '+C.id+'" data-go="1"'+(ns?'':' disabled')+'>선택한 '+ns+'종목 가상매수 ('+M(ns*PER)+')</button><div class="ctmsg2" data-msg="1"></div>':'<p class="empty" style="margin:8px 0">후보가 없어요. 평일 15:10 분석 때 게시돼요.</p>');
+          +mkWarnH()+'<button type="button" class="ctgo gsgo '+C.id+'" data-go="1"'+(ns?'':' disabled')+'>선택한 '+ns+'종목 가상매수 ('+M(ns*PER)+')</button><div class="ctmsg2" data-msg="1"></div>':'<p class="empty" style="margin:8px 0">후보가 없어요. 평일 15:10 분석 때 게시돼요.</p>');
       var rf=function(p,f){var v=p.ref&&p.ref[f[1]]>0?(p.ref[f[1]]/p.px-1)*100-0.25:null;return f[0]+' '+(v==null?'<small>대기</small>':PC(v))};
       h+='<h5 class="cth">📂 보유 '+S.pos.length+'종목 <small>참고: 다음 거래일 '+C.refs.map(function(f){return f[0]}).join('·')+'에 팔았다면(수수료 차감)</small></h5>'+(S.pos.length?S.pos.map(function(p){var c=cur[p.id],r=c>0?(c/p.px-1)*100:0;
         return '<div class="ctp"><div><b>'+esc(p.n)+'</b><span>'+p.d.slice(5).replace('-','/')+' '+p.t+' · '+p.px.toLocaleString('ko-KR')+'원 × '+p.qty+'주</span>'+slTxt(p,p.sl)+'<span>현재 '+(c>0?c.toLocaleString('ko-KR')+'원 ':'— ')+PC(r)+' '+M(p.qty*((c>0?c:p.px)-p.px))+'</span><span class="nsrf">'+C.refs.map(function(f){return rf(p,f)}).join(' · ')+'</span></div><button type="button" class="ctsell" data-id="'+p.id+'" data-c="'+esc(p.c)+'">매도</button></div>'}).join(''):'<p class="empty" style="margin:8px 0">보유 종목이 없어요.</p>');
@@ -3696,6 +3711,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     e.innerHTML='오늘의 수익 : <b class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':v<0?'-':'')+Math.abs(Math.round(v)).toLocaleString('ko-KR')+'원</b>'})}
   dayPnl();setInterval(function(){if(!document.hidden)dayPnl()},20e3);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(dayPnl,2500)});
   ['gpcX','ovcX','ctX','nscX','ptX','nsX','gpX','ovX'].forEach(function(id){var e=saEl(id);if(e)e.addEventListener('click',function(){setTimeout(dayPnl,300)})});
+  mkWarnTop();setInterval(function(){if(!document.hidden)mkWarnTop()},30e3);
   GPL=mkList({id:'gp',list:gsGap,scl:GPC.scl,desc:'🎯 <b>점수 75점↑ 상위 5종목</b>만 표시(⚠️3일차 제외) · 다음 날 시가 갭상승 후보(A 기준·B 실험) · 종가 매수 → 다음 날 아침 매도',none:'갭상승 후보',cnt:function(L){return '🎯 <b>'+L.rows.length+'</b>종목<span class="pthn" data-k="gpsim_v1"></span>'}},GPS);
   OVL=mkList({id:'ov',list:gsOv,scl:OVC.scl,desc:'🎯 <b>★5 우선 상위 5종목</b>만 표시 · 단기 ★5·★4 · 종가 매수 → 익일 장중 매도',none:'단기 ★5·★4 종목',cnt:function(L){return '🎯 <b>'+L.rows.length+'</b>종목<span class="pthn" data-k="ovsim_v1"></span>'}},OVS);
   saEl('saStat').addEventListener('click',function(){saEl('stm').classList.add('on');saEl('stL').innerHTML='<div class="stg2">⏳ 분석통계를 불러오는 중…</div>';stLoad().then(stRender)});
