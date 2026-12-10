@@ -1477,29 +1477,29 @@ html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:cen
 .exb2 .exyes{background:linear-gradient(135deg,#ef4444,#be185d);color:#fff}
 /* 화면 확대 막기: 글자 자동 확대(폰트 부스팅) 끄기, 두 번 탭 확대 끄기 */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
-/* 12/11 서랍 메뉴(오른쪽 가장자리): 체이서·종목분석·매매수첩 — 누르거나 왼쪽으로 밀면 화면이 오른쪽에서 밀고 들어옴 */
+/* 12/11 서랍 메뉴(오른쪽 아래): 종목분석(크고 맨 위 층) → 체이서·매매수첩(같은 크기, 아래 층), 살짝 겹침, 배경 살짝 투명 */
 html body #jpBtn,html[data-theme] body #jpBtn,html body .safab,html body #nbFab,html[data-theme] body header .rb#jpBtn{display:none!important}
-.drw{position:fixed;right:0;bottom:calc(92px + env(safe-area-inset-bottom));z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:6px;transition:opacity .2s,transform .2s}
+.drw{position:fixed;right:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:45;display:flex;flex-direction:column;align-items:flex-end;transition:opacity .2s,transform .2s}
 .drw.hide{opacity:0;transform:translateX(60px);pointer-events:none}
-.drt{position:relative;width:44px;padding:10px 0 12px;border-radius:14px 0 0 14px;border:1.5px solid;border-right:0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;font-family:inherit}
-.drt .dri{font-size:17px;line-height:1}
-.drt .drl{writing-mode:vertical-rl;text-orientation:upright;font-size:15px;font-weight:900;letter-spacing:2px;line-height:1}
-.drt.dch,.drt.dnb{min-height:104px}.drt.dsa{min-height:150px}
+.drt{position:relative;padding:12px 0 14px;border-radius:14px 0 0 14px;border:1.5px solid;border-right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;font-family:inherit;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.drt .drl{writing-mode:vertical-rl;text-orientation:upright;font-weight:900;letter-spacing:2px;line-height:1}
+.drt.dsa{width:46px;min-height:150px;z-index:3}.drt.dsa .drl{font-size:16px}
+.drt.dch,.drt.dnb{width:38px;min-height:96px;margin-top:-10px;padding-top:18px}.drt.dch .drl,.drt.dnb .drl{font-size:13.5px;letter-spacing:1.5px}
+.drt.dch{z-index:2}.drt.dnb{z-index:1}
 .drt:active{transform:translateX(-3px)}
-.drb{position:absolute;top:-9px;left:-9px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#ef4444;color:#fff;font-style:normal;font-size:12px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);display:none}
+.drb{position:absolute;top:4px;left:-11px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ef4444;color:#fff;font-style:normal;font-size:11.5px;font-weight:900;line-height:20px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);display:none}
 .drb.on{display:block}.drb.pl{animation:drPl 1.2s ease-in-out infinite}
 @keyframes drPl{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}
 .drnew{position:absolute;top:-8px;left:-12px;padding:1px 6px;border-radius:8px;background:linear-gradient(135deg,#ff3b5c,#ff9500);color:#fff;font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.3px;box-shadow:0 2px 6px rgba(0,0,0,.35);display:none;animation:drPl 1.4s ease-in-out infinite}
 .drnew.on{display:block}
 /* 어두운 화면 */
-.drt.dch{background:linear-gradient(180deg,#0e7490,#164e63);border-color:#22d3ee;color:#e0faff;box-shadow:-4px 4px 14px rgba(34,211,238,.25)}
-.drt.dsa{background:linear-gradient(180deg,#059669,#065f46);border-color:#34d399;color:#ecfdf5;box-shadow:-4px 4px 14px rgba(52,211,153,.25)}
-.drt.dnb{background:linear-gradient(180deg,#d97706,#92400e);border-color:#fbbf24;color:#fffbeb;box-shadow:-4px 4px 14px rgba(251,191,36,.25)}
+.drt.dsa{background:linear-gradient(180deg,rgba(5,150,105,.86),rgba(6,95,70,.86));border-color:#34d399;color:#ecfdf5;box-shadow:-4px 4px 14px rgba(0,0,0,.35)}
+.drt.dch{background:linear-gradient(180deg,rgba(14,116,144,.82),rgba(22,78,99,.82));border-color:#22d3ee;color:#e0faff;box-shadow:-3px 3px 10px rgba(0,0,0,.3)}
+.drt.dnb{background:linear-gradient(180deg,rgba(217,119,6,.82),rgba(146,64,14,.82));border-color:#fbbf24;color:#fffbeb;box-shadow:-3px 3px 10px rgba(0,0,0,.3)}
 /* 밝은 화면 */
-html[data-theme=light] .drt.dch{background:linear-gradient(180deg,#e0f7fc,#bae6f2);border-color:#0891b2;color:#075985;box-shadow:-3px 3px 10px rgba(8,145,178,.2)}
-html[data-theme=light] .drt.dsa{background:linear-gradient(180deg,#dcfce7,#a7f3d0);border-color:#059669;color:#065f46;box-shadow:-3px 3px 10px rgba(5,150,105,.2)}
-html[data-theme=light] .drt.dnb{background:linear-gradient(180deg,#fef3c7,#fde68a);border-color:#d97706;color:#92400e;box-shadow:-3px 3px 10px rgba(217,119,6,.2)}
-/* 밀고 들어오는 화면 */
+html[data-theme=light] .drt.dsa{background:linear-gradient(180deg,rgba(220,252,231,.88),rgba(167,243,208,.88));border-color:#059669;color:#065f46;box-shadow:-3px 3px 10px rgba(5,150,105,.22)}
+html[data-theme=light] .drt.dch{background:linear-gradient(180deg,rgba(224,247,252,.86),rgba(186,230,242,.86));border-color:#0891b2;color:#075985;box-shadow:-3px 3px 8px rgba(8,145,178,.2)}
+html[data-theme=light] .drt.dnb{background:linear-gradient(180deg,rgba(254,243,199,.86),rgba(253,230,138,.86));border-color:#d97706;color:#92400e;box-shadow:-3px 3px 8px rgba(217,119,6,.2)}
 .drslide{will-change:transform}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
@@ -1697,7 +1697,7 @@ html[data-theme=light] .drt.dnb{background:linear-gradient(180deg,#fef3c7,#fde68
     <div class="pkl" id="pkL"></div>
   </div>
 </div>
-<nav class="drw" id="drw" aria-label="메뉴"><button type="button" class="drt dch" id="drCh" aria-label="CHASER 열기"><i class="drb" id="drChN"></i><span class="dri">⚡</span><span class="drl">체이서</span></button><button type="button" class="drt dsa" id="drSa" aria-label="종목 분석 열기"><i class="drnew" id="drNew">NEW</i><span class="dri">📊</span><span class="drl">종목분석</span></button><button type="button" class="drt dnb" id="drNb" aria-label="매매수첩 열기"><span class="dri">📒</span><span class="drl">매매수첩</span></button></nav>
+<nav class="drw" id="drw" aria-label="메뉴"><button type="button" class="drt dsa" id="drSa" aria-label="종목 분석 열기"><i class="drnew" id="drNew">NEW</i><span class="drl">종목분석</span></button><button type="button" class="drt dch" id="drCh" aria-label="CHASER 열기"><i class="drb" id="drChN"></i><span class="drl">체이서</span></button><button type="button" class="drt dnb" id="drNb" aria-label="매매수첩 열기"><span class="drl">매매수첩</span></button></nav>
 <button class="safab" id="saFab" type="button"><span class="sft">종 목<br>분 석</span><i class="sfr"></i></button>
 <button class="pgdn" id="pgDn" type="button" aria-label="아래로 이동">아래에 더 있어요 <i>⌄</i></button>
 <div class="sam" id="sam" role="dialog" aria-modal="true" aria-labelledby="saT">
@@ -2412,7 +2412,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.7',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.8',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
