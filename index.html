@@ -1449,6 +1449,7 @@ html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:cen
 .nbpg .tr .a{display:flex;justify-content:space-between;gap:6px;font-size:15.5px;white-space:nowrap}.nbpg .tr .a span{flex:none}.nbpg .tr .a b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nbpg .tr .b{display:flex;justify-content:space-between;gap:6px;font-size:13px;color:#7b6d55}
 .nbpg .emp{color:#8a7a5c;text-align:center;margin-top:40px}
+.nbrs{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:#7b6d55}.nbrs span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nbrs button{flex:none;height:24px;padding:0 9px;border:1px solid #d8b98a;border-radius:8px;background:#fff7e6;color:#8a3b12;font:inherit;font-size:13px;line-height:22px}.nbrs button.ok{background:#c0392b;color:#fff;border-color:#c0392b}
 .nbf{position:absolute;left:0;right:0;bottom:6px;display:flex;align-items:center;justify-content:center;gap:16px;color:#fff;font-size:16px}
 .nbf button{width:30px;height:24px;border:0;border-radius:7px;background:rgba(255,255,255,.22);color:#fff;font-size:18px;line-height:22px;padding:0}
 .nbf button:disabled{opacity:.3}
@@ -2361,7 +2362,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.65',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.66',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3914,9 +3915,12 @@ function stClose(){saEl('stm').classList.remove('on')}
     place();window.addEventListener('resize',place);setInterval(function(){if(!document.hidden)place()},3000);
     var won=function(v){v=Math.round(+v||0);return (v>0?'+':v<0?'-':'')+Math.abs(v).toLocaleString('ko-KR')+'원'},cls=function(v){return v>0?'pu':v<0?'pd':''},
       md=function(d){return String(d||'').slice(5,10).replace('-','/')};
-    function load(){var all=[],hold=0,by={};T.forEach(function(t){var o=null;try{o=JSON.parse(lsGet(t[1])||'null')}catch(e){}var b=by[t[0]]={n:0,w:0,p:0};if(!o)return;hold+=(o.pos||[]).length;
+    /* 초기화: 기록은 지우지 않고, 초기화한 시각 이후에 정산된 거래만 일지에 적음(nb_from). '전체 보기'로 되돌림 */
+    function nbFrom(){try{return lsGet('nb_from')||''}catch(e){return ''}}
+    function xkey(h){var t=String(h.xt||'');return String(h.xd||'').slice(0,10)+' '+(/^\d\d:\d\d$/.test(t)?t:'15:30')}
+    function load(){var all=[],hold=0,by={},FR=nbFrom();T.forEach(function(t){var o=null;try{o=JSON.parse(lsGet(t[1])||'null')}catch(e){}var b=by[t[0]]={n:0,w:0,p:0};if(!o)return;hold+=(o.pos||[]).length;
         var H=(o.hist||[]).slice();(o.runs||[]).forEach(function(r){H=H.concat(r.hist||[])});
-        H.forEach(function(h){if(!h||h.pnl==null)return;all.push({k:t,h:h});b.n++;if(h.pnl>0)b.w++;b.p+=+h.pnl||0})});
+        H.forEach(function(h){if(!h||h.pnl==null)return;if(FR&&xkey(h)<FR)return;all.push({k:t,h:h});b.n++;if(h.pnl>0)b.w++;b.p+=+h.pnl||0})});
       all.sort(function(a,b){var x=String(a.h.xd||'')+String(a.h.xt||''),y=String(b.h.xd||'')+String(b.h.xt||'');return x<y?1:x>y?-1:0});return {all:all,hold:hold,by:by}}
     function render(){var D=load(),A=D.all,d=kst().d,tot=0,win=0,td=0,best=null,worst=null;
       A.forEach(function(x){var v=+x.h.pnl||0;tot+=v;if(v>0)win++;if(String(x.h.xd||'').slice(0,10)===d)td+=v;if(!best||v>best.h.pnl)best=x;if(!worst||v<worst.h.pnl)worst=x});
@@ -3926,9 +3930,10 @@ function stClose(){saEl('stm').classList.remove('on')}
         +'<div class="r"><span>오늘 손익</span><span class="'+cls(td)+'">'+won(td)+'</span></div>'
         +'<div class="r"><span>보유 중</span><span>'+D.hold+'종목</span></div>'
         +'<h4 style="margin-top:6px">유형별</h4>'
-        +T.map(function(t){var b=D.by[t[0]];return '<div class="r"><span>'+t[2]+' '+t[3]+'</span><span>'+b.n+'건 '+(b.n?Math.round(b.w/b.n*100)+'%':'')+' <b class="'+cls(b.p)+'" style="font-weight:400">'+(b.p>0?'+':'')+KW(b.p)+'</b></span></div>'}).join('')
+        +T.map(function(t){var b=D.by[t[0]];return '<div class="r"><span>'+t[2]+' '+t[3]+'</span><span>'+b.n+'건'+(b.n?' '+Math.round(b.w/b.n*100)+'% <b class="'+cls(b.p)+'" style="font-weight:400">'+(b.p>0?'+':'')+KW(b.p)+'</b>':'')+'</span></div>'}).join('')
         +(best&&best.h.pnl>0?'<div class="r"><span>👍 최고</span><span class="pu">'+esc(best.h.n)+' '+(+best.h.pct||0).toFixed(1)+'%</span></div>':'')
         +(worst&&worst.h.pnl<0?'<div class="r"><span>👎 최저</span><span class="pd">'+esc(worst.h.n)+' '+(+worst.h.pct||0).toFixed(1)+'%</span></div>':'')
+        +'<div class="nbrs">'+(nbFrom()?'<span>✏️ '+esc(nbFrom().slice(5).replace('-','/'))+'~</span><button type="button" data-nb="all">전체 보기</button>':'<span>✏️ 처음부터 기록</span>')+'<button type="button" data-nb="reset">초기화</button></div>'
         +'</div>'];
       if(!A.length)pg.push('<div class="nbpg"><h4>최근 거래</h4><div class="emp">아직 정산된 거래가 없어요.<br>모의투자에서 매도하면 여기에 적혀요.</div></div>');
       for(var i=0;i<A.length;i+=6){pg.push('<div class="nbpg"><h4>최근 거래 <small>'+(i+1)+'~'+Math.min(i+6,A.length)+'</small></h4>'+A.slice(i,i+6).map(function(x){var h=x.h,v=+h.pnl||0;
@@ -3939,6 +3944,10 @@ function stClose(){saEl('stm').classList.remove('on')}
     saEl('nbPrev').addEventListener('click',function(){P.scrollBy({left:-P.clientWidth,behavior:'smooth'})});
     saEl('nbNext').addEventListener('click',function(){P.scrollBy({left:P.clientWidth,behavior:'smooth'})});
     F.addEventListener('click',function(){render();M.classList.add('on')});
+    P.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-nb]');if(!b)return;var a=b.getAttribute('data-nb');
+      if(a==='reset'){if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='한 번 더 누르면 초기화';setTimeout(function(){if(b.isConnected){b.classList.remove('ok');b.textContent='초기화'}},4000);return}
+        var k=kst();try{lsSet('nb_from',k.d+' '+k.hm)}catch(x){}render()}
+      else if(a==='all'){try{localStorage.removeItem('nb_from')}catch(x){}render()}});
     saEl('nbX').addEventListener('click',function(){M.classList.remove('on')});
     M.addEventListener('click',function(e){if(e.target===M)M.classList.remove('on')});
   })();
