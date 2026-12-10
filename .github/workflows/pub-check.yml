@@ -1,0 +1,21 @@
+name: pub-check
+# 분석 자료 즉시 게시(arvis-feed /pub/stats.json) 동작 확인 — 지금 main 의 stats.json 을 올리고 다시 받아 비교
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 올리고 다시 받기
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          T=$(printf '%s' "$CF" | tr -d '[:space:]'); K=$(printf '%s:arvis-pub' "$T" | sha256sum | cut -c1-48)
+          curl -fsS -m 20 -X POST https://arvis-feed.cocok6666.workers.dev/pub/stats.json -H "X-Pub: $K" -H 'Content-Type: application/json' --data-binary @stats.json; echo
+          curl -fsS -m 20 https://arvis-feed.cocok6666.workers.dev/stats.json -H 'Origin: https://cocok6666-ai.github.io' -o /tmp/s.json
+          cmp -s stats.json /tmp/s.json && echo "일치 ✅" || { echo "불일치 ❌"; exit 1; }
+          curl -sS -o /dev/null -w "키 없이 올리기: %{http_code} (403이어야 정상)\n" -X POST https://arvis-feed.cocok6666.workers.dev/pub/stats.json --data-binary @stats.json
