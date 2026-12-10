@@ -2287,7 +2287,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.32',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.33',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3320,7 +3320,7 @@ function stClose(){saEl('stm').classList.remove('on')}
      → 이때만 추천 종목으로 표시(14:30~15:20 종가 매수 구간). 서버 수집·장부는 그대로 */
   var PTCH=120,PTCT='14:30';
   function ptMin(s){s=String(s||'');return (+s.slice(0,2))*60+(+s.slice(3,5))}
-  function ptNowT(P){P=P||ptSrc()||{};return P.fin?'15:30':(P.t||kst().hm)}
+  function ptNowT(P){P=P||ptSrc()||{};if(P.fin)return '15:30';var k=kst(),t=P.t||k.hm;return P.asof===k.d&&k.hm>t?(k.hm>'15:30'?'15:30':k.hm):t}   /* 수집은 3분 간격이라 기기 시각으로 14:30 확정 시점을 맞춘다 */
   function ptConfOk(x){var t=String(x[10]||'');if(!t)return true;var P=ptSrc();if(!P||!P.live)return true;var n=ptNowT(P);
     if(n<PTCT||ptMin(n)-ptMin(t)<PTCH||x[14])return false;var cur=(+x[5]||0)*(1+(+x[6]||0)/100);return (+x[6]||0)>=0&&(!(+x[13]>0)||cur>=x[13]*0.995)}
   function ptEarlyOk(x){return ptConfOk(x)}
@@ -3355,7 +3355,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   function ptSc(x){var v=+x[12];if(!(v>0))return '';var c=v>=80?'hi':v>=65?'md':'lo';return '<i class="ptsc '+c+'" title="예시 그래프와 모양 유사도"><u style="width:'+v+'%"></u><span>유사도 '+v+'</span></i>'}
   function ptBtnTxt(){var R=ptRows(),s=saEl('ptSub'),a=saEl('ptAt'),P=ptSrc();if(!s)return;if(!R){s.textContent='';return}
     var g=R.filter(function(x){return x[4]==='go'}).length,nw=ptNew();s.innerHTML='🎯 <b>'+g+'</b>종목<span class="pthn" data-k="ct_v2"></span>'+(nw?' <i class="ptnew">NEW '+nw+'</i>':'');dayPnl();
-    var d=String(P.asof||'');if(a&&d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()],md=d.slice(5).replace('-','/')+'('+w+')';a.textContent=P.live?(P.fin?'🏁 '+md+' 15:30 마감':(ptNowT(P)<PTCT?'⏱ 확인 중 '+ptWaitN()+' · 14:30 확정':'🔴 실시간 '+(P.t||'')+' 기준')):'🕒 '+md+' 일봉'}}
+    var d=String(P.asof||'');if(a&&d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()],md=d.slice(5).replace('-','/')+'('+w+')';a.textContent=P.live?(P.fin?'🏁 '+md+' 15:30 마감 · 확정 '+((ptRows()||[]).length)+'종목':(ptNowT(P)<PTCT?'⏱ 확인 중 '+ptWaitN()+' · 14:30 확정':'✅ 14:30 확정 · '+((ptRows()||[]).length?(ptRows()||[]).length+'종목':'통과 종목 없음'))):'🕒 '+md+' 일봉'}}
   function ptHit(P){var H=P&&P.hit&&P.hit.by;if(!H)return '<div class="pth">📊 <b>검증 장부</b> — 포착·임박 종목의 다음날 시가·종가·5일 뒤 종가를 매일 자동 기록해요. 표본이 쌓이면 여기에 패턴별 성적이 나와요.</div>';
     var f=function(v,w){return v==null?'—':'<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</em>'+(w==null?'':'<small> ('+w+'%)</small>')};
     var r=[];['dbl','ihs','wdg','gc'].forEach(function(p){['go','near'].forEach(function(s){var x=H[p+'_'+s];if(x)r.push('<tr><td>'+PTN[p]+' '+PTS[s].split(' ')[0]+'</td><td>'+x.n+'</td><td>'+f(x.o,x.ow)+'</td><td>'+f(x.c1,x.c1w)+'</td><td>'+f(x.c5,x.c5w)+'</td></tr>')})});
@@ -3373,7 +3373,7 @@ function stClose(){saEl('stm').classList.remove('on')}
       if(x[14])tm+='<i class="ptoff">⚠️'+esc(x[14])+' 조건 이탈</i>';
       var hp=(typeof CT!=='undefined'&&CT&&CT.pos||[]).filter(function(q){return q.c===x[0]});if(hp.length)tm+='<i class="pthold">매수함</i>';else{var sdm=window.ctSold&&ctSold()[x[0]];if(sdm)tm+='<i class="ptsold">매도·'+esc(sdm)+'</i>'}
       h+='<div class="ptr'+(x[14]?' off':'')+'" data-id="'+esc(x[0])+'"><div class="ptc"><b>'+esc(x[1])+'<small>'+esc(x[0])+'</small>'+tm+'</b><span><i class="ptb '+x[3]+'">'+PTN[x[3]]+'</i>'+ptSc(x)+'</span><span>오늘 '+cc(x[8])+' · 거래량 '+(+x[7]).toFixed(1)+'배</span><span>'+(x[3]==='gc'?'60일선 ':'돌파선 ')+Math.round(x[5]).toLocaleString('ko-KR')+'원 '+(x[6]<0?'까지 '+cc(-x[6]):'대비 '+cc(x[6]))+'</span></div><em class="ptk">차트 ▾</em></div><div class="ptv" id="ptv_'+esc(x[0])+'"></div>'});
-    B.innerHTML=(h||'<p class="empty" style="margin:14px">'+(P.live&&ptNowT(P)<PTCT?'아직 확정된 종목이 없어요. 신호가 2시간 이상 유지된 종목을 14:30부터 보여줘요'+(ptWaitN()?' (지금 확인 중 '+ptWaitN()+'종목)':'')+'.':'오늘은 확정된 종목이 없어요.')+'</p>')+ptHit(P)+'<div class="note" style="margin:10px 14px">차트 패턴은 과거 모양을 규칙으로 찾은 참고 자료예요. 돌파 뒤 다시 밀리는 경우도 많으니 손절선을 먼저 정하세요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
+    B.innerHTML=(h||'<p class="empty" style="margin:14px">'+(P.live&&ptNowT(P)<PTCT?'아직 확정된 종목이 없어요. 신호가 2시간 이상 유지된 종목을 14:30부터 보여줘요'+(ptWaitN()?' (지금 확인 중 '+ptWaitN()+'종목)':'')+'.':'오늘은 확정 조건(2시간 유지·돌파선 위·포착가 위)을 통과한 종목이 없어요.')+'</p>')+ptHit(P)+'<div class="note" style="margin:10px 14px">차트 패턴은 과거 모양을 규칙으로 찾은 참고 자료예요. 돌파 뒤 다시 밀리는 경우도 많으니 손절선을 먼저 정하세요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
   function ptBars(pg){var m={};[].concat.apply([],pg.filter(Array.isArray)).forEach(function(x){var d=String(x&&x.localTradedAt||'').slice(0,10),c=saN(x&&x.closePrice);if(!d||m[d]||!(c>0))return;var o=saN(x.openPrice),hh=saN(x.highPrice),l=saN(x.lowPrice),v=saN(x.accumulatedTradingVolume);m[d]={d:d,o:o>0?o:c,h:hh>0?hh:c,l:l>0?l:c,c:c,v:v>0?v:0}});
     return Object.keys(m).sort().map(function(k){return m[k]})}
   function ptChart(el,x){el.innerHTML='<div class="stg2">⏳ 차트 불러오는 중…</div>';var Bu='https://m.stock.naver.com/api/stock/'+x[0];
