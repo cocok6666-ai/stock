@@ -2154,7 +2154,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 (function(){
   function wm(){var c=String(lsGet('gt_code')||'').replace(/[^A-Za-z0-9]/g,''),el=document.getElementById('arWm');
     if(c.length<4){if(el)el.remove();return}
-    var t='ARVIS · '+c.slice(-4).toUpperCase(),dk=document.documentElement.getAttribute('data-theme')!=='light',col='rgba(150,125,85,.17)',sk='none'   /* 테마와 상관없이 한 가지 색: 어두운 화면에서 밝은 팝업을 열면 흰 글씨가 묻히고 테두리만 보여 모양이 달라 보이던 문제(12/08) */;   /* 12/08: 밝은 바탕에서도 살짝 보이게 + 반대색 테두리로 색 있는 바탕·밝은 바탕 모두에서 보이게 */
+    var t='ARVIS · '+c.slice(-4).toUpperCase(),dk=document.documentElement.getAttribute('data-theme')!=='light',col='rgba(150,125,85,.10)',sk='none'   /* 테마와 상관없이 한 가지 색: 어두운 화면에서 밝은 팝업을 열면 흰 글씨가 묻히고 테두리만 보여 모양이 달라 보이던 문제(12/08) */;   /* 12/08: 밝은 바탕에서도 살짝 보이게 + 반대색 테두리로 색 있는 바탕·밝은 바탕 모두에서 보이게 */
  /* 폰 한 화면에 15개(가로 3 × 세로 5): 칸 크기를 화면 크기로 계산 */
     var W=Math.max(110,Math.round((window.innerWidth||390)/3)),Hh=Math.max(120,Math.round((window.innerHeight||800)/5)),fs=Math.max(12,Math.min(16,Math.round(W/9)));
     /* 도장(인장)처럼 둥근 마크: 바깥 원 + 원을 따라 'ARVIS ★' + 가운데 코드 4자리 */
@@ -2370,7 +2370,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.67',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.68',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
