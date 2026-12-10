@@ -2292,7 +2292,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.40',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.41',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3059,8 +3059,8 @@ function stWatch(){
     STD=j;STT=Date.now();STP=Promise.resolve(j);STW.done=t.d;
     var d=document.getElementById('stm');if(d&&d.classList.contains('on'))stRender();
     try{var sm=document.getElementById('sim');if(sm&&sm.classList.contains('on')&&!SIMBUSY)simRender()}catch(e){}
-    var g=j.gap&&j.gap.asof===t.d?(j.gap.rows||[]).length:0;
-    try{var e=document.getElementById('toast')||null;var m='🌅 15:10 분석 게시 · Gap Rise-Pre '+g+'종목';if(window.showToast)window.showToast(m);else{var x=document.createElement('div');x.className='stToast';x.textContent=m;document.body.appendChild(x);setTimeout(function(){x.remove()},5000)}}catch(e){}
+    var g=j.gap&&j.gap.asof===t.d?(j.gap.rows||[]).length:0,C=null;try{if(window.gsBtn)window.gsBtn();C=window.gsCnt&&window.gsCnt()}catch(e){}
+    try{var e=document.getElementById('toast')||null;var m=C?'🌅 15:10 분석 게시 · 갭 라이즈 프리 추천 '+C.g+'종목(후보 '+C.ga+'종목 중 75점↑) · 오버나잇 패턴 추천 '+C.o+'종목':'🌅 15:10 분석 게시 · 갭 라이즈 프리 후보 '+g+'종목';   /* 12/10 팝업 숫자를 버튼(추천 기준)과 맞춤 */if(window.showToast)window.showToast(m);else{var x=document.createElement('div');x.className='stToast';x.textContent=m;document.body.appendChild(x);setTimeout(function(){x.remove()},5000)}}catch(e){}
     try{if(navigator.vibrate&&(lsGet('jp_vib')!=='0'))navigator.vibrate([180,120,180])}catch(e){}
   }).catch(function(){}).then(function(){STW.busy=false});
 }
@@ -3775,6 +3775,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   dayPnl();setInterval(function(){if(!document.hidden)dayPnl()},20e3);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(dayPnl,2500)});
   ['gpcX','ovcX','ctX','nscX','ptX','nsX','gpX','ovX'].forEach(function(id){var e=saEl(id);if(e)e.addEventListener('click',function(){setTimeout(dayPnl,300)})});
   mkWarnTop();setInterval(function(){if(document.hidden)return;mkWarnTop();try{ptBtnTxt();nsBtnTxt()}catch(e){}stLoad().catch(function(){}).then(function(){try{GPL.btn();OVL.btn()}catch(e){}})},30e3);   /* 15:10 게시분을 3분 안에 다시 받아 버튼에 반영 */
+  window.gsCnt=function(){var a=gsGap(),b=gsOv();return {g:a?a.rows.length:0,ga:a?a.all:0,o:b?b.rows.length:0}};window.gsBtn=function(){try{GPL.btn();OVL.btn()}catch(e){}};
   GPL=mkList({id:'gp',list:gsGap,scl:GPC.scl,desc:'🎯 <b>점수 75점↑ 상위 5종목</b>만 표시(⚠️3일차 제외) · 다음 날 시가 갭상승 후보(A 기준·B 실험) · 종가 매수 → 다음 날 아침 매도',none:'갭상승 후보',cnt:function(L){return L.rows.length?'🎯 <b>'+L.rows.length+'</b>종목<span class="pthn" data-k="gpsim_v1"></span>':waitH('📭 오늘은 추천 없음','후보 '+(L.all||0)+'종목 중 75점 이상 없음','gpsim_v1')}},GPS);
   OVL=mkList({id:'ov',list:gsOv,scl:OVC.scl,desc:'🎯 <b>★5 우선 상위 5종목</b>만 표시 · 단기 ★5·★4 · 종가 매수 → 익일 장중 매도',none:'단기 ★5·★4 종목',cnt:function(L){return L.rows.length?'🎯 <b>'+L.rows.length+'</b>종목<span class="pthn" data-k="ovsim_v1"></span>':waitH('📭 오늘은 추천 없음','단기 ★5·★4 종목 없음','ovsim_v1')}},OVS);
   saEl('saStat').addEventListener('click',function(){saEl('stm').classList.add('on');saEl('stL').innerHTML='<div class="stg2">⏳ 분석통계를 불러오는 중…</div>';stLoad().then(stRender)});
