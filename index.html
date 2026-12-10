@@ -1409,6 +1409,10 @@ html body #sam .sarl.duo>button .pt1+.pt3{margin:0 auto 7px!important}
 html body #sam .sarl.duo>button .ptcnt{margin:2px 0 0!important}
 html body #sam .sarl.duo>button .ptcnt .pthn{margin-top:7px!important}
 html body #sam .sarl.duo>button .ptday{margin-top:10px!important}
+/* 12/10 종목분석 새로고침: 화면(크림·금색 테두리)에 맞춘 밝은 버튼 */
+html body #sam .sah #saRf{width:50px!important;height:42px!important;border-radius:11px!important;background:#fffaf0!important;border:1px solid #c9b48a!important;box-shadow:0 1px 3px rgba(120,90,30,.15)!important}
+html body #sam .sah #saRf .ic img{content:url(img/arvis/icons/radar-l.png?v=1);opacity:.9}
+html body #sam .sah #saRf .lb2{color:#5b4a2a!important;text-shadow:0 0 3px #fff,0 0 6px #fff!important;background:linear-gradient(180deg,rgba(255,250,240,0),rgba(255,250,240,.88) 45%,rgba(255,250,240,.96))!important;font-weight:800!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2315,7 +2319,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.54',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.55',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
