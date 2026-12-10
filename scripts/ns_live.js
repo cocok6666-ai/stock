@@ -89,7 +89,11 @@ async function scan() {
   const all = rows.concat(off.sort((a, b) => b[2] - a[2]));
   all.forEach(x => { const c = x[0]; x[13] = S.fp[c] || 0; x[14] = S.br[c] || ''; if (PX[c]) x[15] = PX[c]; });
   S.t = HM; S.fin = 0; S.n = uu.length; S.rows = all;
-  const conf = rows.filter(x => x[2] >= 75 && x[13] > 0 && !x[14] && x[15] >= x[13]).map(x => x[0]);
+  const ok = x => x[2] >= 75 && x[13] > 0 && !x[14] && x[15] >= x[13];
+  /* 15:10 확정(12/10): 15:10 이후 첫 판별에서 통과한 종목을 그날 확정으로 고정(그 뒤 점수가 바뀌어도 유지) → 15:10~15:20 장중 매수 시간 확보 */
+  if (HM >= '15:10' && !S.cf) S.cf = rows.filter(ok).map(x => x[0]);
+  all.forEach(x => { x[16] = S.cf && S.cf.indexOf(x[0]) >= 0 ? 1 : 0; });
+  const conf = S.cf || [];
   save(LIVE, S);
   /* 장부: 15:20까지의 마지막 목록 상위 10종목이 그날 선정(종가 매수 대상) */
   const L = load(LEDG, { v: 1, days: [] });
