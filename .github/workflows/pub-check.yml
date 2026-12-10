@@ -15,7 +15,7 @@ jobs:
           CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           T=$(printf '%s' "$CF" | tr -d '[:space:]'); K=$(printf '%s:arvis-pub' "$T" | sha256sum | cut -c1-48)
-          curl -fsS -m 20 -X POST https://arvis-feed.cocok6666.workers.dev/pub/stats.json -H "X-Pub: $K" -H 'Content-Type: application/json' --data-binary @stats.json; echo
+          curl -sS -m 20 -w " HTTP %{http_code}\n" -X POST https://arvis-feed.cocok6666.workers.dev/pub/stats.json -H "X-Pub: $K" -H "Content-Type: application/json" --data-binary @stats.json; curl -sS -m 10 https://arvis-feed.cocok6666.workers.dev/health; echo
           curl -fsS -m 20 https://arvis-feed.cocok6666.workers.dev/stats.json -H 'Origin: https://cocok6666-ai.github.io' -o /tmp/s.json
           cmp -s stats.json /tmp/s.json && echo "일치 ✅" || { echo "불일치 ❌"; exit 1; }
           curl -sS -o /dev/null -w "키 없이 올리기: %{http_code} (403이어야 정상)\n" -X POST https://arvis-feed.cocok6666.workers.dev/pub/stats.json --data-binary @stats.json
