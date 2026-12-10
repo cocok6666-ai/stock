@@ -2331,7 +2331,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.61',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.62',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3411,7 +3411,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     var w=b&&b.querySelector('.ptwait'),st='';
     if(w){var sm=w.querySelector('small'),t=w.cloneNode(true),z=t.querySelector('small');if(z)z.remove();st=esc(t.textContent.trim())+(sm&&sm.textContent?' — <small>'+esc(sm.textContent)+'</small>':'')}
     else if(b){var c=b.cloneNode(true),q=c.querySelector('.pthn');if(q)q.remove();st=esc(c.textContent.trim())}
-    if(a&&a.textContent)st+=(st?' · ':'')+'<small>'+esc(a.textContent.trim())+'</small>';
+    if(a&&a.textContent&&!(w&&/💤/.test(w.textContent)))st+=(st?' · ':'')+'<small>'+esc(a.textContent.trim())+'</small>';
     PGH[id]=PGD[id]+(st?'<span class="pgs">'+st+'</span>':'');pgPut(id)})}
   /* 목록 창 내용이 다시 그려져도 맨 위에 설명 줄을 다시 붙임 */
   ['gp','ov','pt','ns'].forEach(function(id){var B=saEl(id+'B');if(B&&window.MutationObserver)new MutationObserver(function(){var f=B.firstElementChild;if(!f||!f.classList.contains('pghd')||f.innerHTML!==(PGH[id]||''))pgPut(id)}).observe(B,{childList:true})});
@@ -3843,7 +3843,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   }
   /* 목록 창 */
   function mkList(C,SIM){var I=saEl(C.id+'I'),B=saEl(C.id+'B');
-    function rows(){var L=C.list();if(!L||!L.rows.length){I.innerHTML='';B.innerHTML='<p class="empty" style="margin:14px">'+(L&&L.asof?esc(String(L.asof).slice(5).replace('-','/'))+' 15:10 분석에서는 '+C.none+'이 없어요. 다음 평일 15:10에 다시 골라요.':'아직 후보가 없어요. 평일 15:10 분석 때 게시돼요.')+'</p>';return}
+    function rows(){var L=C.list();if(!L||!L.rows.length){I.innerHTML='';B.innerHTML='<p class="empty" style="margin:14px">'+(L&&L.asof?esc(String(L.asof).slice(5).replace('-','/'))+' 15:10 분석에서는 '+C.none+(function(w){var c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?'이':'가'})(C.none)+' 없어요. 다음 평일 15:10에 다시 골라요.':'아직 후보가 없어요. 평일 15:10 분석 때 게시돼요.')+'</p>';return}
       I.innerHTML='<div class="gsinfo '+C.id+'"><b>'+esc(String(L.asof||'').slice(5).replace('-','/'))+' 15:10 게시</b> · '+C.desc+'</div>';
       var SD=SIM.sold();B.innerHTML=L.rows.map(function(x){return '<div class="gsr" data-id="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="ptc"><b>'+esc(x.n)+'<small>'+esc(x.c)+'</small>'+(SIM.held(x.c)?'<i class="pthold">매수함</i>':SD[x.c]?'<i class="ptsold">매도·'+esc(SD[x.c])+'</i>':'')+'</b><span>'+x.tag+' '+C.scl(x)+' · 오늘 <em class="'+((+x.chg||0)>0?'pu':(+x.chg||0)<0?'pd':'')+'">'+((+x.chg||0)>0?'+':'')+(+x.chg||0).toFixed(2)+'%</em></span><span>'+x.sub+'</span>'+(x.fl.length?'<span class="nsbg">'+x.fl.map(function(f){return '<i>'+esc(f)+'</i>'}).join('')+'</span>':'')+'</div><em class="ptk">분석 ›</em></div>'}).join('')
         +'<div class="note" style="margin:10px 14px">참고 자료예요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
