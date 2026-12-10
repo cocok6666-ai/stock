@@ -2331,7 +2331,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.60',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.61',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3698,7 +3698,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     var inv=0,un=0;CT.pos.forEach(function(p){var c=cur[p.id]>0?cur[p.id]:p.px;inv+=p.qty*p.px;un+=p.qty*(c-p.px)});
     var h='<div class="ctsum"><div><small>보유</small><b>'+CT.pos.length+'종목</b><small>원금 '+M(inv)+'</small></div><div><small>평가손익</small><b class="'+(un>0?'pu':un<0?'pd':'')+'">'+M(un)+'</b>'+PC(inv?un/inv*100:0)+'</div>'
       +'<div><small>실현</small><b>'+st.n+'건 '+st.w+'%</b><small>평균 '+(st.n?(st.ap>0?'+':'')+st.ap.toFixed(1)+'%':'—')+'</small></div><div><small>회차 손익</small><b class="'+(tot>0?'pu':tot<0?'pd':'')+'">'+M(tot)+'</b><small>'+esc(CT.start.slice(5))+'~ · 누적 '+M(all)+'</small></div></div>'
-      +'<div class="ctrule"><b>자동매도</b><div><span class="ctrl">손절</span>'+chip('sl',[0,-1,-2,-3,-5],function(v){return v?v+'%':'없음'})+'</div><div><span class="ctrl">익절</span>'+chip('tp',[4,6,10],function(v){return '+'+v+'%'})+'</div><div><span class="ctrl">보유</span>'+chip('hold',[1,3,5],function(v){return v+'일'})+'</div></div>';
+      +'<div class="ctrule"><b>자동매도</b><div><span class="ctrl">손절</span>'+chip('sl',[0,-1,-2,-3,-5],function(v){return v?v+'%':'없음'})+'</div><div><span class="ctrl">익절</span>'+chip('tp',[2,4,6,10],function(v){return '+'+v+'%'})+'</div><div><span class="ctrl">보유</span>'+chip('hold',[1,3,5],function(v){return v+'일'})+'</div></div>';
     var D=ctDay(),tp=CT.pos.filter(function(p){return p.d===D.d});
     h+='<div class="ctday"><div><b>📥 담기</b> <button type="button" class="ctch'+(CT.auto?' on':'')+'" id="ctAuto">자동 담기 '+(CT.auto?'ON':'OFF')+'</button></div><small>'+(CT.auto?'🚀 '+esc(D.since)+' 이후 포착되는 종목을 모두 그때 가격에 자동 매수 · ':'원하는 종목을 골라 담아요 · ')+'종목당 1,000만원 · 개수·횟수 제한 없음 · 오늘 '+tp.length+'종목 · 매도는 평일 08:00~20:00 언제든(정규장 밖은 NXT 가격) · 성적에 기록</small></div>';
     var slots=1e9,R0=(ptRows()||[]).filter(function(x){return x[4]==='go'}),held={};CT.pos.forEach(function(p){held[p.c]=1});
