@@ -1483,8 +1483,8 @@ html body #jpBtn,html[data-theme] body #jpBtn,html body .safab,html body #nbFab,
 .drw.hide{opacity:0;transform:translateX(60px);pointer-events:none}
 .drt{position:relative;padding:12px 0 14px;border-radius:14px 0 0 14px;border:1.5px solid;border-right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;font-family:inherit;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .drt .drl{writing-mode:vertical-rl;text-orientation:upright;font-weight:900;letter-spacing:2px;line-height:1}
-.drt.dsa{width:42px;min-height:156px;z-index:3}.drt.dsa .drl{font-size:17.5px}
-.drt.dch,.drt.dnb{width:42px;min-height:100px}.drt.dch{margin-bottom:-10px;padding-bottom:20px}.drt.dnb{margin-top:-10px;padding-top:20px;padding-bottom:30px;border-radius:14px 0 0 0}.drt.dch .drl,.drt.dnb .drl{font-size:15px;letter-spacing:1.5px}   /* 수첩 서랍 아래 여분은 화면 밖으로(가려진 듯) */
+.drt.dsa{width:42px;min-height:156px;z-index:3}.drt.dsa .drl{font-size:19px}
+.drt.dch,.drt.dnb{width:42px;min-height:100px}.drt.dch{margin-bottom:-10px;padding-bottom:20px}.drt.dnb{margin-top:-10px;padding-top:20px;padding-bottom:30px;border-radius:14px 0 0 0}.drt.dch .drl,.drt.dnb .drl{font-size:13.5px;letter-spacing:1.5px}   /* 수첩 서랍 아래 여분은 화면 밖으로(가려진 듯) */
 .drt.dch,.drt.dnb{z-index:1}
 .drt:active{transform:translateX(-3px)}
 .drb{position:absolute;top:-8px;left:-11px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ef4444;color:#fff;font-style:normal;font-size:11.5px;font-weight:900;line-height:20px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);display:none}
@@ -2412,7 +2412,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.10',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.11',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
