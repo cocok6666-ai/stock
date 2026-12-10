@@ -165,7 +165,7 @@ html[data-theme=light] .evr em{background:#eef1f7}html[data-theme=light] .evr.so
 .empty{color:var(--mut)}
 .rb{margin-left:auto;flex:none;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;height:46px;width:52px;padding:0;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1;cursor:pointer}
 .rb:active{background:#1a2640}.rb[disabled]{opacity:.6}
-.rb .ic{display:inline-block;font-size:18px}#refBtn{width:78px}#refBtn .lb2{white-space:nowrap;font-size:10.5px}.rb .un2{font-size:10.5px;font-weight:300;line-height:1.15;letter-spacing:-.2px}
+.rb .ic{display:inline-block;font-size:18px}#refBtn,#saRf{width:78px}#refBtn .lb2,#saRf .lb2{white-space:nowrap;font-size:10.5px}.rb .un2{font-size:10.5px;font-weight:300;line-height:1.15;letter-spacing:-.2px}
 .spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .stat{max-width:520px;margin:0 auto;padding:1px 14px 2px;font-size:12px;line-height:1.5;color:var(--mut);display:flex;align-items:center;gap:8px}.stat #stTx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat.err{color:#ffb4a8}.stat.busy{color:var(--acc)}
@@ -287,7 +287,7 @@ html[data-theme=light] .evr em{background:#eef1f7}html[data-theme=light] .evr.so
 .snw a:last-child{border-bottom:0}.snw span{display:block;font-size:11px;color:var(--mut)}
 .schip{display:inline-block;margin:0 6px 6px 0;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--tile);color:var(--tx);font-size:13px;cursor:pointer}
 
-.rb{width:44px}#refBtn{width:auto;padding:0 8px}.hd{gap:8px}.ttl{padding-right:8px}.ttl b{font-size:clamp(15px,5.8vw,24px);overflow:hidden;text-overflow:ellipsis}
+.rb{width:44px}#refBtn,#saRf{width:auto;padding:0 8px}.hd{gap:8px}.ttl{padding-right:8px}.ttl b{font-size:clamp(15px,5.8vw,24px);overflow:hidden;text-overflow:ellipsis}
 .sec.secr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px}
 .nfchip.sm{margin:0;padding:5px 10px;font-size:12px;flex:none;white-space:nowrap}
 
@@ -502,10 +502,10 @@ html .safab,html[data-theme=light] .safab{background:#06121f url(img/arvis/fab-e
 .rb#jpBtn{margin-left:0;width:auto;padding:0 9px}
 #jpBtn,html[data-theme=light] #jpBtn{background:var(--card) url(img/btn-jump.png?v=2) center/cover no-repeat!important;border:1px solid var(--line)!important;color:#fff!important;box-shadow:none!important;text-shadow:0 1px 3px #000,0 0 6px rgba(255,40,30,.9)}
 html[data-theme=light] #jpBtn{background:#fff url(img/btn-jump-l.png?v=2) center/cover no-repeat!important;color:#8a0c04!important;box-shadow:0 1px 3px rgba(20,30,60,.12)!important;text-shadow:0 0 4px #fff,0 0 8px #fff}
-#refBtn,#jpBtn{width:52px!important;height:40px!important;padding:0!important;box-sizing:border-box;border:1.5px solid #fff!important}
-html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn{border:1.5px solid #000!important}
-#refBtn .lb2,#jpBtn .lb2{font-size:9.5px!important;letter-spacing:-.3px}#refBtn .ic{font-size:15px!important}#jpBtn .lb2{white-space:nowrap;font-size:10.5px;font-weight:900;letter-spacing:.3px;transform:translateY(8.7px)}#jpBtn .ic{font-size:17px}
-#jpBtn{position:relative;overflow:visible}#refBtn .lb2{font-size:9px!important;letter-spacing:-.5px}#jpBtn .lb2{font-size:10px!important;letter-spacing:0!important}.hd{gap:6px!important}
+#refBtn,#jpBtn,#saRf{width:52px!important;height:40px!important;padding:0!important;box-sizing:border-box;border:1.5px solid #fff!important}
+html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn,html[data-theme=light] #saRf{border:1.5px solid #000!important}
+#refBtn .lb2,#jpBtn .lb2,#saRf .lb2{font-size:9.5px!important;letter-spacing:-.3px}#refBtn .ic,#saRf .ic{font-size:15px!important}#jpBtn .lb2{white-space:nowrap;font-size:10.5px;font-weight:900;letter-spacing:.3px;transform:translateY(8.7px)}#jpBtn .ic{font-size:17px}
+#jpBtn{position:relative;overflow:visible}#refBtn .lb2,#saRf .lb2{font-size:9px!important;letter-spacing:-.5px}#jpBtn .lb2{font-size:10px!important;letter-spacing:0!important}.hd{gap:6px!important}
 #jpBtn.jph::before{content:attr(data-n);position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#ff3b30;color:#fff;font-size:10.5px;font-weight:900;line-height:17px;text-align:center;border:1.5px solid #fff;text-shadow:none;transform:none;z-index:3}
 #jpBtn.jpn::after{content:"";position:absolute;right:-5px;top:-6px;width:17px;height:17px;border-radius:50%;border:2px solid rgba(255,59,48,.95);box-sizing:border-box;pointer-events:none;animation:jpw 1.5s ease-out infinite;z-index:2}
 @keyframes jpw{0%{transform:scale(1);opacity:.95}100%{transform:scale(3.2);opacity:0}}
@@ -636,23 +636,23 @@ html[data-theme=light] #jpBtn.jph::before{border-color:#000}
 .chhero{display:flex;gap:8px;margin:0 10px}.chhero div{flex:1;padding:12px;border-radius:14px;background:linear-gradient(145deg,#2a2218,#1d1a14);color:#f4efe4;text-align:center}.chhero small{display:block;font-size:11px;color:#cfc6b0;margin-bottom:3px}.chhero b{font-size:20px;color:#ffe08a;font-weight:900}
 
 /* ===== 헤더 두 버튼 통일(v100): 아이콘이 버튼 배경, 그 위에 글씨 ===== */
-#refBtn,#jpBtn,html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn{position:relative!important;overflow:hidden!important;width:54px!important;height:46px!important;padding:0!important;box-sizing:border-box;border-radius:12px!important;
+#refBtn,#jpBtn,html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn,#saRf,html[data-theme=light] #saRf{position:relative!important;overflow:hidden!important;width:54px!important;height:46px!important;padding:0!important;box-sizing:border-box;border-radius:12px!important;
 background:#0a1630!important;border:1.5px solid rgba(94,234,255,.6)!important;box-shadow:0 0 8px rgba(34,211,238,.25)!important;
 color:#fff!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:0!important}
 #jpBtn{overflow:visible!important}
-#refBtn .ic,#jpBtn .ic{position:absolute!important;inset:0;display:block;font-size:0!important;line-height:0;border-radius:10.5px;overflow:hidden;z-index:0}
-#refBtn .ic img,#jpBtn .ic img{display:block;width:100%!important;height:100%!important;object-fit:cover;border-radius:0;transform:scale(1.12)}
-#refBtn .lb2,#jpBtn .lb2{position:relative;z-index:1;display:block;width:100%;padding:2px 0 3px;font-size:9.5px!important;font-weight:700!important;letter-spacing:-.3px!important;line-height:1.1;transform:none!important;white-space:nowrap;text-align:center;color:#fff!important;
+#refBtn .ic,#jpBtn .ic,#saRf .ic{position:absolute!important;inset:0;display:block;font-size:0!important;line-height:0;border-radius:10.5px;overflow:hidden;z-index:0}
+#refBtn .ic img,#jpBtn .ic img,#saRf .ic img{display:block;width:100%!important;height:100%!important;object-fit:cover;border-radius:0;transform:scale(1.12)}
+#refBtn .lb2,#jpBtn .lb2,#saRf .lb2{position:relative;z-index:1;display:block;width:100%;padding:2px 0 3px;font-size:9.5px!important;font-weight:700!important;letter-spacing:-.3px!important;line-height:1.1;transform:none!important;white-space:nowrap;text-align:center;color:#fff!important;
 background:linear-gradient(180deg,rgba(5,12,28,0),rgba(5,12,28,.75) 45%,rgba(5,12,28,.85));border-radius:0 0 10.5px 10.5px;text-shadow:0 1px 2px #000,0 0 4px #000!important}
-#refBtn .ic.spin{animation:none}#refBtn .ic.spin img{animation:sp 1s linear infinite}
+#refBtn .ic.spin,#saRf .ic.spin{animation:none}#refBtn .ic.spin img,#saRf .ic.spin img{animation:sp 1s linear infinite}
 #jpBtn .ic img{transform:scale(1.02) translateY(2px)}
 
 /* ===== 밝은 화면용 아이콘 4종(v103): 남색 바탕 → 밝은 바탕, 네온 → 진한 청록 ===== */
 html[data-theme=light] .logo{background:#e9f1fb url(img/arvis/logo-96-l.png?v=1) center/cover no-repeat!important;box-shadow:0 0 0 1.5px rgba(14,116,144,.45),0 3px 8px rgba(20,40,80,.18)!important}
-html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn{background:#e9f1fb!important;border:1.5px solid rgba(14,116,144,.5)!important;box-shadow:0 2px 6px rgba(20,40,80,.15)!important}
-html[data-theme=light] #refBtn .ic img{content:url(img/arvis/icons/radar-l.png?v=1)}
+html[data-theme=light] #refBtn,html[data-theme=light] #jpBtn,html[data-theme=light] #saRf{background:#e9f1fb!important;border:1.5px solid rgba(14,116,144,.5)!important;box-shadow:0 2px 6px rgba(20,40,80,.15)!important}
+html[data-theme=light] #refBtn .ic img,html[data-theme=light] #saRf .ic img{content:url(img/arvis/icons/radar-l.png?v=1)}
 html[data-theme=light] #jpBtn .ic img{content:url(img/arvis/icons/arrow-star-l.png?v=1)}
-html[data-theme=light] #refBtn .lb2,html[data-theme=light] #jpBtn .lb2{color:#0b2a4a!important;background:linear-gradient(180deg,rgba(233,241,251,0),rgba(233,241,251,.85) 45%,rgba(233,241,251,.95))!important;text-shadow:0 0 3px #fff,0 0 6px #fff!important}
+html[data-theme=light] #refBtn .lb2,html[data-theme=light] #jpBtn .lb2,html[data-theme=light] #saRf .lb2{color:#0b2a4a!important;background:linear-gradient(180deg,rgba(233,241,251,0),rgba(233,241,251,.85) 45%,rgba(233,241,251,.95))!important;text-shadow:0 0 3px #fff,0 0 6px #fff!important}
 html[data-theme=light] .safab{background:#e9f1fb url(img/arvis/fab-eye-l.jpg?v=1) calc(50% + .5px) calc(50% + .5px)/cover no-repeat!important;border-color:rgba(14,116,144,.6)!important;box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 4px 12px rgba(14,116,144,.3)!important;color:#0b2a4a!important;-webkit-text-stroke:1px #fff!important;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff!important}
 html[data-theme=light] .safab::before,html[data-theme=light] .safab::after{border-color:rgba(14,116,144,.75)!important;box-shadow:0 0 5px rgba(14,116,144,.35)!important}
 
@@ -1394,13 +1394,13 @@ html body #sam .sahl{flex:1 1 auto;min-width:0;display:flex;flex-direction:colum
 html body #sam .sahl #saT{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
 html body #sam .sahl #saCfg{display:block;align-self:flex-start;text-align:left!important;flex:none!important;width:auto!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:2px}
 html body #sam .sah .sax{flex:none;height:32px;padding:0 9px!important;font-size:12.5px}
-html body #sam .sah .sarf{background:#fff!important;color:#1d1a14!important;border:1px solid #c9b48a!important}
+html body #sam .sah #saRf{flex:none;margin:0}
 .axrow .slch{min-width:0;padding:0 9px}.axnote{font-size:11.5px;color:#7a6a4a;margin:-2px 2px 6px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
 <body>
-<header><div class="hd"><div class="logo" id="logo" title="사용자 이름 변경"></div><div class="ttl"><b id="ttl" role="button" aria-label="아르비스 소개 보기"><span class="arK">아르비스</span><span class="arBy" id="arBy"></span></b><span class="arE" aria-label="ARgus + VISion"><b>AR</b>gus<em>+</em><b>VIS</b>ion</span><em id="verN" class="vern"></em><em id="tzN" class="tzn"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc"><img class="aic" src="img/arvis/icons/radar.png" alt=""></span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="ic"><img src="img/arvis/icons/arrow-star.png" alt=""></span><span class="lb2">CHASER</span></button></div></header><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div>
+<header><div class="hd"><div class="logo" id="logo" title="사용자 이름 변경"></div><div class="ttl"><b id="ttl" role="button" aria-label="아르비스 소개 보기"><span class="arK">아르비스</span><span class="arBy" id="arBy"></span></b><span class="arE" aria-label="ARgus + VISion"><b>AR</b>gus<em>+</em><b>VIS</b>ion</span><em id="verN" class="vern"></em><em id="tzN" class="tzn"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc"><img class="aic" src="img/arvis/icons/radar.png" alt=""></span><span class="lb2">새로고침</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="ic"><img src="img/arvis/icons/arrow-star.png" alt=""></span><span class="lb2">CHASER</span></button></div></header><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div>
 <div class="wrap" id="app"></div>
 <div class="nfm" id="nfm" role="dialog" aria-modal="true" aria-labelledby="nfT">
   <div class="nfb">
@@ -1593,7 +1593,7 @@ html body #sam .sah .sarf{background:#fff!important;color:#1d1a14!important;bord
 <button class="pgdn" id="pgDn" type="button" aria-label="아래로 이동">아래에 더 있어요 <i>⌄</i></button>
 <div class="sam" id="sam" role="dialog" aria-modal="true" aria-labelledby="saT">
   <div class="sab">
-    <div class="sah"><div class="sahl"><h3 id="saT"><span class="saE"><img class="aic" src="img/arvis/icons/magnifier-candle.png" alt=""></span> ARVIS 종목 분석</h3><span id="saCfg" aria-live="polite"></span></div><button class="sax sarf" id="saRf" type="button" aria-label="새로고침">🔄 새로고침</button><button class="sax" id="saX" type="button" aria-label="닫기">창닫기</button></div>
+    <div class="sah"><div class="sahl"><h3 id="saT"><span class="saE"><img class="aic" src="img/arvis/icons/magnifier-candle.png" alt=""></span> ARVIS 종목 분석</h3><span id="saCfg" aria-live="polite"></span></div><button class="rb" id="saRf" type="button" aria-label="새로고침"><span class="ic" id="saRfIc"><img class="aic" src="img/arvis/icons/radar.png" alt=""></span><span class="lb2">새로고침</span></button><button class="sax" id="saX" type="button" aria-label="닫기">창닫기</button></div>
     <div class="sarl ldtk"><button id="ldBtn" type="button" class="ldtick" aria-label="실시간 주도주 TOP 보기"><span class="ldtl"><span id="ldTop">🔥 주도주</span><b id="ldCnt"></b></span><span class="ldtv"><span class="ldtt" id="ldTick">불러오는 중…</span></span><span class="ldgo">›</span><span id="ldSub" hidden></span><span id="ldAt" hidden></span></button></div>
     <div class="sabox"><div class="sasr"><div class="saseg" id="saSeg" role="tablist" aria-label="시장 선택"><i class="sasl"></i><button type="button" data-m="kr" class="on" role="tab">🇰🇷 국내</button><button type="button" data-m="us" role="tab">🇺🇸 미국</button></div><button type="button" id="saFind" class="safind">📋 목록에서 찾기 <b>›</b></button></div>
     <div class="sar"><span class="saph" id="saPh" aria-hidden="true">종목명 <small>or</small> 코드 <small>or</small> 초성 입력 후 분석</span><input id="saI" type="text" placeholder="" autocomplete="off" enterkeyhint="search" aria-label="종목명 또는 종목코드"><button id="saGo" type="button">분석</button></div>
@@ -2302,7 +2302,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.49',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.50',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2533,13 +2533,11 @@ async function pkRefresh(force){
   });
   app.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target&&ev.target.classList&&ev.target.classList.contains('pki')){var c=ev.target.closest('.card'),s=c&&c.querySelector('.pksave');if(s)s.click()}});
 })();
-document.getElementById('refBtn').addEventListener('click',function(){
-  loadQ(true);
-  if(window.dataRefresh)window.dataRefresh();
-  try{Promise.all([loadBrief(),loadLive(),loadClose(),loadBS()]).then(paint)}catch(e){}   /* 마감 브리핑·아침 브리핑·실시간 자료도 함께 다시 받기 */
-  /* 새 버전이 올라와 있으면 화면도 함께 새로고침(같은 버전이면 수치만 갱신) */
-  fetch('ver.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.v&&j.v!==APP_VER&&window.doUpdate)window.doUpdate()}).catch(function(){})
-});
+/* 12/10 첫 화면 새로고침: 시세만이 아니라 앱 전체(최신 버전·모든 자료)를 다시 열기 — 종목분석 새로고침과 같은 동작 */
+function appReload(reopenSam){try{if(reopenSam)sessionStorage.setItem('saReopen','1')}catch(e){}
+  var go=function(){location.replace(location.pathname+'?r='+Date.now()+location.hash)};
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().catch(function(){});setTimeout(go,300)},go);else go()}catch(e){go()}}
+document.getElementById('refBtn').addEventListener('click',function(){var ic=document.getElementById('refIc'),rb=this;ic.className='ic spin';rb.disabled=true;try{setStat('⏳ 새로고침 중…','busy')}catch(e){}appReload(false)});
 (async function(){window.PREQ=fetchQ();window.PREQ.catch(function(){});   /* 시세·브리핑·야간선물·지표를 한꺼번에 요청(예전엔 하나씩 차례로 기다림) */
   var pl=[loadLive(),loadClose(),loadBS(),loadNight(),loadPpi(),loadEcon()];await loadBrief();setInterval(function(){Promise.all([loadLive(),loadClose(),loadBS()]).then(paint)},300000);await Promise.all(pl);await loadQ(false);setInterval(function(){loadNight().then(function(){loadQ(false)})},20000)})();
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&BR)loadNight().then(function(){loadQ(false)})});
@@ -2863,10 +2861,7 @@ function saOpen(){
 }
 function saClose(){saEl('sam').classList.remove('on')}
 /* 12/10 새로고침: 최신 화면(앱 버전)·자료를 다시 받고, 종목분석 화면으로 다시 열기 */
-(function(){var b=document.getElementById('saRf');if(b)b.addEventListener('click',function(){b.disabled=true;b.textContent='⏳ 새로고침';
-    try{sessionStorage.setItem('saReopen','1')}catch(e){}
-    var go=function(){location.replace(location.pathname+'?r='+Date.now()+location.hash)};
-    try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().catch(function(){});setTimeout(go,300)},go);else go()}catch(e){go()}});
+(function(){var b=document.getElementById('saRf');if(b)b.addEventListener('click',function(){b.disabled=true;var i=document.getElementById('saRfIc');if(i)i.className='ic spin';appReload(true)});
   var re=0;try{re=sessionStorage.getItem('saReopen')==='1';sessionStorage.removeItem('saReopen')}catch(e){}
   if(re)setTimeout(function(){try{saOpen()}catch(e){}try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}},600)})();
 (function(){
