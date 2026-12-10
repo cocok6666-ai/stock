@@ -1398,9 +1398,8 @@ html body #sam .sah #saRf{flex:none;margin:0}
 .axrow .slch{min-width:0;padding:0 9px}.axnote{font-size:11.5px;color:#7a6a4a;margin:-2px 2px 6px}
 .sarl.duo>button .ptcnt .ptwait small{display:none!important}
 /* 12/10 포착 창 첫 줄: 유형 설명 + 지금 상태(버튼에서 옮김) */
-.pghd{margin:8px 14px 4px;padding:9px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.08);background:#fffdf6;font-size:12.5px;line-height:1.55;color:#3b3325}
-.pghd b{font-weight:900;color:#1d1a14}.pghd .pgs{display:block;margin-top:3px;font-weight:800;color:#7c2d12}.pghd .pgs small{font-weight:700;color:#6b5d45}
-#ptm .pghd{background:#effaf4;color:#1f4d3c}#nsm .pghd{background:#fdf2f8;color:#5b1838}#gpm .pghd{background:#fffbea}#ovm .pghd{background:#eff6ff;color:#1e3a5f}
+.pghd{margin:0;padding:10px 14px 9px;background:none!important;border:0;border-bottom:1px solid rgba(0,0,0,.08);border-radius:0;font-size:12.5px;line-height:1.55;color:inherit}
+.pghd b{font-weight:900}.pghd .pgs{display:block;margin-top:3px;font-weight:800;color:#7c2d12}.pghd .pgs small{font-weight:700;color:#6b5d45}
 .pghd:empty{display:none}
 html body .sarl.duo>button .pt1+.pt3{margin:2px auto 3px!important}
 /* 12/10 포착 4버튼: 줄 간격·세로 크기 키움 */
@@ -1476,7 +1475,7 @@ html body #sam .sarl.duo>button .ptday{margin-top:10px!important}
 <div class="pkm" id="gpm" role="dialog" aria-modal="true" aria-labelledby="gpT">
   <div class="pkb stb">
     <div class="sah"><h3 id="gpT">🌅 갭 라이즈 프리<small class="ptts">다음 날 시가 갭상승 후보 · 15:10 게시</small></h3><button class="sax" id="gpX" type="button">창닫기</button></div>
-    <div class="pghd" id="gpHd"></div><div class="stinfo" id="gpI"></div>
+    <div class="stinfo" id="gpI"></div>
     <div class="stl" id="gpB"></div>
     <button type="button" class="ctfab gpfab" id="gpFab" aria-label="갭 라이즈 프리 모의투자 열기"><img class="ctcat" src="img/arvis/owl/b4.webp?v=1" alt=""><b class="cttx">갭 라이즈 프리 모의투자</b><small class="ctsm"><em class="sen"><i class="ini">G</i>AP RISE-PRE</em> · 종가 매수<br><span id="gpFabS">후보 골라 담기 · 언제든 매도</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
   </div>
@@ -1490,7 +1489,7 @@ html body #sam .sarl.duo>button .ptday{margin-top:10px!important}
 <div class="pkm" id="ovm" role="dialog" aria-modal="true" aria-labelledby="ovT">
   <div class="pkb stb">
     <div class="sah"><h3 id="ovT">⭐ 오버나잇 패턴<small class="ptts">단기 ★5·★4 · 종가 매수 → 익일 장중 매도</small></h3><button class="sax" id="ovX" type="button">창닫기</button></div>
-    <div class="pghd" id="ovHd"></div><div class="stinfo" id="ovI"></div>
+    <div class="stinfo" id="ovI"></div>
     <div class="stl" id="ovB"></div>
     <button type="button" class="ctfab ovfab" id="ovFab" aria-label="오버나잇 모의투자 열기"><img class="ctcat" src="img/arvis/owl/b1.webp?v=1" alt=""><b class="cttx">오버나잇 패턴 모의투자</b><small class="ctsm"><em class="sen"><i class="ini">O</i>VERNIGHT</em> · 종가 매수<br><span id="ovFabS">후보 골라 담기 · 언제든 매도</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
   </div>
@@ -1505,7 +1504,7 @@ html body #sam .sarl.duo>button .ptday{margin-top:10px!important}
 <div class="pkm" id="nsm" role="dialog" aria-modal="true" aria-labelledby="nsT">
   <div class="pkb stb">
     <div class="sah"><h3 id="nsT">🌙 나이트 시그널<small class="ptts">정규 종가 매수 → NXT 종가·08:05·09:05 매도</small></h3><button class="sax" id="nsX" type="button">창닫기</button></div>
-    <div class="pghd" id="nsHd"></div><div class="stinfo" id="nsI"></div>
+    <div class="stinfo" id="nsI"></div>
     <div class="stl" id="nsB"></div>
     <button type="button" class="ctfab nsfab" id="nsFab" aria-label="NS SIMULATOR 열기"><img class="ctcat" src="img/arvis/owl/c6.webp?v=1" alt=""><b class="cttx">나이트 시그널 모의투자</b><small class="ctsm"><em class="sen"><i class="ini">N</i><i class="ini">S</i> SIMULATOR</em> · <i class="ini">N</i>ight <i class="ini">S</i>ignal<br><span id="nsFabS">후보 골라 담기 · 언제든 매도</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
   </div>
@@ -1531,7 +1530,7 @@ html body #sam .sarl.duo>button .ptday{margin-top:10px!important}
 <div class="pkm" id="ptm" role="dialog" aria-modal="true" aria-labelledby="ptT">
   <div class="pkb stb">
     <div class="sah"><h3 id="ptT">🚦 실시간 턴 시그널<small class="ptts">상승 전환 패턴 실시간 포착 <button type="button" class="pthelp" id="ptHelp">📘 차트 설명 보기</button></small></h3><button class="sax" id="ptX" type="button">창닫기</button></div>
-    <div class="pghd" id="ptHd"></div><div class="stinfo" id="ptI"></div>
+    <div class="stinfo" id="ptI"></div>
     <div class="stl" id="ptB"></div>
     <button type="button" class="ctfab" id="ctFab" aria-label="CT SIMULATOR 열기"><img class="ctcat" src="img/arvis/owl/b2.webp?v=1" alt=""><b class="cttx">턴 시그널 모의투자</b><small class="ctsm"><em class="sen"><i class="ini">C</i><i class="ini">T</i> SIMULATOR</em> · <i class="ini">C</i>hart <i class="ini">T</i>rading<br><span id="ctFabS">포착 종목 골라 담기 · 개수 제한 없음</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
   </div>
@@ -2316,7 +2315,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.53',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.54',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3388,12 +3387,18 @@ function stClose(){saEl('stm').classList.remove('on')}
     ov:'⭐ <b>핵심 단기 ★5·★4 종목</b>을 오늘 종가에 매수 → 다음 날 장중 매도',
     pt:'🔄 <b>바닥을 다지고 돌아서는 4가지 차트 패턴</b>을 장중 실시간 포착 · 14:30 확정 종목만 추천',
     ns:'🌙 <b>장 막판 수급·큰손 매집</b> 종목을 14:30부터 관찰 → 15:10 확정 · 종가 무렵 매수'};
-  function pgHd(){['gp','ov','pt','ns'].forEach(function(id){var h=saEl(id+'Hd'),b=saEl(id+'Sub'),a=saEl(id+'At');if(!h)return;
+  var PGH={};
+  function pgPut(id){var B=saEl(id+'B');if(!B)return;var h=B.querySelector(':scope>.pghd');
+    if(!h){h=document.createElement('div');h.className='pghd';B.insertBefore(h,B.firstChild)}else if(B.firstChild!==h)B.insertBefore(h,B.firstChild);
+    if(h.innerHTML!==PGH[id])h.innerHTML=PGH[id]||''}
+  function pgHd(){['gp','ov','pt','ns'].forEach(function(id){var b=saEl(id+'Sub'),a=saEl(id+'At');
     var w=b&&b.querySelector('.ptwait'),st='';
     if(w){var sm=w.querySelector('small'),t=w.cloneNode(true),z=t.querySelector('small');if(z)z.remove();st=esc(t.textContent.trim())+(sm&&sm.textContent?' — <small>'+esc(sm.textContent)+'</small>':'')}
     else if(b){var c=b.cloneNode(true),q=c.querySelector('.pthn');if(q)q.remove();st=esc(c.textContent.trim())}
     if(a&&a.textContent)st+=(st?' · ':'')+'<small>'+esc(a.textContent.trim())+'</small>';
-    h.innerHTML=PGD[id]+(st?'<span class="pgs">'+st+'</span>':'')})}
+    PGH[id]=PGD[id]+(st?'<span class="pgs">'+st+'</span>':'');pgPut(id)})}
+  /* 목록 창 내용이 다시 그려져도 맨 위에 설명 줄을 다시 붙임 */
+  ['gp','ov','pt','ns'].forEach(function(id){var B=saEl(id+'B');if(B&&window.MutationObserver)new MutationObserver(function(){var f=B.firstElementChild;if(!f||!f.classList.contains('pghd')||f.innerHTML!==(PGH[id]||''))pgPut(id)}).observe(B,{childList:true})});
   window.pgHd=pgHd;
   ['gp','ov','pt','ns'].forEach(function(id){var b=saEl(id+'Btn');if(b)b.addEventListener('click',function(){setTimeout(pgHd,0);setTimeout(pgHd,1500)})});
   setInterval(function(){if(!document.hidden)pgHd()},15000);setTimeout(pgHd,2500);
