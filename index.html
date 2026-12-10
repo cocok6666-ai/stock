@@ -1435,7 +1435,7 @@ html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:cen
 @keyframes nbIn{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 .nbring{position:absolute;left:28px;right:28px;top:-12px;height:30px;background:radial-gradient(circle at 50% 38%,#fff 0 3px,#9aa1a8 3.5px 6px,transparent 6.5px) 0 0/34px 30px repeat-x;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35));z-index:3}
 .nbx{position:absolute;right:8px;top:3px;width:24px;height:22px;border:0;border-radius:6px;background:rgba(255,255,255,.2);color:#fff;font-size:14px;line-height:22px;padding:0;z-index:4}
-.nbp{position:absolute;left:8px;right:12px;top:26px;bottom:36px;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:6px 6px 4px 4px;background:#fffdf5;box-shadow:3px 3px 0 #f3e9d2,6px 6px 0 #e6d8b8;scrollbar-width:none}
+.nbp{position:absolute;left:8px;right:12px;top:26px;bottom:36px;display:flex;overflow:hidden;touch-action:pan-y;overscroll-behavior:contain;border-radius:6px 6px 4px 4px;background:#fffdf5;box-shadow:3px 3px 0 #f3e9d2,6px 6px 0 #e6d8b8;scrollbar-width:none}
 .nbp::-webkit-scrollbar{display:none}
 .nbpg{flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box;padding:10px 12px 8px 26px;overflow-y:auto;color:#2d2416;font-size:15px;line-height:26px;
   background:linear-gradient(90deg,transparent 18px,#f2a3a3 18px 19.5px,transparent 19.5px),repeating-linear-gradient(#fffdf5 0 25px,#d9e6f2 25px 26px);background-attachment:local}
@@ -2370,7 +2370,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.68',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.69',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3949,11 +3949,15 @@ function stClose(){saEl('stm').classList.remove('on')}
       if(!A.length)pg.push('<div class="nbpg"><h4>📝 매매 일지</h4><div class="emp">아직 정산된 거래가 없어요.<br>모의투자에서 매도하면 여기에 적혀요.</div></div>');
       for(var i=0;i<A.length;i+=8){pg.push('<div class="nbpg"><h4>📝 매매 일지 <small>'+(i+1)+'~'+Math.min(i+8,A.length)+'</small></h4>'+A.slice(i,i+8).map(function(x){var h=x.h,v=+h.pnl||0;
         return '<div class="tr"><div class="a"><b>'+x.k[2]+' '+esc(h.n||h.c)+'</b><span class="'+cls(v)+'">'+((+h.pct||0)>0?'+':'')+(+h.pct||0).toFixed(2)+'% · '+(v>0?'+':'')+KW(v)+'</span></div><div class="b"><span>'+md(h.d)+' '+esc(h.t||'')+' → '+md(h.xd)+' '+esc(h.xt||'')+'</span><span>'+esc(String(h.why||'').slice(0,10))+'</span></div></div>'}).join('')+'</div>')}
-      P.innerHTML=pg.join('');P.scrollLeft=0;nav()}
-    function nav(){var n=P.children.length,i=Math.round(P.scrollLeft/Math.max(1,P.clientWidth));saEl('nbN').textContent=(i+1)+' / '+n;saEl('nbPrev').disabled=i<=0;saEl('nbNext').disabled=i>=n-1}
-    P.addEventListener('scroll',function(){clearTimeout(P._t);P._t=setTimeout(nav,60)});
-    saEl('nbPrev').addEventListener('click',function(){P.scrollBy({left:-P.clientWidth,behavior:'smooth'})});
-    saEl('nbNext').addEventListener('click',function(){P.scrollBy({left:P.clientWidth,behavior:'smooth'})});
+      P.innerHTML=pg.join('');P.scrollLeft=0;CUR=0;nav()}
+    /* 12/10 넘기기: 기본 가로 스크롤(스냅)이 한 번에 안 넘어가던 문제 → 손가락 밀기를 직접 판정해 한 장씩 */
+    var CUR=0;function go(i){var n=P.children.length;CUR=Math.max(0,Math.min(n-1,i));P.scrollTo({left:CUR*P.clientWidth,behavior:'smooth'});nav()}
+    var sx=0,sy=0,st=0;P.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+    P.addEventListener('touchend',function(e){var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)*1.2)go(CUR+(dx<0?1:-1))},{passive:true});
+    var mx=null;P.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')mx=e.clientX});P.addEventListener('pointerup',function(e){if(mx!=null&&Math.abs(e.clientX-mx)>30)go(CUR+(e.clientX<mx?1:-1));mx=null});
+    function nav(){var n=P.children.length,i=CUR;saEl('nbN').textContent=(i+1)+' / '+n;saEl('nbPrev').disabled=i<=0;saEl('nbNext').disabled=i>=n-1}
+    saEl('nbPrev').addEventListener('click',function(){go(CUR-1)});
+    saEl('nbNext').addEventListener('click',function(){go(CUR+1)});
     F.addEventListener('click',function(){render();M.classList.add('on')});
     P.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-nb]');if(!b)return;var a=b.getAttribute('data-nb');
       if(a==='reset'){if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='한 번 더 누르면 초기화';setTimeout(function(){if(b.isConnected){b.classList.remove('ok');b.textContent='초기화'}},4000);return}
