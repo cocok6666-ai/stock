@@ -1477,29 +1477,38 @@ html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:cen
 .exb2 .exyes{background:linear-gradient(135deg,#ef4444,#be185d);color:#fff}
 /* 화면 확대 막기: 글자 자동 확대(폰트 부스팅) 끄기, 두 번 탭 확대 끄기 */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
-/* 12/11 서랍 메뉴(오른쪽 아래): 종목분석(크고 맨 위 층) → 체이서·매매수첩(같은 크기, 아래 층), 살짝 겹침, 배경 살짝 투명 */
+/* 12/11 서랍 메뉴 v3 — 앱 머리 버튼과 같은 '어두운 유리 + 가는 빛 테두리' 계열. 왼쪽에 당김 손잡이(유형 색), 종목분석은 ARVIS 로고 그라데이션 */
 html body #jpBtn,html[data-theme] body #jpBtn,html body .safab,html body #nbFab,html[data-theme] body header .rb#jpBtn{display:none!important}
 .drw{position:fixed;right:0;bottom:calc(-26px + env(safe-area-inset-bottom));z-index:45;display:flex;flex-direction:column;align-items:flex-end;transition:opacity .2s,transform .2s}
 .drw.hide{opacity:0;transform:translateX(60px);pointer-events:none}
-.drt{position:relative;padding:12px 0 14px;border-radius:14px 0 0 14px;border:1.5px solid;border-right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;font-family:inherit;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.drt .drl{writing-mode:vertical-rl;text-orientation:upright;font-weight:900;letter-spacing:2px;line-height:1}
-.drt.dsa{width:42px;min-height:156px;z-index:3}.drt.dsa .drl{font-size:19px}
-.drt.dch,.drt.dnb{width:42px;min-height:100px}.drt.dch{margin-bottom:-10px;padding-bottom:20px}.drt.dnb{margin-top:-10px;padding-top:20px;padding-bottom:30px;border-radius:14px 0 0 0}.drt.dch .drl,.drt.dnb .drl{font-size:13.5px;letter-spacing:1.5px}   /* 수첩 서랍 아래 여분은 화면 밖으로(가려진 듯) */
-.drt.dch,.drt.dnb{z-index:1}
-.drt:active{transform:translateX(-3px)}
-.drb{position:absolute;top:-8px;left:-11px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ef4444;color:#fff;font-style:normal;font-size:11.5px;font-weight:900;line-height:20px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);display:none}
+.drt{--ac:#5eeaff;position:relative;width:42px;padding:14px 0 16px 4px;border-radius:16px 0 0 16px;border:1px solid rgba(94,234,255,.38);border-right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;font-family:inherit;
+  background:linear-gradient(160deg,rgba(26,40,72,.78),rgba(10,17,36,.78));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#e6f1ff;
+  box-shadow:-6px 6px 18px rgba(0,0,0,.38),inset 1px 1px 0 rgba(255,255,255,.08);transition:transform .15s}
+/* 당김 손잡이: 유형 색으로 빛나는 짧은 막대 */
+.drt::before{content:'';position:absolute;left:6px;top:50%;width:3px;height:26px;margin-top:-13px;border-radius:2px;background:var(--ac);box-shadow:0 0 8px var(--ac);opacity:.9}
+.drt .drl{writing-mode:vertical-rl;text-orientation:upright;font-weight:800;letter-spacing:2px;line-height:1;padding-left:6px}
+.drt:active{transform:translateX(-4px)}
+.drt.dch{--ac:#22d3ee;min-height:100px;margin-bottom:-12px;padding-bottom:24px;z-index:1}
+.drt.dnb{--ac:#fbbf24;min-height:100px;margin-top:-12px;padding-top:24px;padding-bottom:30px;border-radius:16px 0 0 0;z-index:1}
+.drt.dch .drl,.drt.dnb .drl{font-size:13.5px;color:#c9dbf2}
+/* 종목분석: 가운데·위 층, 로고 색 테두리와 글자 */
+.drt.dsa{--ac:#a78bfa;min-height:158px;z-index:3;border:1px solid transparent;border-right:0;
+  background:linear-gradient(160deg,rgba(30,44,80,.86),rgba(12,19,40,.86)) padding-box,linear-gradient(180deg,#5eeaff,#a78bfa 55%,#f472b6) border-box;
+  box-shadow:-8px 8px 22px rgba(0,0,0,.45),0 0 14px rgba(167,139,250,.28)}
+.drt.dsa::before{background:linear-gradient(180deg,#5eeaff,#a78bfa,#f472b6);height:40px;margin-top:-20px;box-shadow:0 0 10px rgba(167,139,250,.8)}
+.drt.dsa .drl{font-size:19px;font-weight:900;background:linear-gradient(180deg,#7ef0ff,#c4b5fd 55%,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 4px rgba(167,139,250,.35))}
+/* 배지 */
+.drb{position:absolute;top:-8px;left:-11px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:linear-gradient(135deg,#ff4d6d,#e11d48);color:#fff;font-style:normal;font-size:11.5px;font-weight:900;line-height:20px;text-align:center;box-shadow:0 2px 8px rgba(225,29,72,.5);display:none}
 .drb.on{display:block}.drb.pl{animation:drPl 1.2s ease-in-out infinite}
 @keyframes drPl{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 0 0 7px rgba(239,68,68,0)}}
-.drnew{position:absolute;top:-8px;left:-12px;padding:1px 6px;border-radius:8px;background:linear-gradient(135deg,#ff3b5c,#ff9500);color:#fff;font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.3px;box-shadow:0 2px 6px rgba(0,0,0,.35);display:none;animation:drPl 1.4s ease-in-out infinite}
+.drnew{position:absolute;top:-9px;left:-13px;padding:1px 6px;border-radius:8px;background:linear-gradient(135deg,#ff3b5c,#ff9500);color:#fff;font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.3px;box-shadow:0 2px 8px rgba(255,59,92,.45);display:none;animation:drPl 1.4s ease-in-out infinite}
 .drnew.on{display:block}
-/* 어두운 화면 */
-.drt.dsa{background:linear-gradient(180deg,rgba(5,150,105,.7),rgba(6,95,70,.7));border-color:#34d399;color:#ecfdf5;box-shadow:-4px 4px 14px rgba(0,0,0,.35)}
-.drt.dch{background:linear-gradient(180deg,rgba(14,116,144,.66),rgba(22,78,99,.66));border-color:#22d3ee;color:#e0faff;box-shadow:-3px 3px 10px rgba(0,0,0,.3)}
-.drt.dnb{background:linear-gradient(180deg,rgba(217,119,6,.66),rgba(146,64,14,.66));border-color:#fbbf24;color:#fffbeb;box-shadow:-3px 3px 10px rgba(0,0,0,.3)}
-/* 밝은 화면 */
-html[data-theme=light] .drt.dsa{background:linear-gradient(180deg,rgba(220,252,231,.74),rgba(167,243,208,.74));border-color:#059669;color:#065f46;box-shadow:-3px 3px 10px rgba(5,150,105,.22)}
-html[data-theme=light] .drt.dch{background:linear-gradient(180deg,rgba(224,247,252,.7),rgba(186,230,242,.7));border-color:#0891b2;color:#075985;box-shadow:-3px 3px 8px rgba(8,145,178,.2)}
-html[data-theme=light] .drt.dnb{background:linear-gradient(180deg,rgba(254,243,199,.7),rgba(253,230,138,.7));border-color:#d97706;color:#92400e;box-shadow:-3px 3px 8px rgba(217,119,6,.2)}
+/* 밝은 화면: 흰 유리 + 유형 색 손잡이 */
+html[data-theme=light] .drt{background:linear-gradient(160deg,rgba(255,255,255,.86),rgba(241,245,249,.82));border-color:rgba(14,116,144,.28);color:#1e293b;box-shadow:-5px 5px 14px rgba(15,23,42,.14),inset 1px 1px 0 #fff}
+html[data-theme=light] .drt.dch{--ac:#0891b2}html[data-theme=light] .drt.dnb{--ac:#d97706}
+html[data-theme=light] .drt.dch .drl,html[data-theme=light] .drt.dnb .drl{color:#334155}
+html[data-theme=light] .drt.dsa{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(245,243,255,.88)) padding-box,linear-gradient(180deg,#06b6d4,#8b5cf6 55%,#ec4899) border-box;box-shadow:-6px 6px 16px rgba(76,29,149,.16)}
+html[data-theme=light] .drt.dsa .drl{background:linear-gradient(180deg,#0891b2,#7c3aed 55%,#db2777);-webkit-background-clip:text;background-clip:text;color:transparent;filter:none}
 .drslide{will-change:transform}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
@@ -2412,7 +2421,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.11',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.12',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
