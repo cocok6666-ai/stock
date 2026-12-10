@@ -2287,7 +2287,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.33',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.34',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3322,7 +3322,14 @@ function stClose(){saEl('stm').classList.remove('on')}
   function ptMin(s){s=String(s||'');return (+s.slice(0,2))*60+(+s.slice(3,5))}
   function ptNowT(P){P=P||ptSrc()||{};if(P.fin)return '15:30';var k=kst(),t=P.t||k.hm;return P.asof===k.d&&k.hm>t?(k.hm>'15:30'?'15:30':k.hm):t}   /* 수집은 3분 간격이라 기기 시각으로 14:30 확정 시점을 맞춘다 */
   function ptConfOk(x){var t=String(x[10]||'');if(!t)return true;var P=ptSrc();if(!P||!P.live)return true;var n=ptNowT(P);
-    if(n<PTCT||ptMin(n)-ptMin(t)<PTCH||x[14])return false;var cur=(+x[5]||0)*(1+(+x[6]||0)/100);return (+x[6]||0)>=0&&(!(+x[13]>0)||cur>=x[13]*0.995)}
+    if(n<PTCT||ptMin(n)-ptMin(t)<PTCH||x[14])return false;var cur=(+x[5]||0)*(1+(+x[6]||0)/100);return (+x[6]||0)>=0&&(!(+x[13]>0)||cur>=x[13]*0.995)&&ptDDok(x,P)}
+  /* 12/10 ⑤ 포착 뒤 한 번이라도 포착가 -2% 아래로 밀렸으면 제외(자동 손절 -2%에 걸렸을 종목 = 신호가 유지된 게 아님). 1분봉 저가로 확인 */
+  var PTDD={},PTDL={},PTDT=0;
+  function ptDDok(x,P){var c=x[0],k=c+'|'+(P.asof||'');if(PTDD[k]!=null)return PTDD[k];ptDDload(x,P,k);return false}
+  function ptDDload(x,P,k){if(PTDL[k])return;PTDL[k]=1;var d8=String(P.asof||'').replace(/-/g,''),t0=String(x[10]||'0900').replace(':','');
+    saGetC('https://api.stock.naver.com/chart/domestic/item/'+encodeURIComponent(x[0])+'/minute?startDateTime='+d8+'0900&endDateTime='+d8+'1530',90e3).then(function(a){
+      a=(Array.isArray(a)?a:[]).map(function(z){return {t:String(z.localDateTime||'').slice(8,12),l:saN(z.lowPrice),c:saN(z.currentPrice!=null?z.currentPrice:z.closePrice)}}).filter(function(z){return z.t>=t0});
+      var lo=a.reduce(function(m,z){var v=z.l>0?z.l:z.c;return v>0&&v<m?v:m},Infinity);PTDD[k]=a.length?!(+x[13]>0&&lo<x[13]*0.98):true}).catch(function(){PTDD[k]=true}).then(function(){PTDL[k]=0;clearTimeout(PTDT);PTDT=setTimeout(function(){ptBtnTxt();if(saEl('ptm').classList.contains('on'))ptRender()},150)})}
   function ptEarlyOk(x){return ptConfOk(x)}
   function ptWaitN(){var P=ptSrc();if(!P||!P.rows)return 0;return P.rows.filter(function(x){return x[4]==='go'&&(+x[12]||0)>=80&&!x[14]&&!ptConfOk(x)}).length}
   var SLOPT=[0,-1,-2,-3,-5];
@@ -3351,7 +3358,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     var nk={keep:keep,drop:drop};if(JSON.stringify(nk)!==JSON.stringify(o)){try{lsSet(k,JSON.stringify(nk));Object.keys(localStorage).forEach(function(z){if(z.indexOf('p5_'+key.split('_')[0]+'_')===0&&z!==k)localStorage.removeItem(z)})}catch(e){}}
     P5D[key.split('_')[0]]=drop;var S={};keep.forEach(function(c){S[c]=1});return rows.filter(function(x){return S[id(x)]})}
   function p5Note(t){var d=P5D[t]||[];if(!d.length)return '';return '<div class="p5n">↔ 더 높은 점수로 교체 · '+d.slice(-4).reverse().map(function(x){return esc(x.t)+' '+esc(x.n)+' → <b>'+esc(x.to)+'</b>'}).join(' · ')+'</div>'}
-  function ptRows(){var P=ptSrc();if(!P||!P.rows)return null;return pick5('ptc_'+P.asof,P.rows.filter(function(x){return x[4]==='go'}),function(x){return x[0]},function(x){return (+x[12]||0)>=80&&!x[14]&&ptEarlyOk(x)},function(x){return +x[12]||0},typeof CT!=='undefined'&&CT?CT.pos.map(function(q){return q.c}):[]).sort(function(a,b){return (a[4]==='go'?0:1)-(b[4]==='go'?0:1)||(+b[12]||0)-(+a[12]||0)||b[7]-a[7]})}   /* 단계 → 예시 모양 유사도 점수 순 */
+  function ptRows(){var P=ptSrc();if(!P||!P.rows)return null;return pick5('ptd_'+P.asof,P.rows.filter(function(x){return x[4]==='go'}),function(x){return x[0]},function(x){return (+x[12]||0)>=80&&!x[14]&&ptEarlyOk(x)},function(x){return +x[12]||0},typeof CT!=='undefined'&&CT?CT.pos.map(function(q){return q.c}):[]).sort(function(a,b){return (a[4]==='go'?0:1)-(b[4]==='go'?0:1)||(+b[12]||0)-(+a[12]||0)||b[7]-a[7]})}   /* 단계 → 예시 모양 유사도 점수 순 */
   function ptSc(x){var v=+x[12];if(!(v>0))return '';var c=v>=80?'hi':v>=65?'md':'lo';return '<i class="ptsc '+c+'" title="예시 그래프와 모양 유사도"><u style="width:'+v+'%"></u><span>유사도 '+v+'</span></i>'}
   function ptBtnTxt(){var R=ptRows(),s=saEl('ptSub'),a=saEl('ptAt'),P=ptSrc();if(!s)return;if(!R){s.textContent='';return}
     var g=R.filter(function(x){return x[4]==='go'}).length,nw=ptNew();s.innerHTML='🎯 <b>'+g+'</b>종목<span class="pthn" data-k="ct_v2"></span>'+(nw?' <i class="ptnew">NEW '+nw+'</i>':'');dayPnl();
@@ -3364,7 +3371,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     if(!R){I.textContent='';B.innerHTML='<p class="empty" style="margin:14px">아직 패턴 자료가 없어요. 평일 15:10 분석 때 함께 만들어져요.</p>';return}
     var c={};R.forEach(function(x){var k=x[3];c[k]=c[k]||{go:0,near:0};c[k][x[4]]++});
     I.innerHTML='<div class="ptcs">'+['dbl','ihs','wdg','gc'].map(function(k){var n=c[k]||{go:0,near:0};return '<button type="button" class="ptcd '+k+(PTF===k?' on':'')+'" data-f="'+k+'"><svg viewBox="0 0 84 50" class="pti">'+PTI[k]+'</svg><span class="ptcx"><b>'+PTN[k]+'</b><span><i>🚀'+n.go+'</i></span></span></button>'}).join('')+'</div>'
-      +'<div class="ptinfo">'+(P.live?(P.fin?'🏁 <b>'+esc(P.asof)+' 마감</b> · ':'<i class="ldlv">LIVE</i><b>'+esc(P.t||'')+'</b> 3분마다 · '):'<b>'+esc(P.asof)+'</b> 일봉 · ')+'🎯 <b>4개 패턴 합쳐 유사도 80점↑ 높은 순 5종목</b>만 표시 · 더 높은 점수가 나오면 교체(산 종목은 고정) · 🚀 내일 상승 기대'+(ptWaitN()?' · ⏱ 신호 유지 확인 중 <b>'+ptWaitN()+'</b>종목':'')+'<br>✅ <b>추천 확정</b>: 처음 포착 뒤 2시간 이상 신호 유지 + 14:30 이후 돌파선·포착가 위 (일봉 돌파는 종가 근처에서 확인)'+p5Note('pt')+(PTF?' · <a href="#" data-f="">전체 보기</a>':'')+'</div>';
+      +'<div class="ptinfo">'+(P.live?(P.fin?'🏁 <b>'+esc(P.asof)+' 마감</b> · ':'<i class="ldlv">LIVE</i><b>'+esc(P.t||'')+'</b> 3분마다 · '):'<b>'+esc(P.asof)+'</b> 일봉 · ')+'🎯 <b>4개 패턴 합쳐 유사도 80점↑ 높은 순 5종목</b>만 표시 · 더 높은 점수가 나오면 교체(산 종목은 고정) · 🚀 내일 상승 기대'+(ptWaitN()?(P.live&&ptNowT(P)>=PTCT?' · ✖ 확정 조건 미달 <b>'+ptWaitN()+'</b>종목':' · ⏱ 신호 유지 확인 중 <b>'+ptWaitN()+'</b>종목'):'')+'<br>✅ <b>추천 확정</b>: 처음 포착 뒤 2시간 이상 신호 유지 + 그동안 포착가 -2% 아래로 밀린 적 없음 + 14:30 이후 돌파선·포착가 위 (일봉 돌파는 종가 근처에서 확인)'+p5Note('pt')+(PTF?' · <a href="#" data-f="">전체 보기</a>':'')+'</div>';
     var rows=R.filter(function(x){return !PTF||x[3]===PTF}),h='',last='';
     if(PTF)h+='<div class="ptd" style="margin:8px 14px">'+PTD[PTF]+'</div>';
     rows.forEach(function(x){if(x[4]!==last){last=x[4];h+='<div class="ptg">'+PTS[x[4]]+(x[4]==='go'?' <small>내일 상승 기대</small>':' <small>2~3일 안 돌파 예상</small>')+'</div>'}
