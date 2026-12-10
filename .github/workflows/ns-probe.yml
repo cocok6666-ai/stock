@@ -1,0 +1,19 @@
+name: ns-probe
+# 나이트 시그널 점검(분석용): 지난 거래일들을 3분 단위로 다시 판별해 75점 포착 직후 흐름 확인(게시 안 함)
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: '날짜(쉼표) 예 2026-12-09,2026-12-10'
+        default: '2026-12-10'
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          DAYS: ${{ github.event.inputs.days }}
+        run: |
+          case "$DAYS" in *[!0-9,-]*) exit 1;; esac
+          node scripts/ns_probe.js
