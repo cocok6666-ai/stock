@@ -1427,7 +1427,7 @@ html body .ctrule .ctrl{font-weight:700}
 html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:center;box-sizing:border-box;padding-left:0!important;padding-right:0!important}
 /* 12/10 매매 일지(수첩): 4개 모의투자 기록을 한 번에 */
 .capw{position:relative}
-.nbfab{position:absolute;left:50%;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;padding:0;border:0;background:none;z-index:5;cursor:pointer;filter:drop-shadow(0 3px 5px rgba(80,40,10,.35));transition:transform .15s}
+.nbfab{position:absolute;left:50%;top:0;width:56px;height:56px;margin:-26px 0 0 -28px;padding:0;border:0;background:none;z-index:5;cursor:pointer;filter:drop-shadow(0 3px 5px rgba(80,40,10,.35));transition:transform .15s}
 .nbfab img{width:100%;height:100%;display:block}.nbfab:active{transform:scale(.92)}
 .nbm{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(20,14,8,.28)}
 .nbm.on{display:flex}
@@ -1452,6 +1452,8 @@ html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:cen
 .nbf{position:absolute;left:0;right:0;bottom:6px;display:flex;align-items:center;justify-content:center;gap:16px;color:#fff;font-size:16px}
 .nbf button{width:30px;height:24px;border:0;border-radius:7px;background:rgba(255,255,255,.22);color:#fff;font-size:18px;line-height:22px;padding:0}
 .nbf button:disabled{opacity:.3}
+/* 수첩 아이콘 자리: 왼쪽 아래 버튼(턴)의 게시 시각 칸을 왼쪽으로 비켜 줌 */
+html body #sam .sarl.duo #ptBtn>.pt3:first-child{margin-right:30px!important;max-width:calc(100% - 30px)!important;font-size:9.8px!important;letter-spacing:-.4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2359,7 +2361,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.64',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.65',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3498,7 +3500,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     else if(today&&!P.fin&&ptNowT(P)<PTCT)s.innerHTML=waitH('🔍 신호 유지 확인 중',ptWaitN()?ptWaitN()+'종목 지켜보는 중':'포착 종목 기다리는 중','ct_v2');
     else if(today&&!g)s.innerHTML=waitH('📭 오늘은 추천 없음',mkWeakAt(PTCT)?'약세장 ('+esc(mkWeakAt(PTCT))+')':'14:30 확정 통과 종목 없음','ct_v2');
     else s.innerHTML='🎯 <b>'+g+'</b>종목<span class="pthn" data-k="ct_v2"></span>'+(nw?' <i class="ptnew">NEW '+nw+'</i>':'');dayPnl();
-    var d=String(P.asof||'');if(a&&d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()],md=d.slice(5).replace('-','/')+'('+w+')';a.textContent=OF?'🕒 평일 09:05~15:30 실시간':P.live?(P.fin?'🏁 '+md+' 15:30 마감'+((ptRows()||[]).length?' · 확정 '+(ptRows()||[]).length+'종목':''):(ptNowT(P)<PTCT?'⏱ 확인 중 '+ptWaitN()+' · 14:30 확정':((ptRows()||[]).length?'✅ 14:30 확정 · '+(ptRows()||[]).length+'종목':'🏁 14:30 확정'))):'🕒 '+md+' 일봉'}}
+    var d=String(P.asof||'');if(a&&d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()],md=d.slice(5).replace('-','/')+'('+w+')';a.textContent=OF?'🕒 평일 09:05~15:30':P.live?(P.fin?'🏁 '+md+' 15:30 마감'+((ptRows()||[]).length?' · 확정 '+(ptRows()||[]).length+'종목':''):(ptNowT(P)<PTCT?'⏱ 확인 중 '+ptWaitN()+' · 14:30 확정':((ptRows()||[]).length?'✅ 14:30 확정 · '+(ptRows()||[]).length+'종목':'🏁 14:30 확정'))):'🕒 '+md+' 일봉'}}
   function ptHit(P){var H=P&&P.hit&&P.hit.by;if(!H)return '<div class="pth">📊 <b>검증 장부</b> — 포착·임박 종목의 다음날 시가·종가·5일 뒤 종가를 매일 자동 기록해요. 표본이 쌓이면 여기에 패턴별 성적이 나와요.</div>';
     var f=function(v,w){return v==null?'—':'<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</em>'+(w==null?'':'<small> ('+w+'%)</small>')};
     var r=[];['dbl','ihs','wdg','gc'].forEach(function(p){['go','near'].forEach(function(s){var x=H[p+'_'+s];if(x)r.push('<tr><td>'+PTN[p]+' '+PTS[s].split(' ')[0]+'</td><td>'+x.n+'</td><td>'+f(x.o,x.ow)+'</td><td>'+f(x.c1,x.c1w)+'</td><td>'+f(x.c5,x.c5w)+'</td></tr>')})});
