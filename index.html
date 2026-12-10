@@ -1333,7 +1333,12 @@ html body .pkm .sit.runs td small{display:block;font-size:11px;font-weight:600;c
 html body .pkm .sit.runs td:last-child .pnl{font-size:14px}
 html body .pkm .sit.hist td{padding-top:9px;padding-bottom:9px;line-height:1.4}
 
-html body #sam .sarl.duo>button .ptcnt .pthn b{font-size:22px}
+html body #sam .sarl.duo>button .ptcnt .pthn{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:rgba(255,255,255,.7);font-size:11px;font-weight:700;color:#5c4a24;vertical-align:3px;letter-spacing:-.2px;white-space:nowrap}
+
+html body #sam .sarl.duo>button .ptcnt{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:3px;row-gap:3px;line-height:1.2!important;min-height:30px!important;white-space:normal!important}
+html body #sam .sarl.duo>button .ptcnt .pthn{margin-left:4px;vertical-align:0}
+html body #sam .sarl.duo>button .ptcnt .ptnew{font-size:10px;padding:0 5px}
+html body #sam .sarl.duo>button .ptcnt .ptnew{order:1}html body #sam .sarl.duo>button .ptcnt::after{content:"";order:2;flex-basis:100%;height:0}html body #sam .sarl.duo>button .ptcnt .pthn{order:3;margin-left:0}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2239,7 +2244,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.22',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.23',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3665,7 +3670,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     setInterval(run,120e3);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(run,1500)});setTimeout(run,4000)})();
   /* 12/10 포착 4버튼 맨 아래 '오늘의 수익': 각 모의투자 거래 기록 중 오늘 매도(정산)된 손익 합계 */
   function dayPnl(){var d=kst().d;
-    [].forEach.call(document.querySelectorAll('.pthn'),function(e){var o=null;try{o=JSON.parse(lsGet(e.getAttribute('data-k'))||'null')}catch(x){}var n=o&&o.pos?o.pos.length:0;e.innerHTML=n?' · 매수 <b>'+n+'</b>':''});[['gp','gpsim_v1'],['ov','ovsim_v1'],['pt','ct_v2'],['ns','ns_v2']].forEach(function(z){var e=saEl(z[0]+'Day');if(!e)return;var o=null;try{o=JSON.parse(lsGet(z[1])||'null')}catch(x){}
+    [].forEach.call(document.querySelectorAll('.pthn'),function(e){var o=null;try{o=JSON.parse(lsGet(e.getAttribute('data-k'))||'null')}catch(x){}var n=o&&o.pos?o.pos.length:0,m=(o&&o.hist||[]).filter(function(h){return String(h.xd||'').slice(0,10)===d}).length;e.innerHTML='매수 '+n+' · 매도 '+m});   /* 매수 = 지금 보유, 매도 = 오늘 판 건수 */[['gp','gpsim_v1'],['ov','ovsim_v1'],['pt','ct_v2'],['ns','ns_v2']].forEach(function(z){var e=saEl(z[0]+'Day');if(!e)return;var o=null;try{o=JSON.parse(lsGet(z[1])||'null')}catch(x){}
     /* 오늘 매도된 거래 + 오늘 마감한 지난 회차 손익(회차를 끝내면 기록이 지난 회차로 옮겨가므로) */
     var H=(o&&o.hist||[]).filter(function(h){return String(h.xd||'').slice(0,10)===d}),v=H.reduce(function(a,h){return a+(+h.pnl||0)},0);
     (o&&o.runs||[]).forEach(function(r){if(String(r.to||'').slice(0,10)===d)v+=(+r.pnl||0)});
