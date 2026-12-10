@@ -2226,7 +2226,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.16',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.17',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3652,7 +3652,9 @@ function stClose(){saEl('stm').classList.remove('on')}
     setInterval(run,120e3);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(run,1500)});setTimeout(run,4000)})();
   /* 12/10 포착 4버튼 맨 아래 '오늘의 수익': 각 모의투자 거래 기록 중 오늘 매도(정산)된 손익 합계 */
   function dayPnl(){var d=kst().d;[['gp','gpsim_v1'],['ov','ovsim_v1'],['pt','ct_v2'],['ns','ns_v2']].forEach(function(z){var e=saEl(z[0]+'Day');if(!e)return;var o=null;try{o=JSON.parse(lsGet(z[1])||'null')}catch(x){}
+    /* 오늘 매도된 거래 + 오늘 마감한 지난 회차 손익(회차를 끝내면 기록이 지난 회차로 옮겨가므로) */
     var H=(o&&o.hist||[]).filter(function(h){return String(h.xd||'').slice(0,10)===d}),v=H.reduce(function(a,h){return a+(+h.pnl||0)},0);
+    (o&&o.runs||[]).forEach(function(r){if(String(r.to||'').slice(0,10)===d)v+=(+r.pnl||0)});
     e.innerHTML='오늘의 수익 : <b class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':v<0?'-':'')+Math.abs(Math.round(v)).toLocaleString('ko-KR')+'원</b>'})}
   dayPnl();setInterval(function(){if(!document.hidden)dayPnl()},20e3);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(dayPnl,2500)});
   ['gpcX','ovcX','ctX','nscX','ptX','nsX','gpX','ovX'].forEach(function(id){var e=saEl(id);if(e)e.addEventListener('click',function(){setTimeout(dayPnl,300)})});
