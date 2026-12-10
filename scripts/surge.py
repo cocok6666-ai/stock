@@ -22,7 +22,7 @@ ACC_VOL_RATIO, TOP_VOL_RANK = 3.0, 100
 WARM_HM, CUT_HM = 910, 1030                               # 목록 허용 시간대 09:10~10:30 (밖에서도 장부 기록은 남김) — 2026-12-03 장부 2차 판정
 LIST_RK_MIN, EX_LO, EX_HI = 21, 8.0, 11.0               # 2차 규칙: 거래대금 1~20위 대형주 제외 · 포착 등락률 8~11% 구간 제외
 LED_DAYS, CHK, FEE = 10, (3, 5, 10, 20, 30, 60, 120), 0.25          # 장부 보관 일수 · 사후 확인 분 · 왕복 비용(%)
-EV_CAP = {"acc": 60, "top": 60, "fast": 60, "nh": 60, "v2": 40, "ctl": 40, "evo": 40}                    # 거래량: 가속형=같은 구간 분당 거래량이 오늘 평균의 3배 이상 / 상위형=거래량 상위 100위 이내
+EV_CAP = {"acc": 60, "top": 60, "fast": 60, "nh": 60, "v2": 40, "ctl": 40, "evo": 40, "v3": 40}                    # 거래량: 가속형=같은 구간 분당 거래량이 오늘 평균의 3배 이상 / 상위형=거래량 상위 100위 이내
 
 def load(p, dflt):
     try:
@@ -108,7 +108,7 @@ def led_sum(L):
     tr = []
     for d in sorted(TR):
         m = TR[d]
-        lk = "evo" if m.get("evo") else "v2" if m.get("v2") else None
+        lk = "v3" if m.get("v3") else "evo" if m.get("evo") else "v2" if m.get("v2") else None
         tr.append({"d": d, "l": sg(m[lk]) if lk else None, "lk": lk, "a": sg(m["acc"]) if m.get("acc") else None})
     E = L.get("evo") or {}
     return {"days": len({e["d"] for e in L["ev"]}), "rows": out, "sc": sc, "tr": tr,
@@ -328,6 +328,15 @@ def calc(rt_p, hist_p, out_p, led_p=None):
         fired.add((v, c, B))
         cnt[v] = cnt.get(v, 0) + 1
         L["ev"].append({"d": today, "t": tstr, "ts": round(ts), "c": c, "v": v, "px": px, "p": pct, "f": f, "r": {}})
+    # 12/10 목록 보강(사용자 승인): ① 지금 최근 고점을 새로 넘는 중(nh)인 종목만 ② 3일 연속 급등 종목 제외
+    #   근거: 장부 가속형 30분 뒤 평균 nh=1 -0.78% vs nh=0 -1.84% / 카페24(12/08 +13%·12/09 +5%·12/10 가속 포착 뒤 30분 -4.4%)
+    #   3일 연속 = 직전 2거래일(장부 날짜) 모두 가속·대조군(+5%↑ 거래대금 상위)·상위·신고 신호가 있었던 종목
+    pdays = sorted({e["d"] for e in L["ev"] if e["d"] < today})[-2:]
+    hot = {}
+    for e in L["ev"]:
+        if e["d"] in pdays and e["v"] in ("acc", "ctl", "top", "nh", "fast"):
+            hot.setdefault(e["c"], set()).add(e["d"])
+    run3 = {c for c, ds in hot.items() if len(pdays) == 2 and len(ds) == 2}
     found = {}
     for c, x5 in D.items():
         n, px, pct, tv = x5[:4]
@@ -345,6 +354,7 @@ def calc(rt_p, hist_p, out_p, led_p=None):
         eok = dp is not None and rule_ok(RULE, tstr, dp, rank[c], pct, nh0)   # 진화 규칙(추적점수 학습) — 목록은 이 규칙을 따른다
         if EVO_ON:
             lok = eok
+        lok = lok and nh0 and c not in run3                      # ①·② 목록 보강
         if dp is not None and lok:
             kinds.append("가속")
             delta_p = round(dp, 1)
@@ -361,6 +371,8 @@ def calc(rt_p, hist_p, out_p, led_p=None):
             fire("acc", c, n, px, pct, tv, {"dp": round(dp, 1), "rk": rank[c], "nh": 1 if nh0 else 0})
             if eok:
                 fire("evo", c, n, px, pct, tv, {"dp": round(dp, 1), "rk": rank[c], "g": EVO.get("gen", 0)})   # 진화 규칙 목록 신호(세대 기록)
+            if lok:
+                fire("v3", c, n, px, pct, tv, {"dp": round(dp, 1), "rk": rank[c], "g": EVO.get("gen", 0)})    # 12/10 목록(진화 규칙 + 신고가 + 3일 연속 제외) — evo와 비교
             if nhk:
                 fire("nh", c, n, px, pct, tv, {"dp": round(dp, 1)})       # 가속 + 최근 18분 최고치 경신 중
             if lok2 and WARM_HM <= hm < CUT_HM:
