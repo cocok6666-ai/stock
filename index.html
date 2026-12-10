@@ -1414,6 +1414,7 @@ html body #sam .sah #saRf{position:static!important;overflow:visible!important;d
   width:auto!important;height:32px!important;padding:0 9px!important;border-radius:10px!important;background:#fffaf0!important;border:1px solid #c9b48a!important;box-shadow:0 1px 3px rgba(120,90,30,.15)!important;
   color:#5b4a2a!important;font-size:13px!important;font-weight:800!important;letter-spacing:-.3px;white-space:nowrap;line-height:1}
 html body #sam .sah #saRf .rfz{display:inline-block;font-size:14px;line-height:1}
+html body #sam .sahl{flex:0 1 auto!important}html body #sam .sah #saRf{margin:0 auto!important}html body #sam .sah #saX{margin-left:0!important}
 @media (max-width:380px){html body #sam .sah .sahl #saT{font-size:clamp(17px,5.5vw,21px)!important}html body #sam .sah #saRf{padding:0 7px!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
@@ -2321,7 +2322,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.56',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.57',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
