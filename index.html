@@ -1402,6 +1402,7 @@ html body #sam .sah #saRf{flex:none;margin:0}
 .pghd b{font-weight:900;color:#1d1a14}.pghd .pgs{display:block;margin-top:3px;font-weight:800;color:#7c2d12}.pghd .pgs small{font-weight:700;color:#6b5d45}
 #ptm .pghd{background:#effaf4;color:#1f4d3c}#nsm .pghd{background:#fdf2f8;color:#5b1838}#gpm .pghd{background:#fffbea}#ovm .pghd{background:#eff6ff;color:#1e3a5f}
 .pghd:empty{display:none}
+html body .sarl.duo>button .pt1+.pt3{margin:2px auto 3px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1607,8 +1608,8 @@ html body #sam .sah #saRf{flex:none;margin:0}
     <div id="saHelp" hidden></div>
     <div class="sarl"><button id="saStat" type="button" class="sast"><img class="stch" src="img/arvis/admin-char-128.png?v=1" alt=""><span class="sttl" id="stTtl"><span class="st1"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심투자종목</span><span class="st2"><b id="stCnt">—</b>종목 분석 통계 보기 <b class="stgo">›</b></span></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
     <div class="mkwarnw" id="mkWarn" hidden></div>
-    <div class="sarl duo duo2"><button id="gpBtn" type="button" class="gpbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/bolt-up.png" alt="">갭 라이즈 프리</span><span class="pt2 ptcnt" id="gpSub"></span><span class="pt3" id="gpAt">🕒 평일 15:10 게시</span><span class="ptday" id="gpDay"></span></button><button id="ovBtn" type="button" class="ovbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/three-stars.png" alt="">오버나잇 패턴</span><span class="pt2 ptcnt" id="ovSub"></span><span class="pt3" id="ovAt">🕒 평일 15:10 게시</span><span class="ptday" id="ovDay"></span></button></div>
-    <div class="sarl duo"><button id="ptBtn" type="button" class="ptbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-scan.png" alt="">실시간 턴 시그널</span><span class="pt2 ptcnt" id="ptSub"></span><span class="pt3" id="ptAt">🕒 평일 09:05~ 실시간</span><span class="ptday" id="ptDay"></span></button><button id="nsBtn" type="button" class="nsbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-ring.png" alt="">나이트 시그널</span><span class="pt2 ptcnt" id="nsSub"></span><span class="pt3" id="nsAt">🕒 평일 14:30~ 실시간</span><span class="ptday" id="nsDay"></span></button></div>
+    <div class="sarl duo duo2"><button id="gpBtn" type="button" class="gpbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/bolt-up.png" alt="">갭 라이즈 프리</span><span class="pt3" id="gpAt">🕒 평일 15:10 게시</span><span class="pt2 ptcnt" id="gpSub"></span><span class="ptday" id="gpDay"></span></button><button id="ovBtn" type="button" class="ovbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/three-stars.png" alt="">오버나잇 패턴</span><span class="pt3" id="ovAt">🕒 평일 15:10 게시</span><span class="pt2 ptcnt" id="ovSub"></span><span class="ptday" id="ovDay"></span></button></div>
+    <div class="sarl duo"><button id="ptBtn" type="button" class="ptbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-scan.png" alt="">실시간 턴 시그널</span><span class="pt3" id="ptAt">🕒 평일 09:05~ 실시간</span><span class="pt2 ptcnt" id="ptSub"></span><span class="ptday" id="ptDay"></span></button><button id="nsBtn" type="button" class="nsbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-ring.png" alt="">나이트 시그널</span><span class="pt3" id="nsAt">🕒 평일 14:30~ 실시간</span><span class="pt2 ptcnt" id="nsSub"></span><span class="ptday" id="nsDay"></span></button></div>
     <div class="samust" id="saHelp2"></div>
   </div>
 </div>
@@ -2308,7 +2309,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.51',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.52',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
