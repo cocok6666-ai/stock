@@ -7,7 +7,7 @@ const H = { 'User-Agent': 'Mozilla/5.0', Referer: 'https://m.stock.naver.com/' }
 const get1 = u => fetch(u, { headers: H, signal: AbortSignal.timeout(12000) }).then(r => r.ok ? r.json() : null).catch(() => null);
 const get = async u => (await get1(u)) || (await new Promise(r => setTimeout(r, 600)), get1(u));
 const N = s => { if (s == null) return NaN; const m = String(s).replace(/[,\s%+]/g, '').match(/-?\d+(?:\.\d+)?/); return m ? parseFloat(m[0]) : NaN; };
-const minute = (c, d8, a, b) => get('https://api.stock.naver.com/chart/domestic/item/' + c + '/minute?startDateTime=' + d8 + a + '&endDateTime=' + d8 + b)
+const minute = (c, d8, a, b) => get('https://api.stock.naver.com/chart/domestic/' + (/^KOS/.test(c) ? 'index/' : 'item/') + c + '/minute?startDateTime=' + d8 + a + '&endDateTime=' + d8 + b)
   .then(j => (Array.isArray(j) ? j : []).map(x => ({ t: String(x.localDateTime || '').slice(8, 12), o: N(x.openPrice), h: N(x.highPrice), l: N(x.lowPrice), c: N(x.currentPrice != null ? x.currentPrice : x.closePrice), v: N(x.accumulatedTradingVolume) || 0 })).filter(x => x.c > 0).sort((p, q) => p.t < q.t ? -1 : 1));
 async function pool(a, fn, n = 10) { const out = new Array(a.length); let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < a.length) { const k = i++; out[k] = await fn(a[k]); } })); return out; }
 const P = (a, b) => b > 0 && a > 0 ? +((a / b - 1) * 100).toFixed(2) : null;
