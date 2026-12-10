@@ -1372,6 +1372,14 @@ html body #sam .sab .sah{flex-wrap:nowrap!important;gap:6px}
 html body #sam #saT{font-size:clamp(17px,5.2vw,23px)!important;letter-spacing:-.6px}
 html body #sam .sab .sah #saCfg{flex:1 1 auto;min-width:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,2.9vw,12px)!important;text-align:right}
 html body #sam .sab .sah .sax{flex:none}
+
+/* 12/10 모든 화면 첫 줄 제목 크기 통일 — 나이트 시그널 제목 기준(clamp 20~24px, 900) */
+html body [role=dialog] #miT,html body [role=dialog] #gpT,html body [role=dialog] #gpcT,html body [role=dialog] #ovT,html body [role=dialog] #ovcT,html body [role=dialog] #nsT,html body [role=dialog] #nscT,html body [role=dialog] #pdT,html body [role=dialog] #ctT,html body [role=dialog] #ptT,html body [role=dialog] #ldT,html body [role=dialog] #nwT,html body [role=dialog] #jpT,html body [role=dialog] #chT,html body [role=dialog] #stT,html body [role=dialog] #siT,html body [role=dialog] #pkT,html body [role=dialog] #saT,html body [role=dialog] #sdT{font-size:clamp(20px,6.2vw,24px)!important;font-weight:900!important;letter-spacing:-.3px!important;line-height:1.2!important}
+html body [role=dialog] #chT{-webkit-text-stroke:0!important}
+html body #sam .sab .sah #saCfg{font-size:clamp(9.5px,2.75vw,12px)!important;letter-spacing:-.4px}
+html body #sam #saT,html body #stm #stT,html body #ldm #ldT,html body #ptm #ptT{font-size:clamp(20px,6.2vw,24px)!important;letter-spacing:-.3px!important}
+html body #sam .sab .sah{gap:4px!important}html body #sam .sab .sah .sax{padding-left:11px!important;padding-right:11px!important}html body #sam #saT .aic{margin-right:-2px}
+@media (max-width:374px){html body #sam .sab .sah #saCfg{font-size:9.5px!important;letter-spacing:-.6px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2278,7 +2286,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.30',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.31',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2821,14 +2829,14 @@ async function saGo(){
 var SAOK=0;
 function saCfgRender(){
   var el=saEl('saCfg'),w=saWorker();
-  if(!w){el.className='bad';el.textContent='⚠️ 서버 미설정';el.title='분석 서버 미설정';return}
+  if(!w){el.className='bad';el.textContent='⚠️ 분석 서버 미설정';el.title='분석 서버 미설정';return}
   var now=Date.now();
-  if(SAOK&&now-SAOK<600000){el.className='';el.textContent='🔗 서버 연결됨';el.title='분석 서버 연결됨';return}
-  el.className='';el.textContent='🔗 확인 중…';el.title='분석 서버 확인 중';
+  if(SAOK&&now-SAOK<600000){el.className='';el.textContent='🔗 분석 서버 연결됨';el.title='분석 서버 연결됨';return}
+  el.className='';el.textContent='🔗 분석 서버 확인 중…';el.title='분석 서버 확인 중';
   var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},8000);
   fetch(w+'/',{cache:'no-store',signal:ac.signal}).then(function(r){return r.text().then(function(t){return r.ok&&/naver-proxy/.test(t)})}).catch(function(){return false}).then(function(ok){
     clearTimeout(tm);
-    if(ok){SAOK=Date.now();el.className='';el.textContent='🔗 서버 연결됨';el.title='분석 서버 연결됨'}else{SAOK=0;el.className='bad';el.textContent='⚠️ 서버 연결 안 됨';el.title='분석 서버 연결 안 됨'}
+    if(ok){SAOK=Date.now();el.className='';el.textContent='🔗 분석 서버 연결됨';el.title='분석 서버 연결됨'}else{SAOK=0;el.className='bad';el.textContent='⚠️ 분석 서버 연결 안 됨';el.title='분석 서버 연결 안 됨'}
   });
 }
 function saOpen(){
