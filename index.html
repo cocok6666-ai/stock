@@ -1366,6 +1366,12 @@ html body #sam .mkwarnw .mkwarn{margin:6px 0 0}
 
 html body .mkwarn{background:#dc2626!important;border:1px solid #b91c1c!important;color:#fff!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:13px;padding:7px 10px;box-shadow:0 2px 6px rgba(185,28,28,.25)}
 html body .mkwarn b{color:#fff!important;font-weight:900}html body .mkwarn small{font-size:11px;opacity:.9;margin-left:4px;font-weight:700}
+
+/* 12/10 종목분석 제목줄: ARVIS 종목 분석 + 서버 상태 한 줄 */
+html body #sam .sab .sah{flex-wrap:nowrap!important;gap:6px}
+html body #sam #saT{font-size:clamp(17px,5.2vw,23px)!important;letter-spacing:-.6px}
+html body #sam .sab .sah #saCfg{flex:1 1 auto;min-width:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,2.9vw,12px)!important;text-align:right}
+html body #sam .sab .sah .sax{flex:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1563,7 +1569,7 @@ html body .mkwarn b{color:#fff!important;font-weight:900}html body .mkwarn small
 <button class="pgdn" id="pgDn" type="button" aria-label="아래로 이동">아래에 더 있어요 <i>⌄</i></button>
 <div class="sam" id="sam" role="dialog" aria-modal="true" aria-labelledby="saT">
   <div class="sab">
-    <div class="sah"><h3 id="saT"><span class="saE"><img class="aic" src="img/arvis/icons/magnifier-candle.png" alt=""></span> 종목분석</h3><span id="saCfg" aria-live="polite"></span><button class="sax" id="saX" type="button" aria-label="닫기">창닫기</button></div>
+    <div class="sah"><h3 id="saT"><span class="saE"><img class="aic" src="img/arvis/icons/magnifier-candle.png" alt=""></span> ARVIS 종목 분석</h3><span id="saCfg" aria-live="polite"></span><button class="sax" id="saX" type="button" aria-label="닫기">창닫기</button></div>
     <div class="sarl ldtk"><button id="ldBtn" type="button" class="ldtick" aria-label="실시간 주도주 TOP 보기"><span class="ldtl"><span id="ldTop">🔥 주도주</span><b id="ldCnt"></b></span><span class="ldtv"><span class="ldtt" id="ldTick">불러오는 중…</span></span><span class="ldgo">›</span><span id="ldSub" hidden></span><span id="ldAt" hidden></span></button></div>
     <div class="sabox"><div class="sasr"><div class="saseg" id="saSeg" role="tablist" aria-label="시장 선택"><i class="sasl"></i><button type="button" data-m="kr" class="on" role="tab">🇰🇷 국내</button><button type="button" data-m="us" role="tab">🇺🇸 미국</button></div><button type="button" id="saFind" class="safind">📋 목록에서 찾기 <b>›</b></button></div>
     <div class="sar"><span class="saph" id="saPh" aria-hidden="true">종목명 <small>or</small> 코드 <small>or</small> 초성 입력 후 분석</span><input id="saI" type="text" placeholder="" autocomplete="off" enterkeyhint="search" aria-label="종목명 또는 종목코드"><button id="saGo" type="button">분석</button></div>
@@ -2272,7 +2278,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.29',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.30',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2815,14 +2821,14 @@ async function saGo(){
 var SAOK=0;
 function saCfgRender(){
   var el=saEl('saCfg'),w=saWorker();
-  if(!w){el.className='bad';el.textContent='⚠️ 분석 서버 미설정';return}
+  if(!w){el.className='bad';el.textContent='⚠️ 서버 미설정';el.title='분석 서버 미설정';return}
   var now=Date.now();
-  if(SAOK&&now-SAOK<600000){el.className='';el.textContent='🔗 분석 서버 연결됨';return}
-  el.className='';el.textContent='🔗 분석 서버 확인 중…';
+  if(SAOK&&now-SAOK<600000){el.className='';el.textContent='🔗 서버 연결됨';el.title='분석 서버 연결됨';return}
+  el.className='';el.textContent='🔗 확인 중…';el.title='분석 서버 확인 중';
   var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},8000);
   fetch(w+'/',{cache:'no-store',signal:ac.signal}).then(function(r){return r.text().then(function(t){return r.ok&&/naver-proxy/.test(t)})}).catch(function(){return false}).then(function(ok){
     clearTimeout(tm);
-    if(ok){SAOK=Date.now();el.className='';el.textContent='🔗 분석 서버 연결됨'}else{SAOK=0;el.className='bad';el.textContent='⚠️ 분석 서버 연결 안 됨'}
+    if(ok){SAOK=Date.now();el.className='';el.textContent='🔗 서버 연결됨';el.title='분석 서버 연결됨'}else{SAOK=0;el.className='bad';el.textContent='⚠️ 서버 연결 안 됨';el.title='분석 서버 연결 안 됨'}
   });
 }
 function saOpen(){
