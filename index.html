@@ -1479,7 +1479,7 @@ html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:cen
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
 /* 12/11 서랍 메뉴 v3 — 앱 머리 버튼과 같은 '어두운 유리 + 가는 빛 테두리' 계열. 왼쪽에 당김 손잡이(유형 색), 종목분석은 ARVIS 로고 그라데이션 */
 html body #jpBtn,html[data-theme] body #jpBtn,html body .safab,html body #nbFab,html[data-theme] body header .rb#jpBtn{display:none!important}
-.drw{position:fixed;right:0;bottom:calc(-26px + env(safe-area-inset-bottom));z-index:45;display:flex;flex-direction:column;align-items:flex-end;transition:opacity .2s,transform .2s}
+.drw{position:fixed;right:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:45;display:flex;flex-direction:column;align-items:flex-end;transition:opacity .2s,transform .2s}
 .drw.hide{opacity:0;transform:translateX(60px);pointer-events:none}
 .drt{--ac:#5eeaff;position:relative;width:42px;padding:14px 0 16px 4px;border-radius:16px 0 0 16px;border:1px solid rgba(94,234,255,.38);border-right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;font-family:inherit;
   background:linear-gradient(160deg,rgba(26,40,72,.78),rgba(10,17,36,.78));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#e6f1ff;
@@ -1489,7 +1489,9 @@ html body #jpBtn,html[data-theme] body #jpBtn,html body .safab,html body #nbFab,
 .drt .drl{writing-mode:vertical-rl;text-orientation:upright;font-weight:800;letter-spacing:2px;line-height:1;padding-left:6px}
 .drt:active{transform:translateX(-4px)}
 .drt.dch{--ac:#22d3ee;min-height:100px;margin-bottom:-12px;padding-bottom:24px;z-index:1}
-.drt.dnb{--ac:#fbbf24;min-height:100px;margin-top:-12px;padding-top:24px;padding-bottom:30px;border-radius:16px 0 0 0;z-index:1}
+.drt.dnb{--ac:#fbbf24;min-height:84px;margin-top:-12px;padding-top:22px;padding-bottom:12px;z-index:1}
+.drt.dnb .drl{font-size:12px!important;letter-spacing:1px}
+.drt.dnb::before{height:20px;margin-top:-4px}
 .drt.dch .drl,.drt.dnb .drl{font-size:13.5px;color:#c9dbf2}
 /* 종목분석: 가운데·위 층, 로고 색 테두리와 글자 */
 .drt.dsa{--ac:#a78bfa;min-height:158px;z-index:3;border:1px solid transparent;border-right:0;
@@ -2421,7 +2423,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.12',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.13',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
