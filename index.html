@@ -1363,6 +1363,9 @@ html body .sab .sarl #saStat{padding-top:9px!important;padding-bottom:10px!impor
 .mkwarn{margin:6px 0;padding:7px 10px;border-radius:10px;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;font-size:12px;line-height:1.45;text-align:left}
 .mkwarn b{color:#1d4ed8}
 html body #sam .mkwarnw .mkwarn{margin:6px 0 0}
+
+html body .mkwarn{background:#dc2626!important;border:1px solid #b91c1c!important;color:#fff!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:13px;padding:7px 10px;box-shadow:0 2px 6px rgba(185,28,28,.25)}
+html body .mkwarn b{color:#fff!important;font-weight:900}html body .mkwarn small{font-size:11px;opacity:.9;margin-left:4px;font-weight:700}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2269,7 +2272,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.26',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.27',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3292,7 +3295,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   var MKW=-0.7;function mkWeak(){var k=kst(),w=new Date(k.d+'T12:00:00Z').getUTCDay();if(w<1||w>5||k.hm<'09:00'||k.hm>'15:30'||!Q||!Q.items)return null;
     var a=[['코스피','KOSPI'],['코스닥','KOSDAQ']].map(function(z){var it=Q.items[z[1]];var v=it?parseFloat(String(it.p||'').replace(/[+%,]/g,'')):NaN;return [z[0],v]}).filter(function(z){return isFinite(z[1])&&z[1]<=MKW});
     return a.length?a.map(function(z){return z[0]+' '+z[1].toFixed(2)+'%'}).join(' · '):null}
-  function mkWarnH(){var t=mkWeak();return t?'<div class="mkwarn">⚠️ <b>지수 약세</b> ('+esc(t)+') — 신규 매수 주의. 지수가 빠지면 점수 높은 종목도 같이 밀릴 수 있어요.</div>':''}
+  function mkWarnH(){var t=mkWeak();return t?'<div class="mkwarn" title="'+esc(t)+'">⚠️ <b>지수 약세 - 신규 매수 주의</b> <small>'+esc(t)+'</small></div>':''}
   function mkWarnTop(){var e=saEl('mkWarn');if(!e)return;var h=mkWarnH();e.innerHTML=h;e.hidden=!h}
   /* ③ 장 초반 확인: 09:30 전에 처음 잡힌 턴 시그널은 10분 동안 조건을 유지해야 추천(장 초반 출렁임 거르기) */
   function ptEarlyOk(x){var t=String(x[10]||'');if(!t||t>='09:30')return true;var k=kst();if(k.d>((ptSrc()||{}).asof||''))return true;var m=function(s){return (+s.slice(0,2))*60+(+s.slice(3,5))};return m(k.hm)-m(t)>=10}
