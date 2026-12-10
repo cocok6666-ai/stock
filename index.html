@@ -1473,6 +1473,7 @@ html body #sam .sarl.duo #ptBtn>.pt3:first-child{margin-right:30px!important;max
 .exb2 .exko{font-size:13px;color:#d7e6f5;line-height:1.55;padding:8px 6px;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1)}
 .exb2 .ext{margin:12px 0 12px;font-size:18px;font-weight:900;color:#fff}
 .exb2 .exa{display:flex;gap:8px}
+.exb2 .exs2{margin:-4px 0 12px;font-size:13.5px;color:#cfe3f7}.exb2 .exs2 b{color:#5eeaff}
 .exb2 .exa button{flex:1;height:44px;border-radius:12px;font-size:15.5px;font-weight:800;border:0}
 .exb2 .exno{background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important}
 .exb2 .exyes{background:linear-gradient(135deg,#ef4444,#be185d);color:#fff}
@@ -1629,8 +1630,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
   <div class="exb exb2"><img class="exch" src="img/arvis/owl/owl-240.webp" alt=""><div class="exlg">ARVIS</div>
     <div class="exsl">Eyes that never miss,<br>Vision beyond the market</div>
     <div class="exko">내일도 정해진 시각에<br>오를 종목을 정확하게 찾아 드릴게요</div>
-    <div class="ext">앱을 종료할까요?</div>
-    <div class="exa"><button type="button" id="exNo" class="exno">취소</button><button type="button" id="exYes" class="exyes">앱 종료</button></div></div>
+    <div class="ext">앱을 종료할까요?</div><div class="exs2">종료하려면 폰의 <b>뒤로가기를 한 번 더</b> 누르세요</div>
+    <div class="exa"><button type="button" id="exNo" class="exno">취소</button></div></div>
 </div>
 <div class="pkm" id="jpm" role="dialog" aria-modal="true" aria-labelledby="jpT">
   <div class="pkb stb">
@@ -2388,7 +2389,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.5',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.6',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -4792,16 +4793,14 @@ function simOpen(){
     if(window.__exiting){return}
     if(stale()){skip();return}
     if(ign>0){ign--;return}
-    if(exmOn()){el('exm').classList.remove('on');ensure();return}  /* 12/11: 종료창에서 뒤로가기 = 취소(창만 닫기) */
+    if(exmOn()){if(si()>0){ign++;clearTimeout(ignT);ignT=setTimeout(function(){ign=0},600);try{history.go(-si())}catch(e){ign=0}}return}  /* 종료창이 떠 있는데 기록이 앞쪽이면 맨 처음(base)으로 되돌려 둠 */
     if(PS.length){var id=PS.pop();el(id).classList.remove('on');if(!PS.length&&st()!=='main')push('main');return}
     if(openCnt()){return}                                   /* 목록에 없는 팝업이 열려 있으면 건드리지 않음 */
-    el('exm').classList.add('on');push('main');             /* 첫 화면: 종료 확인창 + 가드 기록(다시 뒤로가기면 취소) */
+    el('exm').classList.add('on');                          /* 첫 화면: 종료 확인창 */
+    /* 12/11 깨비 선택(2안): 웹 앱은 스스로 닫을 수 없어 기록을 맨 처음(base)에 둔다 → 뒤로가기 한 번 더 = 바로 종료, 취소 버튼으로 계속 사용 */
+    if(si()>0){ign++;clearTimeout(ignT);ignT=setTimeout(function(){ign=0},600);try{history.go(-si())}catch(e){ign=0}}
   });
   el('exNo').addEventListener('click',function(){el('exm').classList.remove('on');ensure()});
-  /* 앱 종료: 기록을 맨 처음보다 한 칸 더 뒤로 → 폰이 앱을 닫음(창 닫기도 함께 시도) */
-  el('exYes').addEventListener('click',function(){el('exm').classList.remove('on');window.__exiting=1;try{window.close()}catch(e){}
-    /* 설치 앱은 window.close()로 닫힘. 안 닫히는 환경이면 기록을 맨 처음으로 돌려 두고 안내(뒤로가기 한 번이면 바로 종료) */
-    setTimeout(function(){if(document.hidden)return;var n=si();if(n>0){try{history.go(-n)}catch(e){}}var t=document.createElement('div');t.className='extoast';t.textContent='뒤로가기를 한 번 더 누르면 종료돼요';document.body.appendChild(t);setTimeout(function(){t.remove()},2500)},350)});
   el('exm').addEventListener('click',function(e){if(e.target===el('exm')){el('exm').classList.remove('on');ensure()}});
 })();
 
