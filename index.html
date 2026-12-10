@@ -2331,7 +2331,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.62',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.63',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3359,14 +3359,22 @@ function stClose(){saEl('stm').classList.remove('on')}
      폰을 안 보고 있어도 앱을 다시 열면 매수 이후 1분봉 저가를 훑어 처음 닿은 순간으로 소급 처리(갭 하락으로 시작가가 이미 아래면 시작가에 매도).
      정규장 밖(08:00~09:00·15:30~20:00)은 앱이 열려 있을 때 NXT 체결가로 확인 */
   /* 12/10 ② 약세장 표시: 장중 코스피·코스닥 중 하나라도 -0.7% 이하이면 포착 버튼 위·모의투자 매수 버튼 위에 주의 표시(기준은 장부 보며 조정) */
-  var MKW=-0.7;function mkWeak(){var k=kst(),w=new Date(k.d+'T12:00:00Z').getUTCDay();if(w<1||w>5||k.hm<'09:00'||k.hm>'15:30'||!Q||!Q.items)return null;
-    var a=[['코스피','KOSPI'],['코스닥','KOSDAQ']].map(function(z){var it=Q.items[z[1]];var v=it?parseFloat(String(it.p||'').replace(/[+%,]/g,'')):NaN;return [z[0],v]}).filter(function(z){return isFinite(z[1])&&z[1]<=MKW});
-    return a.length?a.map(function(z){return z[0]+' '+z[1].toFixed(2)+'%'}).join(' · '):null}
-  /* 12/10 약세장 확정 중지: 확정 시각(턴 14:30 · 나이트 15:10) 이후 코스피·코스닥 중 하나라도 -0.7% 이하면 그날 확정 추천 없음.
+  var MKW=-0.7;/* 12/10 약세 판단: 전일 대비 -0.7% 이하 **또는 오늘 시가 대비 -0.7% 이하**(시가 높게 출발해 장중 계속 밀리는 날도 약세) */
+  var IXO={};
+  function ixOpenLoad(){var k=kst();if(!krOpen(k.d)||k.hm<'09:01')return;var d8=k.d.replace(/-/g,'');
+    ['KOSPI','KOSDAQ'].forEach(function(c){var key=k.d+c;if(IXO[key]||IXO['_'+key])return;IXO['_'+key]=1;
+      saGet('https://api.stock.naver.com/chart/domestic/index/'+c+'/minute?startDateTime='+d8+'0900&endDateTime='+d8+'0902').then(function(a){a=Array.isArray(a)?a:[];var b=a.filter(function(z){return String(z.localDateTime||'').slice(8,12)==='0900'})[0]||a[0];var o=b?saN(b.openPrice!=null?b.openPrice:b.currentPrice):NaN;if(o>0)IXO[key]=o;else delete IXO['_'+key]}).catch(function(){delete IXO['_'+key]})})}
+  setTimeout(ixOpenLoad,3000);setInterval(ixOpenLoad,60000);
+  function mkIdxWeak(){if(!Q||!Q.items)return [];var d=kst().d,out=[];
+    [['코스피','KOSPI'],['코스닥','KOSDAQ']].forEach(function(z){var it=Q.items[z[1]];if(!it)return;var p=parseFloat(String(it.p||'').replace(/[+%,]/g,'')),v=parseFloat(String(it.v||'').replace(/,/g,'')),o=IXO[d+z[1]];
+      if(isFinite(p)&&p<=MKW)out.push(z[0]+' '+p.toFixed(2)+'%');
+      else if(o>0&&v>0&&(v/o-1)*100<=MKW)out.push(z[0]+' 시가 대비 '+((v/o-1)*100).toFixed(2)+'%')});return out}
+  function mkWeak(){var k=kst(),w=new Date(k.d+'T12:00:00Z').getUTCDay();if(w<1||w>5||k.hm<'09:00'||k.hm>'15:30'||!Q||!Q.items)return null;
+    var a=mkIdxWeak();return a.length?a.join(' · '):null}
+  /* 12/10 약세장 확정 중지: 확정 시각(턴 14:30 · 나이트 15:10) 이후 코스피·코스닥 중 하나라도 전일 대비 또는 시가 대비 -0.7% 이하면 그날 확정 추천 없음.
      한 번 약세로 잡히면 그날은 계속 유지(장 마감 뒤에도). 서버 수집·장부는 그대로 */
   function mkWeakAt(at){var k=kst(),key='mkwk_'+k.d;if(!krOpen(k.d)||k.hm<at)return null;var v=null;try{v=lsGet(key)}catch(e){}if(v)return v;
-    if(!Q||!Q.items)return null;var a=[['코스피','KOSPI'],['코스닥','KOSDAQ']].map(function(z){var it=Q.items[z[1]];var x=it?parseFloat(String(it.p||'').replace(/[+%,]/g,'')):NaN;return [z[0],x]}).filter(function(z){return isFinite(z[1])&&z[1]<=MKW});
-    if(!a.length)return null;v=a.map(function(z){return z[0]+' '+z[1].toFixed(2)+'%'}).join(' · ');try{lsSet(key,v)}catch(e){}return v}
+    var a=mkIdxWeak();if(!a.length)return null;v=a.join(' · ');try{lsSet(key,v)}catch(e){}return v}
   function mkWarnH(){var t=mkWeak();return t?'<div class="mkwarn" title="'+esc(t)+'">⚠️ <b>지수 약세 - 신규 매수 주의</b> <small>'+esc(t)+'</small></div>':''}
   function mkWarnTop(){var e=saEl('mkWarn');if(!e)return;var h=mkWarnH();e.innerHTML=h;e.hidden=!h}
   /* ③ 장 초반 확인: 09:30 전에 처음 잡힌 턴 시그널은 10분 동안 조건을 유지해야 추천(장 초반 출렁임 거르기) */
