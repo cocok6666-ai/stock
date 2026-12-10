@@ -1,0 +1,22 @@
+name: day-probe
+# 하루 점검(분석용): 턴 시그널 14:30 확정 규칙 재적용 + 지정 종목 분봉 요약(게시 안 함)
+on:
+  workflow_dispatch:
+    inputs:
+      day: { description: '날짜', default: '2026-12-10' }
+      codes: { description: '종목코드(쉼표)', default: '' }
+      cdays: { description: '분봉 날짜들(쉼표)', default: '' }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          DAY: ${{ github.event.inputs.day }}
+          CODES: ${{ github.event.inputs.codes }}
+          CDAYS: ${{ github.event.inputs.cdays }}
+        run: |
+          for v in "$DAY" "$CODES" "$CDAYS"; do case "$v" in *[!0-9A-Z,-]*) exit 1;; esac; done
+          git fetch -q origin data && git show FETCH_HEAD:pat_live.json > /tmp/pl.json || true
+          node scripts/day_probe.js
