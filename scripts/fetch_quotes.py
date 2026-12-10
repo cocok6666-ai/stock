@@ -308,7 +308,7 @@ def krx_close(code, d8):
     bars = [b for b in bars if b[0] <= d8 + "1530" and b[1]]
     if not bars:
         return None
-    if datetime.now(KST).strftime("%Y%m%d%H%M") >= d8 + "1531":     # 확정된 종가만 저장
+    if bars[-1][0] == d8 + "1530" and datetime.now(KST).strftime("%Y%m%d%H%M") >= d8 + "1531":     # 확정된 종가만 저장(15:30 동시호가 봉이 있을 때만)
         KRC.setdefault(d8, {})[code] = bars[-1][1]
     return bars[-1][1]
 

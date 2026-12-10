@@ -155,15 +155,17 @@ async function btcGecko(items) {
 }
 
 async function krxClose(code, d8, KRC) {
+  /* 12/10 수정: 15:31 무렵엔 동시호가 체결(15:30 봉)이 아직 없어 15:19 가격이 종가로 굳던 문제 → 15:30 봉이 있을 때만 확정 저장('@코드' 표시) */
   const v = (KRC[d8] || {})[code];
-  if (v) return v;
+  if (v && (KRC[d8] || {})['@' + code]) return v;
   const mj = await getJ(A + '/chart/domestic/item/' + code + '/minute?startDateTime=' + d8 + '1500&endDateTime=' + d8 + '1530');
   const bars = (Array.isArray(mj) ? mj : []).map((x) => [String(x.localDateTime || '').slice(0, 12), num(x.currentPrice != null ? x.currentPrice : x.closePrice)])
     .filter((b) => b[0] <= d8 + '1530' && b[1]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
   if (!bars.length) return null;
   const k = kst(Date.now());
-  if (k.d8 + k.hm.replace(':', '') >= d8 + '1531') (KRC[d8] = KRC[d8] || {})[code] = bars[bars.length - 1][1];
-  return bars[bars.length - 1][1];
+  const last = bars[bars.length - 1];
+  if (last[0] === d8 + '1530' && k.d8 + k.hm.replace(':', '') >= d8 + '1531') { KRC[d8] = KRC[d8] || {}; KRC[d8][code] = last[1]; KRC[d8]['@' + code] = 1; }
+  return last[1];
 }
 
 async function fixRegular(code, items, RAWJ, KRC) {
