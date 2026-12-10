@@ -1387,7 +1387,7 @@ html body #sam .sarl.duo>button .ptcnt .ptwait{display:block;font-size:clamp(13p
 html body #sam .sarl.duo>button .ptcnt .ptwait small{display:block;font-size:10.5px;font-weight:700;color:#8a7a5c;white-space:normal;margin-top:1px}
 html body #sam #gpBtn .ptwait{color:#8a5a00}html body #sam #ovBtn .ptwait{color:#1e4f8a}html body #sam #ptBtn .ptwait{color:#0f6b55}html body #sam #nsBtn .ptwait{color:#a0285a}
 
-.stoh{display:inline-block;margin-left:4px;padding:0 6px;border-radius:6px;background:#fee2e2;color:#b91c1c;font-style:normal;font-size:10.5px;font-weight:800;vertical-align:1px}
+.str{flex-wrap:wrap}.str .stoh{flex:0 0 100%;order:3;margin-top:3px;text-align:left}.stoh{display:inline-block;padding:0 6px;border-radius:6px;background:#fee2e2;color:#b91c1c;font-style:normal;font-size:10.5px;font-weight:800;vertical-align:1px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -2294,7 +2294,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.43',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.44',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3159,7 +3159,7 @@ function stRows(m,k){
   for(var l in g)g[l].sort(function(p,q){return ovCmp({lv:0,r:p.r,p:p.p,chg:p.chg,n:p.name},{lv:0,r:q.r,p:q.p,chg:q.chg,n:q.name})});
   return g;
 }
-function stRow(x,l,n){var oh=STM==='kr'&&STK===1&&l>=4&&STD&&STD.gap&&(STD.gap.oh||[]).indexOf(x.id)>=0;return '<div class="str" data-id="'+esc(x.id)+'" data-n="'+esc(x.name)+'"><b>'+esc(x.name)+(x.ld?' <em class="stld">주도주</em>':'')+(oh?' <em class="stoh">⚠️ 과열 · 오버나잇 추천 제외</em>':'')+'</b><span>'+esc(x.sym)+' · 통과 '+x.p+'/'+x.t+(x.chg==null?'':' <em class="'+(x.chg>0?'pu':x.chg<0?'pd':'')+'">'+(x.chg>0?'+':'')+x.chg.toFixed(2)+'%</em>')+'</span></div>'}
+function stRow(x,l,n){var oh=STM==='kr'&&STK===1&&l>=4&&STD&&STD.gap&&(STD.gap.oh||[]).indexOf(x.id)>=0;return '<div class="str" data-id="'+esc(x.id)+'" data-n="'+esc(x.name)+'"><b>'+esc(x.name)+(x.ld?' <em class="stld">주도주</em>':'')+'</b><span>'+esc(x.sym)+' · 통과 '+x.p+'/'+x.t+(x.chg==null?'':' <em class="'+(x.chg>0?'pu':x.chg<0?'pd':'')+'">'+(x.chg>0?'+':'')+x.chg.toFixed(2)+'%</em>')+'</span>'+(oh?'<em class="stoh">⚠️ 과열 종목 · 오버나잇 패턴 추천에서 제외</em>':'')+'</div>'}
 /* ---------- Gap Rise-Pre: 15:10 기준 다음날 갭상승 후보 (stats.json gap) ---------- */
 function gapRows(){var G=STD&&STD.gap;return (G&&G.rows||[]).map(function(x){return {c:x[0],n:x[1],g:x[2],s:x[3],fl:x[4]||[],vr:x[5],tv:x[6],hot:x[7]===1}})}
 function gapBlock(mt){
@@ -3243,7 +3243,7 @@ function stRender(){
   [5,4,3,2,1].forEach(function(l){
     var a=g[l],v=STLV[l];
     h+='<details class="stg" data-l="'+l+'"><summary><span class="stn"><span class="ico">'+v[0]+'</span>'+STARS(l)+'</span><em class="l'+l+'">'+a.length+'개</em><i class="stgb"></i></summary><div class="stb2" data-l="'+l+'">'
-      +(a.length?a.slice(0,30).map(function(x){return stRow(x)}).join('')+(a.length>30?'<div class="stmore" data-l="'+l+'">+ '+(a.length-30)+'개 더 보기</div>':''):'<div class="stg2" style="padding:10px 13px">해당 종목 없음</div>')+'</div></details>';
+      +(a.length?a.slice(0,30).map(function(x){return stRow(x,l)}).join('')+(a.length>30?'<div class="stmore" data-l="'+l+'">+ '+(a.length-30)+'개 더 보기</div>':''):'<div class="stg2" style="padding:10px 13px">해당 종목 없음</div>')+'</div></details>';
   });
   L.innerHTML=h+'<div class="sahelp sthelp"><b><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심 투자 종목 분석 자료는 이렇게 만들어져요</b> <ul><li><b>대상</b> 시가총액·거래대금이 큰 국내 약 '+((STD&&STD.meta&&STD.meta.kr&&STD.meta.kr.universe)||420)+'종목, 미국 약 '+((STD&&STD.meta&&STD.meta.us&&STD.meta.us.universe)||500)+'종목 (스팩 제외, 거래대금 국내 50억원·미국 500만달러 이상)</li> <li><b>자료</b> 네이버 금융 공개 시세·재무·수급·컨센서스를 전 종목에 같은 규칙으로 계산, 평일 1회 자동 갱신</li> <li><b>세 가지 투자방식</b> 단기=거래량·추세·고점·갭 / 중기=추세·모멘텀·실적·목표가 / 장기=재무·밸류에이션·성장·배당</li> <li><b>별 개수</b> 방식별 체크 항목 중 통과한 비율로 ★1~5개. 별이 많을수록 그 방식의 조건에 더 많이 부합</li></ul> <b>⚠️ 알아두세요</b> <ul><li>규칙 기반 참고 자료이며 수익을 보장하지 않습니다. 매수·매도 판단과 책임은 본인에게 있습니다.</li> <li>미국 종목은 외국인·기관 수급이 제공되지 않습니다. 시세는 지연·오류가 있을 수 있습니다.</li></ul></div>';
   STX=g;L.scrollTop=0;
@@ -3792,7 +3792,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   saEl('stS').addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('button');if(!b)return;STK=+b.getAttribute('data-k');stRender()});
   saEl('stL').addEventListener('click',function(ev){
     var t=ev.target,more=t&&t.closest&&t.closest('.stmore');
-    if(more){var l=more.getAttribute('data-l'),box=more.parentNode,a=STX[l]||[];box.innerHTML=a.map(function(x){return stRow(x)}).join('');return}
+    if(more){var l=more.getAttribute('data-l'),box=more.parentNode,a=STX[l]||[];box.innerHTML=a.map(function(x){return stRow(x,+l)}).join('');return}
     var r=t&&t.closest&&t.closest('.str');if(r)stPick(r.getAttribute('data-id'),r.getAttribute('data-n'),r.closest('.gapg')?0:STK);   /* 별점 목록 → 지금 탭, Gap Rise-Pre 등 → 종합 */
   });
 })();
