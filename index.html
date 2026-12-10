@@ -1431,7 +1431,7 @@ html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:cen
 .nbfab img{width:100%;height:100%;display:block}.nbfab:active{transform:scale(.92)}
 .nbm{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(20,14,8,.28)}
 .nbm.on{display:flex}
-.nb{position:relative;width:min(300px,84vw);height:min(430px,72vh);padding:26px 0 0;border-radius:14px;background:#c0392b;box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 0 0 3px #a93226;font-family:'Gamja Flower','Jua',sans-serif;animation:nbIn .22s ease-out}
+.nb{position:relative;width:min(310px,86vw);height:min(540px,82vh);padding:26px 0 0;border-radius:14px;background:#c0392b;box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 0 0 3px #a93226;font-family:'Gamja Flower','Jua',sans-serif;animation:nbIn .22s ease-out}
 @keyframes nbIn{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 .nbring{position:absolute;left:28px;right:28px;top:-12px;height:30px;background:radial-gradient(circle at 50% 38%,#fff 0 3px,#9aa1a8 3.5px 6px,transparent 6.5px) 0 0/34px 30px repeat-x;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35));z-index:3}
 .nbx{position:absolute;right:8px;top:3px;width:24px;height:22px;border:0;border-radius:6px;background:rgba(255,255,255,.2);color:#fff;font-size:14px;line-height:22px;padding:0;z-index:4}
@@ -1450,6 +1450,14 @@ html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:cen
 .nbpg .tr .b{display:flex;justify-content:space-between;gap:6px;font-size:13px;color:#7b6d55}
 .nbpg .emp{color:#8a7a5c;text-align:center;margin-top:40px}
 .nbrs{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:#7b6d55}.nbrs span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nbrs button{flex:none;height:24px;padding:0 9px;border:1px solid #d8b98a;border-radius:8px;background:#fff7e6;color:#8a3b12;font:inherit;font-size:13px;line-height:22px}.nbrs button.ok{background:#c0392b;color:#fff;border-color:#c0392b}
+.nbp1{text-align:center}
+.nbpg h3{margin:4px 0 2px;font-size:30px;line-height:34px;font-weight:400;color:#b03a2e;letter-spacing:-.5px}
+.nbq{margin:8px 4px 10px;padding:6px 8px;font-size:17px;line-height:24px;color:#6b4e16;background:rgba(255,236,170,.55);border-radius:6px;transform:rotate(-1deg)}
+.nbk{margin:0 0 8px;padding:4px 0 6px;border-bottom:1px dashed #e7dcc4;text-align:left}
+.nbk small{display:block;font-size:14px;color:#8a7a5c;line-height:18px}
+.nbk b{display:block;font-weight:400;font-size:28px;line-height:32px}
+.nbk span{display:block;font-size:14px;color:#6b5d45;line-height:18px}.nbk i{font-style:normal}
+.nbt{padding:4px 0 6px;border-bottom:1px dashed #e7dcc4}.nbt .r b{font-weight:400;font-size:18px}.nbt .r.s{font-size:13px;color:#7b6d55;line-height:18px}
 .nbf{position:absolute;left:0;right:0;bottom:6px;display:flex;align-items:center;justify-content:center;gap:16px;color:#fff;font-size:16px}
 .nbf button{width:30px;height:24px;border:0;border-radius:7px;background:rgba(255,255,255,.22);color:#fff;font-size:18px;line-height:22px;padding:0}
 .nbf button:disabled{opacity:.3}
@@ -1661,11 +1669,11 @@ html body #sam .sarl.duo #ptBtn>.pt3:first-child{margin-right:30px!important;max
     <div class="sarl"><button id="saStat" type="button" class="sast"><img class="stch" src="img/arvis/admin-char-128.png?v=1" alt=""><span class="sttl" id="stTtl"><span class="st1"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심투자종목</span><span class="st2"><b id="stCnt">—</b>종목 분석 통계 보기 <b class="stgo">›</b></span></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
     <div class="mkwarnw" id="mkWarn" hidden></div>
     <div class="capw" id="capW"><div class="sarl duo duo2"><button id="gpBtn" type="button" class="gpbtn"><span class="pt3" id="gpAt">🕒 평일 15:10 게시</span><span class="pt1"><img class="pti" src="img/arvis/icons/bolt-up.png" alt="">갭 라이즈 프리</span><span class="pt2 ptcnt" id="gpSub"></span><span class="ptday" id="gpDay"></span></button><button id="ovBtn" type="button" class="ovbtn"><span class="pt3" id="ovAt">🕒 평일 15:10 게시</span><span class="pt1"><img class="pti" src="img/arvis/icons/three-stars.png" alt="">오버나잇 패턴</span><span class="pt2 ptcnt" id="ovSub"></span><span class="ptday" id="ovDay"></span></button></div>
-    <div class="sarl duo"><button id="ptBtn" type="button" class="ptbtn"><span class="pt3" id="ptAt">🕒 평일 09:05~ 실시간</span><span class="pt1"><img class="pti" src="img/arvis/icons/eye-scan.png" alt="">실시간 턴 시그널</span><span class="pt2 ptcnt" id="ptSub"></span><span class="ptday" id="ptDay"></span></button><button id="nsBtn" type="button" class="nsbtn"><span class="pt3" id="nsAt">🕒 평일 14:30~ 실시간</span><span class="pt1"><img class="pti" src="img/arvis/icons/eye-ring.png" alt="">나이트 시그널</span><span class="pt2 ptcnt" id="nsSub"></span><span class="ptday" id="nsDay"></span></button></div><button type="button" class="nbfab" id="nbFab" aria-label="매매 일지 열기"><img src="img/arvis/icons/notebook.png?v=1" alt=""></button></div>
+    <div class="sarl duo"><button id="ptBtn" type="button" class="ptbtn"><span class="pt3" id="ptAt">🕒 평일 09:05~ 실시간</span><span class="pt1"><img class="pti" src="img/arvis/icons/eye-scan.png" alt="">실시간 턴 시그널</span><span class="pt2 ptcnt" id="ptSub"></span><span class="ptday" id="ptDay"></span></button><button id="nsBtn" type="button" class="nsbtn"><span class="pt3" id="nsAt">🕒 평일 14:30~ 실시간</span><span class="pt1"><img class="pti" src="img/arvis/icons/eye-ring.png" alt="">나이트 시그널</span><span class="pt2 ptcnt" id="nsSub"></span><span class="ptday" id="nsDay"></span></button></div><button type="button" class="nbfab" id="nbFab" aria-label="매매 수첩 열기"><img src="img/arvis/icons/notebook2.png?v=1" alt=""></button></div>
     <div class="samust" id="saHelp2"></div>
   </div>
 </div>
-<div class="nbm" id="nbm" role="dialog" aria-modal="true" aria-label="매매 일지"><div class="nb"><div class="nbring" aria-hidden="true"></div><button type="button" class="nbx" id="nbX" aria-label="닫기">✕</button><div class="nbp" id="nbP"></div><div class="nbf"><button type="button" id="nbPrev" aria-label="앞 장">‹</button><span id="nbN">1 / 1</span><button type="button" id="nbNext" aria-label="다음 장">›</button></div></div></div>
+<div class="nbm" id="nbm" role="dialog" aria-modal="true" aria-label="매매 수첩"><div class="nb"><div class="nbring" aria-hidden="true"></div><button type="button" class="nbx" id="nbX" aria-label="닫기">✕</button><div class="nbp" id="nbP"></div><div class="nbf"><button type="button" id="nbPrev" aria-label="앞 장">‹</button><span id="nbN">1 / 1</span><button type="button" id="nbNext" aria-label="다음 장">›</button></div></div></div>
 <div class="sam" id="sdm" role="dialog" aria-modal="true" aria-labelledby="sdT">
   <div class="sab">
     <div class="sah"><h3 id="sdT"><small><span class="saE">📊</span> 종목 분석 세부 자료 보기</small></h3><button class="sax" id="sdX" type="button" aria-label="닫기">창닫기</button></div>
@@ -2362,7 +2370,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.66',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.67',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3910,6 +3918,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     e.innerHTML='오늘의 수익 : <b class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':v<0?'-':'')+Math.abs(Math.round(v)).toLocaleString('ko-KR')+'원</b>'})}
   /* 12/10 매매 일지(수첩): 기기에 저장된 4개 모의투자(진행 중 + 지난 회차) 거래를 한 권으로 — 첫 장 총계, 다음 장부터 최근 거래순 */
   (function(){var M=saEl('nbm'),P=saEl('nbP'),F=saEl('nbFab'),W=saEl('capW');if(!M||!P||!F)return;
+    var NBQ=['무릎에 사고 어깨에 팔아라!','물타기는 실력, 불타기는 용기?','손절은 짧게, 수익은 길게!','계란은 한 바구니에 담지 마라!','시장은 내일도 열린다. 조급해하지 마라!'];
     var T=[['gp','gpsim_v1','🌅','갭 라이즈'],['ov','ovsim_v1','⭐','오버나잇'],['pt','ct_v2','🔄','턴 시그널'],['ns','ns_v2','🌙','나이트']];
     function place(){var a=saEl('gpBtn'),b=saEl('ptBtn');if(!a||!b||!W)return;var r1=a.parentNode,r2=b.parentNode,y1=r1.offsetTop+r1.offsetHeight,y2=r2.offsetTop;F.style.top=Math.round((y1+y2)/2)+'px'}
     place();window.addEventListener('resize',place);setInterval(function(){if(!document.hidden)place()},3000);
@@ -3918,25 +3927,27 @@ function stClose(){saEl('stm').classList.remove('on')}
     /* 초기화: 기록은 지우지 않고, 초기화한 시각 이후에 정산된 거래만 일지에 적음(nb_from). '전체 보기'로 되돌림 */
     function nbFrom(){try{return lsGet('nb_from')||''}catch(e){return ''}}
     function xkey(h){var t=String(h.xt||'');return String(h.xd||'').slice(0,10)+' '+(/^\d\d:\d\d$/.test(t)?t:'15:30')}
-    function load(){var all=[],hold=0,by={},FR=nbFrom();T.forEach(function(t){var o=null;try{o=JSON.parse(lsGet(t[1])||'null')}catch(e){}var b=by[t[0]]={n:0,w:0,p:0};if(!o)return;hold+=(o.pos||[]).length;
+    function load(){var all=[],hold=0,by={},hd={},FR=nbFrom();T.forEach(function(t){var o=null;try{o=JSON.parse(lsGet(t[1])||'null')}catch(e){}var b=by[t[0]]={n:0,w:0,p:0,pc:0};if(!o)return;hold+=(o.pos||[]).length;hd[t[0]]=(o.pos||[]).length;
         var H=(o.hist||[]).slice();(o.runs||[]).forEach(function(r){H=H.concat(r.hist||[])});
-        H.forEach(function(h){if(!h||h.pnl==null)return;if(FR&&xkey(h)<FR)return;all.push({k:t,h:h});b.n++;if(h.pnl>0)b.w++;b.p+=+h.pnl||0})});
-      all.sort(function(a,b){var x=String(a.h.xd||'')+String(a.h.xt||''),y=String(b.h.xd||'')+String(b.h.xt||'');return x<y?1:x>y?-1:0});return {all:all,hold:hold,by:by}}
+        H.forEach(function(h){if(!h||h.pnl==null)return;if(FR&&xkey(h)<FR)return;all.push({k:t,h:h});b.n++;if(h.pnl>0)b.w++;b.p+=+h.pnl||0;b.pc+=+h.pct||0})});
+      all.sort(function(a,b){var x=String(a.h.xd||'')+String(a.h.xt||''),y=String(b.h.xd||'')+String(b.h.xt||'');return x<y?1:x>y?-1:0});return {all:all,hold:hold,by:by,hd:hd}}
     function render(){var D=load(),A=D.all,d=kst().d,tot=0,win=0,td=0,best=null,worst=null;
       A.forEach(function(x){var v=+x.h.pnl||0;tot+=v;if(v>0)win++;if(String(x.h.xd||'').slice(0,10)===d)td+=v;if(!best||v>best.h.pnl)best=x;if(!worst||v<worst.h.pnl)worst=x});
-      var pg=['<div class="nbpg"><h4>📒 매매 일지 <small>총계</small></h4>'
-        +'<div class="r"><span>전체 손익</span><span class="big '+cls(tot)+'">'+won(tot)+'</span></div>'
-        +'<div class="r"><span>거래 · 승률</span><span>'+A.length+'건 · '+(A.length?Math.round(win/A.length*100):0)+'%</span></div>'
-        +'<div class="r"><span>오늘 손익</span><span class="'+cls(td)+'">'+won(td)+'</span></div>'
-        +'<div class="r"><span>보유 중</span><span>'+D.hold+'종목</span></div>'
-        +'<h4 style="margin-top:6px">유형별</h4>'
-        +T.map(function(t){var b=D.by[t[0]];return '<div class="r"><span>'+t[2]+' '+t[3]+'</span><span>'+b.n+'건'+(b.n?' '+Math.round(b.w/b.n*100)+'% <b class="'+cls(b.p)+'" style="font-weight:400">'+(b.p>0?'+':'')+KW(b.p)+'</b>':'')+'</span></div>'}).join('')
-        +(best&&best.h.pnl>0?'<div class="r"><span>👍 최고</span><span class="pu">'+esc(best.h.n)+' '+(+best.h.pct||0).toFixed(1)+'%</span></div>':'')
-        +(worst&&worst.h.pnl<0?'<div class="r"><span>👎 최저</span><span class="pd">'+esc(worst.h.n)+' '+(+worst.h.pct||0).toFixed(1)+'%</span></div>':'')
+      var nm=(typeof userName==='function'&&userName())||'나',Q=NBQ[Math.floor(Math.random()*NBQ.length)],wr=A.length?Math.round(win/A.length*100):0;
+      var pg=['<div class="nbpg nbp1"><h3>'+esc(nm)+'의<br>매매수첩</h3>'
+        +'<p class="nbq">“'+esc(Q)+'”</p>'
+        +'<div class="nbk"><small>전체 손익</small><b class="'+cls(tot)+'">'+won(tot)+'</b><span>오늘 <i class="'+cls(td)+'">'+won(td)+'</i></span></div>'
+        +'<div class="nbk"><small>거래 실적</small><b>'+A.length+'건</b><span>'+win+'승 '+(A.length-win)+'패 · 승률 '+wr+'%</span></div>'
+        +'<div class="nbk"><small>보유 종목</small><b>'+D.hold+'종목</b><span>'+T.filter(function(t){return D.hd[t[0]]}).map(function(t){return t[2]+' '+t[3]+' '+D.hd[t[0]]}).join(' · ')+'</span></div>'
         +'<div class="nbrs">'+(nbFrom()?'<span>✏️ '+esc(nbFrom().slice(5).replace('-','/'))+'~</span><button type="button" data-nb="all">전체 보기</button>':'<span>✏️ 처음부터 기록</span>')+'<button type="button" data-nb="reset">초기화</button></div>'
+        +'</div>',
+        '<div class="nbpg"><h4>📊 유형별 분석</h4>'
+        +T.map(function(t){var b=D.by[t[0]];return '<div class="nbt"><div class="r"><span>'+t[2]+' '+t[3]+'</span><b class="'+cls(b.p)+'">'+(b.n?(b.p>0?'+':'')+KW(b.p)+(Math.abs(b.p)>=1e4?'원':'원'):'—')+'</b></div><div class="r s"><span>'+b.n+'건 · '+(b.n?b.w+'승 '+(b.n-b.w)+'패 · 승률 '+Math.round(b.w/b.n*100)+'%':'거래 없음')+'</span><span>'+(b.n?'평균 '+(b.pc/b.n>0?'+':'')+(b.pc/b.n).toFixed(2)+'%':'')+'</span></div></div>'}).join('')
+        +(best&&best.h.pnl>0?'<div class="r"><span>👍 최고</span><span class="pu">'+best.k[2]+' '+esc(best.h.n)+' '+(+best.h.pct||0).toFixed(1)+'%</span></div>':'')
+        +(worst&&worst.h.pnl<0?'<div class="r"><span>👎 최저</span><span class="pd">'+worst.k[2]+' '+esc(worst.h.n)+' '+(+worst.h.pct||0).toFixed(1)+'%</span></div>':'')
         +'</div>'];
-      if(!A.length)pg.push('<div class="nbpg"><h4>최근 거래</h4><div class="emp">아직 정산된 거래가 없어요.<br>모의투자에서 매도하면 여기에 적혀요.</div></div>');
-      for(var i=0;i<A.length;i+=6){pg.push('<div class="nbpg"><h4>최근 거래 <small>'+(i+1)+'~'+Math.min(i+6,A.length)+'</small></h4>'+A.slice(i,i+6).map(function(x){var h=x.h,v=+h.pnl||0;
+      if(!A.length)pg.push('<div class="nbpg"><h4>📝 매매 일지</h4><div class="emp">아직 정산된 거래가 없어요.<br>모의투자에서 매도하면 여기에 적혀요.</div></div>');
+      for(var i=0;i<A.length;i+=8){pg.push('<div class="nbpg"><h4>📝 매매 일지 <small>'+(i+1)+'~'+Math.min(i+8,A.length)+'</small></h4>'+A.slice(i,i+8).map(function(x){var h=x.h,v=+h.pnl||0;
         return '<div class="tr"><div class="a"><b>'+x.k[2]+' '+esc(h.n||h.c)+'</b><span class="'+cls(v)+'">'+((+h.pct||0)>0?'+':'')+(+h.pct||0).toFixed(2)+'% · '+(v>0?'+':'')+KW(v)+'</span></div><div class="b"><span>'+md(h.d)+' '+esc(h.t||'')+' → '+md(h.xd)+' '+esc(h.xt||'')+'</span><span>'+esc(String(h.why||'').slice(0,10))+'</span></div></div>'}).join('')+'</div>')}
       P.innerHTML=pg.join('');P.scrollLeft=0;nav()}
     function nav(){var n=P.children.length,i=Math.round(P.scrollLeft/Math.max(1,P.clientWidth));saEl('nbN').textContent=(i+1)+' / '+n;saEl('nbPrev').disabled=i<=0;saEl('nbNext').disabled=i>=n-1}
