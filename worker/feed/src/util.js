@@ -13,7 +13,9 @@ export async function getJ(url, tries = 2, ms = 12000) {
     const ac = new AbortController();
     const t = setTimeout(() => ac.abort(), ms);
     try {
-      const r = await fetch(url, { headers: UA, signal: ac.signal, cf: { cacheTtl: 0 } });
+      /* 12/10: 네이버 응답이 중간 캐시에서 묵은 값으로 오는 일(삼성전자 종가 188,200 vs 실제 186,900) → 매번 다른 주소 + no-cache */
+      const u = url + (url.includes('?') ? '&' : '?') + '_=' + Date.now();
+      const r = await fetch(u, { headers: { ...UA, 'Cache-Control': 'no-cache', Pragma: 'no-cache' }, signal: ac.signal, cf: { cacheTtl: 0, cacheEverything: false } });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return JSON.parse(await r.text());
     } catch (e) {
