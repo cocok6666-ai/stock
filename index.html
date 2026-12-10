@@ -2292,7 +2292,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.37',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.39',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3332,10 +3332,15 @@ function stClose(){saEl('stm').classList.remove('on')}
   /* 12/10 모의투자에서 오늘 자동 손절된 종목은 그날 추천 목록에서 뺀다(폰 모의투자 기준, 서버 수집·장부는 그대로) */
   function stopToday(key){var o=null;try{o=JSON.parse(lsGet(key)||'null')}catch(e){}var d=kst().d,m={};(o&&o.hist||[]).forEach(function(h){if(String(h.xd||'').slice(0,10)===d&&/손절/.test(h.why||''))m[h.c]=1});return m}
   /* 12/10 포착 버튼: 게시 전에는 '0종목' 대신 상황 안내, 게시 뒤 종목 수 */
-  function wkd(){var k=kst(),w=new Date(k.d+'T12:00:00Z').getUTCDay();return w>=1&&w<=5}
+  /* 12/10 KRX 휴장일(평일) — 2026·2027 거래소 공지 기준. 해마다 연말에 다음 해를 추가 */
+  var KRXH={};['2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-02','2026-05-01','2026-05-05','2026-05-25','2026-06-03','2026-07-17','2026-08-17','2026-09-24','2026-09-25','2026-10-05','2026-10-09','2026-12-25','2026-12-31',
+    '2027-01-01','2027-02-08','2027-02-09','2027-03-01','2027-05-03','2027-05-05','2027-05-13','2027-07-19','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04','2027-10-11','2027-12-27','2027-12-31'].forEach(function(d){KRXH[d]=1});
+  function krOpen(d){var w=new Date(d+'T12:00:00Z').getUTCDay();return w>=1&&w<=5&&!KRXH[d]}
+  function wkd(){return krOpen(kst().d)}
   /* 12/10 장이 쉬는 시간대: 이전 숫자 대신 '쉬는 중' 표시. 주말 = 휴장, 평일은 버튼별 활동 시간 밖 */
-  function nxtLbl(){var k=kst(),w=new Date(k.d+'T12:00:00Z').getUTCDay();return (w===5||w===6||w===0)?'월요일':'내일'}
-  function offH(id,key){var k=kst(),w=new Date(k.d+'T12:00:00Z').getUTCDay(),hm=k.hm,sun=w===0||w===6,n=nxtLbl();
+  function nxtLbl(){var k=kst(),t=new Date(k.d+'T12:00:00Z'),n=0;do{t.setUTCDate(t.getUTCDate()+1);n++}while(!krOpen(t.toISOString().slice(0,10))&&n<15);
+    return n===1?'내일':(t.getUTCMonth()+1)+'/'+t.getUTCDate()+'('+'일월화수목금토'[t.getUTCDay()]+')'}
+  function offH(id,key){var k=kst(),hm=k.hm,sun=!krOpen(k.d),n=nxtLbl();
     var A={gp:['15:10','20:00','15:10 게시'],ov:['15:10','20:00','15:10 게시'],pt:['09:00','15:40','09:05 수집 시작'],ns:['08:00','15:40','14:30 포착 시작']}[id];
     if(sun)return waitH('💤 휴장일',n+' '+A[2],key);
     if(hm>=A[1])return waitH('💤 오늘 운영 종료',n+' '+A[2],key);
@@ -4327,14 +4332,16 @@ function simOpen(){
   }
   function inRec(c){var d=kst().d,n=0,last='',act=false;CH.s.forEach(function(s){if(s.d!==d)return;s.picks.forEach(function(p){if(p.c!==c)return;n++;if(!last||s.t>last)last=s.t;if(H.some(function(h){return p.r&&p.r[h.k]==null}))act=true})});return n?{n:n,t:last,act:act}:null}
   /* ---- 추적점수: 추적 시작 후 구간별(5분~2시간) 진입가 대비 +/− 기록으로 배점 ----
-     한 번이라도 + → 30점 / + 구간 비율 → 최대 40점 / + 연속 유지(최장 연속 + 구간 비율) → 최대 30점
+     (12/10 상향) 최고 수익 +3% 도달 → 30점(비례) / 구간 수익 +3% 기준 비례 평균 → 40점 / +1% 이상 최장 연속 → 30점 (수수료 0.25% 차감)
      정산된 구간이 2개 이상인데 전부 − (진입가 이하) → 선정제외 */
   function tScore(s,p){
-    var v=H.map(function(h){var x=p.r&&p.r[h.k];return x==null?null:x>p.px?1:-1}).filter(function(x){return x!=null});
+    /* 12/10 상향: 급등 추격은 +3% 이상 기대 → 수수료 0.25% 뺀 수익률로 채점. 최고 수익 +3% 도달 30점(비례) · 구간 수익 +3% 기준 비례 평균 40점 · +1% 이상 최장 연속 30점 */
+    var v=H.map(function(h){var x=p.r&&p.r[h.k];return x==null?null:(x/p.px-1)*100-0.25}).filter(function(x){return x!=null});
     var k=v.length;if(!k)return {pend:true,k:0};
-    var pos=v.filter(function(x){return x>0}).length,run=0,best=0;v.forEach(function(x){run=x>0?run+1:0;if(run>best)best=run});
+    var pos=v.filter(function(x){return x>0}).length,run=0,best=0;v.forEach(function(x){run=x>=1?run+1:0;if(run>best)best=run});
     if(!pos)return {k:k,pos:0,ex:k>=2,sc:0,g:k>=2?0:-1,full:k===H.length};
-    var sc=Math.round(30+pos/k*40+best/k*30);
+    var cl=function(x){return Math.max(0,Math.min(1,x/3))},mx=Math.max.apply(null,v);
+    var sc=Math.round(30*cl(mx)+40*v.reduce(function(a,x){return a+cl(x)},0)/k+30*best/k);
     return {k:k,pos:pos,best:best,sc:sc,g:sc>=80?4:sc>=50?3:2,full:k===H.length};
   }
   var GN={4:'🔥 우수',3:'👍 양호',2:'△ 약함',0:'⛔ 선정제외'};
@@ -4376,7 +4383,7 @@ function simOpen(){
   function renderHist(){
     var h='';
     if(!CH.s.length){B.innerHTML='<div class="chem big">아직 기록이 없어요<br><small>“New Try”에서 종목을 골라 시작해 보세요</small></div>';return}
-    h+='<div class="chin">정산은 시각이 지나면 <b>자동</b>으로 채워져요. 앱을 닫아도 다음에 열 때 이어서 정산됩니다. 기록은 <b>이 기기에만</b> 저장돼요.</div><div class="chnote" style="margin:6px 0 8px"><b>추적점수(100점)</b> · 진입 후 한 번이라도 + → 30점, + 구간 비율 → 최대 40점, + 연속 유지 → 최대 30점. 정산된 구간이 2개 이상인데 계속 −면 <b>⛔ 선정제외</b> — 다음에 포착돼도 고를 수 없어요. 50점 이상은 New Try에서 <b>⭐ 가점</b>으로 맨 위에 올라와요.</div>';
+    h+='<div class="chin">정산은 시각이 지나면 <b>자동</b>으로 채워져요. 앱을 닫아도 다음에 열 때 이어서 정산됩니다. 기록은 <b>이 기기에만</b> 저장돼요.</div><div class="chnote" style="margin:6px 0 8px"><b>추적점수(100점)</b> · 급등 추격은 <b>+3% 이상</b>을 기대하는 매매라 작은 +에는 점수가 낮아요(수수료 0.25% 차감). 최고 수익 +3% 도달 → 30점, 구간별 수익(+3%면 만점) 평균 → 40점, +1% 이상 연속 유지 → 30점. 예: 계속 +0.5%면 약 6점, 계속 +1.5%면 약 59점, 수수료 빼고 계속 +3%면 100점. 정산된 구간이 2개 이상인데 계속 −면 <b>⛔ 선정제외</b> — 다음에 포착돼도 고를 수 없어요. 50점 이상은 New Try에서 <b>⭐ 가점</b>으로 맨 위에 올라와요.</div>';
     CH.s.forEach(function(s){
       var capAny=false;
       h+='<div class="chc"><div class="chch"><div><b>'+wk(s.d)+' '+esc(s.t)+' 진입</b><small>'+s.picks.length+'종목</small></div><button type="button" class="chdel'+(DEL===String(s.id)?' on':'')+'" data-del="'+s.id+'">'+(DEL===String(s.id)?'한 번 더 눌러 삭제':'✕')+'</button></div>';

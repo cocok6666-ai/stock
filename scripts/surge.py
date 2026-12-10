@@ -117,18 +117,21 @@ def led_sum(L):
 # ---- 추적점수(100점): 앱 CHASER와 같은 공식. 목표 = 포착 후 추적하면 100점(모든 구간 + 유지) ----
 #   한 번이라도 + → 30 · + 구간 비율 → 40 · 최장 연속 + 비율 → 30 / 정산 2구간 이상 전부 − → 0(선정제외)
 def tscore(e):
-    v = [1 if e["r"][h] > e["px"] else -1 for h in HZ if h in e["r"]]
+    """추적점수(12/10 상향): 급등 추격은 +3% 이상을 기대하는 매매 → 작은 +는 높은 점수를 주지 않는다.
+    수익률은 수수료 0.25% 차감. 최고 수익 +3% 도달 → 30점(비례) / 구간별 수익 +3% 기준 비례 평균 → 40점 /
+    +1% 이상 최장 연속 구간 비율 → 30점. 정산 2구간 이상이 모두 0 이하면 0점(선정제외)"""
+    v = [(e["r"][h] / e["px"] - 1) * 100 - FEE for h in HZ if h in e["r"]]
     k = len(v)
     if k < 2:
         return None
-    pos = sum(1 for x in v if x > 0)
-    if not pos:
+    if all(x <= 0 for x in v):
         return 0
+    cl = lambda x: max(0.0, min(1.0, x / 3.0))
     run = best = 0
     for x in v:
-        run = run + 1 if x > 0 else 0
+        run = run + 1 if x >= 1.0 else 0
         best = max(best, run)
-    return round(30 + 40.0 * pos / k + 30.0 * best / k)
+    return round(30 * cl(max(v)) + 40.0 * sum(cl(x) for x in v) / k + 30.0 * best / k)
 
 # ---- 진화 규칙: 장중 마감 뒤 하루 한 번, 장부(최근 10일 가속형 신호)로 '추적점수 평균'이 가장 높은 목록 조건을 다시 찾는다 ----
 DEF_RULE = {"t0": "09:10", "t1": "10:30", "dp": 3.0, "rk0": LIST_RK_MIN, "rk1": 9999, "lo": ACC_MIN_PCT, "hi": MAX_PCT, "ex": 1, "nh": 0}
