@@ -2370,7 +2370,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.69',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.70',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -2603,7 +2603,8 @@ async function pkRefresh(force){
 })();
 /* 12/10 첫 화면 새로고침: 시세만이 아니라 앱 전체(최신 버전·모든 자료)를 다시 열기 — 종목분석 새로고침과 같은 동작 */
 function appReload(reopenSam){try{if(reopenSam)sessionStorage.setItem('saReopen','1')}catch(e){}
-  var go=function(){location.replace(location.pathname+'?r='+Date.now()+location.hash)};
+  /* 12/10: 그냥 주소를 바꿔 다시 열면 옛 화면 기록이 뒤에 남아 첫 화면에서 뒤로가기로 종료가 안 됨 → 새 버전 갱신과 같은 방식(기록을 맨 아래로 되돌린 뒤 교체) */
+  var go=function(){if(window.doUpdate)window.doUpdate();else location.replace(location.pathname+'?r='+Date.now()+location.hash)};
   try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().catch(function(){});setTimeout(go,300)},go);else go()}catch(e){go()}}
 document.getElementById('refBtn').addEventListener('click',function(){var ic=document.getElementById('refIc'),rb=this;ic.className='ic spin';rb.disabled=true;try{setStat('⏳ 새로고침 중…','busy')}catch(e){}appReload(false)});
 (async function(){window.PREQ=fetchQ();window.PREQ.catch(function(){});   /* 시세·브리핑·야간선물·지표를 한꺼번에 요청(예전엔 하나씩 차례로 기다림) */
@@ -2931,7 +2932,7 @@ function saClose(){saEl('sam').classList.remove('on')}
 /* 12/10 새로고침: 최신 화면(앱 버전)·자료를 다시 받고, 종목분석 화면으로 다시 열기 */
 (function(){var b=document.getElementById('saRf');if(b)b.addEventListener('click',function(){b.disabled=true;var i=document.getElementById('saRfIc');if(i)i.className='rfz spin';appReload(true)});
   var re=0;try{re=sessionStorage.getItem('saReopen')==='1';sessionStorage.removeItem('saReopen')}catch(e){}
-  if(re)setTimeout(function(){try{saOpen()}catch(e){}try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}},600)})();
+  if(re)setTimeout(function(){try{saOpen()}catch(e){}},600)})();
 (function(){
   /* 분석 결과(또는 안내 메시지)가 표시되면 하단 '종목 선택 방법' 안내는 숨김 — 처음 화면에서만 보임 */
   (function(){var o=saEl('saO'),hp=saEl('saHelp'),hp2=saEl('saHelp2');function sync(){hp.style.display='';hp2.style.display=''}
