@@ -1313,6 +1313,14 @@ html body .pkm .sit td,html body .pkm .sit td small{white-space:normal}html body
 .slch{border:1px solid #fda4af;background:#fff;color:#9f1239;border-radius:999px;height:28px;padding:0 10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .slch.on{background:#e11d48;border-color:#e11d48;color:#fff}
 .ctp .sltx{display:block;font-size:11.5px;color:#be123c;font-weight:700}
+
+/* 12/10 포착 버튼: 세로로 크게 + 오늘의 수익 줄 */
+html body #sam .sarl.duo>button{padding-top:12px!important;padding-bottom:12px!important;min-height:190px;justify-content:space-between}
+html body #sam .sarl.duo>button .ptday{display:block;margin-top:6px;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.06);font-size:12.5px;font-weight:800;color:#4d4435;white-space:nowrap}
+html body #sam .sarl.duo>button .ptday b{font-size:14px}html body #sam .sarl.duo>button .ptday b.pu{color:#dc2626}html body #sam .sarl.duo>button .ptday b.pd{color:#2563eb}
+html body #sam .sarl.duo>button .ptday small{font-size:10.5px;color:#8a7a5c;font-weight:700}
+html body #sam .samust{flex:none!important;margin-top:10px!important}html body #sam .samust .stdet{flex:none!important;min-height:0}
+html body #sam .sarl.duo>button .ptday{max-width:100%;box-sizing:border-box;padding:4px 8px;font-size:clamp(11px,3.1vw,12.5px);letter-spacing:-.3px}html body #sam .sarl.duo>button .ptday b{font-size:clamp(12px,3.5vw,14px)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1517,8 +1525,8 @@ html body .pkm .sit td,html body .pkm .sit td small{white-space:normal}html body
     <div hidden><button id="saPick" type="button" class="sapk kr">국내주식 찾기</button><button id="saPickUs" type="button" class="sapk us">미국주식 찾기</button></div></div>
     <div id="saHelp" hidden></div>
     <div class="sarl"><button id="saStat" type="button" class="sast"><img class="stch" src="img/arvis/admin-char-128.png?v=1" alt=""><span class="sttl" id="stTtl"><span class="st1"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심투자종목</span><span class="st2"><b id="stCnt">—</b>종목 분석 통계 보기 <b class="stgo">›</b></span></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
-    <div class="sarl duo duo2"><button id="gpBtn" type="button" class="gpbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/bolt-up.png" alt="">갭 라이즈 프리</span><span class="pt2">다음 날 시가 갭상승<br>후보 종가 매수</span><span class="pt2 ptcnt" id="gpSub"></span><span class="pt3" id="gpAt">🕒 평일 15:10 게시</span></button><button id="ovBtn" type="button" class="ovbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/three-stars.png" alt="">오버나잇 패턴</span><span class="pt2">단기 ★5·★4 종목<br>종가 매수 → 익일 장중 매도</span><span class="pt2 ptcnt" id="ovSub"></span><span class="pt3" id="ovAt">🕒 평일 15:10 게시</span></button></div>
-    <div class="sarl duo"><button id="ptBtn" type="button" class="ptbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-scan.png" alt="">실시간 턴 시그널</span><span class="pt2">바닥 다지고 돌아서는<br>4가지 차트 패턴 포착</span><span class="pt2 ptcnt" id="ptSub"></span><span class="pt3" id="ptAt">🕒 평일 09:05~ 실시간</span></button><button id="nsBtn" type="button" class="nsbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-ring.png" alt="">나이트 시그널</span><span class="pt2">장 막판 수급·큰손 매집<br>종가 매수 후보 포착</span><span class="pt2 ptcnt" id="nsSub"></span><span class="pt3" id="nsAt">🕒 평일 14:30~ 실시간</span></button></div>
+    <div class="sarl duo duo2"><button id="gpBtn" type="button" class="gpbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/bolt-up.png" alt="">갭 라이즈 프리</span><span class="pt2">다음 날 시가 갭상승<br>후보 종가 매수</span><span class="pt2 ptcnt" id="gpSub"></span><span class="pt3" id="gpAt">🕒 평일 15:10 게시</span><span class="ptday" id="gpDay"></span></button><button id="ovBtn" type="button" class="ovbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/three-stars.png" alt="">오버나잇 패턴</span><span class="pt2">단기 ★5·★4 종목<br>종가 매수 → 익일 장중 매도</span><span class="pt2 ptcnt" id="ovSub"></span><span class="pt3" id="ovAt">🕒 평일 15:10 게시</span><span class="ptday" id="ovDay"></span></button></div>
+    <div class="sarl duo"><button id="ptBtn" type="button" class="ptbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-scan.png" alt="">실시간 턴 시그널</span><span class="pt2">바닥 다지고 돌아서는<br>4가지 차트 패턴 포착</span><span class="pt2 ptcnt" id="ptSub"></span><span class="pt3" id="ptAt">🕒 평일 09:05~ 실시간</span><span class="ptday" id="ptDay"></span></button><button id="nsBtn" type="button" class="nsbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-ring.png" alt="">나이트 시그널</span><span class="pt2">장 막판 수급·큰손 매집<br>종가 매수 후보 포착</span><span class="pt2 ptcnt" id="nsSub"></span><span class="pt3" id="nsAt">🕒 평일 14:30~ 실시간</span><span class="ptday" id="nsDay"></span></button></div>
     <div class="samust" id="saHelp2"></div>
   </div>
 </div>
@@ -2218,7 +2226,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.15',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.16',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3263,10 +3271,10 @@ function stClose(){saEl('stm').classList.remove('on')}
     var nk={keep:keep,drop:drop};if(JSON.stringify(nk)!==JSON.stringify(o)){try{lsSet(k,JSON.stringify(nk));Object.keys(localStorage).forEach(function(z){if(z.indexOf('p5_'+key.split('_')[0]+'_')===0&&z!==k)localStorage.removeItem(z)})}catch(e){}}
     P5D[key.split('_')[0]]=drop;var S={};keep.forEach(function(c){S[c]=1});return rows.filter(function(x){return S[id(x)]})}
   function p5Note(t){var d=P5D[t]||[];if(!d.length)return '';return '<div class="p5n">↔ 더 높은 점수로 교체 · '+d.slice(-4).reverse().map(function(x){return esc(x.t)+' '+esc(x.n)+' → <b>'+esc(x.to)+'</b>'}).join(' · ')+'</div>'}
-  function ptRows(){var P=ptSrc();if(!P||!P.rows)return null;return pick5('pt_'+P.asof,P.rows.filter(function(x){return x[4]==='go'||x[4]==='near'}),function(x){return x[0]},function(x){return (+x[12]||0)>=80&&!x[14]},function(x){return +x[12]||0},typeof CT!=='undefined'&&CT?CT.pos.map(function(q){return q.c}):[]).sort(function(a,b){return (a[4]==='go'?0:1)-(b[4]==='go'?0:1)||(+b[12]||0)-(+a[12]||0)||b[7]-a[7]})}   /* 단계 → 예시 모양 유사도 점수 순 */
+  function ptRows(){var P=ptSrc();if(!P||!P.rows)return null;return pick5('pt_'+P.asof,P.rows.filter(function(x){return x[4]==='go'}),function(x){return x[0]},function(x){return (+x[12]||0)>=80&&!x[14]},function(x){return +x[12]||0},typeof CT!=='undefined'&&CT?CT.pos.map(function(q){return q.c}):[]).sort(function(a,b){return (a[4]==='go'?0:1)-(b[4]==='go'?0:1)||(+b[12]||0)-(+a[12]||0)||b[7]-a[7]})}   /* 단계 → 예시 모양 유사도 점수 순 */
   function ptSc(x){var v=+x[12];if(!(v>0))return '';var c=v>=80?'hi':v>=65?'md':'lo';return '<i class="ptsc '+c+'" title="예시 그래프와 모양 유사도"><u style="width:'+v+'%"></u><span>유사도 '+v+'</span></i>'}
   function ptBtnTxt(){var R=ptRows(),s=saEl('ptSub'),a=saEl('ptAt'),P=ptSrc();if(!s)return;if(!R){s.textContent='';return}
-    var g=R.filter(function(x){return x[4]==='go'}).length,nw=ptNew();s.innerHTML='🚀 <b>'+g+'</b> · ⏳ <b>'+(R.length-g)+'</b>'+(nw?' <i class="ptnew">NEW '+nw+'</i>':'');
+    var g=R.filter(function(x){return x[4]==='go'}).length,nw=ptNew();s.innerHTML='🚀 포착 <b>'+g+'</b>'+(nw?' <i class="ptnew">NEW '+nw+'</i>':'');
     var d=String(P.asof||'');if(a&&d){var w='일월화수목금토'[new Date(d+'T12:00:00Z').getUTCDay()],md=d.slice(5).replace('-','/')+'('+w+')';a.textContent=P.live?(P.fin?'🏁 '+md+' 15:30 마감':'🔴 실시간 '+(P.t||'')+' 기준'):'🕒 '+md+' 일봉'}}
   function ptHit(P){var H=P&&P.hit&&P.hit.by;if(!H)return '<div class="pth">📊 <b>검증 장부</b> — 포착·임박 종목의 다음날 시가·종가·5일 뒤 종가를 매일 자동 기록해요. 표본이 쌓이면 여기에 패턴별 성적이 나와요.</div>';
     var f=function(v,w){return v==null?'—':'<em class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</em>'+(w==null?'':'<small> ('+w+'%)</small>')};
@@ -3275,8 +3283,8 @@ function stClose(){saEl('stm').classList.remove('on')}
   function ptRender(){var P=ptSrc(),R=ptRows(),B=saEl('ptB'),I=saEl('ptI');
     if(!R){I.textContent='';B.innerHTML='<p class="empty" style="margin:14px">아직 패턴 자료가 없어요. 평일 15:10 분석 때 함께 만들어져요.</p>';return}
     var c={};R.forEach(function(x){var k=x[3];c[k]=c[k]||{go:0,near:0};c[k][x[4]]++});
-    I.innerHTML='<div class="ptcs">'+['dbl','ihs','wdg','gc'].map(function(k){var n=c[k]||{go:0,near:0};return '<button type="button" class="ptcd '+k+(PTF===k?' on':'')+'" data-f="'+k+'"><svg viewBox="0 0 84 50" class="pti">'+PTI[k]+'</svg><span class="ptcx"><b>'+PTN[k]+'</b><span><i>🚀'+n.go+'</i><i>⏳'+n.near+'</i></span></span></button>'}).join('')+'</div>'
-      +'<div class="ptinfo">'+(P.live?(P.fin?'🏁 <b>'+esc(P.asof)+' 마감</b> · ':'<i class="ldlv">LIVE</i><b>'+esc(P.t||'')+'</b> 3분마다 · '):'<b>'+esc(P.asof)+'</b> 일봉 · ')+'🎯 <b>4개 패턴 합쳐 유사도 80점↑ 높은 순 5종목</b>만 표시 · 더 높은 점수가 나오면 교체(산 종목은 고정) · 🚀 내일 상승 기대 · ⏳ 2~3일 안 돌파'+p5Note('pt')+(PTF?' · <a href="#" data-f="">전체 보기</a>':'')+'</div>';
+    I.innerHTML='<div class="ptcs">'+['dbl','ihs','wdg','gc'].map(function(k){var n=c[k]||{go:0,near:0};return '<button type="button" class="ptcd '+k+(PTF===k?' on':'')+'" data-f="'+k+'"><svg viewBox="0 0 84 50" class="pti">'+PTI[k]+'</svg><span class="ptcx"><b>'+PTN[k]+'</b><span><i>🚀'+n.go+'</i></span></span></button>'}).join('')+'</div>'
+      +'<div class="ptinfo">'+(P.live?(P.fin?'🏁 <b>'+esc(P.asof)+' 마감</b> · ':'<i class="ldlv">LIVE</i><b>'+esc(P.t||'')+'</b> 3분마다 · '):'<b>'+esc(P.asof)+'</b> 일봉 · ')+'🎯 <b>4개 패턴 합쳐 유사도 80점↑ 높은 순 5종목</b>만 표시 · 더 높은 점수가 나오면 교체(산 종목은 고정) · 🚀 내일 상승 기대'+p5Note('pt')+(PTF?' · <a href="#" data-f="">전체 보기</a>':'')+'</div>';
     var rows=R.filter(function(x){return !PTF||x[3]===PTF}),h='',last='';
     if(PTF)h+='<div class="ptd" style="margin:8px 14px">'+PTD[PTF]+'</div>';
     rows.forEach(function(x){if(x[4]!==last){last=x[4];h+='<div class="ptg">'+PTS[x[4]]+(x[4]==='go'?' <small>내일 상승 기대</small>':' <small>2~3일 안 돌파 예상</small>')+'</div>'}
@@ -3642,6 +3650,12 @@ function stClose(){saEl('stm').classList.remove('on')}
       slRun(NS.pos,function(p){return p.sl},nsClose).then(function(n){if(n){nsSave();nsFabTxt();if(saEl('nscm').classList.contains('on'))nsSimRender()}}),
       GPS.stop().then(function(n){if(n&&saEl('gpcm').classList.contains('on'))saEl('gpFab').click()}),OVS.stop().then(function(n){if(n&&saEl('ovcm').classList.contains('on'))saEl('ovFab').click()})]).catch(function(){}).then(function(){busy=0})}
     setInterval(run,120e3);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(run,1500)});setTimeout(run,4000)})();
+  /* 12/10 포착 4버튼 맨 아래 '오늘의 수익': 각 모의투자 거래 기록 중 오늘 매도(정산)된 손익 합계 */
+  function dayPnl(){var d=kst().d;[['gp','gpsim_v1'],['ov','ovsim_v1'],['pt','ct_v2'],['ns','ns_v2']].forEach(function(z){var e=saEl(z[0]+'Day');if(!e)return;var o=null;try{o=JSON.parse(lsGet(z[1])||'null')}catch(x){}
+    var H=(o&&o.hist||[]).filter(function(h){return String(h.xd||'').slice(0,10)===d}),v=H.reduce(function(a,h){return a+(+h.pnl||0)},0);
+    e.innerHTML='오늘의 수익 : <b class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':v<0?'-':'')+Math.abs(Math.round(v)).toLocaleString('ko-KR')+'원</b>'})}
+  dayPnl();setInterval(function(){if(!document.hidden)dayPnl()},20e3);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(dayPnl,2500)});
+  ['gpcX','ovcX','ctX','nscX','ptX','nsX','gpX','ovX'].forEach(function(id){var e=saEl(id);if(e)e.addEventListener('click',function(){setTimeout(dayPnl,300)})});
   GPL=mkList({id:'gp',list:gsGap,scl:GPC.scl,desc:'🎯 <b>점수 75점↑ 상위 5종목</b>만 표시(⚠️3일차 제외) · 다음 날 시가 갭상승 후보(A 기준·B 실험) · 종가 매수 → 다음 날 아침 매도',none:'갭상승 후보',cnt:function(L){var a=L.rows.filter(function(x){return /gst a/.test(x.tag)}).length;return '🌅 후보 <b>'+L.rows.length+'</b> · A <b>'+a+'</b>'}},GPS);
   OVL=mkList({id:'ov',list:gsOv,scl:OVC.scl,desc:'🎯 <b>★5 우선 상위 5종목</b>만 표시 · 단기 ★5·★4 · 종가 매수 → 익일 장중 매도',none:'단기 ★5·★4 종목',cnt:function(L){var f=L.rows.filter(function(x){return x.sc>=5}).length;return '★5 <b>'+f+'</b> · ★4 <b>'+(L.rows.length-f)+'</b>'}},OVS);
   saEl('saStat').addEventListener('click',function(){saEl('stm').classList.add('on');saEl('stL').innerHTML='<div class="stg2">⏳ 분석통계를 불러오는 중…</div>';stLoad().then(stRender)});
