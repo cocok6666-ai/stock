@@ -553,7 +553,9 @@ async function patLedger(P, asof) {
     console.log('FT 정산', 'Overnight', b1, '→', L.days.filter(x => x.res).length, '· Gap', b2, '→', G.days.filter(x => x.res).length, JSON.stringify(cur.meta.ft));
     return;
   }
-  const out = { updated: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00', kr: cur.kr || [], us: cur.us || [], meta: cur.meta || {}, gap: cur.gap || null, lead: cur.lead || null, pat: cur.pat || null };
+  /* 12/11: 15:10 정각 게시를 위해 15:09:30부터 미리 계산 → 게시 시각 표시는 15:10:00(게시 단계가 15:10:00까지 기다렸다가 올림) */
+  const _n = new Date(Date.now() + 9 * 3600e3).toISOString(), _hm = _n.slice(11, 16), _st = (_hm >= '15:09' && _hm < '15:10') ? _n.slice(0, 10) + 'T15:10:00+09:00' : _n.slice(0, 19) + '+09:00';
+  const out = { updated: _st, kr: cur.kr || [], us: cur.us || [], meta: cur.meta || {}, gap: cur.gap || null, lead: cur.lead || null, pat: cur.pat || null };
   const dates = {};
   if (MODE === 'kr' || MODE === 'all') {
     let u = JSON.parse(fs.readFileSync('stocks.json', 'utf8')).kr.filter(x => (x[2] === 'P' || x[2] === 'D') && x[4] >= 5 && !/스팩|SPAC/i.test(x[1]));

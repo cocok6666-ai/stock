@@ -2370,7 +2370,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.4',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3982,6 +3982,10 @@ function stClose(){saEl('stm').classList.remove('on')}
   dayPnl();setInterval(function(){if(!document.hidden)dayPnl()},20e3);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(dayPnl,2500)});
   ['gpcX','ovcX','ctX','nscX','ptX','nsX','gpX','ovX'].forEach(function(id){var e=saEl(id);if(e)e.addEventListener('click',function(){setTimeout(dayPnl,300)})});
   mkWarnTop();setInterval(function(){if(document.hidden)return;mkWarnTop();try{ptBtnTxt();nsBtnTxt()}catch(e){}stLoad().catch(function(){}).then(function(){try{GPL.btn();OVL.btn()}catch(e){}})},30e3);   /* 15:10 게시분을 3분 안에 다시 받아 버튼에 반영 */
+  /* 12/11: 15:10 게시 직후 최대한 빨리 보이게 — 15:09:55~15:11:30엔 5초마다 다시 받기(평소 30초) */
+  setInterval(function(){if(document.hidden)return;var k=kst();if(!krOpen(k.d))return;var t=new Date(Date.now()+9*3600e3).toISOString().slice(11,19);if(t<'15:09:55'||t>'15:11:30')return;
+    var was=STD&&STD.meta&&STD.meta.kr&&STD.meta.kr.at;if(was&&String(was).slice(0,10)===k.d&&String(was).slice(11,16)>='15:09')return;
+    try{STT=0}catch(e){}stLoad().catch(function(){}).then(function(){try{GPL.btn();OVL.btn();ptBtnTxt()}catch(e){}})},5e3);   /* STT=0: 3분 보관본 무시하고 새로 받기 */
   window.gsCnt=function(){var a=gsGap(),b=gsOv();return {g:a?a.rows.length:0,ga:a?a.all:0,o:b?b.rows.length:0}};window.gsBtn=function(){try{GPL.btn();OVL.btn()}catch(e){}};
   GPL=mkList({id:'gp',list:gsGap,scl:GPC.scl,desc:'🎯 <b>점수 75점↑ 상위 5종목</b>만 표시(⚠️3일차 제외) · 다음 날 시가 갭상승 후보(A 기준·B 실험) · 종가 매수 → 다음 날 아침 매도',none:'갭상승 후보',cnt:function(L){return L.rows.length?'🎯 <b>'+L.rows.length+'</b>종목<span class="pthn" data-k="gpsim_v1"></span>':waitH('📭 오늘은 추천 없음','후보 '+(L.all||0)+'종목 중 75점 이상 없음','gpsim_v1')}},GPS);
   OVL=mkList({id:'ov',list:gsOv,scl:OVC.scl,desc:'🎯 <b>★5 우선 상위 5종목</b>만 표시 · 단기 ★5·★4 · 종가 매수 → 익일 장중 매도',none:'단기 ★5·★4 종목',cnt:function(L){return L.rows.length?'🎯 <b>'+L.rows.length+'</b>종목<span class="pthn" data-k="ovsim_v1"></span>':waitH('📭 오늘은 추천 없음','단기 ★5·★4 종목 없음','ovsim_v1')}},OVS);

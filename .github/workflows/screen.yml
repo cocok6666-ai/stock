@@ -48,9 +48,10 @@ jobs:
           if [ "$MODE" = "kr" ] || [ "$S" = "10 6 * * 1-5" ]; then
             D=$(TZ=Asia/Seoul date +%F)
             AT=$(python3 -c "import json;print(((json.load(open('stats.json')).get('meta') or {}).get('kr') or {}).get('at',''))" 2>/dev/null)
-            if [ -n "$S" ] && [[ "$AT" > "${D}T15:09" ]]; then echo "오늘 15:10 분석 이미 게시됨($AT) → 늦게 도착한 예약 실행은 건너뜀"; echo "run=0" >> "$GITHUB_OUTPUT"; exit 0; fi
-            T=$(TZ=Asia/Seoul date -d "$D 15:10:00" +%s); N=$(date +%s)
-            if [ "$N" -lt "$T" ] && [ $((T-N)) -lt 900 ]; then echo "15:10:00 까지 $((T-N))초 대기"; sleep $((T-N)); fi
+            if [[ "$AT" > "${D}T15:09" ]] && { [ -n "$S" ] || [ "$(TZ=Asia/Seoul date +%H%M)" -lt 1630 ]; }; then echo "오늘 15:10 분석 이미 게시됨($AT) → 늦게 도착한 예약 실행은 건너뜀"; echo "run=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+            # 12/11: 계산에 25~30초 걸려 15:10:30쯤 게시되던 것을 15:10:00 정각에 맞추려고 15:09:30에 계산 시작 → 게시 단계에서 15:10:00까지 대기
+            T=$(TZ=Asia/Seoul date -d "$D 15:09:30" +%s); N=$(date +%s)
+            if [ "$N" -lt "$T" ] && [ $((T-N)) -lt 900 ]; then echo "15:09:30 까지 $((T-N))초 대기(계산 시작)"; sleep $((T-N)); fi
           fi
           echo "run=1" >> "$GITHUB_OUTPUT"
       - if: steps.gate.outputs.run == '1'
@@ -76,6 +77,8 @@ jobs:
         env:
           CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
+          D=$(TZ=Asia/Seoul date +%F); P=$(TZ=Asia/Seoul date -d "$D 15:10:00" +%s); N=$(date +%s)
+          if [ "$N" -lt "$P" ] && [ $((P-N)) -lt 120 ]; then echo "15:10:00 정각까지 $((P-N))초 대기 후 게시"; sleep $((P-N)); fi
           T=$(printf '%s' "$CF" | tr -d '[:space:]'); [ -n "$T" ] || { echo "토큰 없음 → 건너뜀"; exit 0; }
           K=$(printf '%s:arvis-pub' "$T" | sha256sum | cut -c1-48)
           for i in 1 2 3; do

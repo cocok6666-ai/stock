@@ -64,8 +64,8 @@ if wd:
     list_ok = bool(up and up >= t15)
     if now >= t15 + timedelta(seconds=20) and not list_ok:
         dispatch("stocks.yml", "종목 목록 15:00 미갱신")
-    # 15:08:30부터 미리 실행해 두면 작업이 15:10:00까지 기다렸다가 바로 계산한다(러너 준비 시간만큼 앞당김)
-    if now >= t1510 - timedelta(seconds=90) and list_ok and (not at or at < t1510):
+    # 15:07:30부터 미리 실행해 두면 작업이 15:09:30까지 기다렸다가 계산 → 15:10:00 정각 게시(러너 준비·계산 시간만큼 앞당김)
+    if now >= t1510 - timedelta(seconds=150) and list_ok and (not at or at < t1510 - timedelta(seconds=60)):
         dispatch("screen.yml", "국내 분석통계 15:10 게시(사전 대기 실행)", "kr")
     # FT 정산: 09:06 이후 바로(어제 선정분의 오늘 시가·09:05 결과) — 15:10까지 기다리지 않음
     t906 = d.replace(hour=9, minute=6)
