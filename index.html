@@ -1396,6 +1396,12 @@ html body #sam .sahl #saCfg{display:block;align-self:flex-start;text-align:left!
 html body #sam .sah .sax{flex:none;height:32px;padding:0 9px!important;font-size:12.5px}
 html body #sam .sah #saRf{flex:none;margin:0}
 .axrow .slch{min-width:0;padding:0 9px}.axnote{font-size:11.5px;color:#7a6a4a;margin:-2px 2px 6px}
+.sarl.duo>button .ptcnt .ptwait small{display:none!important}
+/* 12/10 포착 창 첫 줄: 유형 설명 + 지금 상태(버튼에서 옮김) */
+.pghd{margin:8px 14px 4px;padding:9px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.08);background:#fffdf6;font-size:12.5px;line-height:1.55;color:#3b3325}
+.pghd b{font-weight:900;color:#1d1a14}.pghd .pgs{display:block;margin-top:3px;font-weight:800;color:#7c2d12}.pghd .pgs small{font-weight:700;color:#6b5d45}
+#ptm .pghd{background:#effaf4;color:#1f4d3c}#nsm .pghd{background:#fdf2f8;color:#5b1838}#gpm .pghd{background:#fffbea}#ovm .pghd{background:#eff6ff;color:#1e3a5f}
+.pghd:empty{display:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 </head>
@@ -1462,7 +1468,7 @@ html body #sam .sah #saRf{flex:none;margin:0}
 <div class="pkm" id="gpm" role="dialog" aria-modal="true" aria-labelledby="gpT">
   <div class="pkb stb">
     <div class="sah"><h3 id="gpT">🌅 갭 라이즈 프리<small class="ptts">다음 날 시가 갭상승 후보 · 15:10 게시</small></h3><button class="sax" id="gpX" type="button">창닫기</button></div>
-    <div class="stinfo" id="gpI"></div>
+    <div class="pghd" id="gpHd"></div><div class="stinfo" id="gpI"></div>
     <div class="stl" id="gpB"></div>
     <button type="button" class="ctfab gpfab" id="gpFab" aria-label="갭 라이즈 프리 모의투자 열기"><img class="ctcat" src="img/arvis/owl/b4.webp?v=1" alt=""><b class="cttx">갭 라이즈 프리 모의투자</b><small class="ctsm"><em class="sen"><i class="ini">G</i>AP RISE-PRE</em> · 종가 매수<br><span id="gpFabS">후보 골라 담기 · 언제든 매도</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
   </div>
@@ -1476,7 +1482,7 @@ html body #sam .sah #saRf{flex:none;margin:0}
 <div class="pkm" id="ovm" role="dialog" aria-modal="true" aria-labelledby="ovT">
   <div class="pkb stb">
     <div class="sah"><h3 id="ovT">⭐ 오버나잇 패턴<small class="ptts">단기 ★5·★4 · 종가 매수 → 익일 장중 매도</small></h3><button class="sax" id="ovX" type="button">창닫기</button></div>
-    <div class="stinfo" id="ovI"></div>
+    <div class="pghd" id="ovHd"></div><div class="stinfo" id="ovI"></div>
     <div class="stl" id="ovB"></div>
     <button type="button" class="ctfab ovfab" id="ovFab" aria-label="오버나잇 모의투자 열기"><img class="ctcat" src="img/arvis/owl/b1.webp?v=1" alt=""><b class="cttx">오버나잇 패턴 모의투자</b><small class="ctsm"><em class="sen"><i class="ini">O</i>VERNIGHT</em> · 종가 매수<br><span id="ovFabS">후보 골라 담기 · 언제든 매도</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
   </div>
@@ -1491,7 +1497,7 @@ html body #sam .sah #saRf{flex:none;margin:0}
 <div class="pkm" id="nsm" role="dialog" aria-modal="true" aria-labelledby="nsT">
   <div class="pkb stb">
     <div class="sah"><h3 id="nsT">🌙 나이트 시그널<small class="ptts">정규 종가 매수 → NXT 종가·08:05·09:05 매도</small></h3><button class="sax" id="nsX" type="button">창닫기</button></div>
-    <div class="stinfo" id="nsI"></div>
+    <div class="pghd" id="nsHd"></div><div class="stinfo" id="nsI"></div>
     <div class="stl" id="nsB"></div>
     <button type="button" class="ctfab nsfab" id="nsFab" aria-label="NS SIMULATOR 열기"><img class="ctcat" src="img/arvis/owl/c6.webp?v=1" alt=""><b class="cttx">나이트 시그널 모의투자</b><small class="ctsm"><em class="sen"><i class="ini">N</i><i class="ini">S</i> SIMULATOR</em> · <i class="ini">N</i>ight <i class="ini">S</i>ignal<br><span id="nsFabS">후보 골라 담기 · 언제든 매도</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
   </div>
@@ -1517,7 +1523,7 @@ html body #sam .sah #saRf{flex:none;margin:0}
 <div class="pkm" id="ptm" role="dialog" aria-modal="true" aria-labelledby="ptT">
   <div class="pkb stb">
     <div class="sah"><h3 id="ptT">🚦 실시간 턴 시그널<small class="ptts">상승 전환 패턴 실시간 포착 <button type="button" class="pthelp" id="ptHelp">📘 차트 설명 보기</button></small></h3><button class="sax" id="ptX" type="button">창닫기</button></div>
-    <div class="stinfo" id="ptI"></div>
+    <div class="pghd" id="ptHd"></div><div class="stinfo" id="ptI"></div>
     <div class="stl" id="ptB"></div>
     <button type="button" class="ctfab" id="ctFab" aria-label="CT SIMULATOR 열기"><img class="ctcat" src="img/arvis/owl/b2.webp?v=1" alt=""><b class="cttx">턴 시그널 모의투자</b><small class="ctsm"><em class="sen"><i class="ini">C</i><i class="ini">T</i> SIMULATOR</em> · <i class="ini">C</i>hart <i class="ini">T</i>rading<br><span id="ctFabS">포착 종목 골라 담기 · 개수 제한 없음</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
   </div>
@@ -1601,8 +1607,8 @@ html body #sam .sah #saRf{flex:none;margin:0}
     <div id="saHelp" hidden></div>
     <div class="sarl"><button id="saStat" type="button" class="sast"><img class="stch" src="img/arvis/admin-char-128.png?v=1" alt=""><span class="sttl" id="stTtl"><span class="st1"><img class="aic" src="img/arvis/icons/star-gold.png" alt=""> 핵심투자종목</span><span class="st2"><b id="stCnt">—</b>종목 분석 통계 보기 <b class="stgo">›</b></span></span><span class="sd" id="stPub"></span><span class="tapf" aria-hidden="true">👆</span></button></div>
     <div class="mkwarnw" id="mkWarn" hidden></div>
-    <div class="sarl duo duo2"><button id="gpBtn" type="button" class="gpbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/bolt-up.png" alt="">갭 라이즈 프리</span><span class="pt2">다음 날 시가 갭상승<br>후보 종가 매수</span><span class="pt2 ptcnt" id="gpSub"></span><span class="pt3" id="gpAt">🕒 평일 15:10 게시</span><span class="ptday" id="gpDay"></span></button><button id="ovBtn" type="button" class="ovbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/three-stars.png" alt="">오버나잇 패턴</span><span class="pt2">단기 ★5·★4 종목<br>종가 매수 → 익일 장중 매도</span><span class="pt2 ptcnt" id="ovSub"></span><span class="pt3" id="ovAt">🕒 평일 15:10 게시</span><span class="ptday" id="ovDay"></span></button></div>
-    <div class="sarl duo"><button id="ptBtn" type="button" class="ptbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-scan.png" alt="">실시간 턴 시그널</span><span class="pt2">바닥 다지고 돌아서는<br>4가지 차트 패턴 포착</span><span class="pt2 ptcnt" id="ptSub"></span><span class="pt3" id="ptAt">🕒 평일 09:05~ 실시간</span><span class="ptday" id="ptDay"></span></button><button id="nsBtn" type="button" class="nsbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-ring.png" alt="">나이트 시그널</span><span class="pt2">장 막판 수급·큰손 매집<br>종가 매수 후보 포착</span><span class="pt2 ptcnt" id="nsSub"></span><span class="pt3" id="nsAt">🕒 평일 14:30~ 실시간</span><span class="ptday" id="nsDay"></span></button></div>
+    <div class="sarl duo duo2"><button id="gpBtn" type="button" class="gpbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/bolt-up.png" alt="">갭 라이즈 프리</span><span class="pt2 ptcnt" id="gpSub"></span><span class="pt3" id="gpAt">🕒 평일 15:10 게시</span><span class="ptday" id="gpDay"></span></button><button id="ovBtn" type="button" class="ovbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/three-stars.png" alt="">오버나잇 패턴</span><span class="pt2 ptcnt" id="ovSub"></span><span class="pt3" id="ovAt">🕒 평일 15:10 게시</span><span class="ptday" id="ovDay"></span></button></div>
+    <div class="sarl duo"><button id="ptBtn" type="button" class="ptbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-scan.png" alt="">실시간 턴 시그널</span><span class="pt2 ptcnt" id="ptSub"></span><span class="pt3" id="ptAt">🕒 평일 09:05~ 실시간</span><span class="ptday" id="ptDay"></span></button><button id="nsBtn" type="button" class="nsbtn"><span class="pt1"><img class="pti" src="img/arvis/icons/eye-ring.png" alt="">나이트 시그널</span><span class="pt2 ptcnt" id="nsSub"></span><span class="pt3" id="nsAt">🕒 평일 14:30~ 실시간</span><span class="ptday" id="nsDay"></span></button></div>
     <div class="samust" id="saHelp2"></div>
   </div>
 </div>
@@ -2302,7 +2308,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-10.50',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-10.51',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -3369,6 +3375,20 @@ function stClose(){saEl('stm').classList.remove('on')}
     if(hm>=A[1])return waitH('💤 오늘 운영 종료',n+' '+A[2],key);
     if(hm<A[0]&&(id==='pt'||id==='ns'))return waitH('💤 장 시작 전','오늘 '+A[2],key);
     return null}
+  /* 포착 창 첫 줄: 유형 설명(옛 버튼 설명) + 버튼 상태(추천 수·사유·시각) */
+  var PGD={gp:'📈 <b>다음 날 시가 갭상승 후보</b>를 오늘 종가에 매수 → 다음 날 아침(NXT 08:05 / 09:05) 매도',
+    ov:'⭐ <b>핵심 단기 ★5·★4 종목</b>을 오늘 종가에 매수 → 다음 날 장중 매도',
+    pt:'🔄 <b>바닥을 다지고 돌아서는 4가지 차트 패턴</b>을 장중 실시간 포착 · 14:30 확정 종목만 추천',
+    ns:'🌙 <b>장 막판 수급·큰손 매집</b> 종목을 14:30부터 관찰 → 15:10 확정 · 종가 무렵 매수'};
+  function pgHd(){['gp','ov','pt','ns'].forEach(function(id){var h=saEl(id+'Hd'),b=saEl(id+'Sub'),a=saEl(id+'At');if(!h)return;
+    var w=b&&b.querySelector('.ptwait'),st='';
+    if(w){var sm=w.querySelector('small'),t=w.cloneNode(true),z=t.querySelector('small');if(z)z.remove();st=esc(t.textContent.trim())+(sm&&sm.textContent?' — <small>'+esc(sm.textContent)+'</small>':'')}
+    else if(b){var c=b.cloneNode(true),q=c.querySelector('.pthn');if(q)q.remove();st=esc(c.textContent.trim())}
+    if(a&&a.textContent)st+=(st?' · ':'')+'<small>'+esc(a.textContent.trim())+'</small>';
+    h.innerHTML=PGD[id]+(st?'<span class="pgs">'+st+'</span>':'')})}
+  window.pgHd=pgHd;
+  ['gp','ov','pt','ns'].forEach(function(id){var b=saEl(id+'Btn');if(b)b.addEventListener('click',function(){setTimeout(pgHd,0);setTimeout(pgHd,1500)})});
+  setInterval(function(){if(!document.hidden)pgHd()},15000);setTimeout(pgHd,2500);
   function waitH(t,sub,key){return '<span class="ptwait">'+t+(sub?'<small>'+sub+'</small>':'')+'</span><span class="pthn" data-k="'+key+'"></span>'}
   var PTDD={},PTDL={},PTDT=0;
   function ptDDok(x,P){var c=x[0],k=c+'|'+(P.asof||'');if(PTDD[k]!=null)return PTDD[k];ptDDload(x,P,k);return false}
