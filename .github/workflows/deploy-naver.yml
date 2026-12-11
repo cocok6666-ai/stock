@@ -67,4 +67,6 @@ jobs:
           print('배포 전',sorted(a.items()));print('배포 후',sorted(b.items()))
           if a!=b: print('::error::바인딩이 달라졌어요'); sys.exit(1)
           PY
-          echo "상태: $(curl -fsS https://kkaebi-naver.cocok6666.workers.dev/g/status)"
+          echo "상태: $(curl -sS -H 'Origin: https://cocok6666-ai.github.io' https://kkaebi-naver.cocok6666.workers.dev/g/status)"
+      - name: 동작 확인(모든 모드)
+        run: echo "승인 서버 상태: $(curl -sS -w ' [%{http_code}]' -H 'Origin: https://cocok6666-ai.github.io' https://kkaebi-naver.cocok6666.workers.dev/g/status)"
