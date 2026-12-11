@@ -1495,6 +1495,17 @@ html[data-theme=light] #drw .drt.dsa .drl{color:#334155!important}
 #chTabs .ct-new{flex:1.15}#chTabs .ct-hist{flex:1.5}#chTabs .ct-stat,#chTabs .ct-led{flex:.85}
 #chTabs .ct-stat i,#chTabs .ct-led i{font-size:13px}
 #chB .chg .sgsl{margin:0 0 6px}#chB .chg .sgsl:last-child{margin-bottom:4px}
+/* 12/11 순간포착 매수하기: 한 화면에 맞게 여백 줄이기 */
+#chB .sguide{padding:7px 8px 6px;margin:0 0 6px}#chB .sguide .sbh{margin:0 0 5px}
+#chB .sgs{padding:4px 3px}#chB .sgs b{margin:2px 0 0;font-size:12px}#chB .sgs small{font-size:10px}#chB .sgs i{width:16px;height:16px;font-size:10px}
+#chB .sgt{margin-top:5px}#chB .sgt div{padding:3px 8px}
+#chB .chw{margin:0 0 6px!important;padding:7px 10px!important;font-size:12px!important}
+#chB .chg{margin-bottom:6px!important}#chB .chg .chgh{padding-top:6px!important;padding-bottom:6px!important}
+#chB .chg .chem{display:none}#chB .chg .chgh{margin-bottom:6px}
+#chB .chg .sgsl{padding:5px 10px;margin:0 0 4px;font-size:12px}#chB .chg .sgsl b{width:18px;height:18px;font-size:11px}
+#chB .chgo{margin:0 0 6px!important;height:44px!important}
+#chB .chfee{margin:0 0 6px!important;padding-top:6px!important;padding-bottom:6px!important}
+#chB .chsum{margin:0!important;padding-top:6px!important;padding-bottom:6px!important}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -2546,7 +2557,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.52',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.53',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -5104,7 +5115,7 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
     gpcB:{st:[['15:10 후보 체크','갭상승 후보 최대 5'],['가상매수','종목당 1,000만원'],['다음 날 자동 매도','NXT 08:05 또는 09:05']],buy:BUY2,sell:SELL},
     ovcB:{st:[['15:10 후보 체크','단기 ★5·★4'],['가상매수','종목당 1,000만원'],['다음 날 매도','직접 · 자동 손절']],buy:BUY2,sell:SELL},
     nscB:{st:[['15:10 확정 체크','14:30부터 관찰'],['가상매수','종목당 1,000만원'],['다음 날 매도','직접 · 자동 손절']],buy:'정규 15:10~15:20 · 애프터 15:40~20:00',sell:SELL},
-    chB:{st:[['종목 고르기','그룹별 최대 3'],['순간포착 START','지금 가격 매수'],['자동 정산','5분~2시간 뒤 · 진행·기록 탭']],buy:'정규 09:00~15:20 (포착 종목 있을 때)'}
+    chB:{st:[['종목 고르기','그룹별 최대 3'],['순간포착 START','지금 가격 매수'],['자동 정산','10분 뒤 자동 매도']],buy:'정규 09:00~15:20 (포착 종목 있을 때)'}
   };
   function guide(c){var h='<div class="sguide"><div class="sbh">🧭 이렇게 사용해요</div><div class="sgf">';
     c.st.forEach(function(x,i){if(i)h+='<div class="sga">›</div>';h+='<div class="sgs"><i>'+(i+1)+'</i><b>'+x[0]+'</b><small>'+x[1]+'</small></div>'});
