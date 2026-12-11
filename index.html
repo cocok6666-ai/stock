@@ -1426,6 +1426,17 @@ html body .ctrule>div{display:grid!important;grid-template-columns:38px repeat(5
 html body .ctrule .ctrl{font-weight:700}
 html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:center;box-sizing:border-box;padding-left:0!important;padding-right:0!important}
 
+/* 12/11 CHASER 첫 화면 단순화: 테스트 막대·진동 시험 삭제, 진동은 작은 슬라이드 */
+.jvrow{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 2px 8px}
+.jvrow small{font-size:11.5px;opacity:.65}
+.jvib2{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;font-weight:700;-webkit-tap-highlight-color:transparent}
+.jvib2 input{position:absolute;opacity:0;pointer-events:none}
+.jvib2 i{position:relative;width:34px;height:20px;border-radius:10px;background:#9aa3ad;transition:background .2s;flex:none}
+.jvib2 i::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.jvib2 input:checked+i{background:#16a34a}.jvib2 input:checked+i::after{transform:translateX(14px)}
+.jvib2 span{min-width:44px}
+html body #jpm .jvh{font-size:10.5px;line-height:1.4;margin:-4px 2px 8px;text-align:right;opacity:.7}
+html body #jpT{background:none!important;-webkit-text-fill-color:currentColor!important}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -1723,8 +1734,7 @@ html[data-theme=light] .drt.dsa .drl{color:#1e293b}
 <div class="pkm" id="jpm" role="dialog" aria-modal="true" aria-labelledby="jpT">
   <div class="pkb stb">
     <div class="sah"><h3 id="jpT"></h3><button class="sax" id="jpX" type="button">창닫기</button></div>
-    <div class="jptest">🧪 포착 로직 및 측정 장치 테스트 중</div>
-    <label class="jvib"><span>📳 새 종목 포착 시 진동·알림</span><input type="checkbox" id="jvib"><i></i></label><button type="button" class="jvt" id="jvTest">진동 시험</button><div class="jvh" id="jvHint"></div>
+    <div class="jvrow"><small>새 종목 포착 시 알림</small><label class="jvib2"><input type="checkbox" id="jvib"><i></i><span id="jvL">진동 켬</span></label></div><button type="button" class="jvt" id="jvTest" hidden>진동 시험</button><div class="jvh" id="jvHint"></div>
     <div class="stinfo" id="jpI"></div>
     <div class="stl" id="jpB"></div>
   </div>
@@ -2477,7 +2487,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.19',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.20',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -4084,7 +4094,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     function nav(){var n=P.children.length,i=CUR;saEl('nbN').textContent=(i+1)+' / '+n;saEl('nbPrev').disabled=i<=0;saEl('nbNext').disabled=i>=n-1}
     saEl('nbPrev').addEventListener('click',function(){go(CUR-1)});
     saEl('nbNext').addEventListener('click',function(){go(CUR+1)});
-    F.addEventListener('click',function(){render();M.classList.add('on')});
+    F.addEventListener('click',function(){M.classList.add('on');render();requestAnimationFrame(function(){P.scrollLeft=0;CUR=0;nav()})});   /* 12/11: 닫힌 채 그리면 넘긴 위치가 남아 쪽수와 어긋남 → 열고 나서 첫 장으로 */
     P.addEventListener('click',function(e){var sk=e.target.closest&&e.target.closest('[data-sk]');if(sk){nbSkin(sk.getAttribute('data-sk'));return}var b=e.target.closest&&e.target.closest('[data-nb]');if(!b)return;var a=b.getAttribute('data-nb');
       if(a==='reset'){if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='한 번 더 누르면 초기화';setTimeout(function(){if(b.isConnected){b.classList.remove('ok');b.textContent='초기화'}},4000);return}
         var k=kst();try{lsSet('nb_from',k.d+' '+k.hm)}catch(x){}render()}
@@ -4515,7 +4525,7 @@ function simOpen(){
     return {acc:(S.acc||[]).slice(0,7),top:(S.top||[]).slice(0,7),t:S.t,warm:S.warm||'',cut:S.cut||''};
   }
   window.JPITEMS=items;window.JPLED=function(){return Q&&Q.surge&&Q.surge.led||null};window.LDLIVE=function(){return Q&&Q.surge&&Q.surge.lead||null};
-  (function(){var PC=['#ffb3ba','#ffd6a5','#fff3a8','#bdf2c0','#9fe8ff','#a9c4ff','#d9b8ff'];document.getElementById('jpT').innerHTML='<span class="jpe">🚀</span>'+Array.from('실시간 CHASER LIST').map(function(c,i){return c===' '?' ':'<span style="color:'+PC[i%7]+'">'+c+'</span>'}).join('')})();
+  (function(){var PC=['#ffb3ba','#ffd6a5','#fff3a8','#bdf2c0','#9fe8ff','#a9c4ff','#d9b8ff'];document.getElementById('jpT').textContent='실시간 CHASER LIST'})();   /* 12/11 무지개색 빼고 단순하게 */
   /* 12/09 설명 박스도 진화 규칙(장부 학습으로 매일 바뀜)을 그대로 따라가게 — 고정 문구 대신 현재 규칙 값으로 */
   function DESCH(){var EV=(window.JPLED&&window.JPLED()||{}).evo||{},R=EV.rule||{},T0=esc(R.t0||'09:10'),T1=esc(R.t1||'10:30'),DP=R.dp||3,RK=R.rk0?(R.rk0+'~'+(R.rk1>=9999?'전체':R.rk1+'위')):'',LO=R.lo!=null?R.lo:2,HI=R.hi!=null?R.hi:15;return '<div class="jd"><h5>📌 CHASER 포착이란?</h5><p>평일 <b>'+T0+'~'+T1+'</b> 동안 약 1분마다 코스피·코스닥 전 종목(ETF 제외)의 등락률과 거래대금을 자동으로 살펴, 아래 기준에 걸린 종목을 이 창에 모아 보여줍니다. ('+(EV.gen?'🧬 <b>'+EV.gen+'세대 진화 규칙</b> — 평일 15:35 이후 장부를 학습해 더 나은 조건이 나오면 자동 교체'+(function(){var h=(EV.hist||[]).filter(function(x){return x.gen}).pop();return h&&h.d?' · 마지막 교체 '+esc(String(h.d).slice(5,10).replace('-','/')):''})():'2026-12-03 장부 2차 판정 기준')+')</p>'
     +'<h5>⚡ 가속형 — 막 힘이 붙기 시작한 종목</h5><ul><li>최근 약 10~15분 사이 등락률이 <b>+'+DP+'%p 이상</b> 오르고, 현재 등락률 <b>'+LO+'~'+HI+'%</b></li><li>같은 구간의 분당 거래대금과 분당 거래량이 모두 오늘 평균의 <b>3배 이상</b>(거래대금 증가분 10억 원 이상)</li>'+(RK?'<li>거래대금 순위 <b>'+RK+'</b> 종목만</li>':'<li><b>제외</b>: 거래대금 1~20위 대형주</li>')+(R.t0?(R.ex?'<li><b>제외</b>: 포착 순간 등락률 <b>8~11%</b> 구간(장부상 손실 구간)</li>':''):'<li><b>제외</b>: 포착 순간 등락률 <b>8~11%</b> 구간(장부상 모든 매도 시점 손실)</li>')+'<li><b>📈 신고가 경신 중</b>인 종목만 — 포착 순간 최근 고점을 새로 넘고 있어야 해요(고점을 못 넘은 가속은 장부상 30분 뒤 평균 -1.8%)</li><li><b>제외</b>: 3일 연속 급등 종목(전날·전전날도 급등 신호) — 힘이 빠진 3일째 추격 방지</li>'+'<li>운영 시간 <b>'+T0+'~'+T1+'</b> (밖의 시간 신호는 장부에만 기록)</li></ul>'
@@ -4546,6 +4556,7 @@ function simOpen(){
   var jb=document.getElementById('jpBtn'),SEEN=0,SD='',PREVN=-1;
   /* 진동 모드(기본 켜짐): 포착 개수가 새로 늘면 짧게 두 번 진동. 안드로이드에서 앱이 열려 있을 때만 동작 */
   var vb=document.getElementById('jvib');try{vb.checked=lsGet('jp_vib')!=='0'}catch(e){vb.checked=true}
+  function jvL(){var l=document.getElementById('jvL');if(l)l.textContent=vb.checked?'진동 켬':'진동 끔'}jvL();vb.addEventListener('change',jvL);
   /* 진동이 안 오던 원인 대응(12/07):
      ① 안드로이드 크롬은 화면을 한 번이라도 터치하기 전에는 진동을 막는다 → 안내 표시
      ② 다른 앱을 보거나 화면이 꺼져 있으면 페이지 진동이 안 된다 → 알림(진동 포함)으로 대신 보냄(알림 허용 필요)
