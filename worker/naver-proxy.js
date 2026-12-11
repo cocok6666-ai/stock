@@ -9,7 +9,7 @@ const RAW = 'https://raw.githubusercontent.com/cocok6666-ai/stock/';
 const MAIN_FILES = ['stocks.json', 'stocks_us.json', 'stats.json', 'brief.json', 'brief_status.json', 'night.json', 'ppi.json', 'close.json', 'live.json'];
 const DATA_FILES = /^(quotes|rt|q\d{1,3})\.json$/;
 const MAX_DEV = 2;
-const VER = '2026-12-12.1'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
+const VER = '2026-12-12.2'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
 const ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const enc = new TextEncoder();
 
@@ -231,11 +231,14 @@ async function admin(request, env, c, path, ip) {
     return J({ enforce: await enforced(env), max: MAX_DEV, items }, 200, c);
   }
   if (act === 'access') {   /* 12/12 관리센터 '접속 현황': 코드별 접속 기록 */
-    const items = await listCodes(env, true), out = [];
-    for (const x of items) {
-      const rec = await env.GATE.get('c:' + x.h, { type: 'json' });
-      if (!rec || !rec.hist) continue;
-      out.push({ n: rec.n, label: rec.label || '', off: !!rec.off, devs: (rec.devs || []).map((d) => ({ s: d.id.slice(0, 6), name: d.name, ls: d.ls || 0 })), hist: rec.hist });
+    /* 12/12 빠르게: 기기가 등록된(한 번이라도 쓴) 코드만, 20개씩 동시에 읽기 — 예전엔 100개를 하나씩 차례로 읽어 15초 걸림 */
+    const items = (await listCodes(env)).filter((x) => x.devs && x.devs.length), out = [];
+    for (let i = 0; i < items.length; i += 20) {
+      const recs = await Promise.all(items.slice(i, i + 20).map((x) => env.GATE.get('c:' + x.h, { type: 'json' }).catch(() => null)));
+      for (const rec of recs) {
+        if (!rec || !rec.hist) continue;
+        out.push({ n: rec.n, label: rec.label || '', off: !!rec.off, devs: (rec.devs || []).map((d) => ({ s: d.id.slice(0, 6), name: d.name, ls: d.ls || 0 })), hist: rec.hist });
+      }
     }
     return J({ now: Date.now(), items: out }, 200, c);
   }
