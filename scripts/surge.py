@@ -22,7 +22,7 @@ ACC_VOL_RATIO, TOP_VOL_RANK = 3.0, 100
 WARM_HM, CUT_HM = 910, 1030                               # 목록 허용 시간대 09:10~10:30 (밖에서도 장부 기록은 남김) — 2026-12-03 장부 2차 판정
 LIST_RK_MIN, EX_LO, EX_HI = 21, 8.0, 11.0               # 2차 규칙: 거래대금 1~20위 대형주 제외 · 포착 등락률 8~11% 구간 제외
 LED_DAYS, CHK, FEE = 10, (3, 5, 10, 20, 30, 60, 120), 0.25          # 장부 보관 일수 · 사후 확인 분 · 왕복 비용(%)
-EV_CAP = {"acc": 60, "top": 60, "fast": 60, "nh": 60, "v2": 40, "ctl": 40, "evo": 40, "v3": 40}                    # 거래량: 가속형=같은 구간 분당 거래량이 오늘 평균의 3배 이상 / 상위형=거래량 상위 100위 이내
+EV_CAP = {"acc": 60, "top": 60, "fast": 60, "nh": 60, "v2": 40, "ctl": 40, "evo": 40, "v3": 40, "v4": 40}                    # 거래량: 가속형=같은 구간 분당 거래량이 오늘 평균의 3배 이상 / 상위형=거래량 상위 100위 이내
 
 def load(p, dflt):
     try:
@@ -358,6 +358,12 @@ def calc(rt_p, hist_p, out_p, led_p=None):
         if EVO_ON:
             lok = eok
         lok = lok and nh0 and c not in run3                      # ①·② 목록 보강
+        # 12/11 초기 급등형(v4, 시험): 최근 10~15분 상승폭 ≥ 오늘 상승률(막 출발) · 오늘 8% 이하 · 신고가 경신 중 · 거래대금 100위 안 · 3일 연속 제외
+        #   근거: 12/02~12/11 장부 가속형 262건 10분 평균 -0.43% vs 이 조건 9건 약 +3.8% (한국피아이엠 12/11 09:37 +17%). 목록에 ⭐ 표시로 v3와 나란히 비교
+        e4 = dp is not None and dp >= pct and pct <= 8 and nh0 and rank[c] <= 100 and c not in run3
+        lok3 = lok                                                # v3(기존 목록 규칙) 판정은 그대로 따로 기록
+        if e4 and not lok:
+            lok = True
         if dp is not None and lok:
             kinds.append("가속")
             delta_p = round(dp, 1)
@@ -368,13 +374,15 @@ def calc(rt_p, hist_p, out_p, led_p=None):
             mx0 = max((sn["d"][c][0] / 100.0 for sn in snaps if c in sn["d"]), default=None)
             nhk = mx0 is not None and pct >= mx0
         if kinds:
-            found[c] = (n, px, pct, tv, kinds, delta_p, vol, nhk)
+            found[c] = (n, px, pct, tv, kinds, delta_p, vol, nhk, e4)
         # ---- 장부(측정)용 신호: 목록 표시와 별개로 기록만 한다 ----
         if dp is not None:                                        # 장부: 1차 가속형(필터 전) 그대로 기록해 비교
             fire("acc", c, n, px, pct, tv, {"dp": round(dp, 1), "rk": rank[c], "nh": 1 if nh0 else 0})
             if eok:
                 fire("evo", c, n, px, pct, tv, {"dp": round(dp, 1), "rk": rank[c], "g": EVO.get("gen", 0)})   # 진화 규칙 목록 신호(세대 기록)
-            if lok:
+            if e4:
+                fire("v4", c, n, px, pct, tv, {"dp": round(dp, 1), "rk": rank[c]})
+            if lok3:
                 fire("v3", c, n, px, pct, tv, {"dp": round(dp, 1), "rk": rank[c], "g": EVO.get("gen", 0)})    # 12/10 목록(진화 규칙 + 신고가 + 3일 연속 제외) — evo와 비교
             if nhk:
                 fire("nh", c, n, px, pct, tv, {"dp": round(dp, 1)})       # 가속 + 최근 18분 최고치 경신 중
@@ -390,14 +398,14 @@ def calc(rt_p, hist_p, out_p, led_p=None):
     caught = H["caught"]
     for cc in [cc for cc, x in caught.items() if x["k"] == ["상위"] and x["v"] < 30]:   # 단위 오류 시기에 잡힌 거래대금 미달 종목 정리
         del caught[cc]
-    for c, (n, px, pct, tv, kinds, dp, vol, nhk) in found.items():
+    for c, (n, px, pct, tv, kinds, dp, vol, nhk, e4) in found.items():
         if warm or cut:                                           # 09:30 전·12:00 이후는 목록에 올리지 않는다
             break
         old = caught.get(c)
         ks = sorted(set(kinds) | set(old["k"] if old else []), key=lambda x: ["가속", "상위"].index(x))
         caught[c] = {"n": n, "px": px, "p": pct, "v": round(tv / 1e8), "q": round(vol / 1e4), "k": ks, "dp": dp if dp is not None else (old or {}).get("dp"),
                      "first": old["first"] if old else now.strftime("%H:%M"), "last": now.strftime("%H:%M"), "lt": ts,
-                     "fp": old.get("fp", px) if old else px, "nh": bool(nhk or (old or {}).get("nh"))}
+                     "fp": old.get("fp", px) if old else px, "nh": bool(nhk or (old or {}).get("nh")), "e4": bool(e4 or (old or {}).get("e4"))}
         if old:
             for kk in ("mx", "mn"):
                 if kk in old:
@@ -436,10 +444,10 @@ def calc(rt_p, hist_p, out_p, led_p=None):
     H["snaps"] = [x for x in snaps if ts - x["ts"] <= KEEP_MIN * 60]
     save(hist_p, H)
     def row(c, x):
-        return {"c": c, "n": x["n"], "p": x["p"], "px": x.get("px"), "k": x["k"], "dp": x.get("dp"), "v": x["v"], "q": x.get("q"), "at": x["first"], "up": x["last"], "fp": x.get("fp"), "nh": 1 if x.get("nh") else 0}
+        return {"c": c, "n": x["n"], "p": x["p"], "px": x.get("px"), "k": x["k"], "dp": x.get("dp"), "v": x["v"], "q": x.get("q"), "at": x["first"], "up": x["last"], "fp": x.get("fp"), "nh": 1 if x.get("nh") else 0, "e4": 1 if x.get("e4") else 0}
     # 가속형 7 + 상위형 7: 가속형이면서 상위형인 종목은 가속형에 넣고 맨 위에 배치, 상위형은 가속형에 없는 종목만
     # 정렬: 지금 기준을 충족 중인 종목 먼저 → 가속형은 (상위형 겹침, 최근 상승폭 큰 순), 상위형은 등락률 높은 순. 기준에서 벗어난 종목은 뒤로
-    acc = sorted((kv for kv in caught.items() if "가속" in kv[1]["k"]), key=lambda kv: (kv[1]["lt"] != ts, not kv[1].get("nh"), ("상위" not in kv[1]["k"]), -(kv[1].get("dp") or 0), -kv[1]["p"]))[:MAXN]
+    acc = sorted((kv for kv in caught.items() if "가속" in kv[1]["k"]), key=lambda kv: (kv[1]["lt"] != ts, not kv[1].get("e4"), not kv[1].get("nh"), ("상위" not in kv[1]["k"]), -(kv[1].get("dp") or 0), -kv[1]["p"]))[:MAXN]
     top = []                                                  # 상위형은 장부 1차 판정(30분·1시간·2시간 모두 최하위)으로 목록에서 제외 — 장부에는 계속 기록
     if cut:
         acc = []

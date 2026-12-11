@@ -1438,6 +1438,7 @@ html body #jpm .evon.fix{background:rgba(217,130,43,.07);border:1px solid rgba(2
 html body #jpm .jvh{margin:0 0 8px;padding:7px 10px;border-radius:12px;background:rgba(245,158,11,.1);border:1px solid rgba(217,119,6,.28);font-size:11.5px;line-height:1.45;text-align:left;opacity:1}
 html body #jpm .jvh:empty{display:none}
 html body #jpT{background:none!important;-webkit-text-fill-color:currentColor!important}
+.jk.je4{background:#fff4c2!important;color:#92400e!important;border:1px solid #f5c542!important}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -2488,7 +2489,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.24',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.25',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -4547,7 +4548,7 @@ function simOpen(){
     I.innerHTML=evoNote('chaser',EVn.gen,'CHASER 규칙이',RRn.t0?'운영 시간 <b>'+esc(RRn.t0)+'~'+esc(RRn.t1)+'</b>'+(RRn.t1>'10:30'?' (예전 10:30 추격 금지 해제)':'')+' · 10~15분 +'+RRn.dp+'%p↑ · 거래대금 '+RRn.rk0+'~'+(RRn.rk1>=9999?'전체':RRn.rk1+'위')+' · 등락률 '+RRn.lo+'~'+RRn.hi+'%'+(hl&&hl.new?'<br>장부 채점 평균 '+(hl.cur?hl.cur[0]+'점 → ':'')+'<b>'+hl.new[0]+'점</b> (표본 '+hl.new[1]+'건)':''):'',hl&&hl.d)+msg;
     function rows(L){var h=L.map(function(x){
       var v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억',k=(x.k||[]).map(function(a){return a+'형'}).join('·'),q=+x.q||0;if(q)vs+='/'+(q>=10000?(q/10000).toFixed(1)+'억':q.toLocaleString('ko-KR')+'만')+'주';
-      return '<div class="jr" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+esc(x.n)+'</b><span class="jk">'+esc(k.replace(/형/g,''))+'</span>'+(x.nh?'<span class="jk jnh">📈신고</span>':'')+'<i>'+esc(x.at||'')+' · '+vs+'</i></div><div class="jp"><em>+'+(+x.p).toFixed(1)+'%</em></div></div>';
+      return '<div class="jr" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+esc(x.n)+'</b><span class="jk">'+esc(k.replace(/형/g,''))+'</span>'+(x.e4?'<span class="jk je4">⭐초기급등</span>':'')+(x.nh?'<span class="jk jnh">📈신고</span>':'')+'<i>'+esc(x.at||'')+' · '+vs+'</i></div><div class="jp"><em>+'+(+x.p).toFixed(1)+'%</em></div></div>';
     }).join('');for(var n=L.length+1;n<=7;n++)h+=slot(n);return h}
     function sec(t,sub,L){return '<div class="jh">'+t+' <small>'+sub+' · '+L.length+'/7종목</small></div>'+rows(L)}
     if(r.cut){B.innerHTML='<div class="jnc"><img src="img/no-chase.png" alt="추격 금지 시간대"><p>'+esc(r.cut)+' 이후는 장부상 추적점수가 낮았던 시간대예요.<br>내일 운영 시간'+(function(){var R0=((window.JPLED&&window.JPLED()||{}).evo||{}).rule||{};return R0.t0?'('+esc(R0.t0)+'~'+esc(R0.t1)+')':''})()+'에 다시 포착합니다.</p></div>'+DESCH();return}
@@ -4762,7 +4763,7 @@ function simOpen(){
     B.innerHTML=h;
   }
   var LBS='p';
-  var VL={evo:'🧬 진화 목록',v2:'🎯 2차 목록',acc:'⚡ 가속형(1차)',fast:'🐇 빠른가속',nh:'📈 고점경신',pb:'🔁 눌림재상승',top:'🏆 강세상위',ctl:'⚪ 대조군'},VD={evo:'추적점수 학습으로 고른 현재 목록 규칙',v2:'2차 고정 규칙(09:10~10:30 · 대형주·8~11% 제외)',acc:'1차 기준 전체(10~15분 +3%p·거래 3배, 필터 전)',fast:'더 이른 포착(약 5분 +2%p)',nh:'가속형 + 최근 최고치 경신 중',pb:'포착 후 1.5%p 눌린 뒤 0.7%p 재상승',top:'이미 +8%↑ 오른 거래대금 상위',ctl:'비교용: 처음 +5% 돌파한 거래대금 상위'};
+  var VL={v4:'⭐ 초기 급등형',v3:'🎯 현재 목록',evo:'🧬 진화 목록',v2:'🎯 2차 목록',acc:'⚡ 가속형(1차)',fast:'🐇 빠른가속',nh:'📈 고점경신',pb:'🔁 눌림재상승',top:'🏆 강세상위',ctl:'⚪ 대조군'},VD={v4:'막 출발(10~15분 상승폭≥오늘 상승률)·8% 이하·신고가·거래대금 100위 안 (12/11 시험)',v3:'진화 규칙 + 신고가 + 3일 연속 제외',evo:'추적점수 학습으로 고른 현재 목록 규칙',v2:'2차 고정 규칙(09:10~10:30 · 대형주·8~11% 제외)',acc:'1차 기준 전체(10~15분 +3%p·거래 3배, 필터 전)',fast:'더 이른 포착(약 5분 +2%p)',nh:'가속형 + 최근 최고치 경신 중',pb:'포착 후 1.5%p 눌린 뒤 0.7%p 재상승',top:'이미 +8%↑ 오른 거래대금 상위',ctl:'비교용: 처음 +5% 돌파한 거래대금 상위'};
   /* 🧬 진화 현황: 목표 = 포착 종목을 추적하면 100점. 매일 장 마감 뒤 장부 추적점수로 목록 규칙을 다시 학습 */
   function evoHtml(L){
     var E=L.evo||{},Rr=E.rule||{},sc=L.sc||{},tr=L.tr||[],h='<div class="chevo"><div class="chevh"><b>🧬 CHASER 진화 현황</b><span>'+(E.gen?E.gen+'세대':'학습 대기')+'</span></div>';
@@ -4785,7 +4786,7 @@ function simOpen(){
     h+='<div class="chseg" style="margin-top:8px"><button type="button" data-lb="p" class="'+(LBS==='p'?'on':'')+'">포착가 기준</button><button type="button" data-lb="s" class="'+(LBS==='s'?'on':'')+'">3분 늦게 진입</button></div>';
     var cols=[['5','5분'],['10','10분'],['20','20분'],['30','30분'],['60','1시간'],['120','2시간']];
     h+='<table class="chtb chst"><thead><tr><th>규칙</th>'+cols.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+'</tr></thead><tbody>';
-    var order=['evo','v2','acc','nh','fast','top','pb','ctl'];
+    var order=['v4','v3','evo','v2','acc','nh','fast','top','pb','ctl'];
     L.rows.slice().sort(function(a,b){return order.indexOf(a.k)-order.indexOf(b.k)||(a.b>b.b?1:-1)}).forEach(function(r){
       var src=LBS==='p'?r.h:r.s;
       h+='<tr><td class="chtn"><b>'+(VL[r.k]||esc(r.k))+'</b><small>'+({A:'09:10 전',B:'09:10~09:30',C:'09:30~10:00',D:'10:00~10:30',E:'10:30~12:00',F:'12:00 이후'}[r.b]||r.b)+'</small></td>'+cols.map(function(c){var v=src[c[0]];return v?'<td class="'+rc(v[0])+'">'+p1(v[0])+'<small>승률 '+v[1]+'%<br>'+v[2]+'건</small></td>':'<td class="chpd">–</td>'}).join('')+'</tr>';
