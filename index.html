@@ -2520,16 +2520,22 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.36',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.37',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
-  var el=document.getElementById('verN');if(!el)return;
+  /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
+     새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
+  var el=document.getElementById('verN');if(!el)return;var told='';
   el.textContent=VF(APP_VER);
   el.addEventListener('click',function(){if(el.getAttribute('data-old'))window.doUpdate()});
-  fetch('ver.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  function hm(){return new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false})}
+  function chk(){if(document.hidden)return;fetch('ver.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
     if(!j||!j.v)return;
-    if(j.v===APP_VER){el.innerHTML='✔ 최신 '+VF(APP_VER);el.style.color='#4ade80'}
-    else{el.setAttribute('data-old','1')}   /* 새 버전 안내 문구는 표시하지 않음 — 실시간 갱신 버튼이 화면 새로고침까지 처리 */
-  }).catch(function(){});
+    if(j.v===APP_VER){el.removeAttribute('data-old');el.innerHTML='✔ 최신 '+VF(APP_VER)+' <small style="opacity:.7">· '+hm()+' 확인</small>';el.style.color='#4ade80'}
+    else{el.setAttribute('data-old','1');el.innerHTML='⬆ 새 버전 '+VF(j.v).replace(/^\d{4}-/,'')+' · 눌러서 업데이트';el.style.color='#fbbf24';
+      if(told!==j.v){told=j.v;try{var b=document.getElementById('verBar');if(!b){b=document.createElement('button');b.id='verBar';b.type='button';b.addEventListener('click',function(){window.doUpdate()});document.body.appendChild(b)}
+        b.innerHTML='⬆ 새 버전이 나왔어요 <b>눌러서 업데이트</b>';b.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;padding:9px 16px;border:0;border-radius:999px;background:#1e3a5f;color:#fff;font:inherit;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap'}catch(e){}}}
+  }).catch(function(){el.innerHTML=VF(APP_VER)+' <small style="opacity:.7">· 버전 확인 못 함</small>';el.style.color=''})}
+  window.verChk=chk;chk();setInterval(chk,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
 })();
 
 /* ---------- 내 종목 5칸 (국내/미국): 입력 → 저장 → 종목변경 ---------- */
