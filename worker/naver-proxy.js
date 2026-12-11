@@ -36,6 +36,17 @@ function same(a, b) {
 function kstDay() {
   return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 }
+/* 12/12 접속 기록: 코드별 날짜마다 처음·마지막 접속 시각, 접속 신호 횟수(5분 단위), 기기 — 최근 40일만 보관(코드 기록 안에 저장해 추가 쓰기 없음) */
+function logHit(rec, d) {
+  const t = new Date(Date.now() + 9 * 3600e3).toISOString(), day = t.slice(0, 10), hm = t.slice(11, 16);
+  const H = rec.hist || (rec.hist = {});
+  const h = H[day] || (H[day] = { f: hm, l: hm, c: 0, d: [] });
+  h.l = hm; h.c++;
+  const s = d.id.slice(0, 6);
+  if (!h.d.includes(s)) h.d.push(s);
+  const ks = Object.keys(H).sort();
+  while (ks.length > 40) delete H[ks.shift()];
+}
 function normCode(s) {
   s = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   return s.length === 8 && [...s].every((ch) => ALPHA.includes(ch)) ? s : '';
@@ -219,6 +230,15 @@ async function admin(request, env, c, path, ip) {
     const items = await listCodes(env);
     return J({ enforce: await enforced(env), max: MAX_DEV, items }, 200, c);
   }
+  if (act === 'access') {   /* 12/12 관리센터 '접속 현황': 코드별 접속 기록 */
+    const items = await listCodes(env, true), out = [];
+    for (const x of items) {
+      const rec = await env.GATE.get('c:' + x.h, { type: 'json' });
+      if (!rec || !rec.hist) continue;
+      out.push({ n: rec.n, label: rec.label || '', off: !!rec.off, devs: (rec.devs || []).map((d) => ({ s: d.id.slice(0, 6), name: d.name, ls: d.ls || 0 })), hist: rec.hist });
+    }
+    return J({ now: Date.now(), items: out }, 200, c);
+  }
   async function add(codes, start, fresh, nums) {
     const items = await listCodes(env, true);
     const have = new Map(items.map((x) => [x.h, x.n]));
@@ -381,6 +401,7 @@ async function gate(request, env, ctx, c, path, ip) {
       if (!uname) return J({ e: 'name' }, 400, c);
       if (rec.devs.length >= MAX_DEV) return J({ e: 'full', devs: rec.devs.map((d) => ({ s: d.id.slice(0, 6), name: d.name, at: d.at })) }, 409, c);
       rec.devs.push({ id: dev, name: String(b.name || '').slice(0, 30), at: kstDay(), ls: Date.now() });
+      logHit(rec, rec.devs[rec.devs.length - 1]);
       rec.used = kstDay();
       if (!rec.label && uname) rec.label = uname; // 사용자가 입력한 이름을 '받은 사람' 칸에 자동 입력 (관리자가 이미 적은 이름은 유지)
       await putRec(env, key, rec);
@@ -388,7 +409,7 @@ async function gate(request, env, ctx, c, path, ip) {
       /* 12/12 관리센터 '접속 중' 표시: 기기별 마지막 접속 시각(5분에 한 번만 저장해 쓰기 횟수 절약) */
       const d = rec.devs.find((x) => x.id === dev);
       let dirty = false;
-      if (d && (!d.ls || Date.now() - d.ls > 5 * 60e3)) { d.ls = Date.now(); dirty = true; }
+      if (d && (!d.ls || Date.now() - d.ls > 5 * 60e3)) { d.ls = Date.now(); dirty = true; logHit(rec, d); }
       if (path === '/g/login' && uname && !rec.label) { rec.label = uname; dirty = true; }
       if (dirty) await putRec(env, key, rec);
     }

@@ -319,7 +319,10 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(var(--g),.1
 
   <!-- ② 코드관리 -->
   <section class="pane" id="t-code">
-    <div class="sub" id="csub"><button type="button" data-s="list" class="on">📋 코드 목록</button><button type="button" data-s="add">➕ 코드 추가</button><button type="button" data-s="pw">🔒 관리자 암호</button></div>
+    <div class="sub" id="csub"><button type="button" data-s="list" class="on">📋 코드 목록</button><button type="button" data-s="acc">📊 접속 현황</button><button type="button" data-s="add">➕ 코드 추가</button><button type="button" data-s="pw">🔒 관리자 암호</button></div>
+    <div class="sp" id="s-acc"><div class="card"><div class="row"><b>📊 사용자 접속 현황</b><button class="s" id="accR" type="button">새로고침</button></div>
+      <div class="mut" style="margin:4px 0 8px">앱이 열려 있는 동안 5분마다 기록돼요. 이용 시간은 대략(5분 단위)이에요. 최근 40일 보관.</div>
+      <div id="accTr"></div><div id="accD" style="margin:10px 0 6px;display:flex;gap:5px;overflow-x:auto;padding-bottom:4px"></div><div id="accL"></div></div></div>
     <div class="sp on" id="s-list">
       <details id="lw" class="card" style="padding:0" open>
         <summary style="padding:12px 14px;cursor:pointer;font-weight:800;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center"><span>📋 코드 목록 <span id="cnt" class="mut"></span></span><span class="mut" id="lwT">접기 ▲</span></summary>
@@ -529,7 +532,22 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
   $('goCode').onclick=function(){tab('code')};
   $('csub').onclick=function(e){var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-s');
     [].forEach.call($('csub').children,function(x){x.classList.toggle('on',x===b)});
-    [].forEach.call($('t-code').querySelectorAll('.sp'),function(p){p.classList.toggle('on',p.id==='s-'+k)})};
+    [].forEach.call($('t-code').querySelectorAll('.sp'),function(p){p.classList.toggle('on',p.id==='s-'+k)});if(k==='acc')accLoad()};
+  /* 12/12 접속 현황: 날짜별 접속자·처음/마지막 시각·이용 시간, 최근 14일 접속자 수 막대 */
+  var ACC=null,ACD='';
+  function kd(o){return new Date(Date.now()+9*3600e3+(o||0)*864e5).toISOString().slice(0,10)}
+  function accLoad(){$('accL').innerHTML='<div class="mut">불러오는 중…</div>';api('access',{}).then(function(j){ACC=j;if(!ACD)ACD=kd(0);accDraw()}).catch(function(){$('accL').innerHTML='<div class="mut">불러오지 못했어요</div>'})}
+  function accDraw(){if(!ACC)return;var I=ACC.items||[],days=[];for(var i=13;i>=0;i--)days.push(kd(-i));
+    var cnt=days.map(function(d){return I.filter(function(x){return x.hist[d]}).length}),mx=Math.max(1,Math.max.apply(null,cnt)),W='일월화수목금토';
+    $('accTr').innerHTML='<div style="display:flex;align-items:flex-end;gap:3px;height:84px;padding:4px 2px;border-bottom:1px solid #2a3550">'+days.map(function(d,i){var h=Math.round(cnt[i]/mx*62);return '<div data-d="'+d+'" style="flex:1;text-align:center;cursor:pointer"><div style="font-size:10px;color:#9fb0cc">'+(cnt[i]||'')+'</div><div style="height:'+Math.max(2,h)+'px;border-radius:3px 3px 0 0;background:'+(d===ACD?'#4ade80':'#3b5b8a')+'"></div><div style="font-size:9.5px;color:#7f8ea8;margin-top:2px">'+d.slice(8)+'</div></div>'}).join('')+'</div><div class="mut" style="font-size:11px;margin-top:3px">최근 14일 날짜별 접속자 수 — 막대를 누르면 그날 목록</div>';
+    $('accD').innerHTML=days.slice().reverse().map(function(d){var w=W[new Date(d+'T12:00:00Z').getUTCDay()];return '<button type="button" class="s'+(d===ACD?' on':'')+'" data-d="'+d+'" style="flex:none;'+(d===ACD?'background:#4ade80;color:#06231d':'')+'">'+d.slice(5).replace('-','/')+'('+w+')</button>'}).join('');
+    var L=I.filter(function(x){return x.hist[ACD]}).map(function(x){var h=x.hist[ACD];return {x:x,h:h}}).sort(function(a,b){return a.h.f<b.h.f?-1:1});
+    var tot=L.reduce(function(a,o){return a+o.h.c},0);
+    $('accL').innerHTML='<div style="margin:4px 0 6px"><b>'+ACD.slice(5).replace('-','/')+'</b> 접속 <b style="color:#4ade80">'+L.length+'명</b> · 총 이용 약 '+(tot*5)+'분</div>'+(L.length?L.map(function(o){var x=o.x,h=o.h,nm=x.label||('#'+x.n),dv=(h.d||[]).map(function(s){var v=(x.devs||[]).find(function(z){return z.s===s});return v?(v.name||'기기'):'삭제된 기기'}).join(', ');
+      var on=ACD===kd(0)&&(x.devs||[]).some(function(v){return v.ls&&ACC.now-v.ls<11*60e3});
+      return '<div class="card" style="padding:8px 10px;margin:0 0 6px"><div class="row"><b>'+esc(nm)+' <span class="mut">#'+x.n+'</span>'+(on?' <span style="color:#4ade80">🟢 접속 중</span>':'')+'</b><span>약 '+(h.c*5)+'분</span></div><div class="mut" style="font-size:12px">처음 '+h.f+' · 마지막 '+h.l+(dv?' · 📱 '+esc(dv):'')+'</div></div>'}).join(''):'<div class="mut">이날 접속 기록이 없어요.</div>')}
+  $('accR')&&($('accR').onclick=accLoad);
+  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#accTr [data-d],#accD [data-d]');if(!t)return;ACD=t.getAttribute('data-d');accDraw()});
   $('asub').onclick=function(e){var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-s');
     [].forEach.call($('asub').children,function(x){x.classList.toggle('on',x===b)});
     [].forEach.call($('t-appr').querySelectorAll(':scope > .sp'),function(p){p.classList.toggle('on',p.id==='s-'+k)});
