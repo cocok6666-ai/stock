@@ -419,12 +419,15 @@ function ovApply(d){var now=Date.now();d.items.forEach(function(x){var o=OV[x.h]
  if(OV._enf&&now-OV._enf.t<120000)d.enforce=OV._enf.v}
 function render(){
   var d=DATA;$('enT').textContent=d.enforce?'켜짐 — 코드가 있어야 사용':'꺼짐 — 코드 없이도 열림';$('enB').textContent=d.enforce?'끄기':'켜기';
-  var used=d.items.filter(function(x){return x.devs.length}).length;regCount();var ns={},dup=0;d.items.forEach(function(x){if(ns[x.n])dup++;ns[x.n]=1});$('cnt').innerHTML='(전체 '+d.items.length+' · <b>사용 중 '+used+'</b>'+(dup?' · <span style="color:#ff8a8a">번호 겹침 '+dup+'</span>':'')+')';
+  /* 12/12 접속 중 표시: 기기별 마지막 접속(ls) — 앱이 5분마다 신호, 서버는 5분에 한 번 저장 → 11분 이내면 접속 중 */
+  var NOW=Date.now(),ON=function(v){return v.ls&&NOW-v.ls<11*60e3},LS=function(v){if(!v.ls)return '접속 기록 없음';var t=new Date(v.ls+9*3600e3).toISOString(),dd=t.slice(5,10).replace('-','/'),hm=t.slice(11,16),td=new Date(NOW+9*3600e3).toISOString().slice(5,10).replace('-','/');return '마지막 '+(dd===td?'':dd+' ')+hm};
+  var onN=0;d.items.forEach(function(x){if(x.devs.some(ON))onN++});
+  var used=d.items.filter(function(x){return x.devs.length}).length;regCount();var ns={},dup=0;d.items.forEach(function(x){if(ns[x.n])dup++;ns[x.n]=1});$('cnt').innerHTML='(<b style="color:#4ade80">🟢 지금 접속 '+onN+'명</b> · 전체 '+d.items.length+' · <b>사용 중 '+used+'</b>'+(dup?' · <span style="color:#ff8a8a">번호 겹침 '+dup+'</span>':'')+')';
   $('list').innerHTML=d.items.map(function(x){
     var st=x.off?'<span class="tag off">차단</span>':x.devs.length?'<span class="tag on">사용 중 '+x.devs.length+'/'+d.max+'</span>':'<span class="tag new">미사용</span>';
     return '<div class="card '+(x.off?'blk':x.devs.length?'act':'idle')+'" data-h="'+x.h+'"><div class="row"><b>#'+x.n+'</b>'+st+'<span class="mut" style="text-align:right">'+esc(x.used?'최근 '+x.used.slice(5):'')+'</span></div>'
      +'<div class="row" style="margin-top:6px"><input class="lb" maxlength="30" placeholder="받은 사람 이름" value="'+esc(x.label)+'"><button class="s sv">저장</button><button class="s tg '+(x.off?'':'r')+'">'+(x.off?'해제':'차단')+'</button></div>'
-     +x.devs.map(function(v){return '<div class="row mut" style="margin-top:4px"><span>📱 '+esc(v.name||'기기')+' · '+esc(v.at||'')+'</span><button class="s r dd" data-s="'+esc(v.s)+'">기기 삭제</button></div>'}).join('')+'</div>'}).join('')||'<div class="mut">등록된 코드가 없어요. 아래에서 만들거나 붙여넣으세요.</div>';
+     +x.devs.map(function(v){return '<div class="row mut" style="margin-top:4px"><span>📱 '+esc(v.name||'기기')+' · '+esc(v.at||'')+' · '+(ON(v)?'<b style="color:#4ade80">🟢 접속 중</b>':esc(LS(v)))+'</span><button class="s r dd" data-s="'+esc(v.s)+'">기기 삭제</button></div>'}).join('')+'</div>'}).join('')||'<div class="mut">등록된 코드가 없어요. 아래에서 만들거나 붙여넣으세요.</div>';
 }
 var KKS=function(m){$('kkS').textContent=m};
 function kkBase(){return location.origin+location.pathname}

@@ -37,3 +37,34 @@ jobs:
           sc=json.load(open('/tmp/sch.json')).get('result') or {}
           print('예약:',[x.get('cron') for x in sc.get('schedules',[])])
           PY
+      - name: 배포(설정이 예상과 같을 때만)
+        if: github.event.inputs.mode == 'deploy'
+        working-directory: worker/naver
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -e
+          node --check ../naver-proxy.js
+          python3 - <<'PY'
+          import json,sys
+          s=json.load(open('/tmp/set.json'))['result'];b={x['name']:x for x in s.get('bindings',[])}
+          ok=b.get('GATE',{}).get('namespace_id')=='0e52e7a6ed4b4b92811b1b4e449a870e' and 'ADMIN_INIT' in b
+          print('배포 전 설정 확인:', 'OK' if ok else '다름 → 중단'); sys.exit(0 if ok else 1)
+          PY
+          export CLOUDFLARE_API_TOKEN=$(printf '%s' "$CF" | tr -d '[:space:]') CLOUDFLARE_ACCOUNT_ID="$ACC"
+          npx --yes wrangler@4 deploy 2>&1 | grep -vi "token" | tail -8
+      - name: 배포 뒤 확인
+        if: github.event.inputs.mode == 'deploy'
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          T=$(printf '%s' "$CF" | tr -d '[:space:]'); sleep 8
+          curl -fsS "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/kkaebi-naver/settings" -H "Authorization: Bearer $T" > /tmp/set2.json
+          python3 - <<'PY'
+          import json,sys
+          a={x['name']:x['type'] for x in json.load(open('/tmp/set.json'))['result']['bindings']}
+          b={x['name']:x['type'] for x in json.load(open('/tmp/set2.json'))['result']['bindings']}
+          print('배포 전',sorted(a.items()));print('배포 후',sorted(b.items()))
+          if a!=b: print('::error::바인딩이 달라졌어요'); sys.exit(1)
+          PY
+          echo "상태: $(curl -fsS https://kkaebi-naver.cocok6666.workers.dev/g/status)"

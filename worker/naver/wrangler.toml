@@ -1,0 +1,13 @@
+# 승인 서버(kkaebi-naver) — deploy-naver.yml(수동)로만 배포. 대시보드의 변수(KAKAO_KEY 등)·비밀값(ADMIN_INIT)은 그대로 유지
+name = "kkaebi-naver"
+main = "../naver-proxy.js"
+compatibility_date = "2026-11-20"
+workers_dev = true
+keep_vars = true
+
+[[kv_namespaces]]
+binding = "GATE"
+id = "0e52e7a6ed4b4b92811b1b4e449a870e"
+
+[triggers]
+crons = ["*/5 * * * *"]
