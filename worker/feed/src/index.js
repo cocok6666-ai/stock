@@ -7,6 +7,7 @@
 import { collectQuotes } from './quotes.js';
 import { collectRt } from './rt.js';
 import { kst } from './util.js';
+import { vapid, saveSub, sendAll } from './push.js';
 
 const ORIGINS = ['https://cocok6666-ai.github.io', 'http://localhost', 'http://127.0.0.1'];
 
@@ -70,6 +71,19 @@ export class Feed {
     const H = Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, cors(req));
     /* 12/10 분석 자료 즉시 게시: GitHub 커밋·Pages 배포(1~4분)를 기다리지 않고, 계산이 끝나는 즉시 워크플로가 여기에 올린다 */
     const PUB = { '/stats.json': 'pub_stats' };
+    /* 12/11 순간포착 푸시 알림: 공개키 조회 · 기기 구독 등록/해지(앱, text/plain 으로 보내 사전 요청 없음) · 발송(워크플로 전용, X-Pub) */
+    if (u.pathname === '/push/key') { const v = await vapid(this.state.storage); return new Response(JSON.stringify({ k: v.pub }), { headers: H }); }
+    if (u.pathname === '/push/sub' && req.method === 'POST') {
+      const b = await req.text(); if (b.length > 4000) return new Response('{"error":"size"}', { status: 400, headers: H });
+      try { return new Response(JSON.stringify(await saveSub(this.state.storage, b)), { headers: H }); } catch (e) { return new Response('{"error":"bad"}', { status: 400, headers: H }); }
+    }
+    if (u.pathname === '/pub/push' && req.method === 'POST') {
+      if (!this.env.PUB_KEY || req.headers.get('X-Pub') !== this.env.PUB_KEY) return new Response('{"error":"forbidden"}', { status: 403, headers: H });
+      let m; try { m = JSON.parse(await req.text()); } catch (e) { return new Response('{"error":"json"}', { status: 400, headers: H }); }
+      const r = await sendAll(this.state.storage, { title: String(m.title || '⚡ 순간포착').slice(0, 60), body: String(m.body || '').slice(0, 200), tag: String(m.tag || 'chase'), url: String(m.url || './?open=chase') });
+      return new Response(JSON.stringify(r), { headers: H });
+    }
+    if (u.pathname === '/push/count') { const L = await this.state.storage.list({ prefix: 'psub:' }); return new Response(JSON.stringify({ subs: L.size }), { headers: H }); }
     if (req.method === 'POST' && u.pathname.startsWith('/pub/')) {
       const key = PUB['/' + u.pathname.slice(5)];
       if (!key || !this.env.PUB_KEY || req.headers.get('X-Pub') !== this.env.PUB_KEY) return new Response('{"error":"forbidden"}', { status: 403, headers: H });

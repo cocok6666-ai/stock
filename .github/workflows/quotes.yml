@@ -18,6 +18,7 @@ jobs:
       - name: 시세 수집 (장 시간에는 수집 후 5초 쉬고 반복(약 12~15초 주기), ~4.5분 동안)
         env:
           GH_TOKEN: ${{ github.token }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           in_window() {
             d=$(TZ=Asia/Seoul date +%u); hm=$(TZ=Asia/Seoul date +%H%M); hm=$((10#$hm))
@@ -91,6 +92,13 @@ jobs:
             if [ -s /tmp/news.json ] && [ $(( $(date +%s) - $(stat -c %Y /tmp/news.json) )) -lt 290 ]; then return 0; fi
             timeout 40 python3 scripts/fetch_news.py /tmp/news.json || touch /tmp/news.json
           }
+          push_try() {  # 12/11 순간포착 새 포착 → 아르비스 서버가 구독한 폰에 푸시 알림(같은 종목 하루 1회, 실패해도 무시)
+            [ -s /tmp/push_new.json ] || return 0
+            K=$(printf '%s:arvis-pub' "$(printf '%s' "$CF_TOKEN" | tr -d '[:space:]')" | sha256sum | cut -c1-48)
+            B=$(python3 -c "import json;j=json.load(open('/tmp/push_new.json'));it=j['items'];print(json.dumps({'title':'⚡ 순간포착 '+str(len(it))+'종목','body':', '.join(x['n']+(' +%.1f%%'%x['p'] if x.get('p') is not None else '') for x in it[:4])+' — 눌러서 확인','tag':'chase'+j['t'].replace(':',''),'url':'./?open=chase'},ensure_ascii=False))" 2>/dev/null) || B=''
+            [ -n "$B" ] && [ -n "$CF_TOKEN" ] && timeout 20 curl -fsS -m 15 -X POST https://arvis-feed.cocok6666.workers.dev/pub/push -H "X-Pub: $K" -H 'Content-Type: application/json' --data-binary "$B" || true
+            rm -f /tmp/push_new.json
+          }
           kr_kick() {  # 모든 자동 갱신 점검(국내 15:00/15:10, 미국 마감 20분·10분 전 등)을 1분마다 즉시 확인·재실행
             if [ -f /tmp/kick.at ] && [ $(( $(date +%s) - $(cat /tmp/kick.at) )) -lt 55 ]; then return 0; fi
             date +%s > /tmp/kick.at
@@ -121,6 +129,7 @@ jobs:
               timeout 60 python3 scripts/fetch_rt.py /tmp/rt.new.json /tmp/rt_full.json && mv /tmp/rt.new.json /tmp/rt.json || true
               # 급등 포착(가속형·상위형): 실패해도 시세 수집에는 영향 없음
               [ -s /tmp/rt_full.json ] && { timeout 30 python3 scripts/surge.py calc /tmp/rt_full.json /tmp/surge_hist.json /tmp/surge.json /tmp/surge_ledger.json || true; }
+              push_try
               # CHASER 진화: 15:35 이후 하루 한 번, 장부 추적점수로 목록 규칙 재학습(이미 했으면 즉시 종료)
               [ -s /tmp/surge_ledger.json ] && { timeout 120 python3 scripts/surge.py tune /tmp/surge_ledger.json || true; }
             fi

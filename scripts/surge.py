@@ -414,6 +414,15 @@ def calc(rt_p, hist_p, out_p, led_p=None):
         del caught[c]
     for c in [c for c in caught if c in D and D[c][2] > MAX_PCT]:   # 이미 15%를 넘긴 종목은 목록에서도 뺀다
         del caught[c]
+    # 12/11 순간포착 푸시 알림: 목록(가속)에 새로 올라온 종목을 하루 한 번만 알림 대상으로 기록 → 워크플로가 서버(/pub/push)로 발송
+    try:
+        pushed = H.setdefault("pushed", [])
+        newp = [(c, x["n"], x.get("p")) for c, x in caught.items() if "가속" in x.get("k", []) and x.get("lt") == ts and c not in pushed]
+        if newp:
+            pushed.extend(c for c, _, _ in newp)
+            save("/tmp/push_new.json", {"t": now.strftime("%H:%M"), "items": [{"c": c, "n": n, "p": p} for c, n, p in newp]})
+    except Exception:
+        pass
     for c, x in caught.items():          # 목록에 남은 종목도 현재 시세로 갱신 (현재 기준 충족 여부는 lt==ts)
         if c in D and c not in found:
             x["px"], x["p"], x["v"], x["q"] = D[c][1], D[c][2], round(D[c][3] / 1e8), round((D[c][4] if len(D[c]) > 4 else 0) / 1e4)
