@@ -2,6 +2,7 @@ name: screen
 on:
   schedule:
     - cron: '10 6 * * 1-5'    # 평일 15:10 KST — 국내 분석통계 게시
+    - cron: '47 5 * * 1-5'    # 12/11 보강: 평일 14:47 KST 미리 띄워 15:09 계산·15:10:00 정각 게시까지 대기(감시 재실행이 늦어도 정각 보장)
     - cron: '7 0 * * 1-5'     # 평일 09:07 KST — FT 정산만(어제 선정분 시가·09:05 결과)
     - cron: '50 20 * * 1-5'   # 미국 마감 10분 전 (겨울 05:50 KST, EST)
     - cron: '50 19 * * 1-5'   # 미국 마감 10분 전 (여름 04:50 KST, EDT)
@@ -34,6 +35,7 @@ jobs:
           # 예약 시각에서 크게 벗어난 실행은 건너뛴다. 수동 실행(workflow_dispatch)은 제한 없음.
           hm=$((10#$(TZ=Asia/Seoul date +%H%M))); wd=$(TZ=Asia/Seoul date +%u)
           if [ "$s" = "10 6 * * 1-5" ] && { [ "$wd" -gt 5 ] || [ "$hm" -lt 1450 ] || [ "$hm" -gt 1630 ]; }; then echo "15:10 예약이 늦게 도착($hm) → 건너뜀"; run=0; fi
+          if [ "$s" = "47 5 * * 1-5" ] && { [ "$wd" -gt 5 ] || [ "$hm" -lt 1430 ] || [ "$hm" -gt 1509 ]; }; then echo "14:47 미리 실행 예약이 범위 밖($hm) → 건너뜀"; run=0; fi
           if [ "$s" = "7 0 * * 1-5" ] && { [ "$wd" -gt 5 ] || [ "$hm" -lt 900 ] || [ "$hm" -gt 1500 ]; }; then echo "09:07 정산 예약이 늦게 도착($hm) → 건너뜀"; run=0; fi
           if { [ "$s" = "50 20 * * 1-5" ] || [ "$s" = "50 19 * * 1-5" ]; } && { [ "$hm" -lt 430 ] || [ "$hm" -gt 730 ]; }; then echo "미국 마감 전 예약이 늦게 도착($hm) → 건너뜀"; run=0; fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
@@ -50,13 +52,13 @@ jobs:
         run: |
           # 입력값은 환경변수로만 받고 허용 값만 통과(명령 주입 방지)
           case "$MODE_IN" in kr|us|all|settle|lead|pat|"") MODE="$MODE_IN";; *) echo "::error::허용되지 않는 mode"; exit 1;; esac; S="${{ github.event.schedule }}"
-          if [ "$MODE" = "kr" ] || [ "$S" = "10 6 * * 1-5" ]; then
+          if [ "$MODE" = "kr" ] || [ "$S" = "10 6 * * 1-5" ] || [ "$S" = "47 5 * * 1-5" ]; then
             D=$(TZ=Asia/Seoul date +%F)
             AT=$(python3 -c "import json;print(((json.load(open('stats.json')).get('meta') or {}).get('kr') or {}).get('at',''))" 2>/dev/null)
             if [[ "$AT" > "${D}T15:09" ]] && { [ -n "$S" ] || [ "$(TZ=Asia/Seoul date +%H%M)" -lt 1630 ]; }; then echo "오늘 15:10 분석 이미 게시됨($AT) → 늦게 도착한 예약 실행은 건너뜀"; echo "run=0" >> "$GITHUB_OUTPUT"; exit 0; fi
-            # 12/11: 계산 27초(12/10 실측) → 여유 45초를 두고 15:09:15 계산 시작 → 게시 단계에서 15:10:00까지 대기 후 정각 게시
-            T=$(TZ=Asia/Seoul date -d "$D 15:09:15" +%s); N=$(date +%s)
-            if [ "$N" -lt "$T" ] && [ $((T-N)) -lt 900 ]; then echo "15:09:15 까지 $((T-N))초 대기(계산 시작)"; sleep $((T-N)); fi
+            # 12/11: 계산 27~37초(12/10·12/11 실측) → 여유 60초를 두고 15:09:00 계산 시작 → 게시 단계에서 15:10:00까지 대기 후 정각 게시
+            T=$(TZ=Asia/Seoul date -d "$D 15:09:00" +%s); N=$(date +%s)
+            if [ "$N" -lt "$T" ] && [ $((T-N)) -lt 1800 ]; then echo "15:09:00 까지 $((T-N))초 대기(계산 시작)"; sleep $((T-N)); fi
             # 대기하는 동안 올라온 최신 종목 목록(stocks.json)으로 계산하도록 다시 받기
             timeout 20 git pull -q --ff-only origin main && echo "최신 목록 받음 $(TZ=Asia/Seoul date +%T)" || echo "::warning::최신 받기 실패 — 받아 둔 목록으로 계산"
             AT=$(python3 -c "import json;print(((json.load(open('stats.json')).get('meta') or {}).get('kr') or {}).get('at',''))" 2>/dev/null)
@@ -72,7 +74,7 @@ jobs:
           case "$MODE_IN" in kr|us|all|settle|lead|pat|"") MODE="$MODE_IN";; *) echo "::error::허용되지 않는 mode"; exit 1;; esac
           case "$LIMIT" in ''|*[!0-9]*) LIMIT=0;; esac; export LIMIT
           if [ -z "$MODE" ]; then
-            if [ "${{ github.event.schedule }}" = "10 6 * * 1-5" ]; then MODE=kr; elif [ "${{ github.event.schedule }}" = "7 0 * * 1-5" ]; then MODE=settle; elif [ -n "${{ github.event.schedule }}" ]; then MODE=us; else MODE=all; fi
+            if [ "${{ github.event.schedule }}" = "10 6 * * 1-5" ]; then MODE=kr; elif [ "${{ github.event.schedule }}" = "47 5 * * 1-5" ]; then MODE=kr; elif [ "${{ github.event.schedule }}" = "7 0 * * 1-5" ]; then MODE=settle; elif [ -n "${{ github.event.schedule }}" ]; then MODE=us; else MODE=all; fi
           fi
           echo "mode=$MODE"
           node scripts/screen.js "$MODE"

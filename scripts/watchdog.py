@@ -66,7 +66,7 @@ if wd:
         dispatch("stocks.yml", "종목 목록 15:00 미갱신")
     # 15:07:30부터 미리 실행해 두면 작업이 15:09:30까지 기다렸다가 계산 → 15:10:00 정각 게시(러너 준비·계산 시간만큼 앞당김)
     # 12/11 보강: 15:00 목록 갱신이 늦어도 15:08:30부터는 무조건 띄움(작업이 15:09:15에 최신 목록을 다시 받아 계산)
-    if now >= t1510 - timedelta(seconds=150) and (list_ok or now >= t1510 - timedelta(seconds=90)) and (not at or at < t1510 - timedelta(seconds=60)):
+    if now >= t1510 - timedelta(seconds=150) and (list_ok or now >= t1510 - timedelta(seconds=120)) and (not at or at < t1510 - timedelta(seconds=60)):
         dispatch("screen.yml", "국내 분석통계 15:10 게시(사전 대기 실행)", "kr")
     # FT 정산: 09:06 이후 바로(어제 선정분의 오늘 시가·09:05 결과) — 15:10까지 기다리지 않음
     t906 = d.replace(hour=9, minute=6)
