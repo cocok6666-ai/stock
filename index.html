@@ -1428,11 +1428,14 @@ html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:cen
 
 /* 12/11 CHASER 첫 화면 단순화: 테스트 막대·진동 시험 삭제, 진동은 글자 든 슬라이드, 알림 안내는 아래 목록과 같은 폭 상자 */
 .jvrow{display:flex;justify-content:flex-end;margin:0 0 8px}
-.jvseg{position:relative;display:inline-flex;padding:3px;border-radius:999px;background:#efe8da;border:1px solid #ddd0b4}
-.jvseg button{position:relative;z-index:1;flex:1 1 0;min-width:92px;height:30px;padding:0 10px;border:0;background:none;border-radius:999px;font:inherit;font-size:12.5px;font-weight:900;color:#7a6a48;cursor:pointer;white-space:nowrap;transition:color .25s;-webkit-tap-highlight-color:transparent}
+.jvrow{justify-content:stretch!important}
+.jvseg{position:relative;display:flex;width:100%;padding:4px;border-radius:999px;background:#e6dfd1;border:1px solid rgba(0,0,0,.06);box-shadow:inset 0 2px 5px rgba(60,40,10,.28),inset 0 -1px 0 rgba(255,255,255,.7)}
+.jvseg button{position:relative;z-index:1;flex:1 1 0;height:32px;padding:0 8px;border:0;background:none;border-radius:999px;font:inherit;font-size:13px;font-weight:900;color:#8a7a5c;cursor:pointer;white-space:nowrap;transition:color .25s;-webkit-tap-highlight-color:transparent}
 .jvseg button.on{color:#fff}
-.jvseg .jvsl{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:#16a34a;box-shadow:0 2px 6px rgba(22,163,74,.3);transition:transform .28s cubic-bezier(.4,1.3,.5,1),background .28s}
-.jvseg.off .jvsl{transform:translateX(100%);background:#6b7280;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.jvseg .jvsl{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(180deg,#5b6ef5,#3b4fd8);box-shadow:0 2px 5px rgba(59,79,216,.4),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .28s cubic-bezier(.4,1.3,.5,1),background .28s}
+.jvseg.off .jvsl{transform:translateX(100%);background:linear-gradient(180deg,#8b93a1,#636b78);box-shadow:0 2px 5px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3)}
+.jr.jrun{background:rgba(91,110,245,.07)!important;box-shadow:inset 3px 0 0 #3b4fd8}
+.jkrun{display:inline-block;margin-right:5px;padding:1px 6px;border-radius:7px;background:#3b4fd8;color:#fff;font-size:10.5px;font-weight:900;vertical-align:1px}
 html body #jpm #jpI .evon{margin-left:-12px;margin-right:-12px;border-radius:14px}
 html body #jpm .evon.fix{background:rgba(217,130,43,.07);border:1px solid rgba(217,130,43,.35);font-size:12px}
 html body #jpm .jvh{margin:0 0 8px;padding:7px 10px;border-radius:12px;background:rgba(245,158,11,.1);border:1px solid rgba(217,119,6,.28);font-size:11.5px;line-height:1.45;text-align:left;opacity:1}
@@ -1736,7 +1739,7 @@ html[data-theme=light] .drt.dsa .drl{color:#1e293b}
 <div class="pkm" id="jpm" role="dialog" aria-modal="true" aria-labelledby="jpT">
   <div class="pkb stb">
     <div class="sah"><h3 id="jpT"></h3><button class="sax" id="jpX" type="button">창닫기</button></div>
-    <div class="jvrow"><div class="jvseg" id="jvSeg" role="tablist" aria-label="포착 진동"><i class="jvsl"></i><button type="button" data-v="1" class="on">포착 진동 켬</button><button type="button" data-v="0">포착 진동 끔</button><input type="checkbox" id="jvib" hidden></div></div><button type="button" class="jvt" id="jvTest" hidden>진동 시험</button><div class="jvh" id="jvHint"></div>
+    <div class="jvrow"><div class="jvseg" id="jvSeg" role="tablist" aria-label="포착 진동"><i class="jvsl"></i><button type="button" data-v="1" class="on">📳 포착 진동 켬</button><button type="button" data-v="0">🔕 포착 진동 끔</button><input type="checkbox" id="jvib" hidden></div></div><button type="button" class="jvt" id="jvTest" hidden>진동 시험</button><div class="jvh" id="jvHint"></div>
     <div class="stinfo" id="jpI"></div>
     <div class="stl" id="jpB"></div>
   </div>
@@ -2489,7 +2492,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.25',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.26',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -4537,6 +4540,11 @@ function simOpen(){
   function render(){
     var r=items(),I=document.getElementById('jpI'),B=document.getElementById('jpB'),t=kst(),w=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Seoul',weekday:'short'}),msg;
     var acc=r.acc||[],top=r.top||[];
+    var ACT=[];try{ACT=window.CHACT?window.CHACT():[]}catch(e){}var ACTM={};ACT.forEach(function(a){ACTM[a.c]=a});
+    if(ACT.length&&!r.off){var inL={};acc=acc.map(function(x){inL[x.c]=1;return ACTM[x.c]?Object.assign({},x,{run:1}):x});
+      var ex=ACT.filter(function(a){return !inL[a.c]}).map(function(a){return {c:a.c,n:a.n,p:null,k:[],v:0,at:a.t,run:1,ent:a.px}});acc=ex.concat(acc)}
+    else acc=acc.slice();
+    acc.sort(function(a,b){return (b.run?1:0)-(a.run?1:0)});
     if(r.off){
       msg=(w==='Sat'||w==='Sun')?'휴장일(주말) — 다음 영업일 장 시작 후 약 09:10부터 게시':(t.hm<'09:00'?'장 시작 전 — 오늘 09:00 개장 후 약 09:10부터 게시':'오늘 정규장 종료(15:30) — 다음 영업일 약 09:10부터 게시')
     }else if(r.stale){msg='시세 갱신 지연 — 자료가 들어오면 바로 게시 (정규장 09:00 이후 약 09:10부터)'}
@@ -4548,7 +4556,7 @@ function simOpen(){
     I.innerHTML=evoNote('chaser',EVn.gen,'CHASER 규칙이',RRn.t0?'운영 시간 <b>'+esc(RRn.t0)+'~'+esc(RRn.t1)+'</b>'+(RRn.t1>'10:30'?' (예전 10:30 추격 금지 해제)':'')+' · 10~15분 +'+RRn.dp+'%p↑ · 거래대금 '+RRn.rk0+'~'+(RRn.rk1>=9999?'전체':RRn.rk1+'위')+' · 등락률 '+RRn.lo+'~'+RRn.hi+'%'+(hl&&hl.new?'<br>장부 채점 평균 '+(hl.cur?hl.cur[0]+'점 → ':'')+'<b>'+hl.new[0]+'점</b> (표본 '+hl.new[1]+'건)':''):'',hl&&hl.d)+msg;
     function rows(L){var h=L.map(function(x){
       var v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억',k=(x.k||[]).map(function(a){return a+'형'}).join('·'),q=+x.q||0;if(q)vs+='/'+(q>=10000?(q/10000).toFixed(1)+'억':q.toLocaleString('ko-KR')+'만')+'주';
-      return '<div class="jr" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+esc(x.n)+'</b><span class="jk">'+esc(k.replace(/형/g,''))+'</span>'+(x.e4?'<span class="jk je4">⭐초기급등</span>':'')+(x.nh?'<span class="jk jnh">📈신고</span>':'')+'<i>'+esc(x.at||'')+' · '+vs+'</i></div><div class="jp"><em>+'+(+x.p).toFixed(1)+'%</em></div></div>';
+      return '<div class="jr'+(x.run?' jrun':'')+'" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+(x.run?'<span class="jkrun">▶ 진행중</span>':'')+esc(x.n)+'</b>'+(k?'<span class="jk">'+esc(k.replace(/형/g,''))+'</span>':'')+(x.e4?'<span class="jk je4">⭐초기급등</span>':'')+(x.nh?'<span class="jk jnh">📈신고</span>':'')+'<i>'+esc(x.at||'')+(x.ent?' 진입 · '+(+x.ent).toLocaleString('ko-KR')+'원':' · '+vs)+'</i></div><div class="jp"><em>'+(x.p==null?'추적':'+'+(+x.p).toFixed(1)+'%')+'</em></div></div>';
     }).join('');for(var n=L.length+1;n<=7;n++)h+=slot(n);return h}
     function sec(t,sub,L){return '<div class="jh">'+t+' <small>'+sub+' · '+L.length+'/7종목</small></div>'+rows(L)}
     if(r.cut){B.innerHTML='<div class="jnc"><img src="img/no-chase.png" alt="추격 금지 시간대"><p>'+esc(r.cut)+' 이후는 장부상 추적점수가 낮았던 시간대예요.<br>내일 운영 시간'+(function(){var R0=((window.JPLED&&window.JPLED()||{}).evo||{}).rule||{};return R0.t0?'('+esc(R0.t0)+'~'+esc(R0.t1)+')':''})()+'에 다시 포착합니다.</p></div>'+DESCH();return}
@@ -4669,6 +4677,8 @@ function simOpen(){
     var T=[['new','🚀','New Try'],['hist','📒','진행·기록'],['stat','📊','통계'],['led','🧪','장부']];
     TB.innerHTML=T.map(function(t){return '<button type="button" data-v="'+t[0]+'" class="'+(V===t[0]?'on':'')+'"><i>'+t[1]+'</i>'+t[2]+(t[0]==='hist'&&CH.s.length?'<em>'+CH.s.length+'</em>':'')+'</button>'}).join('');
   }
+  /* 12/11 체이서 모의투자에서 아직 정산 중인 오늘 종목 — 실시간 CHASER LIST에 '진행중'으로 남긴다 */
+  window.CHACT=function(){var d=kst().d,o={};CH.s.forEach(function(s){if(s.d!==d)return;s.picks.forEach(function(p){if(H.some(function(h){return !p.r||p.r[h.k]==null})){var a=o[p.c];if(!a||s.t<a.t)o[p.c]={c:p.c,n:p.n,px:p.px,t:s.t}}})});return Object.keys(o).map(function(k){return o[k]})};
   function inRec(c){var d=kst().d,n=0,last='',act=false;CH.s.forEach(function(s){if(s.d!==d)return;s.picks.forEach(function(p){if(p.c!==c)return;n++;if(!last||s.t>last)last=s.t;if(H.some(function(h){return p.r&&p.r[h.k]==null}))act=true})});return n?{n:n,t:last,act:act}:null}
   /* ---- 추적점수: 추적 시작 후 구간별(5분~2시간) 진입가 대비 +/− 기록으로 배점 ----
      (12/10 상향) 최고 수익 +3% 도달 → 30점(비례) / 구간 수익 +3% 기준 비례 평균 → 40점 / +1% 이상 최장 연속 → 30점 (수수료 0.25% 차감)
