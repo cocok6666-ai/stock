@@ -1549,6 +1549,22 @@ html[data-theme=light] #drw .drt.dsa .drl{color:#334155!important}
 :is(#ctB,#gpcB,#ovcB,#nscB) .empty{margin:6px 0!important;font-size:13px}
 #chB .chg .chgo.ctgo{display:block;position:static;width:calc(100% - 20px)!important;height:auto!important;margin:4px 10px 10px!important;padding:10px;border:0;border-radius:10px;background:#dc2626;color:#fff;font-size:13.5px;font-weight:900;letter-spacing:0;text-shadow:none;box-shadow:0 4px 12px rgba(220,38,38,.3)}
 #chB .chg .chgo.ctgo[disabled]{background:#ecb4b4;opacity:1;box-shadow:none}
+/* 12/12 턴·나이트 기준 상자: 살리되 가로로 넓게·낮게 */
+.sgcmp{margin-left:6px!important;margin-right:6px!important;padding-top:2px!important}
+.sgcmp-pt .ptcs{grid-template-columns:repeat(4,1fr)!important;gap:4px!important;margin:0 0 4px!important}
+.sgcmp-pt .ptcd{display:flex!important;flex-direction:column!important;align-items:center!important;gap:1px!important;padding:4px 2px 3px!important;min-height:0!important}
+.sgcmp-pt .ptcd .pti{width:52px!important;height:24px!important;margin:0!important}
+.sgcmp-pt .ptcd .ptcx{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important}
+.sgcmp-pt .ptcd .ptcx b{font-size:10.5px!important;letter-spacing:-.6px!important;white-space:nowrap}
+.sgcmp-pt .ptcd .ptcx span,.sgcmp-pt .ptcd .ptcx i{font-size:10px!important}
+.sgcmp-pt .ptinfo{margin:0 2px 2px!important;font-size:10.5px!important;line-height:1.4!important}
+.sgcmp-ns .ns6{grid-template-columns:repeat(3,1fr)!important;gap:4px!important}
+.sgcmp-ns .ns6>div{padding:5px 6px!important}
+.sgcmp-ns .ns6 b{font-size:11px!important;letter-spacing:-.5px}.sgcmp-ns .ns6 b em{font-size:9.5px!important;padding:0 4px!important}
+.sgcmp-ns .ns6 span{font-size:9.5px!important;line-height:1.3!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#ptm .sgbox,#nsm .sgbox{margin:6px 6px 8px!important}
+#ptm .sgrows .sgsl,#nsm .sgrows .sgsl{padding:7px 10px;margin:0 0 5px!important}
+#ptm .sgmsg,#nsm .sgmsg{margin:6px 12px 2px;font-size:12px}
 /* 12/12 턴·나이트: 기준 요약 고정 · 목록 5칸 · 아래 매수 버튼과 겹치지 않게 */
 .sgsum{margin:2px 12px 6px;padding:8px 11px;border-radius:12px;background:#fff8ea;border:1px solid #ecd9b3;font-size:12px;line-height:1.55;color:#4b3f2a;letter-spacing:-.2px}
 .sgsum b{color:#7a4f12}
@@ -2610,7 +2626,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.1',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -5226,7 +5242,7 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
   /* 12/12 포착 기준은 접지 않고 두 줄 요약으로 위에 고정 */
   var SGSUM={pt:'📐 <b>4가지 차트 패턴</b>(이중바닥·역헤드앤숄더·하락쐐기·골든크로스) <b>돌파</b> + 거래량 1.5배↑<br>→ 2시간 신호 유지·-2% 밀림 없음 확인 후 <b>14:30 확정</b>',
     ns:'🌙 <b>14:30부터</b> 장 막판 수급·큰손 매집 등 <b>6가지 점수</b>로 관찰<br>→ <b>15:10 확정</b> · 종가 매수 → 다음 날 NXT 08:05·09:05 매도'};
-  window.sgFold=function(I,k){if(!I)return;I.innerHTML='<div class="sgsum">'+(SGSUM[k]||'')+'</div>'};
+  window.sgFold=function(I,k){if(!I)return;I.classList.add('sgcmp','sgcmp-'+k)};   /* 12/12 깨비: 차트 카드·6개 박스 설명은 살리고 가로로 넓게·낮게 */
   document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.classList&&d.classList.contains('sgdet'))SGO[d.getAttribute('data-k')]=d.open},true);
 })();
 </script>
