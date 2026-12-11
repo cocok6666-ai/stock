@@ -1459,6 +1459,8 @@ html body #sam #saStat .st1,html body #sam #saStat .st1 *:not(img){color:#111!im
 html body #sam #saGo{background:linear-gradient(180deg,#d7efe6,#c3e5d8)!important;color:#1f4d40!important;border:1px solid #a9d6c5!important;box-shadow:0 1px 3px rgba(31,77,64,.12)!important;text-shadow:none!important}
 .chday{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0 0 8px;padding:9px 12px;border-radius:12px;background:#fff;border:1px solid #eadfcb;font-size:13px;font-weight:700}
 .chday small{flex:1;font-weight:400;opacity:.7;font-size:11px}.chday b{font-size:17px}.chday b.pu{color:#dc2626}.chday b.pd{color:#2563eb}
+.nbpg .nbdh{margin:6px 0 2px;padding:0 6px;font-size:16px;line-height:24px;color:#fff;background:#b03a2e;border-radius:6px;display:inline-block}
+.nb.sk-navy .nbdh{background:#1e3a5f}.nb.sk-kraft .nbdh{background:#7a4a24}.nb.sk-mint .nbdh{background:#1f7a64}.nb.sk-black .nbdh{background:#222}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -2509,7 +2511,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.32',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.33',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -4113,8 +4115,10 @@ function stClose(){saEl('stm').classList.remove('on')}
         +(worst&&worst.h.pnl<0?'<div class="r"><span>👎 최저</span><span class="pd">'+worst.k[2]+' '+esc(worst.h.n)+' '+(+worst.h.pct||0).toFixed(1)+'%</span></div>':'')
         +'</div>'];
       if(!A.length)pg.push('<div class="nbpg"><h4>📝 매매 일지</h4><div class="emp">아직 정산된 거래가 없어요.<br>모의투자에서 매도하면 여기에 적혀요.</div></div>');
-      for(var i=0;i<A.length;i+=8){pg.push('<div class="nbpg"><h4>📝 매매 일지 <small>'+(i+1)+'~'+Math.min(i+8,A.length)+'</small></h4>'+A.slice(i,i+8).map(function(x){var h=x.h,v=+h.pnl||0;
-        return '<div class="tr"><div class="a"><b>'+x.k[2]+' '+esc(h.n||h.c)+'</b><span class="'+cls(v)+'">'+((+h.pct||0)>0?'+':'')+(+h.pct||0).toFixed(2)+'% · '+(v>0?'+':'')+KW(v)+'</span></div><div class="b"><span>'+md(h.d)+' '+esc(h.t||'')+' → '+md(h.xd)+' '+esc(h.xt||'')+'</span><span>'+esc(String(h.why||'').slice(0,10))+'</span></div></div>'}).join('')+'</div>')}
+      for(var i=0;i<A.length;i+=8){pg.push('<div class="nbpg"><h4>📝 매매 일지 <small>'+(i+1)+'~'+Math.min(i+8,A.length)+'</small></h4>'+A.slice(i,i+8).map(function(x,j){var h=x.h,v=+h.pnl||0,xd=String(h.xd||'').slice(0,10),pv=j?String(A[i+j-1].h.xd||'').slice(0,10):'',W='일월화수목금토';
+        var dh=xd!==pv?'<div class="nbdh">'+md(xd)+(xd?'('+W[new Date(xd+'T12:00:00Z').getUTCDay()]+')':'')+'</div>':'';   /* 12/11 날짜별 구분: 매도 날짜 머리줄, 줄 안에는 시간만 */
+        var bt=String(h.d||'').slice(0,10)===xd?esc(h.t||''):'전일 '+esc(h.t||'');
+        return dh+'<div class="tr"><div class="a"><b>'+x.k[2]+' '+esc(h.n||h.c)+'</b><span class="'+cls(v)+'">'+((+h.pct||0)>0?'+':'')+(+h.pct||0).toFixed(2)+'% · '+(v>0?'+':'')+KW(v)+'</span></div><div class="b"><span>'+bt+' → '+esc(h.xt||'')+'</span><span>'+esc(String(h.why||'').slice(0,10))+'</span></div></div>'}).join('')+'</div>')}
       P.innerHTML=pg.join('');P.scrollLeft=0;CUR=0;nav()}
     /* 12/10 넘기기: 기본 가로 스크롤(스냅)이 한 번에 안 넘어가던 문제 → 손가락 밀기를 직접 판정해 한 장씩 */
     var CUR=0;function go(i){var n=P.children.length;CUR=Math.max(0,Math.min(n-1,i));P.scrollTo({left:CUR*P.clientWidth,behavior:'smooth'});nav()}
