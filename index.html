@@ -1470,6 +1470,8 @@ html body #sam #saGo{background:linear-gradient(180deg,#d7efe6,#c3e5d8)!importan
 .nbpg.nbp1 .nbk small{line-height:16px}.nbpg.nbp1 .nbk b{line-height:30px}.nbpg.nbp1 .nbk span{line-height:18px}
 .nbpg.nbp1 .nbrs{margin-top:2px}
 .nbsk{text-align:left!important}.nbsk>div{justify-content:flex-start!important}
+/* 12/11 서랍 겹침 순서: 체이서(맨 앞) > 종목분석 > 매매수첩 */
+#drw .drt.dch{z-index:3!important}#drw .drt.dsa{z-index:2!important}#drw .drt.dnb{z-index:1!important}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -2520,7 +2522,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.37',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.38',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
