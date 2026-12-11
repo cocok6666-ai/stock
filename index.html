@@ -1430,10 +1430,10 @@ html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:cen
 .jvrow{display:flex;justify-content:flex-end;margin:0 0 8px}
 .jvrow{justify-content:stretch!important}
 .jvseg{position:relative;display:flex;width:100%;padding:4px;border-radius:999px;background:#e6dfd1;border:1px solid rgba(0,0,0,.06);box-shadow:inset 0 2px 5px rgba(60,40,10,.28),inset 0 -1px 0 rgba(255,255,255,.7)}
-.jvseg button{position:relative;z-index:1;flex:1 1 0;height:32px;padding:0 8px;border:0;background:none;border-radius:999px;font:inherit;font-size:13px;font-weight:900;color:#8a7a5c;cursor:pointer;white-space:nowrap;transition:color .25s;-webkit-tap-highlight-color:transparent}
+.jvseg button{position:relative;z-index:1;flex:1 1 0;height:32px;padding:0 8px;border:0;background:none;border-radius:999px;font:inherit;font-size:14px;font-weight:400;color:#8a7a5c;cursor:pointer;white-space:nowrap;transition:color .25s;-webkit-tap-highlight-color:transparent}
 .jvseg button.on{color:#fff}
-.jvseg .jvsl{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(180deg,#5b6ef5,#3b4fd8);box-shadow:0 2px 5px rgba(59,79,216,.4),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .28s cubic-bezier(.4,1.3,.5,1),background .28s}
-.jvseg.off .jvsl{transform:translateX(100%);background:linear-gradient(180deg,#8b93a1,#636b78);box-shadow:0 2px 5px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3)}
+.jvseg .jvsl{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(135deg,#22385a 0%,#1c2e4c 55%,#17263f 100%);box-shadow:0 2px 5px rgba(23,38,63,.45),inset 0 1px 0 rgba(160,220,255,.18);transition:transform .28s cubic-bezier(.4,1.3,.5,1),background .28s}
+.jvseg.off .jvsl{transform:translateX(100%);background:linear-gradient(135deg,#5a7194,#4b6385);box-shadow:0 2px 5px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3)}
 .jr.jrun{background:rgba(91,110,245,.07)!important;box-shadow:inset 3px 0 0 #3b4fd8}
 .jkrun{display:inline-block;margin-right:5px;padding:1px 6px;border-radius:7px;background:#3b4fd8;color:#fff;font-size:10.5px;font-weight:900;vertical-align:1px}
 html body #jpm #jpI .evon{margin-left:-12px;margin-right:-12px;border-radius:14px}
@@ -2492,7 +2492,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.26',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.27',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
