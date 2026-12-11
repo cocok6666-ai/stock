@@ -2526,7 +2526,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.44',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.45',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -4659,7 +4659,7 @@ function simOpen(){
   document.getElementById('jpBtn').addEventListener('click',function(){render();SEEN=jpCount();jpBadge();m.classList.add('on');document.getElementById('jpB').scrollTop=0});
   document.getElementById('jpX').addEventListener('click',function(){m.classList.remove('on')});
   document.getElementById('jpB').addEventListener('click',function(e){
-    var r=e.target.closest&&e.target.closest('.jr');if(!r)return;
+    var r=e.target.closest&&e.target.closest('.jr[data-c]');if(!r||!r.getAttribute('data-c'))return;   /* 12/11: 빈 칸(.jre)·빈 공간은 반응 없음 */
     pkAnalyze('kr',r.getAttribute('data-n'),r.getAttribute('data-c'));
   });
   setInterval(function(){if(m.classList.contains('on')&&!document.getElementById('sam').classList.contains('on')&&!document.getElementById('sdm').classList.contains('on')){var b=document.getElementById('jpB'),y=b.scrollTop;render();b.scrollTop=y}},15000);
