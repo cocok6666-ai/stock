@@ -1549,6 +1549,11 @@ html[data-theme=light] #drw .drt.dsa .drl{color:#334155!important}
 :is(#ctB,#gpcB,#ovcB,#nscB) .empty{margin:6px 0!important;font-size:13px}
 #chB .chg .chgo.ctgo{display:block;position:static;width:calc(100% - 20px)!important;height:auto!important;margin:4px 10px 10px!important;padding:10px;border:0;border-radius:10px;background:#dc2626;color:#fff;font-size:13.5px;font-weight:900;letter-spacing:0;text-shadow:none;box-shadow:0 4px 12px rgba(220,38,38,.3)}
 #chB .chg .chgo.ctgo[disabled]{background:#ecb4b4;opacity:1;box-shadow:none}
+/* 12/12 턴·나이트: 기준 요약 고정 · 목록 5칸 · 아래 매수 버튼과 겹치지 않게 */
+.sgsum{margin:2px 12px 6px;padding:8px 11px;border-radius:12px;background:#fff8ea;border:1px solid #ecd9b3;font-size:12px;line-height:1.55;color:#4b3f2a;letter-spacing:-.2px}
+.sgsum b{color:#7a4f12}
+#ptm .pghd,#nsm .pghd{display:none!important}
+#ptB,#nsB{padding-bottom:100px!important}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -2605,7 +2610,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.69',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.1',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -3926,7 +3931,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     if(NS.runs.length)h+='<h5 class="cth">🗂 지난 회차</h5>'+runsTbl(NS.runs);
     h+='<button type="button" class="ctnew" id="nsNew">🔚 이번 회차 끝내고 새 회차 시작</button><div class="note" style="margin:10px 0">가상 투자예요. 실제 주문은 나가지 않아요. 기록은 이 기기에만 저장돼요.</div>';
     B.innerHTML=h;nsFabTxt()}
-  function nsFabTxt(){var e=saEl('nsFabS');if(!e)return;var s=nsHStat(NS.hist);e.textContent=NS.pos.length||s.n?'보유 '+NS.pos.length+'종목 · 실현 '+s.n+'건 승률 '+s.w+'%':'후보 골라 담기 · 언제든 매도'}
+  function nsFabTxt(){var e=saEl('nsFabS');if(!e)return;var s=nsHStat(NS.hist);e.textContent='☑ 종목 체크하고 매수하기'+(NS.pos.length?' · 보유 '+NS.pos.length:'')}
   saEl('nsFab').addEventListener('click',function(){saEl('nscm').classList.add('on');saEl('nscB').innerHTML='<div class="stg2">⏳ 불러오는 중…</div>';Promise.all([nsLive(),nsLedg()]).then(nsSimRender)});
   saEl('nscX').addEventListener('click',function(){saEl('nscm').classList.remove('on');nsFabTxt();if(saEl('nsm').classList.contains('on'))nsRender()});
   saEl('nscB').addEventListener('change',function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c)return;if(e.target.checked)NSSEL[c]=1;else delete NSSEL[c];var y=saEl('nscB').scrollTop;nsSimRender().then(function(){saEl('nscB').scrollTop=y})});
@@ -4042,7 +4047,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   window.ctBuyBtns=function(x){var held=CT.pos.filter(function(p){return p.c===x[0]}).length;return '<div class="ctbuy" data-c="'+esc(x[0])+'"><b>💼 CT 가상매수</b>'+[100,300,500].map(function(m){return '<button type="button" data-amt="'+m*1e4+'">'+m+'만원</button>'}).join('')+'<small class="ctmsg">'+(held?'보유 중 '+held+'건 · ':'')+'현금 '+W(CT.cash)+'</small></div>'};
   window.ctBuyClick=function(btn,x){var box=btn.closest('.ctbuy'),m=box.querySelector('.ctmsg');btn.disabled=true;ctBuy(x,+btn.getAttribute('data-amt'),function(t){m.innerHTML=t;btn.disabled=false})};
   window.ctSum=function(){return CT.pos.length?'보유 '+CT.pos.length+' · ':''};
-  window.ctFabTxt=function(){var e=saEl('ctFabS');if(!e)return;var r=ctStat(CT.hist);e.textContent=CT.pos.length||r.n?'보유 '+CT.pos.length+'종목 · 실현 '+r.n+'건 승률 '+r.w+'%':'포착 종목 골라 담기 · 개수 제한 없음'};ctFabTxt();
+  window.ctFabTxt=function(){var e=saEl('ctFabS');if(!e)return;var r=ctStat(CT.hist);e.textContent='☑ 종목 체크하고 매수하기'+(CT.pos.length?' · 보유 '+CT.pos.length:'')};ctFabTxt();
   ctSettle().catch(function(){});ptLive().then(function(){window.ctAutoRun()});
 
   /* 12/10 검색창 안내: 'or'를 작은 글씨로 쓰려고 placeholder 대신 겹쳐 놓은 문구 — 글자가 있으면 숨김 */
@@ -4132,7 +4137,7 @@ function stClose(){saEl('stm').classList.remove('on')}
       if(S.runs.length)h+='<h5 class="cth">🗂 지난 회차</h5>'+runsTbl(S.runs);
       h+='<button type="button" class="ctnew" data-new="1">🔚 이번 회차 끝내고 새 회차 시작</button><button type="button" class="ctnew gsold" data-old="1">🗂 이전 방식(GO) 모의투자 기록 보기</button><div class="note" style="margin:10px 0">가상 투자예요. 실제 주문은 나가지 않아요. 기록은 이 기기에만 저장돼요. 15:10 선정 결과의 다음 날 성적은 서버 검증 장부에 따로 계속 쌓여요.</div>';
       B.innerHTML=h;fab()}
-    function fab(){var e=saEl(C.id+'FabS');if(!e)return;var s=stat(S.hist);e.textContent=S.pos.length||s.n?'보유 '+S.pos.length+'종목 · 실현 '+s.n+'건 승률 '+s.w+'%':'후보 골라 담기 · 언제든 매도'}
+    function fab(){var e=saEl(C.id+'FabS');if(!e)return;var s=stat(S.hist);e.textContent='☑ 종목 체크하고 매수하기'+(S.pos.length?' · 보유 '+S.pos.length:'')}
     var B=saEl(C.id+'cB');
     saEl(C.id+'Fab').addEventListener('click',function(){saEl(C.id+'cm').classList.add('on');B.innerHTML='<div class="stg2">⏳ 불러오는 중…</div>';stLoad().catch(function(){}).then(render)});
     saEl(C.id+'cX').addEventListener('click',function(){saEl(C.id+'cm').classList.remove('on');fab();C.after&&C.after()});
@@ -5218,7 +5223,10 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
   window.sgWrap=function(title,stat,rows,msg,info,n){var body=rows?'<div class="sgrows">'+rows+sgSlots((n||0)+1,false)+'</div>':'';
     if(!rows)body=(msg?'<p class="sgmsg">'+msg+'</p>':'')+'<div class="sgrows">'+sgSlots(1)+'</div>';
     return '<section class="sgbox"><div class="sghd"><b>'+title+'</b>'+(stat?'<span class="sgst">'+stat+'</span>':'')+'</div>'+(info||'')+body+'</section>'};
-  window.sgFold=function(I,k){if(!I||I.querySelector(':scope>details.sgdet'))return;I.innerHTML='<details class="sgdet" data-k="'+k+'"'+(SGO[k]?' open':'')+'><summary>📘 포착 기준'+(k==='pt'?'·패턴':'')+' 보기</summary>'+I.innerHTML+'</details>'};
+  /* 12/12 포착 기준은 접지 않고 두 줄 요약으로 위에 고정 */
+  var SGSUM={pt:'📐 <b>4가지 차트 패턴</b>(이중바닥·역헤드앤숄더·하락쐐기·골든크로스) <b>돌파</b> + 거래량 1.5배↑<br>→ 2시간 신호 유지·-2% 밀림 없음 확인 후 <b>14:30 확정</b>',
+    ns:'🌙 <b>14:30부터</b> 장 막판 수급·큰손 매집 등 <b>6가지 점수</b>로 관찰<br>→ <b>15:10 확정</b> · 종가 매수 → 다음 날 NXT 08:05·09:05 매도'};
+  window.sgFold=function(I,k){if(!I)return;I.innerHTML='<div class="sgsum">'+(SGSUM[k]||'')+'</div>'};
   document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.classList&&d.classList.contains('sgdet'))SGO[d.getAttribute('data-k')]=d.open},true);
 })();
 </script>
