@@ -1426,6 +1426,33 @@ html body .ctrule>div{display:grid!important;grid-template-columns:38px repeat(5
 html body .ctrule .ctrl{font-weight:700}
 html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:center;box-sizing:border-box;padding-left:0!important;padding-right:0!important}
 
+/* 12/11 수첩 고르기 */
+.nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
+.nbsk>div{display:flex;justify-content:center;gap:7px}
+.nbsk button{flex:0 0 40px;padding:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nbsk button i{position:relative;display:block;width:26px;height:30px;margin:0 auto;border-radius:3px 6px 6px 3px;background:var(--cv);box-shadow:inset 3px 0 0 rgba(0,0,0,.18),0 2px 3px rgba(0,0,0,.2);transition:transform .15s}
+.nbsk button i::after{content:'';position:absolute;left:6px;right:4px;top:7px;height:8px;border-radius:2px;background:var(--pp);opacity:.95}
+.nbsk button em{display:block;font-style:normal;font-size:10.5px;line-height:12px;color:#7b6d55;margin-top:1px;white-space:nowrap}
+.nbsk button.on i{transform:translateY(-1px);box-shadow:inset 3px 0 0 rgba(0,0,0,.18),0 0 0 2px #fff,0 0 0 4px var(--cv)}
+.nbsk button.on em{color:#2d2416;font-weight:700}
+.nbsk .sk-red{--cv:#c0392b;--pp:#fffdf5}.nbsk .sk-navy{--cv:#1e3a5f;--pp:#f7f3e8}.nbsk .sk-kraft{--cv:#a47148;--pp:#f3e6cf}.nbsk .sk-mint{--cv:#3aa58c;--pp:#ffffff}.nbsk .sk-black{--cv:#222;--pp:#d4b26a}
+/* 표지별 수첩 */
+.nb.sk-navy{background:#1e3a5f;box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 0 0 3px #162c48}
+.nb.sk-navy .nbp,.nb.sk-navy .nbpg{background-color:#f7f3e8}
+.nb.sk-navy .nbpg{background:linear-gradient(90deg,transparent 18px,#9db6d6 18px 19.5px,transparent 19.5px),repeating-linear-gradient(#f7f3e8 0 25px,#dcd3bd 25px 26px);background-attachment:local}
+.nb.sk-navy .nbpg h3,.nb.sk-navy .nbpg h4{color:#1e3a5f}.nb.sk-navy .nbrs button.ok{background:#1e3a5f;border-color:#1e3a5f}
+.nb.sk-kraft{background:#a47148;box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 0 0 3px #8a5d39}
+.nb.sk-kraft .nbp{background:#f3e6cf;box-shadow:3px 3px 0 #e2cfab,6px 6px 0 #cdb58a}
+.nb.sk-kraft .nbpg{background:linear-gradient(90deg,transparent 18px,#c9a27a 18px 19.5px,transparent 19.5px),repeating-linear-gradient(#f3e6cf 0 25px,#dcc7a1 25px 26px);background-attachment:local}
+.nb.sk-kraft .nbpg h3,.nb.sk-kraft .nbpg h4{color:#7a4a24}.nb.sk-kraft .nbrs button.ok{background:#7a4a24;border-color:#7a4a24}
+.nb.sk-mint{background:#3aa58c;box-shadow:0 14px 34px rgba(0,0,0,.3),inset 0 0 0 3px #2f8c76}
+.nb.sk-mint .nbp{background:#fff}
+.nb.sk-mint .nbpg{background:linear-gradient(90deg,transparent 18px,#8fd3c2 18px 19.5px,transparent 19.5px),repeating-linear-gradient(90deg,transparent 0 12px,#e3f1ec 12px 13px),repeating-linear-gradient(#fff 0 12px,#e3f1ec 12px 13px);background-attachment:local}
+.nb.sk-mint .nbpg h3,.nb.sk-mint .nbpg h4{color:#1f7a64}.nb.sk-mint .nbrs button.ok{background:#1f7a64;border-color:#1f7a64}
+.nb.sk-black{background:#222;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 3px #111,inset 0 0 0 5px #b8964e}
+.nb.sk-black .nbp{background:#fbf8f1}
+.nb.sk-black .nbpg{background:radial-gradient(circle,#d8cfbd 1px,transparent 1.3px) 0 0/13px 13px #fbf8f1;background-attachment:local}
+.nb.sk-black .nbpg h3,.nb.sk-black .nbpg h4{color:#8a6a24}.nb.sk-black .nbrs button.ok{background:#222;border-color:#222}
 /* 12/11 모의투자 5곳 구조화: 사용법 3단계 · 설정 · ①고르기 · ②보유 · 기록 박스 */
 .sbx{background:#fff;border:1px solid #eadfcb;border-radius:14px;padding:10px 11px;margin:0 0 10px;box-shadow:0 1px 3px rgba(60,40,10,.05)}
 .sbx>h5.cth{margin:0 0 8px!important;padding:0 0 7px;border-bottom:1px dashed #eadfcb;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px}
@@ -2450,7 +2477,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.18',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.19',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -4018,6 +4045,12 @@ function stClose(){saEl('stm').classList.remove('on')}
     var won=function(v){v=Math.round(+v||0);return (v>0?'+':v<0?'-':'')+Math.abs(v).toLocaleString('ko-KR')+'원'},cls=function(v){return v>0?'pu':v<0?'pd':''},
       md=function(d){return String(d||'').slice(5,10).replace('-','/')};
     /* 초기화: 기록은 지우지 않고, 초기화한 시각 이후에 정산된 거래만 일지에 적음(nb_from). '전체 보기'로 되돌림 */
+    /* 12/11 수첩 고르기: 첫 장 아래 여백(약 70px)에 표지 5종 — 누르면 바로 바뀌고 기기에 기억(nb_skin) */
+    var NBSK=[['red','빨강'],['navy','남색'],['kraft','크라프트'],['mint','민트'],['black','블랙']];
+    function nbSkGet(){var v='';try{v=lsGet('nb_skin')||''}catch(e){}return NBSK.some(function(x){return x[0]===v})?v:'red'}
+    function nbSkin(v){try{lsSet('nb_skin',v)}catch(e){}var nb=document.querySelector('#nbm .nb');if(nb){NBSK.forEach(function(x){nb.classList.remove('sk-'+x[0])});nb.classList.add('sk-'+v)}
+      document.querySelectorAll('#nbm .nbsk button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-sk')===v)})}
+    function nbSkinH(){var c=nbSkGet();setTimeout(function(){nbSkin(c)},0);return '<div class="nbsk"><small>📒 수첩 고르기</small><div>'+NBSK.map(function(x){return '<button type="button" data-sk="'+x[0]+'" class="sk-'+x[0]+(x[0]===c?' on':'')+'" aria-label="'+x[1]+' 수첩"><i></i><em>'+x[1]+'</em></button>'}).join('')+'</div></div>'}
     function nbFrom(){try{return lsGet('nb_from')||''}catch(e){return ''}}
     function xkey(h){var t=String(h.xt||'');return String(h.xd||'').slice(0,10)+' '+(/^\d\d:\d\d$/.test(t)?t:'15:30')}
     function load(){var all=[],hold=0,by={},hd={},FR=nbFrom();T.forEach(function(t){var o=null;try{o=JSON.parse(lsGet(t[1])||'null')}catch(e){}var b=by[t[0]]={n:0,w:0,p:0,pc:0};if(!o)return;hold+=(o.pos||[]).length;hd[t[0]]=(o.pos||[]).length;
@@ -4033,7 +4066,7 @@ function stClose(){saEl('stm').classList.remove('on')}
         +'<div class="nbk"><small>거래 실적</small><b>'+A.length+'건</b><span>'+win+'승 '+(A.length-win)+'패 · 승률 '+wr+'%</span></div>'
         +'<div class="nbk"><small>보유 종목</small><b>'+D.hold+'종목</b><span>'+T.filter(function(t){return D.hd[t[0]]}).map(function(t){return t[2]+' '+t[3]+' '+D.hd[t[0]]}).join(' · ')+'</span></div>'
         +'<div class="nbrs">'+(nbFrom()?'<span>✏️ '+esc(nbFrom().slice(5).replace('-','/'))+'~</span><button type="button" data-nb="all">전체 보기</button>':'<span>✏️ 처음부터 기록</span>')+'<button type="button" data-nb="reset">초기화</button></div>'
-        +'</div>',
+        +nbSkinH()+'</div>',
         '<div class="nbpg"><h4>📊 유형별 분석</h4>'
         +T.map(function(t){var b=D.by[t[0]];return '<div class="nbt"><div class="r"><span>'+t[2]+' '+t[3]+'</span><b class="'+cls(b.p)+'">'+(b.n?(b.p>0?'+':'')+KW(b.p)+(Math.abs(b.p)>=1e4?'원':'원'):'—')+'</b></div><div class="r s"><span>'+b.n+'건 · '+(b.n?b.w+'승 '+(b.n-b.w)+'패 · 승률 '+Math.round(b.w/b.n*100)+'%':'거래 없음')+'</span><span>'+(b.n?'평균 '+(b.pc/b.n>0?'+':'')+(b.pc/b.n).toFixed(2)+'%':'')+'</span></div></div>'}).join('')
         +(best&&best.h.pnl>0?'<div class="r"><span>👍 최고</span><span class="pu">'+best.k[2]+' '+esc(best.h.n)+' '+(+best.h.pct||0).toFixed(1)+'%</span></div>':'')
@@ -4052,7 +4085,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     saEl('nbPrev').addEventListener('click',function(){go(CUR-1)});
     saEl('nbNext').addEventListener('click',function(){go(CUR+1)});
     F.addEventListener('click',function(){render();M.classList.add('on')});
-    P.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-nb]');if(!b)return;var a=b.getAttribute('data-nb');
+    P.addEventListener('click',function(e){var sk=e.target.closest&&e.target.closest('[data-sk]');if(sk){nbSkin(sk.getAttribute('data-sk'));return}var b=e.target.closest&&e.target.closest('[data-nb]');if(!b)return;var a=b.getAttribute('data-nb');
       if(a==='reset'){if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='한 번 더 누르면 초기화';setTimeout(function(){if(b.isConnected){b.classList.remove('ok');b.textContent='초기화'}},4000);return}
         var k=kst();try{lsSet('nb_from',k.d+' '+k.hm)}catch(x){}render()}
       else if(a==='all'){try{localStorage.removeItem('nb_from')}catch(x){}render()}});
