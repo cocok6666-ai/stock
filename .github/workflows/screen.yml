@@ -37,6 +37,11 @@ jobs:
           if [ "$s" = "7 0 * * 1-5" ] && { [ "$wd" -gt 5 ] || [ "$hm" -lt 900 ] || [ "$hm" -gt 1500 ]; }; then echo "09:07 정산 예약이 늦게 도착($hm) → 건너뜀"; run=0; fi
           if { [ "$s" = "50 20 * * 1-5" ] || [ "$s" = "50 19 * * 1-5" ]; } && { [ "$hm" -lt 430 ] || [ "$hm" -gt 730 ]; }; then echo "미국 마감 전 예약이 늦게 도착($hm) → 건너뜀"; run=0; fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
+      - name: Node 준비(대기 전에 미리 — 12/11 정각 게시 여유 확보)
+        if: steps.gate.outputs.run == '1'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: 15:10 정각 대기·중복 방지
         id: hold
         if: steps.gate.outputs.run == '1'
@@ -49,15 +54,15 @@ jobs:
             D=$(TZ=Asia/Seoul date +%F)
             AT=$(python3 -c "import json;print(((json.load(open('stats.json')).get('meta') or {}).get('kr') or {}).get('at',''))" 2>/dev/null)
             if [[ "$AT" > "${D}T15:09" ]] && { [ -n "$S" ] || [ "$(TZ=Asia/Seoul date +%H%M)" -lt 1630 ]; }; then echo "오늘 15:10 분석 이미 게시됨($AT) → 늦게 도착한 예약 실행은 건너뜀"; echo "run=0" >> "$GITHUB_OUTPUT"; exit 0; fi
-            # 12/11: 계산에 25~30초 걸려 15:10:30쯤 게시되던 것을 15:10:00 정각에 맞추려고 15:09:30에 계산 시작 → 게시 단계에서 15:10:00까지 대기
-            T=$(TZ=Asia/Seoul date -d "$D 15:09:30" +%s); N=$(date +%s)
-            if [ "$N" -lt "$T" ] && [ $((T-N)) -lt 900 ]; then echo "15:09:30 까지 $((T-N))초 대기(계산 시작)"; sleep $((T-N)); fi
+            # 12/11: 계산 27초(12/10 실측) → 여유 45초를 두고 15:09:15 계산 시작 → 게시 단계에서 15:10:00까지 대기 후 정각 게시
+            T=$(TZ=Asia/Seoul date -d "$D 15:09:15" +%s); N=$(date +%s)
+            if [ "$N" -lt "$T" ] && [ $((T-N)) -lt 900 ]; then echo "15:09:15 까지 $((T-N))초 대기(계산 시작)"; sleep $((T-N)); fi
+            # 대기하는 동안 올라온 최신 종목 목록(stocks.json)으로 계산하도록 다시 받기
+            timeout 20 git pull -q --ff-only origin main && echo "최신 목록 받음 $(TZ=Asia/Seoul date +%T)" || echo "::warning::최신 받기 실패 — 받아 둔 목록으로 계산"
+            AT=$(python3 -c "import json;print(((json.load(open('stats.json')).get('meta') or {}).get('kr') or {}).get('at',''))" 2>/dev/null)
+            if [[ "$AT" > "${D}T15:09" ]]; then echo "다른 실행이 이미 게시함($AT) → 건너뜀"; echo "run=0" >> "$GITHUB_OUTPUT"; exit 0; fi
           fi
           echo "run=1" >> "$GITHUB_OUTPUT"
-      - if: steps.gate.outputs.run == '1'
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
       - name: 계산
         if: steps.gate.outputs.run == '1' && steps.hold.outputs.run == '1'
         env:
