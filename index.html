@@ -1617,7 +1617,7 @@ html[data-theme=light] .drt.dsa .drl{color:#1e293b}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Single+Day&display=swap">
 </head>
 <body>
-<header><div class="hd"><div class="logo" id="logo" title="사용자 이름 변경"></div><div class="ttl"><b id="ttl" role="button" aria-label="아르비스 소개 보기"><span class="arK">아르비스</span><span class="arBy" id="arBy"></span></b><span class="arE" aria-label="ARgus + VISion"><b>AR</b>gus<em>+</em><b>VIS</b>ion</span><em id="verN" class="vern"></em><em id="tzN" class="tzn"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc"><img class="aic" src="img/arvis/icons/radar.png" alt=""></span><span class="lb2">새로고침</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="ic"><img src="img/arvis/icons/arrow-star.png" alt=""></span><span class="lb2">CHASER</span></button></div></header><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div>
+<header><div class="hd"><div class="logo" id="logo" title="사용자 이름 변경"></div><div class="ttl"><b id="ttl" role="button" aria-label="아르비스 소개 보기"><span class="arK">아르비스</span><span class="arBy" id="arBy"></span></b><span class="arE" aria-label="ARgus + VISion"><b>AR</b>gus<em>+</em><b>VIS</b>ion</span><em id="verN" class="vern"></em><em id="tzN" class="tzn"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc"><img class="aic" src="img/arvis/icons/radar.png" alt=""></span><span class="lb2">실시간 갱신</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="ic"><img src="img/arvis/icons/arrow-star.png" alt=""></span><span class="lb2">CHASER</span></button></div></header><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div>
 <div class="wrap" id="app"></div>
 <div class="nfm" id="nfm" role="dialog" aria-modal="true" aria-labelledby="nfT">
   <div class="nfb">
@@ -1813,7 +1813,7 @@ html[data-theme=light] .drt.dsa .drl{color:#1e293b}
 <button class="pgdn" id="pgDn" type="button" aria-label="아래로 이동">아래에 더 있어요 <i>⌄</i></button>
 <div class="sam" id="sam" role="dialog" aria-modal="true" aria-labelledby="saT">
   <div class="sab">
-    <div class="sah"><div class="sahl"><h3 id="saT"><span class="saE"><img class="aic" src="img/arvis/icons/magnifier-candle.png" alt=""></span> ARVIS 종목 분석</h3><span id="saCfg" aria-live="polite"></span></div><button id="saRf" type="button" aria-label="새로고침"><span id="saRfIc" class="rfz">⚡</span>새로고침</button><button class="sax" id="saX" type="button" aria-label="닫기">창닫기</button></div>
+    <div class="sah"><div class="sahl"><h3 id="saT"><span class="saE"><img class="aic" src="img/arvis/icons/magnifier-candle.png" alt=""></span> ARVIS 종목 분석</h3><span id="saCfg" aria-live="polite"></span></div><button id="saRf" type="button" aria-label="실시간 갱신"><span id="saRfIc" class="rfz">⚡</span>실시간 갱신</button><button class="sax" id="saX" type="button" aria-label="닫기">창닫기</button></div>
     <div class="sarl ldtk"><button id="ldBtn" type="button" class="ldtick" aria-label="실시간 주도주 TOP 보기"><span class="ldtl"><span id="ldTop">🔥 주도주</span><b id="ldCnt"></b></span><span class="ldtv"><span class="ldtt" id="ldTick">불러오는 중…</span></span><span class="ldgo">›</span><span id="ldSub" hidden></span><span id="ldAt" hidden></span></button></div>
     <div class="sabox"><div class="sasr"><div class="saseg" id="saSeg" role="tablist" aria-label="시장 선택"><i class="sasl"></i><button type="button" data-m="kr" class="on" role="tab">🇰🇷 국내</button><button type="button" data-m="us" role="tab">🇺🇸 미국</button></div><button type="button" id="saFind" class="safind">📋 목록에서 찾기 <b>›</b></button></div>
     <div class="sar"><span class="saph" id="saPh" aria-hidden="true">종목명 <small>or</small> 코드 <small>or</small> 초성 입력 후 분석</span><input id="saI" type="text" placeholder="" autocomplete="off" enterkeyhint="search" aria-label="종목명 또는 종목코드"><button id="saGo" type="button">분석</button></div>
@@ -2523,7 +2523,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.39',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.40',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -2765,7 +2765,13 @@ function appReload(reopenSam){try{if(reopenSam)sessionStorage.setItem('saReopen'
   /* 12/10: 그냥 주소를 바꿔 다시 열면 옛 화면 기록이 뒤에 남아 첫 화면에서 뒤로가기로 종료가 안 됨 → 새 버전 갱신과 같은 방식(기록을 맨 아래로 되돌린 뒤 교체) */
   var go=function(){if(window.doUpdate)window.doUpdate();else location.replace(location.pathname+'?r='+Date.now()+location.hash)};
   try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().catch(function(){});setTimeout(go,300)},go);else go()}catch(e){go()}}
-document.getElementById('refBtn').addEventListener('click',function(){var ic=document.getElementById('refIc'),rb=this;ic.className='ic spin';rb.disabled=true;try{setStat('⏳ 새로고침 중…','busy')}catch(e){}appReload(false)});
+/* 12/11 다시 '실시간 갱신'으로: 버전은 1분마다 자동 확인되므로 화면 전체를 다시 열지 않고 자료만 즉시 갱신(새 버전이 있으면 그때만 화면 교체) */
+function liveRefresh(btn,ic){if(btn)btn.disabled=true;if(ic)ic.classList.add('spin');try{setStat('⏳ 실시간 갱신 중…','busy')}catch(e){}
+  try{if(window.verChk)window.verChk()}catch(e){}
+  var done=function(){if(btn)btn.disabled=false;if(ic)ic.classList.remove('spin')};
+  try{FRL=0;freshAll('manual')}catch(e){}
+  Promise.resolve(window.saBtnsNow?window.saBtnsNow():null).catch(function(){}).then(function(){setTimeout(done,600)})}
+document.getElementById('refBtn').addEventListener('click',function(){liveRefresh(this,document.getElementById('refIc'))});
 (async function(){window.PREQ=fetchQ();window.PREQ.catch(function(){});   /* 시세·브리핑·야간선물·지표를 한꺼번에 요청(예전엔 하나씩 차례로 기다림) */
   var pl=[loadLive(),loadClose(),loadBS(),loadNight(),loadPpi(),loadEcon()];await loadBrief();setInterval(function(){Promise.all([loadLive(),loadClose(),loadBS()]).then(paint)},300000);await Promise.all(pl);await loadQ(false);setInterval(function(){loadNight().then(function(){loadQ(false)})},20000)})();
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&BR)loadNight().then(function(){loadQ(false)})});
@@ -3089,7 +3095,7 @@ function saOpen(){
 }
 function saClose(){saEl('sam').classList.remove('on')}
 /* 12/10 새로고침: 최신 화면(앱 버전)·자료를 다시 받고, 종목분석 화면으로 다시 열기 */
-(function(){var b=document.getElementById('saRf');if(b)b.addEventListener('click',function(){b.disabled=true;var i=document.getElementById('saRfIc');if(i)i.className='rfz spin';appReload(true)});
+(function(){var b=document.getElementById('saRf');if(b)b.addEventListener('click',function(){liveRefresh(b,document.getElementById('saRfIc'))});
   var re=0;try{re=sessionStorage.getItem('saReopen')==='1';sessionStorage.removeItem('saReopen')}catch(e){}
   if(re)setTimeout(function(){try{saOpen()}catch(e){}},600)})();
 (function(){
@@ -4156,6 +4162,9 @@ function stClose(){saEl('stm').classList.remove('on')}
   })();
   dayPnl();setInterval(function(){if(!document.hidden)dayPnl()},20e3);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(dayPnl,2500)});
   ['gpcX','ovcX','ctX','nscX','ptX','nsX','gpX','ovX'].forEach(function(id){var e=saEl(id);if(e)e.addEventListener('click',function(){setTimeout(dayPnl,300)})});
+  /* 12/11 종목분석 '실시간 갱신': 화면을 다시 열지 않고 4유형 자료·버튼만 즉시 새로 받기 */
+  window.saBtnsNow=function(){STT=0;var a=[];try{if(typeof ptLive==='function')a.push(ptLive())}catch(e){}try{if(typeof nsLive==='function'){NSLT=0;a.push(nsLive())}}catch(e){}a.push(stLoad().catch(function(){}));
+    return Promise.all(a.map(function(p){return Promise.resolve(p).catch(function(){})})).then(function(){mkWarnTop();try{ptBtnTxt();nsBtnTxt()}catch(e){}try{GPL.btn();OVL.btn()}catch(e){}try{dayPnl()}catch(e){}})};
   mkWarnTop();setInterval(function(){if(document.hidden)return;mkWarnTop();try{ptBtnTxt();nsBtnTxt()}catch(e){}stLoad().catch(function(){}).then(function(){try{GPL.btn();OVL.btn()}catch(e){}})},30e3);   /* 15:10 게시분을 3분 안에 다시 받아 버튼에 반영 */
   /* 12/11: 15:10 게시 직후 최대한 빨리 보이게 — 15:09:55~15:11:30엔 5초마다 다시 받기(평소 30초) */
   setInterval(function(){if(document.hidden)return;var k=kst();if(!krOpen(k.d))return;var t=new Date(Date.now()+9*3600e3).toISOString().slice(11,19);if(t<'15:09:55'||t>'15:11:30')return;
