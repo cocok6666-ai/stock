@@ -1463,8 +1463,8 @@ html body #sam #saGo{background:linear-gradient(180deg,#d7efe6,#c3e5d8)!importan
 .nb.sk-navy .nbdh{background:#1e3a5f}.nb.sk-kraft .nbdh{background:#7a4a24}.nb.sk-mint .nbdh{background:#1f7a64}.nb.sk-black .nbdh{background:#222}
 /* 12/11 수첩 첫 장: 이름 왼쪽 · 매매수첩 크고 두툼하게 가운데 · 격언 한 줄 · 한 화면에 맞게 줄 간격 조절 */
 .nbpg.nbp1 h3{margin:0 0 2px;line-height:1}
-.nbpg.nbp1 h3 .nbw{display:block;text-align:left;font-size:20px;line-height:24px}
-.nbpg.nbp1 h3 .nbt{display:block;text-align:center;font-family:'Jua','Gamja Flower',sans-serif;font-size:44px;line-height:48px;letter-spacing:1px;font-weight:400;text-shadow:1px 1px 0 rgba(0,0,0,.08)}
+.nbpg.nbp1 h3 .nbw{display:block;text-align:left;font-family:'East Sea Dokdo','Gamja Flower',sans-serif;font-size:40px;line-height:40px}
+.nbpg.nbp1 h3 .nbt{display:block;text-align:center;font-family:'Single Day','Jua',sans-serif;font-size:48px;line-height:50px;letter-spacing:1px;font-weight:400;text-shadow:1px 1px 0 rgba(0,0,0,.08)}
 .nbpg.nbp1 .nbq{margin:4px 0 6px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:22px}
 .nbpg.nbp1 .nbk{margin:0 0 4px;padding:2px 0 4px}
 .nbpg.nbp1 .nbk small{line-height:16px}.nbpg.nbp1 .nbk b{line-height:30px}.nbpg.nbp1 .nbk span{line-height:18px}
@@ -1611,7 +1611,7 @@ html[data-theme=light] .drt.dnb{background:linear-gradient(160deg,rgba(255,251,2
 html[data-theme=light] .drt.dsa .drl{color:#1e293b}
 .drslide{will-change:transform}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Single+Day&display=swap">
 </head>
 <body>
 <header><div class="hd"><div class="logo" id="logo" title="사용자 이름 변경"></div><div class="ttl"><b id="ttl" role="button" aria-label="아르비스 소개 보기"><span class="arK">아르비스</span><span class="arBy" id="arBy"></span></b><span class="arE" aria-label="ARgus + VISion"><b>AR</b>gus<em>+</em><b>VIS</b>ion</span><em id="verN" class="vern"></em><em id="tzN" class="tzn"></em></div><button class="rb" id="refBtn" type="button"><span class="ic" id="refIc"><img class="aic" src="img/arvis/icons/radar.png" alt=""></span><span class="lb2">새로고침</span></button><button class="rb" id="jpBtn" type="button" aria-label="실시간 CHASER 포착"><span class="ic"><img src="img/arvis/icons/arrow-star.png" alt=""></span><span class="lb2">CHASER</span></button></div></header><div class="stat" id="stat"><span id="stTx"></span><em id="visN" class="visn" title="오늘 접속한 기기 수"></em></div>
@@ -2520,7 +2520,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.34',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.35',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
