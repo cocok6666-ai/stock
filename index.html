@@ -1524,6 +1524,25 @@ html[data-theme=light] #drw .drt.dsa .drl{color:#334155!important}
 #chB .chg .chr{border:1px solid #eadfcb!important;border-radius:11px!important;background:#fff!important}
 .sbx.sbsum .sbday{display:flex;align-items:baseline;gap:6px;padding:6px 8px;font-size:13.5px;font-weight:800;color:#3b2f1a}
 .sbx.sbsum .sbday small{flex:1;font-size:11px;font-weight:400;color:#8a7a5c}.sbx.sbsum .sbday b{font-size:18px}.sbday b.pu{color:#dc2626}.sbday b.pd{color:#2563eb}
+/* 12/11 모의투자 4곳 짜임새: 여백 줄이고 한 줄 내용은 한 줄로 */
+:is(#ctB,#gpcB,#ovcB,#nscB) .sbx{margin-bottom:8px;padding:8px 10px}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sbx.sbsum{padding:4px 6px}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sguide{padding:7px 8px 6px;margin:0 0 8px}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sguide .sbh{margin:0 0 5px}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sgs{padding:5px 3px}:is(#ctB,#gpcB,#ovcB,#nscB) .sgs b{margin:2px 0 0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sgs small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sgt{margin-top:6px;gap:3px}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sgt div{padding:3px 7px;font-size:10.5px;letter-spacing:-.35px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sgt div small{font-size:9.5px}
+:is(#ctB,#gpcB,#ovcB,#nscB) h5.cth small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;letter-spacing:-.3px}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sbx>h5.cth{margin-bottom:6px!important;padding-bottom:5px}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sbset .slrow,:is(#ctB,#gpcB,#ovcB,#nscB) .sbset .axrow{margin:3px 0}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sgmsg{margin:8px 12px 4px;font-size:12.5px}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sbft{padding:6px 10px}:is(#ctB,#gpcB,#ovcB,#nscB) .sbft .note{margin:6px 2px 0!important;font-size:11px}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sbset .slrow,:is(#ctB,#gpcB,#ovcB,#nscB) .sbset .axrow{flex-wrap:nowrap;gap:4px;padding:6px 7px;overflow:hidden}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sbset .slrow b,:is(#ctB,#gpcB,#ovcB,#nscB) .sbset .axrow b{flex:none;white-space:nowrap;font-size:11.5px}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sbset .slrow>button,:is(#ctB,#gpcB,#ovcB,#nscB) .sbset .axrow>button{flex:1 1 0;min-width:0;padding:4px 2px!important;font-size:12px!important;white-space:nowrap}
+:is(#ctB,#gpcB,#ovcB,#nscB) .empty{margin:6px 0!important;font-size:13px}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -2575,7 +2594,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.57',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.59',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -5130,8 +5149,8 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
 (function(){
   var BUY2='정규 15:10~15:20 · 애프터 15:40~20:00 (게시한 날)',SELL='프리 08:00~08:50 · 정규 09:00~15:20 · 애프터 15:40~20:00';
   var CFG={
-    ctB:{st:[['포착 종목 체크','장중 3분마다 새 포착'],['가상매수','종목당 1,000만원'],['자동·직접 매도','손절·익절·보유일']],buy:SELL+' <small>(사고팔기 같은 시간)</small>'},
-    gpcB:{st:[['15:10 후보 체크','갭상승 후보 최대 5'],['가상매수','종목당 1,000만원'],['다음 날 자동 매도','NXT 08:05 또는 09:05']],buy:BUY2,sell:SELL},
+    ctB:{st:[['포착 종목 체크','3분마다 새 포착'],['가상매수','종목당 1,000만원'],['자동·직접 매도','손절·익절·보유일']],buy:SELL},
+    gpcB:{st:[['15:10 후보 체크','갭상승 후보 최대 5'],['가상매수','종목당 1,000만원'],['다음 날 자동 매도','NXT 08:05·09:05']],buy:BUY2,sell:SELL},
     ovcB:{st:[['15:10 후보 체크','단기 ★5·★4'],['가상매수','종목당 1,000만원'],['다음 날 매도','직접 · 자동 손절']],buy:BUY2,sell:SELL},
     nscB:{st:[['15:10 확정 체크','14:30부터 관찰'],['가상매수','종목당 1,000만원'],['다음 날 매도','직접 · 자동 손절']],buy:'정규 15:10~15:20 · 애프터 15:40~20:00',sell:SELL},
     chB:{st:[['종목 고르기','그룹별 최대 3'],['순간포착 START','지금 가격 매수'],['자동 정산','10분 뒤 자동 매도']],buy:'정규 09:00~15:20 (포착 종목 있을 때)'}
