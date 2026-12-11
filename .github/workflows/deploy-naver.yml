@@ -69,4 +69,5 @@ jobs:
           PY
           echo "상태: $(curl -sS -H 'Origin: https://cocok6666-ai.github.io' https://kkaebi-naver.cocok6666.workers.dev/g/status)"
       - name: 동작 확인(모든 모드)
-        run: echo "승인 서버 상태: $(curl -sS -w ' [%{http_code}]' -H 'Origin: https://cocok6666-ai.github.io' https://kkaebi-naver.cocok6666.workers.dev/g/status)"
+        run: |
+          echo "승인 서버 상태: $(curl -sS -w ' [%{http_code}]' -H 'Origin: https://cocok6666-ai.github.io' https://kkaebi-naver.cocok6666.workers.dev/g/status)"
