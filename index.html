@@ -1508,6 +1508,10 @@ html[data-theme=light] .drt{background:linear-gradient(160deg,rgba(255,255,255,.
 html[data-theme=light] .drt.dch{--ac:#0891b2}html[data-theme=light] .drt.dnb{--ac:#d97706}
 html[data-theme=light] .drt.dch .drl,html[data-theme=light] .drt.dnb .drl{color:#334155}
 html[data-theme=light] .drt.dsa{--ac:#7c3aed}
+html[data-theme=light] .drt::before{box-shadow:none;opacity:1}
+html[data-theme=light] .drt.dch{background:linear-gradient(160deg,rgba(236,254,255,.95),rgba(207,250,254,.9))}
+html[data-theme=light] .drt.dsa{background:linear-gradient(160deg,rgba(245,243,255,.95),rgba(233,226,255,.9))}
+html[data-theme=light] .drt.dnb{background:linear-gradient(160deg,rgba(255,251,235,.95),rgba(254,243,199,.9))}
 html[data-theme=light] .drt.dsa .drl{color:#1e293b}
 .drslide{will-change:transform}
 </style>
@@ -2421,7 +2425,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.15',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.16',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
