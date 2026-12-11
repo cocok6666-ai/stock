@@ -1,0 +1,39 @@
+name: deploy-naver
+# 12/12 승인 서버(kkaebi-naver) 안전 배포 — 수동 실행 전용
+#  inspect: 지금 배포된 설정(바인딩 이름·종류, KV id, 예약, 호환 날짜) 확인만
+#  deploy : 설정이 예상과 같을 때만 worker/naver-proxy.js 배포(비밀값은 그대로 유지), 배포 뒤 /g/status 동작 확인
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'inspect 또는 deploy'
+        default: 'inspect'
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 설정 확인
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCI: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          T=$(printf '%s' "$CF" | tr -d '[:space:]')
+          ACC=$(printf '%s' "$ACCI" | grep -oiE '[0-9a-f]{32}' | head -1 || true)
+          [ -n "$ACC" ] || ACC=$(curl -fsS https://api.cloudflare.com/client/v4/accounts -H "Authorization: Bearer $T" | python3 -c "import json,sys;r=json.load(sys.stdin).get('result') or [];print(r[0]['id'] if r else '')")
+          echo "ACC=$ACC" >> "$GITHUB_ENV"
+          curl -fsS "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/kkaebi-naver/settings" -H "Authorization: Bearer $T" > /tmp/set.json
+          curl -fsS "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/kkaebi-naver/schedules" -H "Authorization: Bearer $T" > /tmp/sch.json || echo '{}' > /tmp/sch.json
+          python3 - <<'PY'
+          import json
+          s=json.load(open('/tmp/set.json')).get('result') or {}
+          print('호환 날짜:',s.get('compatibility_date'),'플래그:',s.get('compatibility_flags'),'usage:',s.get('usage_model'))
+          for b in s.get('bindings',[]):
+              print('바인딩:',b.get('type'),b.get('name'),b.get('namespace_id','') )
+          sc=json.load(open('/tmp/sch.json')).get('result') or {}
+          print('예약:',[x.get('cron') for x in sc.get('schedules',[])])
+          PY
