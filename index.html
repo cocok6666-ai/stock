@@ -1522,6 +1522,8 @@ html[data-theme=light] #drw .drt.dsa .drl{color:#334155!important}
 #chB .chg .chgh{background:linear-gradient(180deg,#fbf3e2,#f6ead2)!important;border-bottom:1px solid #e8d8b6!important;padding-left:12px!important;padding-right:12px!important}
 #chB .chg .sgsl,#chB .chg .chr{margin-left:10px!important;margin-right:10px!important}
 #chB .chg .chr{border:1px solid #eadfcb!important;border-radius:11px!important;background:#fff!important}
+.sbx.sbsum .sbday{display:flex;align-items:baseline;gap:6px;padding:6px 8px;font-size:13.5px;font-weight:800;color:#3b2f1a}
+.sbx.sbsum .sbday small{flex:1;font-size:11px;font-weight:400;color:#8a7a5c}.sbx.sbsum .sbday b{font-size:18px}.sbday b.pu{color:#dc2626}.sbday b.pd{color:#2563eb}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -2573,7 +2575,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.56',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.57',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -5141,6 +5143,10 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
   function sim(B){var c=CFG[B.id],kids=[].slice.call(B.children),sum=B.querySelector(':scope>.ctsum');if(!sum)return;
     var g=document.createElement('div');g.innerHTML=guide(c);g=g.firstChild;
     var sb=box('sbsum');B.insertBefore(sb,sum);sb.appendChild(sum);sb.insertAdjacentElement('afterend',g);
+    /* 12/11 성적 카드 4칸 → '오늘의 수익' 한 줄(자세한 정산은 아래 거래 기록) */
+    (function(){var K={ctB:'ct_v2',gpcB:'gpsim_v1',ovcB:'ovsim_v1',nscB:'ns_v2'}[B.id],o=null;try{o=JSON.parse(lsGet(K)||'null')}catch(e){}
+      var d=kst().d,H=((o&&o.hist)||[]).filter(function(h){return String(h.xd||'').slice(0,10)===d}),v=H.reduce(function(a,h){return a+(+h.pnl||0)},0),np=((o&&o.pos)||[]).length,w=Math.round(Math.abs(v)).toLocaleString('ko-KR');
+      sum.style.display='none';sb.insertAdjacentHTML('beforeend','<div class="sbday">오늘의 수익 <small>(매도 '+H.length+'건'+(np?' · 보유 '+np+'종목':'')+')</small><b class="'+(v>0?'pu':v<0?'pd':'')+'">'+(v>0?'+':v<0?'-':'')+w+'원</b></div>')})();
     var set=null,cur=null,n=0,foot=null;
     kids.forEach(function(e){if(e===sum)return;
       if(e.matches('.ctrule,.slrow,.axrow,.axnote')){if(!set){set=box('sbset','⚙️ 자동 매도 설정');(cur||g).insertAdjacentElement('afterend',set);}set.appendChild(e);return}
