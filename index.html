@@ -2506,10 +2506,15 @@ async function fetchQ(){
     ps.push(fetch(RAW+'q'+n+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}));
   })(b0-i)}
   var rp=fetch(QURL+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});   /* 순서대기 없이 동시에 요청 */
+  /* 12/11 서버 이전 2단계: 아르비스 수집 서버(Cloudflare) 시세도 함께 받아 가장 최신 것을 사용 — 서버가 멈추거나 늦으면 GitHub 자료가 자동으로 쓰임 */
+  var wp=fetch('https://arvis-feed.cocok6666.workers.dev/quotes.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
   var rs=await Promise.all(ps),best=null;
   rs.forEach(function(x){if(x&&x.updated&&(!best||x.updated>best.updated))best=x});
   var r=await rp;
   if(r&&r.updated&&(!best||r.updated>best.updated))best=r;
+  var w=await wp;
+  if(w&&w.updated&&w.items&&(!best||w.updated>=best.updated)){var gb=best;best=w;   /* 같은 시각이면 서버 자료 우선 */
+    if(gb){for(var k in gb)if(best[k]==null)best[k]=gb[k]}}   /* 서버에 없는 항목(순간포착 surge 등)은 GitHub 자료에서 채움 */
   if(!best)throw new Error('시세 파일을 찾지 못했습니다');
   return best;
 }
@@ -2600,7 +2605,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.66',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.67',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -3240,7 +3245,8 @@ var CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 function slCho(t){var o='';for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);o+=(c>=0xAC00&&c<=0xD7A3)?CHO.charAt(Math.floor((c-0xAC00)/588)):t.charAt(i).toLowerCase()}return o}
 function slNorm(t){return String(t||'').replace(/\s+/g,'').toLowerCase()}
 function slRt(m){
-  return fetch('https://raw.githubusercontent.com/cocok6666-ai/stock/data/rt.json?_='+Math.floor(Date.now()/30000),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  var g1=function(u){return fetch(u,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};   /* 12/11 서버 이전: 수집 서버 rt 우선, 더 최신인 쪽 사용 */
+  return Promise.all([g1('https://arvis-feed.cocok6666.workers.dev/rt.json?_='+Math.floor(Date.now()/30000)),g1('https://raw.githubusercontent.com/cocok6666-ai/stock/data/rt.json?_='+Math.floor(Date.now()/30000))]).then(function(a){var w=a[0],g=a[1];var j=(w&&w.t&&(!g||!g.t||w.t>=g.t))?w:g;if(!j)throw 0;return j}).then(function(j){
     var k=j&&j[m],t=j&&j.t,L=SLM[m];if(!k||!t||!L)return;
     if(Date.now()-new Date(t).getTime()>36*3600e3)return;
     L.forEach(function(o){var v=k[o.code];if(v!=null)o.g=+v});SLRT[m]=t;
