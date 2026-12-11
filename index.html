@@ -1426,16 +1426,17 @@ html body .ctrule>div{display:grid!important;grid-template-columns:38px repeat(5
 html body .ctrule .ctrl{font-weight:700}
 html body .ctrule .ctch{margin:0!important;min-width:0;width:100%;text-align:center;box-sizing:border-box;padding-left:0!important;padding-right:0!important}
 
-/* 12/11 CHASER 첫 화면 단순화: 테스트 막대·진동 시험 삭제, 진동은 작은 슬라이드 */
-.jvrow{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 2px 8px}
-.jvrow small{font-size:11.5px;opacity:.65}
-.jvib2{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;font-weight:700;-webkit-tap-highlight-color:transparent}
+/* 12/11 CHASER 첫 화면 단순화: 테스트 막대·진동 시험 삭제, 진동은 글자 든 슬라이드, 알림 안내는 아래 목록과 같은 폭 상자 */
+.jvrow{display:flex;justify-content:flex-end;margin:0 0 8px}
+.jvib2{display:inline-flex;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .jvib2 input{position:absolute;opacity:0;pointer-events:none}
-.jvib2 i{position:relative;width:34px;height:20px;border-radius:10px;background:#9aa3ad;transition:background .2s;flex:none}
-.jvib2 i::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
-.jvib2 input:checked+i{background:#16a34a}.jvib2 input:checked+i::after{transform:translateX(14px)}
-.jvib2 span{min-width:44px}
-html body #jpm .jvh{font-size:10.5px;line-height:1.4;margin:-4px 2px 8px;text-align:right;opacity:.7}
+.jvib2 i{position:relative;display:flex;align-items:center;width:112px;height:28px;border-radius:14px;background:#9aa3ad;transition:background .2s;font-style:normal}
+.jvib2 i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.jvib2 i span{flex:1;padding:0 10px 0 30px;text-align:center;color:#fff;font-size:12px;font-weight:800;white-space:nowrap;transition:padding .2s}
+.jvib2 input:checked+i{background:#16a34a}.jvib2 input:checked+i::after{transform:translateX(84px)}
+.jvib2 input:checked+i span{padding:0 30px 0 10px}
+html body #jpm .jvh{margin:0 0 8px;padding:7px 10px;border-radius:12px;background:rgba(245,158,11,.1);border:1px solid rgba(217,119,6,.28);font-size:11.5px;line-height:1.45;text-align:left;opacity:1}
+html body #jpm .jvh:empty{display:none}
 html body #jpT{background:none!important;-webkit-text-fill-color:currentColor!important}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
@@ -1734,7 +1735,7 @@ html[data-theme=light] .drt.dsa .drl{color:#1e293b}
 <div class="pkm" id="jpm" role="dialog" aria-modal="true" aria-labelledby="jpT">
   <div class="pkb stb">
     <div class="sah"><h3 id="jpT"></h3><button class="sax" id="jpX" type="button">창닫기</button></div>
-    <div class="jvrow"><small>새 종목 포착 시 알림</small><label class="jvib2"><input type="checkbox" id="jvib"><i></i><span id="jvL">진동 켬</span></label></div><button type="button" class="jvt" id="jvTest" hidden>진동 시험</button><div class="jvh" id="jvHint"></div>
+    <div class="jvrow"><label class="jvib2"><input type="checkbox" id="jvib"><i><span id="jvL">포착 진동 켬</span></i></label></div><button type="button" class="jvt" id="jvTest" hidden>진동 시험</button><div class="jvh" id="jvHint"></div>
     <div class="stinfo" id="jpI"></div>
     <div class="stl" id="jpB"></div>
   </div>
@@ -2487,7 +2488,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.20',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.21',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -4556,7 +4557,7 @@ function simOpen(){
   var jb=document.getElementById('jpBtn'),SEEN=0,SD='',PREVN=-1;
   /* 진동 모드(기본 켜짐): 포착 개수가 새로 늘면 짧게 두 번 진동. 안드로이드에서 앱이 열려 있을 때만 동작 */
   var vb=document.getElementById('jvib');try{vb.checked=lsGet('jp_vib')!=='0'}catch(e){vb.checked=true}
-  function jvL(){var l=document.getElementById('jvL');if(l)l.textContent=vb.checked?'진동 켬':'진동 끔'}jvL();vb.addEventListener('change',jvL);
+  function jvL(){var l=document.getElementById('jvL');if(l)l.textContent=vb.checked?'포착 진동 켬':'포착 진동 끔'}jvL();vb.addEventListener('change',jvL);
   /* 진동이 안 오던 원인 대응(12/07):
      ① 안드로이드 크롬은 화면을 한 번이라도 터치하기 전에는 진동을 막는다 → 안내 표시
      ② 다른 앱을 보거나 화면이 꺼져 있으면 페이지 진동이 안 된다 → 알림(진동 포함)으로 대신 보냄(알림 허용 필요)
@@ -4993,12 +4994,11 @@ html body #sam #capW #nsBtn.nsbtn.nsbtn .pt1{color:#be185d!important;text-shadow
 html body #sam #capW button .pt3{background:#f3efe7!important;color:#7a6c55!important;border:0!important}
 html body #sam #capW button .ptday{background:#f7f3ec!important;color:#4b3f2a!important;border:1px solid #ece3d3!important;box-shadow:none!important}
 html body #sam #capW button .pt2,html body #sam #capW button .pt2 *{text-shadow:none!important}
-/* 밝은 화면 서랍: 유리 효과 */
-html[data-theme=light] .drt{-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);border:1px solid rgba(255,255,255,.85)!important;border-right:0!important;box-shadow:-6px 6px 16px rgba(15,23,42,.13),inset 1px 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(15,23,42,.05)!important}
-html[data-theme=light] .drt.dch{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(186,240,252,.42))!important}
-html[data-theme=light] .drt.dsa{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(221,214,254,.45))!important}
-html[data-theme=light] .drt.dnb{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(253,230,138,.42))!important}
-html[data-theme=light] .drt::after{content:'';position:absolute;left:1px;right:0;top:1px;height:38%;border-radius:15px 0 0 0;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0));pointer-events:none}
+/* 밝은 화면 서랍: 약간 투명한 옅은 색 (12/11 유리 효과 뺌) */
+html[data-theme=light] .drt{-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-theme=light] .drt.dch{background:rgba(224,248,253,.88)!important}
+html[data-theme=light] .drt.dsa{background:rgba(237,233,254,.88)!important}
+html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
 </style>
 <script>
 /* 12/11 모의투자 5곳 구조화 — 각 모의투자 render() 결과를 박스로 나눠 담는다(기능·버튼·id는 그대로) */
