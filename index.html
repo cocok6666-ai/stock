@@ -1490,6 +1490,11 @@ html[data-theme=light] #drw .drt.dsa .drl{color:#334155!important}
 .sgmsg{margin:10px 14px 6px;font-size:13px;line-height:1.5;color:#6b5d45}
 .sgsl{display:flex;align-items:center;gap:10px;margin:0 12px 7px;padding:10px 12px;border:1.5px dashed #e0d2b4;border-radius:11px;color:#b3a382;font-size:13px}
 .sgsl:last-child{margin-bottom:12px}.sgsl b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#efe4cc;color:#8a7a5c;font-size:12px}
+/* 12/11 순간포착 모의투자 탭: 통계·장부 좁게, 진행·기록 한 줄 */
+#chTabs{gap:5px}#chTabs button{white-space:nowrap;letter-spacing:-.3px}
+#chTabs .ct-new{flex:1.15}#chTabs .ct-hist{flex:1.5}#chTabs .ct-stat,#chTabs .ct-led{flex:.85}
+#chTabs .ct-stat i,#chTabs .ct-led i{font-size:13px}
+#chB .chg .sgsl{margin:0 0 6px}#chB .chg .sgsl:last-child{margin-bottom:4px}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -2541,7 +2546,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.50',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.51',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -4750,7 +4755,7 @@ function simOpen(){
   /* ---- 화면 ---- */
   function tabs(){
     var T=[['new','🚀','매수하기'],['hist','📒','진행·기록'],['stat','📊','통계'],['led','🧪','장부']];
-    TB.innerHTML=T.map(function(t){return '<button type="button" data-v="'+t[0]+'" class="'+(V===t[0]?'on':'')+'"><i>'+t[1]+'</i>'+t[2]+(t[0]==='hist'&&CH.s.length?'<em>'+CH.s.length+'</em>':'')+'</button>'}).join('');
+    TB.innerHTML=T.map(function(t){return '<button type="button" data-v="'+t[0]+'" class="ct-'+t[0]+(V===t[0]?' on':'')+'"><i>'+t[1]+'</i>'+t[2]+(t[0]==='hist'&&CH.s.length?'<em>'+CH.s.length+'</em>':'')+'</button>'}).join('');
   }
   /* 12/11 체이서 모의투자에서 아직 정산 중인 오늘 종목 — 실시간 CHASER LIST에 '진행중'으로 남긴다 */
   window.CHACT=function(){var d=kst().d,o={};CH.s.forEach(function(s){if(s.d!==d)return;s.picks.forEach(function(p){if(H.some(function(h){return !p.r||p.r[h.k]==null})){var a=o[p.c];if(!a||s.t<a.t)o[p.c]={c:p.c,n:p.n,px:p.px,t:s.t}}})});return Object.keys(o).map(function(k){return o[k]})};
@@ -4774,7 +4779,7 @@ function simOpen(){
   function recScore(c){var o=null;CH.s.forEach(function(s){s.picks.forEach(function(p){if(p.c!==c)return;var t=tScore(s,p);if(t.pend||t.k<2)return;var key=s.d+' '+s.t;if(!o||key>o.key)o={key:key,t:t,d:s.d}})});return o}
   function grp(title,icon,key,list){
     var sel=SEL[key],h='<div class="chg"><div class="chgh"><b>'+icon+' '+title+'</b><span class="'+(sel.length?'on':'')+'">'+sel.length+' / 3 선택</span></div>';
-    if(!list.length)return h+'<div class="chem">지금은 포착 종목이 없어요</div></div>';
+    if(!list.length){var sl='';for(var q=1;q<=5;q++)sl+='<div class="sgsl"><b>'+q+'</b><span>'+(q===1?'포착되면 여기에 표시돼요':'')+'</span></div>';return h+'<div class="chem">지금은 포착 종목이 없어요</div>'+sl+'</div>'}   /* 12/11 종목이 들어올 자리 5줄 미리 */
     list=list.map(function(x,i){return {x:x,i:i,rs:recScore(x.c)}}).sort(function(a,b){
       var ga=a.rs?(a.rs.t.ex?-1:a.rs.t.sc>=50?1:0):0,gb=b.rs?(b.rs.t.ex?-1:b.rs.t.sc>=50?1:0):0;return gb-ga||a.i-b.i}).map(function(o){o.x._rs=o.rs;return o.x});
     h+=list.map(function(x){
