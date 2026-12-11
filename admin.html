@@ -404,7 +404,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-12.2',NEED_SRV='2026-12-12.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-12.3',NEED_SRV='2026-12-12.2',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -543,7 +543,8 @@ $('ver').innerHTML='화면 <b>'+VF(ADMIN_VER)+'</b>';
     $('accD').innerHTML=days.slice().reverse().map(function(d){var w=W[new Date(d+'T12:00:00Z').getUTCDay()];return '<button type="button" class="s'+(d===ACD?' on':'')+'" data-d="'+d+'" style="flex:none;'+(d===ACD?'background:#4ade80;color:#06231d':'')+'">'+d.slice(5).replace('-','/')+'('+w+')</button>'}).join('');
     var L=I.filter(function(x){return x.hist[ACD]}).map(function(x){var h=x.hist[ACD];return {x:x,h:h}}).sort(function(a,b){return a.h.f<b.h.f?-1:1});
     var tot=L.reduce(function(a,o){return a+o.h.c},0);
-    $('accL').innerHTML='<div style="margin:4px 0 6px"><b>'+ACD.slice(5).replace('-','/')+'</b> 접속 <b style="color:#4ade80">'+L.length+'명</b> · 총 이용 약 '+(tot*5)+'분</div>'+(L.length?L.map(function(o){var x=o.x,h=o.h,nm=x.label||('#'+x.n),dv=(h.d||[]).map(function(s){var v=(x.devs||[]).find(function(z){return z.s===s});return v?(v.name||'기기'):'삭제된 기기'}).join(', ');
+    var onNow=I.filter(function(x){return (x.devs||[]).some(function(v){return v.ls&&ACC.now-v.ls<11*60e3})}).length;   /* 12/12 코드 목록의 '지금 접속'과 같은 기준(11분 이내) */
+    $('accL').innerHTML='<div style="margin:4px 0 6px"><b>'+ACD.slice(5).replace('-','/')+'</b> 하루 동안 접속 <b>'+L.length+'명</b> · 총 이용 약 '+(tot*5)+'분'+(ACD===kd(0)?' · <b style="color:#4ade80">🟢 지금 접속 '+onNow+'명</b>':'')+'</div>'+(L.length?L.map(function(o){var x=o.x,h=o.h,nm=x.label||('#'+x.n),dv=(h.d||[]).map(function(s){var v=(x.devs||[]).find(function(z){return z.s===s});return v?(v.name||'기기'):'삭제된 기기'}).join(', ');
       var on=ACD===kd(0)&&(x.devs||[]).some(function(v){return v.ls&&ACC.now-v.ls<11*60e3});
       return '<div class="card" style="padding:8px 10px;margin:0 0 6px"><div class="row"><b>'+esc(nm)+' <span class="mut">#'+x.n+'</span>'+(on?' <span style="color:#4ade80">🟢 접속 중</span>':'')+'</b><span>약 '+(h.c*5)+'분</span></div><div class="mut" style="font-size:12px">처음 '+h.f+' · 마지막 '+h.l+(dv?' · 📱 '+esc(dv):'')+'</div></div>'}).join(''):'<div class="mut">이날 접속 기록이 없어요.</div>')}
   $('accR')&&($('accR').onclick=accLoad);
