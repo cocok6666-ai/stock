@@ -1506,6 +1506,9 @@ html[data-theme=light] #drw .drt.dsa .drl{color:#334155!important}
 #chB .chgo{margin:0 0 6px!important;height:44px!important}
 #chB .chfee{margin:0 0 6px!important;padding-top:6px!important;padding-bottom:6px!important}
 #chB .chsum{margin:0!important;padding-top:6px!important;padding-bottom:6px!important}
+/* 12/11 실시간 순간포착 목록 상자 */
+#jpB .jcard{margin:0 0 10px;flex:none}#jpB .jcard .sghd b small{font-size:11px;font-weight:600;color:#8a7a5c;margin-left:4px}
+#jpB .jcl{padding:8px 10px 4px}#jpB .jcl .sgsl{margin:0 0 6px;padding:9px 10px}#jpB .jcl .jr{border:1px solid #eadfcb;border-radius:11px;margin:0 0 6px;background:#fff}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -2557,7 +2560,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.54',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.55',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -4648,10 +4651,11 @@ function simOpen(){
     function rows(L){var h=L.map(function(x){
       var v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억',k=(x.k||[]).map(function(a){return a+'형'}).join('·'),q=+x.q||0;if(q)vs+='/'+(q>=10000?(q/10000).toFixed(1)+'억':q.toLocaleString('ko-KR')+'만')+'주';
       return '<div class="jr'+(x.run?' jrun':'')+'" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+(x.run?'<span class="jkrun">▶ 진행중</span>':'')+esc(x.n)+'</b>'+(k?'<span class="jk">'+esc(k.replace(/형/g,''))+'</span>':'')+(x.e4?'<span class="jk je4">⭐초기급등</span>':'')+(x.nh?'<span class="jk jnh">📈신고</span>':'')+'<i>'+esc(x.at||'')+(x.ent?' 진입 · '+(+x.ent).toLocaleString('ko-KR')+'원':' · '+vs)+'</i></div><div class="jp"><em>'+(x.p==null?'추적':'+'+(+x.p).toFixed(1)+'%')+'</em></div></div>';
-    }).join('');for(var n=L.length+1;n<=7;n++)h+=slot(n);return h}
-    function sec(t,sub,L){return '<div class="jh">'+t+' <small>'+sub+' · '+L.length+'/7종목</small></div>'+rows(L)}
+    }).join('');for(var n=L.length+1;n<=5;n++)h+='<div class="sgsl"><b>'+n+'</b><span>'+(n===1?'포착되면 여기에 표시돼요':'')+'</span></div>';return h}
+    /* 12/11 모의투자 목록처럼: 카드 상자 + 번호 빈 칸 5개(누르면 반응 없음) */
+    function sec(t,sub,L){return '<section class="sgbox jcard"><div class="sghd"><b>'+t+' <small>'+sub+'</small></b><span class="sgst">'+L.length+' / 5종목</span></div><div class="jcl">'+rows(L)+'</div></section>'}
     if(r.cut){B.innerHTML='<div class="jnc"><img src="img/no-chase.png" alt="추격 금지 시간대"><p>'+esc(r.cut)+' 이후는 장부상 추적점수가 낮았던 시간대예요.<br>내일 운영 시간'+(function(){var R0=((window.JPLED&&window.JPLED()||{}).evo||{}).rule||{};return R0.t0?'('+esc(R0.t0)+'~'+esc(R0.t1)+')':''})()+'에 다시 포착합니다.</p></div>'+DESCH();return}
-    B.innerHTML=sec('⚡ 가속형','10~15분 급가속 (상위형 겹침 포함, 맨 위)',acc)+DESCH();
+    B.innerHTML=sec('⚡ 가속형','10~15분 급가속',acc)+DESCH();
   }
   /* 새로 포착된 종목이 있으면 버튼 모서리에 원 물결 배지(개수 표시)를 띄우고, 창을 열어 확인하면 물결만 멈춘다 */
   var jb=document.getElementById('jpBtn'),SEEN=0,SD='',PREVN=-1;
