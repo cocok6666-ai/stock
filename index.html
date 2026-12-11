@@ -1446,6 +1446,17 @@ html body #jpT{background:none!important;-webkit-text-fill-color:currentColor!im
 html body #sam #capW button .ptwt{font-size:14px;font-weight:300;letter-spacing:.5px;color:#8a7d66;opacity:.9}
 html body #sam #capW button .ptcnt{font-size:16px!important}
 html body #sam #capW button .ptcnt b{font-size:30px!important;line-height:1;margin:0 2px!important}
+/* 12/11 종목분석 화면 붉은색 줄이기: 제목 곤색 · 주도주 창 흰 바탕 · TOP·순위 검정 · 핵심투자종목 검정 · 분석 버튼 파스텔 */
+html body #sam #saT,html body #sam #saT *{color:#1e3a5f!important;-webkit-text-fill-color:#1e3a5f!important;background:none!important;text-shadow:none!important;filter:none!important}
+html body #sam #saT img{-webkit-text-fill-color:initial!important}
+html body #sam #ldBtn.ldtick{background:#fff!important;border-color:#f0b9a6!important}
+html body #sam #ldBtn .ldtl{background:#fff!important;border-color:#f0b9a6!important}
+html body #sam #ldBtn .ldgo{color:#1f2937!important}
+html body #sam #ldBtn #ldCnt{background:#1f2937!important;color:#fff!important}
+html body #sam #ldBtn .ldtt span i{background:#1f2937!important;color:#fff!important;border-color:#1f2937!important}
+html body #sam #ldBtn #ldTop{color:#1f2937!important}
+html body #sam #saStat .st1,html body #sam #saStat .st1 *:not(img){color:#111!important;-webkit-text-fill-color:#111!important;background:none!important;text-shadow:none!important}
+html body #sam #saGo{background:linear-gradient(180deg,#d7efe6,#c3e5d8)!important;color:#1f4d40!important;border:1px solid #a9d6c5!important;box-shadow:0 1px 3px rgba(31,77,64,.12)!important;text-shadow:none!important}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -2496,7 +2507,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.28',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.29',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
