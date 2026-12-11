@@ -2509,7 +2509,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.31',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.32',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -4065,7 +4065,7 @@ function stClose(){saEl('stm').classList.remove('on')}
   /* 12/10 포착 4버튼 맨 아래 '오늘의 수익': 각 모의투자 거래 기록 중 오늘 매도(정산)된 손익 합계 */
   /* 12/11 체이서 Try = 매수로 보고, 10분 뒤 가격으로 판 것으로 정산(기본 10분 관찰 가정). 이 기기 개인 장부(수첩·오늘의 수익)에만 반영 — 서버 수집 장부와 별개 */
   window.chHist=function(){var o=null;try{o=JSON.parse(lsGet('chase_v1')||'null')}catch(e){}if(!o||!o.s)return {pos:[],hist:[]};var fee=o.fee?0.25:0,pos=[],hist=[];
-    o.s.forEach(function(s){var amt=+s.amt||+o.amt||1e6;(s.picks||[]).forEach(function(p){if(!(p.px>0))return;var v=p.r&&p.r['10'];
+    o.s.forEach(function(s){var amt=1e7;   /* 개인 장부는 종목당 1,000만원 기준으로 통일 */(s.picks||[]).forEach(function(p){if(!(p.px>0))return;var v=p.r&&p.r['10'];
       if(v==null){pos.push({c:p.c,n:p.n,d:s.d,t:s.t,px:p.px});return}
       var sh=Math.floor(amt/p.px)||1,inv=sh*p.px,pnl=sh*(v-p.px)-inv*fee/100,m=+s.t.slice(0,2)*60+ +s.t.slice(3,5)+10,xt=('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2);
       hist.push({c:p.c,n:p.n,d:s.d,t:s.t,px:p.px,qty:sh,xd:s.d,xt:xt,xpx:v,why:'체이서 · 10분 정산',pnl:Math.round(pnl),pct:+(pnl/inv*100).toFixed(2)})})});
@@ -4638,7 +4638,7 @@ function simOpen(){
   var AMTS=[[1000000,'100만원'],[5000000,'500만원'],[10000000,'1,000만원']];
   var m=document.getElementById('chm'),B=document.getElementById('chB'),TB=document.getElementById('chTabs');
   var CH=load(),V='new',SEL={acc:[],top:[]},BUSY=false,MSG='',DEL='',CLR='',WHY='',STARTING=false;
-  function load(){try{var o=JSON.parse(lsGet(CHK)||'null');if(o&&Array.isArray(o.s)){if(o.fee==null)o.fee=1;if(!o.amt)o.amt=1000000;return o}}catch(e){}return {v:1,fee:1,amt:1000000,s:[]}}
+  function load(){try{var o=JSON.parse(lsGet(CHK)||'null');if(o&&Array.isArray(o.s)){if(o.fee==null)o.fee=1;if(!o.amt||!o.a10){o.amt=10000000;o.a10=1}return o}}catch(e){}return {v:1,fee:1,amt:10000000,a10:1,s:[]}}   /* 12/11 기준 종목당 1,000만원(모든 모의투자 공통) */
   function save(){try{localStorage.setItem(CHK,JSON.stringify(CH));return true}catch(e){MSG='이 기기에 저장하지 못했어요 (저장 공간 부족). 오래된 기록을 지워 주세요.';return false}}
   function mins(hm){return +hm.slice(0,2)*60+ +hm.slice(3,5)}
   function hmOf(n){n=Math.max(0,n);return ('0'+Math.floor(n/60)).slice(-2)+':'+('0'+(n%60)).slice(-2)}
