@@ -2450,7 +2450,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.17',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.18',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -4936,6 +4936,26 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 })();
 </script>
 
+<style>
+/* 12/11 종목분석 화면 색 줄이기: 4유형 버튼은 흰 카드 + 위쪽 유형 색 띠만, 작은 표식은 무채색 */
+html body #sam #capW #gpBtn.gpbtn.gpbtn{background:#fffdf9!important;border:1px solid #ece3d3!important;box-shadow:inset 0 3px 0 #d97706,0 1px 3px rgba(60,40,10,.06)!important}
+html body #sam #capW #gpBtn.gpbtn.gpbtn .pt1{color:#d97706!important;text-shadow:none!important}
+html body #sam #capW #ovBtn.ovbtn.ovbtn{background:#fffdf9!important;border:1px solid #ece3d3!important;box-shadow:inset 0 3px 0 #0284c7,0 1px 3px rgba(60,40,10,.06)!important}
+html body #sam #capW #ovBtn.ovbtn.ovbtn .pt1{color:#0284c7!important;text-shadow:none!important}
+html body #sam #capW #ptBtn.ptbtn.ptbtn{background:#fffdf9!important;border:1px solid #ece3d3!important;box-shadow:inset 0 3px 0 #059669,0 1px 3px rgba(60,40,10,.06)!important}
+html body #sam #capW #ptBtn.ptbtn.ptbtn .pt1{color:#059669!important;text-shadow:none!important}
+html body #sam #capW #nsBtn.nsbtn.nsbtn{background:#fffdf9!important;border:1px solid #ece3d3!important;box-shadow:inset 0 3px 0 #be185d,0 1px 3px rgba(60,40,10,.06)!important}
+html body #sam #capW #nsBtn.nsbtn.nsbtn .pt1{color:#be185d!important;text-shadow:none!important}
+html body #sam #capW button .pt3{background:#f3efe7!important;color:#7a6c55!important;border:0!important}
+html body #sam #capW button .ptday{background:#f7f3ec!important;color:#4b3f2a!important;border:1px solid #ece3d3!important;box-shadow:none!important}
+html body #sam #capW button .pt2,html body #sam #capW button .pt2 *{text-shadow:none!important}
+/* 밝은 화면 서랍: 유리 효과 */
+html[data-theme=light] .drt{-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);border:1px solid rgba(255,255,255,.85)!important;border-right:0!important;box-shadow:-6px 6px 16px rgba(15,23,42,.13),inset 1px 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(15,23,42,.05)!important}
+html[data-theme=light] .drt.dch{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(186,240,252,.42))!important}
+html[data-theme=light] .drt.dsa{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(221,214,254,.45))!important}
+html[data-theme=light] .drt.dnb{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(253,230,138,.42))!important}
+html[data-theme=light] .drt::after{content:'';position:absolute;left:1px;right:0;top:1px;height:38%;border-radius:15px 0 0 0;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0));pointer-events:none}
+</style>
 <script>
 /* 12/11 모의투자 5곳 구조화 — 각 모의투자 render() 결과를 박스로 나눠 담는다(기능·버튼·id는 그대로) */
 (function(){
