@@ -2546,7 +2546,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.51',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.52',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -4801,12 +4801,13 @@ function simOpen(){
     SEL.acc=SEL.acc.filter(function(c){var rc0=inRec(c),rx=recScore(c);return !(rc0&&rc0.act)&&!(rx&&rx.t.ex)&&A.some(function(x){return x.c===c})});
     SEL.top=SEL.top.filter(function(c){var rc0=inRec(c),rx=recScore(c);if(rx&&rx.t.ex)return false;return !(rc0&&rc0.act)&&T.some(function(x){return x.c===c})});
     h+=grp('가속형','⚡','acc',A);
-    h+='<div class="chfee" role="button" tabindex="0" data-fee="1"><span class="sw2'+(CH.fee?' on':'')+'"><i></i></span><div><b>수수료·세금 '+FEE+'% 반영</b><small>사고팔 때 드는 비용을 가정해 차감합니다</small></div></div>';
-    var n=SEL.acc.length+SEL.top.length,now=kst(),e=mins(now.hm);
-    h+='<div class="chsum"><div class="chsr"><span>선택 종목</span><b>'+n+'종목</b></div>';
-    h+='<div class="chsch">'+H.map(function(x){var t=x.m==null?930:e+x.m,cap=x.m!=null&&t>930;return '<span class="'+(cap?'cap':'')+'"><i>'+x.l+'</i>'+(cap?'15:30':hmOf(t))+'</span>'}).join('')+'</div><small>예상 매도 시각</small></div>';
+    var n=SEL.acc.length+SEL.top.length;   /* 12/11: START 버튼을 종목 목록 바로 아래로 */
     h+='<button type="button" class="chgo" id="chGo"'+(ok&&n&&!STARTING?'':' disabled')+'>'+(STARTING?'⏳ 현재가 확인 중…':'🚀 순간포착 START'+(n?' · '+n+'종목':''))+'</button>';
     if(MSG)h+='<div class="chw">'+esc(MSG)+'</div>';
+    h+='<div class="chfee" role="button" tabindex="0" data-fee="1"><span class="sw2'+(CH.fee?' on':'')+'"><i></i></span><div><b>수수료·세금 '+FEE+'% 반영</b><small>사고팔 때 드는 비용을 가정해 차감합니다</small></div></div>';
+    var now=kst(),e=mins(now.hm);
+    h+='<div class="chsum"><div class="chsr"><span>선택 종목</span><b>'+n+'종목</b></div>';
+    h+='<div class="chsch">'+H.map(function(x){var t=x.m==null?930:e+x.m,cap=x.m!=null&&t>930;return '<span class="'+(cap?'cap':'')+'"><i>'+x.l+'</i>'+(cap?'15:30':hmOf(t))+'</span>'}).join('')+'</div><small>예상 매도 시각</small></div>';
     B.innerHTML=h;
   }
   function renderHist(){
