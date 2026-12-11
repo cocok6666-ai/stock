@@ -1542,7 +1542,7 @@ html[data-theme=light] #drw .drt.dsa .drl{color:#334155!important}
 :is(#ctB,#gpcB,#ovcB,#nscB) .sbset .slrow,:is(#ctB,#gpcB,#ovcB,#nscB) .sbset .axrow{flex-wrap:nowrap;gap:4px;padding:6px 7px;overflow:hidden}
 :is(#ctB,#gpcB,#ovcB,#nscB) .sbset .slrow b,:is(#ctB,#gpcB,#ovcB,#nscB) .sbset .axrow b{flex:none;white-space:nowrap;font-size:11.5px}
 :is(#ctB,#gpcB,#ovcB,#nscB) .sbset .slrow>button,:is(#ctB,#gpcB,#ovcB,#nscB) .sbset .axrow>button{flex:1 1 0;min-width:0;padding:4px 2px!important;font-size:12px!important;white-space:nowrap}
-:is(#ctB,#gpcB,#ovcB,#nscB) .sgrows{padding:6px 10px 2px}:is(#ctB,#gpcB,#ovcB,#nscB) .sgrows .sgsl{padding:6px 10px;margin:0 0 4px!important}
+:is(#ctB,#gpcB,#ovcB,#nscB) .sgrows{padding:6px 10px 2px}:is(#ctB,#gpcB,#ovcB,#nscB) .sgrows .sgsl{padding:6px 10px;margin:0 0 4px!important;box-sizing:border-box}
 :is(#ctB,#gpcB,#ovcB,#nscB) .sbpick>.sgmsg{margin:6px 12px 0;font-size:12px;line-height:1.4}
 :is(#ctB,#gpcB,#ovcB,#nscB) .sbpick>.ctday{margin-top:6px!important;margin-bottom:0!important}
 :is(#ctB,#gpcB,#ovcB,#nscB) .axnote{font-size:11px;margin:0 2px 2px!important}
@@ -2600,7 +2600,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.65',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.66',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -5191,7 +5191,14 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
       else{if(em){em.className='sgmsg';em.removeAttribute('style');em.insertAdjacentElement('afterend',w)}else pk.appendChild(w);w.innerHTML=sgSlots(1)}
       /* 12/11 ② 가상매수 버튼은 종목이 없어도 자리에 보이게(꺼진 상태) — 체크하면 켜짐 */
       if(!pk.querySelector('.ctgo'))w.insertAdjacentHTML('afterend','<button type="button" class="ctgo" disabled>☑ 종목을 체크한 뒤 눌러서 가상매수</button>')}
+    /* 12/11 네 화면 매수 버튼을 같은 자리(화면 아래 끝)에: 남는 높이만큼 빈 칸을 늘림 */
+    if(pk)requestAnimationFrame(function(){fit(B,pk)});
     B.classList.add('sbdone')}
+  function fit(B,pk){var g=pk.querySelector('.ctgo'),sl=pk.querySelectorAll('.sgrows .sgsl');if(!g||!sl.length||!B.offsetParent)return;
+    [].forEach.call(sl,function(x){x.style.minHeight=''});if(B.scrollTop>0)return;
+    var gap=B.getBoundingClientRect().bottom-6-g.getBoundingClientRect().bottom;if(gap<=1)return;
+    var add=gap/sl.length;[].forEach.call(sl,function(x){x.style.minHeight=(x.getBoundingClientRect().height+add)+'px'})}
+  window.addEventListener('resize',function(){['ctB','gpcB','ovcB','nscB'].forEach(function(id){var B=document.getElementById(id),pk=B&&B.querySelector('.sbx.sbpick');if(pk)fit(B,pk)})});
   function ch(B){if(!B.querySelector('.chgo')||B.querySelector(':scope>.sguide'))return;var c=CFG.chB,f=B.querySelector(':scope>.chin');
     if(f){f.classList.add('sbhide')}B.insertAdjacentHTML('afterbegin',guide(c));B.classList.add('sbdone')}
   function run(B){if(B.querySelector(':scope>.sbx,:scope>.sguide'))return;try{B.id==='chB'?ch(B):sim(B)}catch(e){}}
