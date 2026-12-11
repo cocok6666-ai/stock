@@ -1461,6 +1461,15 @@ html body #sam #saGo{background:linear-gradient(180deg,#d7efe6,#c3e5d8)!importan
 .chday small{flex:1;font-weight:400;opacity:.7;font-size:11px}.chday b{font-size:17px}.chday b.pu{color:#dc2626}.chday b.pd{color:#2563eb}
 .nbpg .nbdh{margin:6px 0 2px;padding:0 6px;font-size:16px;line-height:24px;color:#fff;background:#b03a2e;border-radius:6px;display:inline-block}
 .nb.sk-navy .nbdh{background:#1e3a5f}.nb.sk-kraft .nbdh{background:#7a4a24}.nb.sk-mint .nbdh{background:#1f7a64}.nb.sk-black .nbdh{background:#222}
+/* 12/11 수첩 첫 장: 이름 왼쪽 · 매매수첩 크고 두툼하게 가운데 · 격언 한 줄 · 한 화면에 맞게 줄 간격 조절 */
+.nbpg.nbp1 h3{margin:0 0 2px;line-height:1}
+.nbpg.nbp1 h3 .nbw{display:block;text-align:left;font-size:20px;line-height:24px}
+.nbpg.nbp1 h3 .nbt{display:block;text-align:center;font-family:'Jua','Gamja Flower',sans-serif;font-size:44px;line-height:48px;letter-spacing:1px;font-weight:400;text-shadow:1px 1px 0 rgba(0,0,0,.08)}
+.nbpg.nbp1 .nbq{margin:4px 0 6px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:22px}
+.nbpg.nbp1 .nbk{margin:0 0 4px;padding:2px 0 4px}
+.nbpg.nbp1 .nbk small{line-height:16px}.nbpg.nbp1 .nbk b{line-height:30px}.nbpg.nbp1 .nbk span{line-height:18px}
+.nbpg.nbp1 .nbrs{margin-top:2px}
+.nbsk{text-align:left!important}.nbsk>div{justify-content:flex-start!important}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -2511,7 +2520,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.33',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.34',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   var el=document.getElementById('verN');if(!el)return;
   el.textContent=VF(APP_VER);
@@ -4102,8 +4111,8 @@ function stClose(){saEl('stm').classList.remove('on')}
     function render(){var D=load(),A=D.all,d=kst().d,tot=0,win=0,td=0,best=null,worst=null;
       A.forEach(function(x){var v=+x.h.pnl||0;tot+=v;if(v>0)win++;if(String(x.h.xd||'').slice(0,10)===d)td+=v;if(!best||v>best.h.pnl)best=x;if(!worst||v<worst.h.pnl)worst=x});
       var nm=(typeof userName==='function'&&userName())||'나',Q=NBQ[Math.floor(Math.random()*NBQ.length)],wr=A.length?Math.round(win/A.length*100):0;
-      var pg=['<div class="nbpg nbp1"><h3>'+esc(nm)+'의<br>매매수첩</h3>'
-        +'<p class="nbq">“'+esc(Q)+'”</p>'
+      var pg=['<div class="nbpg nbp1"><h3><span class="nbw">'+esc(nm)+'의</span><span class="nbt">매매수첩</span></h3>'
+        +'<p class="nbq" style="font-size:'+Math.min(17,Math.floor(255/(Q.length+2)*1.08))+'px">“'+esc(Q)+'”</p>'
         +'<div class="nbk"><small>전체 손익</small><b class="'+cls(tot)+'">'+won(tot)+'</b><span>오늘 <i class="'+cls(td)+'">'+won(td)+'</i></span></div>'
         +'<div class="nbk"><small>거래 실적</small><b>'+A.length+'건</b><span>'+win+'승 '+(A.length-win)+'패 · 승률 '+wr+'%</span></div>'
         +'<div class="nbk"><small>보유 종목</small><b>'+D.hold+'종목</b><span>'+T.filter(function(t){return D.hd[t[0]]}).map(function(t){return t[2]+' '+t[3]+' '+D.hd[t[0]]}).join(' · ')+'</span></div>'
