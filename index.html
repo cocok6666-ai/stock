@@ -1543,6 +1543,8 @@ html[data-theme=light] #drw .drt.dsa .drl{color:#334155!important}
 :is(#ctB,#gpcB,#ovcB,#nscB) .sbset .slrow b,:is(#ctB,#gpcB,#ovcB,#nscB) .sbset .axrow b{flex:none;white-space:nowrap;font-size:11.5px}
 :is(#ctB,#gpcB,#ovcB,#nscB) .sbset .slrow>button,:is(#ctB,#gpcB,#ovcB,#nscB) .sbset .axrow>button{flex:1 1 0;min-width:0;padding:4px 2px!important;font-size:12px!important;white-space:nowrap}
 :is(#ctB,#gpcB,#ovcB,#nscB) .empty{margin:6px 0!important;font-size:13px}
+#chB .chg .chgo.ctgo{display:block;position:static;width:calc(100% - 20px)!important;height:auto!important;margin:4px 10px 10px!important;padding:10px;border:0;border-radius:10px;background:#dc2626;color:#fff;font-size:13.5px;font-weight:900;letter-spacing:0;text-shadow:none;box-shadow:0 4px 12px rgba(220,38,38,.3)}
+#chB .chg .chgo.ctgo[disabled]{background:#ecb4b4;opacity:1;box-shadow:none}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -2594,7 +2596,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.61',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.62',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -4851,7 +4853,9 @@ function simOpen(){
     SEL.top=SEL.top.filter(function(c){var rc0=inRec(c),rx=recScore(c);if(rx&&rx.t.ex)return false;return !(rc0&&rc0.act)&&T.some(function(x){return x.c===c})});
     h+=grp('가속형','⚡','acc',A);
     var n=SEL.acc.length+SEL.top.length;   /* 12/11: START 버튼을 종목 목록 바로 아래로 */
-    h+='<button type="button" class="chgo" id="chGo"'+(ok&&n&&!STARTING?'':' disabled')+'>'+(STARTING?'⏳ 현재가 확인 중…':'🚀 순간포착 START'+(n?' · '+n+'종목':''))+'</button>';
+    /* 12/11 다른 모의투자 4곳과 같은 '선택한 N종목 가상매수' 버튼, 고르기 상자 안에 */
+    var GOB='<button type="button" class="chgo ctgo" id="chGo"'+(ok&&n&&!STARTING?'':' disabled')+'>'+(STARTING?'⏳ 현재가 확인 중…':n?'선택한 '+n+'종목 가상매수 ('+(n*1000).toLocaleString('ko-KR')+'만)':'☑ 종목을 체크한 뒤 눌러서 가상매수')+'</button>';
+    var gi=h.lastIndexOf('</div>');h=h.slice(0,gi)+GOB+h.slice(gi);
     if(MSG)h+='<div class="chw">'+esc(MSG)+'</div>';
     h+='<div class="chfee" role="button" tabindex="0" data-fee="1"><span class="sw2'+(CH.fee?' on':'')+'"><i></i></span><div><b>수수료·세금 '+FEE+'% 반영</b><small>사고팔 때 드는 비용을 가정해 차감합니다</small></div></div>';
     var now=kst(),e=mins(now.hm);
@@ -5153,7 +5157,7 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
     gpcB:{st:[['15:10 후보 체크','갭상승 후보 최대 5'],['가상매수 버튼','체크 후 눌러서 매수'],['다음 날 자동 매도','NXT 08:05·09:05']],buy:BUY2,sell:SELL},
     ovcB:{st:[['15:10 후보 체크','단기 ★5·★4'],['가상매수 버튼','체크 후 눌러서 매수'],['다음 날 매도','직접 · 자동 손절']],buy:BUY2,sell:SELL},
     nscB:{st:[['15:10 확정 체크','14:30부터 관찰'],['가상매수 버튼','체크 후 눌러서 매수'],['다음 날 매도','직접 · 자동 손절']],buy:'정규 15:10~15:20 · 애프터 15:40~20:00',sell:SELL},
-    chB:{st:[['종목 고르기','그룹별 최대 3'],['순간포착 START','지금 가격 매수'],['자동 정산','10분 뒤 자동 매도']],buy:'정규 09:00~15:20 (포착 종목 있을 때)'}
+    chB:{st:[['종목 고르기','그룹별 최대 3'],['가상매수 버튼','체크 후 눌러서 매수'],['자동 정산','10분 뒤 자동 매도']],buy:'정규 09:00~15:20 (포착 종목 있을 때)'}
   };
   function guide(c){var h='<div class="sguide"><div class="sbh">🧭 이렇게 사용해요</div><div class="sgf">';
     c.st.forEach(function(x,i){if(i)h+='<div class="sga">›</div>';h+='<div class="sgs"><i>'+(i+1)+'</i><b>'+x[0]+'</b><small>'+x[1]+'</small></div>'});
@@ -5184,7 +5188,7 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
       /* 12/11 ② 가상매수 버튼은 종목이 없어도 자리에 보이게(꺼진 상태) — 체크하면 켜짐 */
       if(!pk.querySelector('.ctgo'))w.insertAdjacentHTML('afterend','<button type="button" class="ctgo" disabled>☑ 종목을 체크한 뒤 눌러서 가상매수</button>')}
     B.classList.add('sbdone')}
-  function ch(B){if(!B.querySelector(':scope>.chgo')||B.querySelector(':scope>.sguide'))return;var c=CFG.chB,f=B.querySelector(':scope>.chin');
+  function ch(B){if(!B.querySelector('.chgo')||B.querySelector(':scope>.sguide'))return;var c=CFG.chB,f=B.querySelector(':scope>.chin');
     if(f){f.classList.add('sbhide')}B.insertAdjacentHTML('afterbegin',guide(c));B.classList.add('sbdone')}
   function run(B){if(B.querySelector(':scope>.sbx,:scope>.sguide'))return;try{B.id==='chB'?ch(B):sim(B)}catch(e){}}
   Object.keys(CFG).forEach(function(id){var B=document.getElementById(id);if(!B)return;new MutationObserver(function(){run(B)}).observe(B,{childList:true});run(B)});
