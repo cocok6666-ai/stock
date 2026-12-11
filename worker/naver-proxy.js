@@ -9,7 +9,7 @@ const RAW = 'https://raw.githubusercontent.com/cocok6666-ai/stock/';
 const MAIN_FILES = ['stocks.json', 'stocks_us.json', 'stats.json', 'brief.json', 'brief_status.json', 'night.json', 'ppi.json', 'close.json', 'live.json'];
 const DATA_FILES = /^(quotes|rt|q\d{1,3})\.json$/;
 const MAX_DEV = 2;
-const VER = '2026-12-12.2'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
+const VER = '2026-12-12.3'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
 const ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const enc = new TextEncoder();
 
@@ -40,12 +40,22 @@ function kstDay() {
 function logHit(rec, d) {
   const t = new Date(Date.now() + 9 * 3600e3).toISOString(), day = t.slice(0, 10), hm = t.slice(11, 16);
   const H = rec.hist || (rec.hist = {});
+  const first = !H[day];
   const h = H[day] || (H[day] = { f: hm, l: hm, c: 0, d: [] });
   h.l = hm; h.c++;
   const s = d.id.slice(0, 6);
   if (!h.d.includes(s)) h.d.push(s);
   const ks = Object.keys(H).sort();
   while (ks.length > 40) delete H[ks.shift()];
+  return first;
+}
+/* 12/12 오늘 접속자 수(앱 상태줄 숫자 = 관리센터 '하루 동안 접속'): 날짜별 접속 코드 번호 목록, 코드마다 하루 첫 접속 때 한 번만 기록 */
+async function markDay(env, n) {
+  const k = 'day:' + kstDay();
+  const L = (await env.GATE.get(k, { type: 'json' })) || [];
+  if (L.includes(n)) return;
+  L.push(n);
+  await env.GATE.put(k, JSON.stringify(L), { expirationTtl: 45 * 86400 });
 }
 function normCode(s) {
   s = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -376,6 +386,7 @@ async function admin(request, env, c, path, ip) {
 
 async function gate(request, env, ctx, c, path, ip) {
   if (path === '/g/status') return J({ enforce: await enforced(env) }, 200, c);
+  if (path === '/g/today') { const L = (await env.GATE.get('day:' + kstDay(), { type: 'json' })) || []; return J({ n: L.length, d: kstDay() }, 200, c); }
   if (request.method !== 'POST') return J({ e: 'method' }, 405, c);
   if ((await fails(ip, 'lg')) >= 10) return J({ e: 'locked' }, 429, c);
   const b = await body(request);
@@ -404,7 +415,7 @@ async function gate(request, env, ctx, c, path, ip) {
       if (!uname) return J({ e: 'name' }, 400, c);
       if (rec.devs.length >= MAX_DEV) return J({ e: 'full', devs: rec.devs.map((d) => ({ s: d.id.slice(0, 6), name: d.name, at: d.at })) }, 409, c);
       rec.devs.push({ id: dev, name: String(b.name || '').slice(0, 30), at: kstDay(), ls: Date.now() });
-      logHit(rec, rec.devs[rec.devs.length - 1]);
+      if (logHit(rec, rec.devs[rec.devs.length - 1])) await markDay(env, rec.n);
       rec.used = kstDay();
       if (!rec.label && uname) rec.label = uname; // 사용자가 입력한 이름을 '받은 사람' 칸에 자동 입력 (관리자가 이미 적은 이름은 유지)
       await putRec(env, key, rec);
@@ -412,9 +423,11 @@ async function gate(request, env, ctx, c, path, ip) {
       /* 12/12 관리센터 '접속 중' 표시: 기기별 마지막 접속 시각(5분에 한 번만 저장해 쓰기 횟수 절약) */
       const d = rec.devs.find((x) => x.id === dev);
       let dirty = false;
-      if (d && (!d.ls || Date.now() - d.ls > 5 * 60e3)) { d.ls = Date.now(); dirty = true; logHit(rec, d); }
+      let nd = false;
+      if (d && (!d.ls || Date.now() - d.ls > 5 * 60e3)) { d.ls = Date.now(); dirty = true; nd = logHit(rec, d); }
       if (path === '/g/login' && uname && !rec.label) { rec.label = uname; dirty = true; }
       if (dirty) await putRec(env, key, rec);
+      if (nd || (d && dirty)) await markDay(env, rec.n);   /* 첫 접속이거나 5분 신호 때(이미 있으면 읽기만) — 기록 시작 전 접속자도 반영 */
     }
     return J({ ok: 1 }, 200, c);
   }

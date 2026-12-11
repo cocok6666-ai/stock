@@ -2628,7 +2628,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.4',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.5',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -3228,17 +3228,17 @@ function saClose(){saEl('sam').classList.remove('on')}
     setInterval(chk,1500);chk();
   })();
   (function(){
-    var NS='ddalrangi-stock',API='https://abacus.jasoncameron.dev/',el=saEl('visN'),last=0,tries=0;
+    /* 12/12 오른쪽 끝 숫자 = 오늘 접속자 수(승인 서버 기록, 관리센터 '하루 동안 접속'과 같은 숫자). 예전 외부 방문자 계수기(기기 수)는 뺌 */
+    var el=saEl('visN'),last=0,tries=0;
     function circ(n){n=Math.round(n);return n>0?'('+n+')':''}
     function day(){return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Seoul'}).replace(/-/g,'')}
     function show(n){if(el&&typeof n==='number'&&n>0){el.textContent=circ(n);lsSet('vis_n',String(n));lsSet('vis_nd',day())}}
-    async function call(mode,k){var r=await fetch(API+mode+'/'+NS+'/'+k,{cache:'no-store'});if(r.status===404)return null;var j=await r.json();return j&&typeof j.value==='number'?j.value:undefined}
+
     async function run(){
       if(!el)return;last=Date.now();
       try{
-        var d=day(),k='d'+d,done=lsGet('vis_day')===d,v;
-        if(done){v=await call('get',k);if(v===null)v=await call('hit',k)}else{v=await call('hit',k);if(v!==undefined&&v!==null)lsSet('vis_day',d)}
-        if(typeof v==='number'){show(v);tries=0;return}
+        var r=await fetch('https://kkaebi-naver.cocok6666.workers.dev/g/today?_='+Date.now(),{cache:'no-store'}),j=await r.json();
+        if(j&&typeof j.n==='number'){if(j.n>0)show(j.n);tries=0;return}
         throw 0;
       }catch(e){if(tries++<3)setTimeout(run,45000)}
     }
