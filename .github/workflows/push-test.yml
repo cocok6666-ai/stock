@@ -17,7 +17,7 @@ jobs:
           BODY_IN: ${{ github.event.inputs.body }}
         run: |
           K=$(printf '%s:arvis-pub' "$(printf '%s' "$CF" | tr -d '[:space:]')" | sha256sum | cut -c1-48)
-          echo "공개키: $(curl -fsS https://arvis-feed.cocok6666.workers.dev/push/key | head -c 40)…"
-          echo "구독: $(curl -fsS https://arvis-feed.cocok6666.workers.dev/push/count)"
+          echo "공개키: $(curl -sS -w ' [%{http_code}]' https://arvis-feed.cocok6666.workers.dev/push/key | head -c 60)"
+          echo "구독: $(curl -sS -w ' [%{http_code}]' https://arvis-feed.cocok6666.workers.dev/push/count)"; echo "상태: $(curl -sS https://arvis-feed.cocok6666.workers.dev/health | head -c 200)"
           B=$(python3 -c "import json,os;print(json.dumps({'title':'⚡ 순간포착 시험','body':os.environ.get('BODY_IN','')[:150],'tag':'test','url':'./?open=chase'},ensure_ascii=False))")
-          echo "발송: $(curl -fsS -m 30 -X POST https://arvis-feed.cocok6666.workers.dev/pub/push -H "X-Pub: $K" -H 'Content-Type: application/json' --data-binary "$B")"
+          echo "발송: $(curl -sS -w ' [%{http_code}]' -m 30 -X POST https://arvis-feed.cocok6666.workers.dev/pub/push -H "X-Pub: $K" -H 'Content-Type: application/json' --data-binary "$B")"
