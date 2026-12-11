@@ -1475,6 +1475,16 @@ html body #sam #saGo{background:linear-gradient(180deg,#d7efe6,#c3e5d8)!importan
 #drw .drt.dch{z-index:3!important}#drw .drt.dsa{z-index:2!important}#drw .drt.dnb{z-index:1!important}
 .arvpm{display:block;width:max-content;max-width:calc(100% - 20px);margin:14px auto 4px;padding:9px 18px 9px;border-radius:999px;text-align:center;font-size:clamp(12px,3.6vw,15px);font-weight:800;letter-spacing:.3px;color:#ffd36a;background:radial-gradient(120% 140% at 50% 0%,rgba(255,211,106,.18),rgba(255,211,106,.04) 70%);border:1.5px solid rgba(255,211,106,.75);box-shadow:0 0 14px rgba(255,211,106,.28),inset 0 0 10px rgba(255,211,106,.12);white-space:nowrap}
 .arvpm small{display:block;width:max-content;margin:-19px auto 5px;padding:1px 10px;border-radius:999px;background:#ffd36a;color:#1e2a44;font-size:10.5px;font-weight:900;letter-spacing:1px}
+/* 12/11 턴·나이트 포착 목록 상자 */
+.sgdet{margin:0 12px 6px}.sgdet>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:#f3ece0;border:1px solid #e4d6bd;font-size:12.5px;font-weight:700;color:#6b5a3a;-webkit-tap-highlight-color:transparent}
+.sgdet>summary::-webkit-details-marker{display:none}.sgdet>summary::after{content:'▾';font-size:11px;transition:transform .2s}.sgdet[open]>summary::after{transform:rotate(180deg)}.sgdet[open]>summary{margin-bottom:8px}
+.sgbox{margin:10px 12px 12px;border:2px solid #d9c49a;border-radius:16px;background:#fffdf8;overflow:hidden;box-shadow:0 2px 8px rgba(80,60,20,.08)}
+.sghd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:linear-gradient(180deg,#fbf3e2,#f6ead2);border-bottom:1px solid #e8d8b6}
+.sghd b{font-size:15px;color:#3b2f1a}.sgst{flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid #e0cfa8;color:#8a6a2a}
+.sgbox .ptinfo{margin:8px 12px!important}
+.sgmsg{margin:10px 14px 6px;font-size:13px;line-height:1.5;color:#6b5d45}
+.sgsl{display:flex;align-items:center;gap:10px;margin:0 12px 7px;padding:10px 12px;border:1.5px dashed #e0d2b4;border-radius:11px;color:#b3a382;font-size:13px}
+.sgsl:last-child{margin-bottom:12px}.sgsl b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#efe4cc;color:#8a7a5c;font-size:12px}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -2526,7 +2536,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.45',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.46',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -3690,6 +3700,7 @@ function stClose(){saEl('stm').classList.remove('on')}
     var c={};R.forEach(function(x){var k=x[3];c[k]=c[k]||{go:0,near:0};c[k][x[4]]++});
     I.innerHTML='<div class="ptcs">'+['dbl','ihs','wdg','gc'].map(function(k){var n=c[k]||{go:0,near:0};return '<button type="button" class="ptcd '+k+(PTF===k?' on':'')+'" data-f="'+k+'"><svg viewBox="0 0 84 50" class="pti">'+PTI[k]+'</svg><span class="ptcx"><b>'+PTN[k]+'</b><span><i>🚀'+n.go+'</i></span></span></button>'}).join('')+'</div>'
       +'<div class="ptinfo">'+(P.live?(P.fin?'🏁 <b>'+esc(P.asof)+' 마감</b> · ':'<i class="ldlv">LIVE</i><b>'+esc(P.t||'')+'</b> 3분마다 · '):'<b>'+esc(P.asof)+'</b> 일봉 · ')+'🎯 <b>4개 패턴 합쳐 유사도 80점↑ 높은 순 5종목</b>만 표시 · 더 높은 점수가 나오면 교체(산 종목은 고정) · 🚀 내일 상승 기대'+(ptWaitN()?(P.live&&ptNowT(P)>=PTCT?' · ✖ 확정 조건 미달 <b>'+ptWaitN()+'</b>종목':' · ⏱ 신호 유지 확인 중 <b>'+ptWaitN()+'</b>종목'):'')+'<br>✅ <b>추천 확정</b>: 처음 포착 뒤 2시간 이상 신호 유지 + 그동안 포착가 -2% 아래로 밀린 적 없음 + 14:30 이후 돌파선·포착가 위 (일봉 돌파는 종가 근처에서 확인)'+p5Note('pt')+(PTF?' · <a href="#" data-f="">전체 보기</a>':'')+'</div>';
+    sgFold(I,'pt');
     var rows=R.filter(function(x){return !PTF||x[3]===PTF}),h='',last='';
     if(PTF)h+='<div class="ptd" style="margin:8px 14px">'+PTD[PTF]+'</div>';
     rows.forEach(function(x){if(x[4]!==last){last=x[4];h+='<div class="ptg">'+PTS[x[4]]+(x[4]==='go'?' <small>내일 상승 기대</small>':' <small>2~3일 안 돌파 예상</small>')+'</div>'}
@@ -3698,7 +3709,7 @@ function stClose(){saEl('stm').classList.remove('on')}
       if(x[14])tm+='<i class="ptoff">⚠️'+esc(x[14])+' 조건 이탈</i>';
       var hp=(typeof CT!=='undefined'&&CT&&CT.pos||[]).filter(function(q){return q.c===x[0]});if(hp.length)tm+='<i class="pthold">매수함</i>';else{var sdm=window.ctSold&&ctSold()[x[0]];if(sdm)tm+='<i class="ptsold">매도·'+esc(sdm)+'</i>'}
       h+='<div class="ptr'+(x[14]?' off':'')+'" data-id="'+esc(x[0])+'"><div class="ptc"><b>'+esc(x[1])+'<small>'+esc(x[0])+'</small>'+tm+'</b><span><i class="ptb '+x[3]+'">'+PTN[x[3]]+'</i>'+ptSc(x)+'</span><span>오늘 '+cc(x[8])+' · 거래량 '+(+x[7]).toFixed(1)+'배</span><span>'+(x[3]==='gc'?'60일선 ':'돌파선 ')+Math.round(x[5]).toLocaleString('ko-KR')+'원 '+(x[6]<0?'까지 '+cc(-x[6]):'대비 '+cc(x[6]))+'</span></div><em class="ptk">차트 ▾</em></div><div class="ptv" id="ptv_'+esc(x[0])+'"></div>'});
-    B.innerHTML=(h||'<p class="empty" style="margin:14px">'+(P.live&&ptNowT(P)<PTCT?'아직 확정된 종목이 없어요. 신호가 2시간 이상 유지된 종목을 14:30부터 보여줘요'+(ptWaitN()?' (지금 확인 중 '+ptWaitN()+'종목)':'')+'.':'오늘은 확정 조건(2시간 유지·돌파선 위·포착가 위)을 통과한 종목이 없어요.')+'</p>')+ptHit(P)+'<div class="note" style="margin:10px 14px">차트 패턴은 과거 모양을 규칙으로 찾은 참고 자료예요. 돌파 뒤 다시 밀리는 경우도 많으니 손절선을 먼저 정하세요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
+    B.innerHTML=sgWrap('🚦 오늘의 턴 시그널 종목',P.live&&!P.fin&&ptNowT(P)<PTCT?'확인중 · 14:30 확정':(P.live&&!P.fin?'14:30 확정':''),h,(P.live&&ptNowT(P)<PTCT?'아직 확정된 종목이 없어요. 신호가 2시간 이상 유지된 종목을 14:30부터 보여줘요'+(ptWaitN()?' (지금 확인 중 '+ptWaitN()+'종목)':'')+'.':'오늘은 확정 조건(2시간 유지·돌파선 위·포착가 위)을 통과한 종목이 없어요.'),'')+ptHit(P)+'<div class="note" style="margin:10px 14px">차트 패턴은 과거 모양을 규칙으로 찾은 참고 자료예요. 돌파 뒤 다시 밀리는 경우도 많으니 손절선을 먼저 정하세요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
   function ptBars(pg){var m={};[].concat.apply([],pg.filter(Array.isArray)).forEach(function(x){var d=String(x&&x.localTradedAt||'').slice(0,10),c=saN(x&&x.closePrice);if(!d||m[d]||!(c>0))return;var o=saN(x.openPrice),hh=saN(x.highPrice),l=saN(x.lowPrice),v=saN(x.accumulatedTradingVolume);m[d]={d:d,o:o>0?o:c,h:hh>0?hh:c,l:l>0?l:c,c:c,v:v>0?v:0}});
     return Object.keys(m).sort().map(function(k){return m[k]})}
   function ptChart(el,x){el.innerHTML='<div class="stg2">⏳ 차트 불러오는 중…</div>';var Bu='https://m.stock.naver.com/api/stock/'+x[0];
@@ -3785,13 +3796,13 @@ function stClose(){saEl('stm').classList.remove('on')}
   function nsRender(){var L=NSL,B=saEl('nsB'),I=saEl('nsI'),k=kst(),live=L&&L.d===k.d&&L.rows;
     var C6=[['🔥','막판 수급','30점','14:30 이후 분당 거래량 ÷ 장중(10:00~14:30)'],['📈','고가 마감','25점','오늘 저가~고가 중 현재 위치(100% = 고가)'],['💰','거래대금','20점','20일 평균 대비 오늘 거래대금(시간 환산)'],
       ['🤝','큰손 매집','15점','최근 5일 외국인·기관 동반 순매수 일수'],['⏫','막판 상승','10점','14:30 이후 상승률'],['⭐','선정 기준','75점↑ ⭐','75점을 15:10까지 유지 + 처음 포착 가격 이상이면 확정 · 15:10~ 매수 · 상한가 근처·대금 30억 미만·과열·NXT 미거래 제외']];
-    I.innerHTML='<div class="ns6">'+C6.map(function(c){return '<div><b>'+c[0]+' '+c[1]+'<em>'+c[2]+'</em></b><span>'+c[3]+'</span></div>'}).join('')+'</div>';
-    var R=live?nsRows(L):[],h=live?'<div class="ptinfo" style="margin:8px 14px">'+(nsFixed(L)?'✅ <b>15:10 확정</b> · 75점 유지 · 처음 포착 가격 이상 · <b>15:20 전 현재가 · 이후 종가</b>':'⏱ <b>관찰 중</b> · 75점↑ 종목을 15:10까지 지켜봐요 · 중간에 75점 밑으로 내려가면 탈락 · 매수는 15:10 확정 후')+p5Note('nsc')+'</div>'+(R.length?'':'<p class="empty" style="margin:14px">'+(nsFixed(L)?(mkWeakAt('15:10')?'⚠️ 지수 약세('+esc(mkWeakAt('15:10'))+')라 오늘은 확정하지 않았어요.':'오늘은 확정 종목이 없어요.'):'아직 75점을 지키는 종목이 없어요. 3분마다 다시 훑어요.')+'</p>'):'';
-    if(!live)h='<p class="empty" style="margin:14px">오늘 판별은 평일 14:30부터 시작해요. 3분마다 다시 훑어 종가 매수 후보를 보여줘요.</p>';
+    I.innerHTML='<div class="ns6">'+C6.map(function(c){return '<div><b>'+c[0]+' '+c[1]+'<em>'+c[2]+'</em></b><span>'+c[3]+'</span></div>'}).join('')+'</div>';sgFold(I,'ns');
+    var R=live?nsRows(L):[],h='',NSI=live?'<div class="ptinfo" style="margin:8px 14px">'+(nsFixed(L)?'✅ <b>15:10 확정</b> · 75점 유지 · 처음 포착 가격 이상 · <b>15:20 전 현재가 · 이후 종가</b>':'⏱ <b>관찰 중</b> · 75점↑ 종목을 15:10까지 지켜봐요 · 중간에 75점 밑으로 내려가면 탈락 · 매수는 15:10 확정 후')+p5Note('nsc')+'</div>':'',NSM=live?(R.length?'':(nsFixed(L)?(mkWeakAt('15:10')?'⚠️ 지수 약세('+esc(mkWeakAt('15:10'))+')라 오늘은 확정하지 않았어요.':'오늘은 확정 종목이 없어요.'):'아직 75점을 지키는 종목이 없어요. 3분마다 다시 훑어요.')):'';
+    if(!live)NSM='오늘 판별은 평일 14:30부터 시작해요. 3분마다 다시 훑어 종가 매수 후보를 보여줘요.';
     R.forEach(function(x){var b=[];if(x[5]>=1.5)b.push('🔥막판 '+x[5].toFixed(1)+'배');if(x[4]>=85)b.push('📈고가 '+x[4]+'%');if(x[6]>=1.5)b.push('💰대금 '+x[6].toFixed(1)+'배');if(x[7]>=2)b.push('🤝매집 '+x[7]+'일');if(x[8]>=1)b.push('⏫막판 +'+x[8].toFixed(1)+'%');
       var v=x[2],cl=v>=80?'hi':v>=65?'md':'lo';
       h+='<div class="nsr'+(x[12]?' off':'')+'" data-id="'+esc(x[0])+'" data-n="'+esc(x[1])+'"><div class="ptc"><b>'+(x[11]?'⭐ ':'')+esc(x[1])+'<small>'+esc(x[0])+'</small><i class="pttm go">🌙'+esc(x[10]||'')+' 포착</i>'+(x[12]?'<i class="ptoff">⚠️'+esc(x[12])+' 조건 이탈</i>':'')+''+((typeof NS!=='undefined'&&NS&&NS.pos||[]).some(function(q){return q.c===x[0]})?'<i class="pthold">매수함</i>':(window.nsSold&&nsSold()[x[0]]?'<i class="ptsold">매도·'+esc(nsSold()[x[0]])+'</i>':''))+'</b><span><i class="ptsc '+cl+'"><u style="width:'+v+'%"></u><span>점수 '+v+'</span></i> 오늘 <em class="pu">+'+(+x[3]).toFixed(2)+'%</em> · 대금 '+x[9].toLocaleString('ko-KR')+'억</span><span class="nsbg">'+b.map(function(t){return '<i>'+t+'</i>'}).join('')+'</span></div><em class="ptk">분석 ›</em></div>'});
-    B.innerHTML=h+nsHit(NSG)+'<div class="note" style="margin:10px 14px">장 막판 수급으로 찾은 참고 자료예요. 애프터·프리마켓은 거래가 적어 원하는 가격에 못 팔 수 있어요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
+    B.innerHTML=sgWrap('🌙 오늘의 나이트 시그널 종목',live?(nsFixed(L)?'15:10 확정':'찾는중 · 15:10 확정'):'14:30 시작',h,NSM,NSI)+nsHit(NSG)+'<div class="note" style="margin:10px 14px">장 막판 수급으로 찾은 참고 자료예요. 애프터·프리마켓은 거래가 적어 원하는 가격에 못 팔 수 있어요. 투자 판단과 책임은 본인에게 있습니다.</div>'}
   saEl('nsBtn').addEventListener('click',function(){saEl('nsm').classList.add('on');saEl('nsB').innerHTML='<div class="stg2">⏳ 불러오는 중…</div>';NSLT=0;Promise.all([nsLive(),nsLedg()]).then(function(){nsRender();nsBtnTxt()})});
   saEl('nsX').addEventListener('click',function(){saEl('nsm').classList.remove('on')});
   saEl('nsB').addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.nsr');if(r)stPick(r.getAttribute('data-id'),r.getAttribute('data-n'),0,'kr')});
@@ -5106,6 +5117,16 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
     if(f){f.classList.add('sbhide')}B.insertAdjacentHTML('afterbegin',guide(c));B.classList.add('sbdone')}
   function run(B){if(B.querySelector(':scope>.sbx,:scope>.sguide'))return;try{B.id==='chB'?ch(B):sim(B)}catch(e){}}
   Object.keys(CFG).forEach(function(id){var B=document.getElementById(id);if(!B)return;new MutationObserver(function(){run(B)}).observe(B,{childList:true});run(B)});
+})();
+</script>
+<script>
+/* 12/11 턴·나이트 시그널: '포착되면 여기에 보인다'가 한눈에 — 포착 목록 상자(빈 칸 5개)를 맨 위에, 기준·패턴 설명은 접기 */
+(function(){var SGO={};
+  window.sgWrap=function(title,stat,rows,msg,info){var body=rows;
+    if(!rows){body='<p class="sgmsg">'+(msg||'')+'</p>';for(var i=1;i<=5;i++)body+='<div class="sgsl"><b>'+i+'</b><span>'+(i===1?'포착되면 여기에 표시돼요':'')+'</span></div>'}
+    return '<section class="sgbox"><div class="sghd"><b>'+title+'</b>'+(stat?'<span class="sgst">'+stat+'</span>':'')+'</div>'+(info||'')+body+'</section>'};
+  window.sgFold=function(I,k){if(!I||I.querySelector(':scope>details.sgdet'))return;I.innerHTML='<details class="sgdet" data-k="'+k+'"'+(SGO[k]?' open':'')+'><summary>📘 포착 기준'+(k==='pt'?'·패턴':'')+' 보기</summary>'+I.innerHTML+'</details>'};
+  document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.classList&&d.classList.contains('sgdet'))SGO[d.getAttribute('data-k')]=d.open},true);
 })();
 </script>
 </body>
