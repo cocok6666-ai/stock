@@ -2594,7 +2594,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.60',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.61',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -5180,7 +5180,9 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
     /* 12/11 고르기 상자: 종목 칸 5개로 통일(포착 화면과 같은 모양) */
     var pk=B.querySelector('.sbx.sbpick');if(pk){var L=pk.querySelectorAll('.ctpk'),em=pk.querySelector(':scope>p.empty'),w=document.createElement('div');w.className='sgrows';
       if(L.length){L[0].parentNode.insertBefore(w,L[0]);[].forEach.call(L,function(x){w.appendChild(x)});w.insertAdjacentHTML('beforeend',sgSlots(L.length+1,false))}
-      else{if(em){em.className='sgmsg';em.removeAttribute('style');em.insertAdjacentElement('afterend',w)}else pk.appendChild(w);w.innerHTML=sgSlots(1)}}
+      else{if(em){em.className='sgmsg';em.removeAttribute('style');em.insertAdjacentElement('afterend',w)}else pk.appendChild(w);w.innerHTML=sgSlots(1)}
+      /* 12/11 ② 가상매수 버튼은 종목이 없어도 자리에 보이게(꺼진 상태) — 체크하면 켜짐 */
+      if(!pk.querySelector('.ctgo'))w.insertAdjacentHTML('afterend','<button type="button" class="ctgo" disabled>☑ 종목을 체크한 뒤 눌러서 가상매수</button>')}
     B.classList.add('sbdone')}
   function ch(B){if(!B.querySelector(':scope>.chgo')||B.querySelector(':scope>.sguide'))return;var c=CFG.chB,f=B.querySelector(':scope>.chin');
     if(f){f.classList.add('sbhide')}B.insertAdjacentHTML('afterbegin',guide(c));B.classList.add('sbdone')}
