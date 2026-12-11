@@ -2605,7 +2605,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.68',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.69',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -5235,7 +5235,9 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
       if(!sub){var k=await fetch(FEED+'/push/key').then(function(r){return r.json()});sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k.k)})}
       await post(sub.toJSON(),true);hint('🔔 앱을 닫아도 새 종목이 포착되면 알림·진동이 와요')}catch(e){hint('⚠️ 알림 등록을 못 했어요. 잠시 후 다시 켜 주세요')}}
   async function off(){if(!ok())return;try{var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await post(sub.toJSON(),false);await sub.unsubscribe()}}catch(e){}}
-  if(vb){vb.addEventListener('change',function(){vb.checked?on(true):off()});setTimeout(function(){if(vb.checked)on(false)},4000)}
+  if(vb){vb.addEventListener('change',function(){vb.checked?on(true):off()});
+    setTimeout(function(){if(!vb.checked)return;if(ok()&&Notification.permission==='default')hint('🔔 앱을 닫아도 알림을 받으려면 <b>📳 포착 진동 켬</b>을 한 번 눌러 알림을 허용해 주세요');else on(false)},4000);
+    var sg=document.getElementById('jvSeg');if(sg)sg.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-v="1"]');if(b&&vb.checked&&ok()&&Notification.permission!=='granted')on(true)})}
   /* 알림을 눌러 들어오면 순간포착 화면 열기 */
   function openChase(){var b=document.getElementById('drCh')||document.getElementById('jpBtn');if(b)b.click()}
   try{if(/[?&]open=chase/.test(location.search)){setTimeout(openChase,1500);history.replaceState(history.state,'',location.pathname+location.hash)}}catch(e){}
