@@ -2318,9 +2318,9 @@ function nfExpected(){
 function fmtPct(x){return (x>0?'+':x<0?'-':'')+Math.abs(x).toFixed(2)}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 /* 🧬 진화 세대 교체 알림: 새 세대가 나오면 확인 누를 때까지 해당 화면 맨 위에 무엇이 바뀌었는지 보여줌(12/08 — 시간대가 말없이 바뀌어 혼란) */
-function evoNote(key,gen,title,body,d){if(!gen)return '';if(+(lsGet('evo_seen_'+key)||0)>=gen)return key==='chaser'?'<div class="evon fix"><b>🧬 '+title+' '+gen+'세대</b>'+(d?' <small>('+esc(String(d).slice(5).replace('-','/'))+' 학습)</small>':'')+'<div>'+body+'</div></div>':'';   /* 12/11 체이서: 확인 뒤에도 지금 규칙을 상단에 고정, 새 세대가 오면 바뀜 */
+function evoNote(key,gen,title,body,d){if(!gen)return '';if(+(lsGet('evo_seen_'+key)||0)>=gen)return key==='chaser'?'<div class="evon fix"><b>🧬 '+title.replace(/이$/,'')+' '+gen+'세대 운영중</b>'+(d?' <small>('+esc(String(d).slice(5).replace('-','/'))+' 학습)</small>':'')+'<div>'+body+'</div></div>':'';   /* 12/11 체이서: 확인 뒤에도 지금 규칙을 상단에 고정, 새 세대가 오면 바뀜 */
   return '<div class="evon"><b>🧬 '+title+' '+gen+'세대로 바뀌었어요</b>'+(d?' <small>('+esc(String(d).slice(5).replace('-','/'))+' 학습)</small>':'')+'<div>'+body+'</div><button type="button" data-evok="'+key+'" data-evog="'+gen+'">확인</button></div>'}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-evok]');if(!b)return;e.stopPropagation();try{localStorage.setItem('evo_seen_'+b.getAttribute('data-evok'),b.getAttribute('data-evog'))}catch(x){}var w=b.closest('.evon');if(w){if(b.getAttribute('data-evok')==='chaser'){w.classList.add('fix');b.remove();var t=w.querySelector('b');if(t)t.textContent=t.textContent.replace('로 바뀌었어요','')}else w.remove()}},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-evok]');if(!b)return;e.stopPropagation();try{localStorage.setItem('evo_seen_'+b.getAttribute('data-evok'),b.getAttribute('data-evog'))}catch(x){}var w=b.closest('.evon');if(w){if(b.getAttribute('data-evok')==='chaser'){w.classList.add('fix');b.remove();var t=w.querySelector('b');if(t)t.textContent=t.textContent.replace(/이 (\d+)세대로 바뀌었어요/,' $1세대 운영중')}else w.remove()}},true);
 /* ---------- 유출 억제: ① 승인 코드 뒤 4자리 워터마크(캡처가 밖으로 돌면 누구 기기인지 알 수 있게) ② 길게 눌러 복사·저장 막기 ---------- */
 (function(){
   function wm(){var c=String(lsGet('gt_code')||'').replace(/[^A-Za-z0-9]/g,''),el=document.getElementById('arWm');
@@ -2541,7 +2541,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.48',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.49',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
