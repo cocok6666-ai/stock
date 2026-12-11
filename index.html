@@ -1473,6 +1473,8 @@ html body #sam #saGo{background:linear-gradient(180deg,#d7efe6,#c3e5d8)!importan
 #drw .drt.dsa .drnew{top:18px!important;left:-34px!important}   /* NEW: 체이서에 가리지 않게 '종' 글자 옆으로 */
 /* 12/11 서랍 겹침 순서: 체이서(맨 앞) > 종목분석 > 매매수첩 */
 #drw .drt.dch{z-index:3!important}#drw .drt.dsa{z-index:2!important}#drw .drt.dnb{z-index:1!important}
+.arvp{margin:10px 10px 2px;text-align:center;font-size:clamp(12px,3.6vw,15px);font-weight:800;letter-spacing:.3px;color:#ffd36a}
+.arvp small{display:block;font-size:10.5px;font-weight:400;letter-spacing:1px;opacity:.75;color:#cfe6ff;margin-bottom:2px}
 /* 12/11 수첩 고르기 */
 .nbsk{margin-top:3px;text-align:center}.nbsk small{display:block;font-size:12.5px;color:#8a7a5c;line-height:14px;margin-bottom:3px}
 .nbsk>div{display:flex;justify-content:center;gap:7px}
@@ -1667,6 +1669,7 @@ html[data-theme=light] .drt.dsa .drl{color:#1e293b}
     </ul>
     <div class="arvt">Eyes that never miss, Vision beyond the market</div>
     <div class="arvc">ⓒ 2026 아르비스 개발자 · ARVIS · All rights reserved.<br>무단 복제·배포·유사 서비스 제작을 금지합니다.<br>문의 iyagogo@kakao.com</div>
+    <div class="arvp"><small>핵심 약속</small> See the Moment. Act on the Dot.</div>
   </div>
 </div>
 <div class="pkm" id="mim" role="dialog" aria-modal="true" aria-labelledby="miT">
@@ -2523,7 +2526,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-11.40',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-11.41',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
