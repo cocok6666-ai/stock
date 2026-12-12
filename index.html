@@ -2639,7 +2639,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.14',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.15',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -5072,6 +5072,7 @@ function simOpen(){
     }).observe(e,{attributes:true,attributeFilter:['class']});
   });
   window.addEventListener('popstate',function(){
+    var mn=/#mtsno=(\w)/.exec(location.hash);if(mn){ign++;clearTimeout(ignT);ignT=setTimeout(function(){ign=0},600);try{history.back()}catch(e){ign=0}if(window.mtsNo)window.mtsNo(mn[1]);return}   /* 12/12 증권앱 못 연 경우 돌아온 기록은 바로 지움 */
     if(window.__updating){var u=window.__updating;window.__updating=null;location.replace(u);return}
     if(window.__exiting){return}
     if(stale()){skip();return}
@@ -5300,7 +5301,9 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
   function ini(a){return a[1].replace(/[^가-힣A-Za-z]/g,'').slice(0,1)}
   function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:99995;background:rgba(30,22,10,.92);color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;max-width:86%;text-align:center';document.body.appendChild(d);setTimeout(function(){d.remove()},3600)}
   function launch(a){
-    if(AND){location.href=a[3]?'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+a[3]+';end':'https://play.google.com/store/search?q='+encodeURIComponent(a[2])+'&c=apps';return}
+    /* 12/12 안드로이드: 크롬은 웹에서 열 수 있게 허용한 앱만 연다. 못 열면 스토어 대신 이 화면으로 돌아와(#mtsno) 직접 실행 안내 */
+    if(AND){var fb=encodeURIComponent(location.href.split('#')[0]+'#mtsno='+a[0]);
+      location.href=(a[0]==='o'?'intent://#Intent;scheme=supertoss;':'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;')+'package='+a[3]+';S.browser_fallback_url='+fb+';end';return}
     if(IOS){toast('아이폰은 바로 열기가 안 돼요 · 홈 화면에서 '+a[2]+' 앱을 직접 실행해 주세요');return}   /* 12/12 깨비: 아이폰은 스토어로 보내지 않고 안내만 */
     toast('폰에서 누르면 '+a[2]+' 앱이 열려요');
   }
@@ -5328,6 +5331,9 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
     var p=b.offsetParent||f.parentNode,pr=p.getBoundingClientRect(),fr=f.getBoundingClientRect();
     b.style.top=Math.round(fr.top-pr.top-p.clientTop+p.scrollTop-b.offsetHeight-8)+'px';b.style.right=Math.round(pr.right-fr.right-p.clientLeft+4)+'px';b.style.left='auto';b.style.bottom='auto'})}
   window.mtsPick=pick;
+  function noMsg(k){var x=(window.MTSA||[]).filter(function(q){return q[0]===k})[0];if(x)toast(x[2]+' 앱은 다른 앱에서 바로 여는 걸 막아 두었어요 · 홈 화면에서 직접 실행해 주세요')}
+  window.mtsNo=noMsg;
+  (function(){var m=/#mtsno=(\w)/.exec(location.hash);if(!m)return;try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){}setTimeout(function(){noMsg(m[1])},800)})();
   function start(){paint();place();setInterval(function(){if(!document.hidden)place()},500);window.addEventListener('resize',place);window.addEventListener('storage',function(e){if(e.key===K)paint()})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();</script>
