@@ -1749,6 +1749,24 @@ html body .chfab .chtx,html body .ctfab .cttx{font-size:clamp(19px,5.6vw,23px)!i
 #jpB .jcl .jr{margin:0 0 6px;border:1px solid #eadfcb;border-radius:11px;background:#fff;box-sizing:border-box}
 #jpB .jcl{counter-reset:sgn}#jpB .jcl .jr{counter-increment:sgn;justify-content:flex-start!important}#jpB .jcl .jr::before{content:counter(sgn);flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#3b2a10;color:#fff;font-size:12px;font-weight:900}
 #jpB .jcl .jr .jn{display:block!important;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jpB .jcl .jr .jn b{display:inline!important}#jpB .jcl .jr .jn i{display:block!important;overflow:hidden;text-overflow:ellipsis;position:static!important}#jpB .jcl .jr .jp{margin-left:auto}
+
+/* 12/12 새 버전 알림 카드 */
+#verBar.vbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99980;width:min(92vw,420px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 10px;border:0;border-radius:22px;cursor:pointer;font:inherit;text-align:left;color:#fff;overflow:hidden;
+  background:linear-gradient(120deg,#3b1d8f 0%,#6d28d9 45%,#c026d3 100%);box-shadow:0 12px 32px rgba(76,29,149,.45),0 0 0 2px rgba(255,214,102,.85),0 0 22px rgba(255,214,102,.45);animation:vbIn .55s cubic-bezier(.2,1.3,.4,1) both,vbGlow 2.2s ease-in-out .6s infinite}
+#verBar .vbg{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.28) 48%,transparent 66%);background-size:250% 100%;animation:vbShine 2.8s linear infinite;pointer-events:none}
+#verBar .vow{position:relative;flex:none;width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35));animation:vbBob 1.8s ease-in-out infinite}
+#verBar .vtx{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#verBar .vtx b{font-size:17px;font-weight:900;letter-spacing:-.3px;white-space:nowrap}
+#verBar .vtx small{font-size:12px;font-weight:700;color:#f3e8ff;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#verBar .vgo{position:relative;flex:none;padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#ffe48a,#f5b700);color:#3b1d00;font-size:14px;font-weight:900;box-shadow:0 3px 8px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.7)}
+#verBar .vx{position:absolute;top:5px;right:9px;font-style:normal;font-size:12px;font-weight:900;color:rgba(255,255,255,.75);padding:2px 4px}
+#verBar.vout{animation:vbOut .3s ease forwards}
+@keyframes vbIn{from{transform:translate(-50%,140%);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@keyframes vbOut{to{transform:translate(-50%,140%);opacity:0}}
+@keyframes vbGlow{0%,100%{box-shadow:0 12px 32px rgba(76,29,149,.45),0 0 0 2px rgba(255,214,102,.85),0 0 16px rgba(255,214,102,.35)}50%{box-shadow:0 12px 32px rgba(76,29,149,.45),0 0 0 3px rgba(255,224,130,1),0 0 30px rgba(255,214,102,.75)}}
+@keyframes vbShine{from{background-position:150% 0}to{background-position:-100% 0}}
+@keyframes vbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){#verBar.vbar,#verBar .vbg,#verBar .vow{animation:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Single+Day&display=swap">
 </head>
@@ -2671,7 +2689,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.25',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.26',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -2684,7 +2702,9 @@ var APP_VER='2026-12-12.25',VF=function(v){return String(v).replace(/\.(\d+)$/,'
     if(j.v===APP_VER){el.removeAttribute('data-old');el.innerHTML='✔ 최신 '+VF(APP_VER)+' <small style="opacity:.7">· '+hm()+' 확인</small>';el.style.color='#4ade80'}
     else{el.setAttribute('data-old','1');el.innerHTML='⬆ 새 버전 '+VF(j.v).replace(/^\d{4}-/,'')+' · 눌러서 업데이트';el.style.color='#fbbf24';
       if(told!==j.v){told=j.v;try{var b=document.getElementById('verBar');if(!b){b=document.createElement('button');b.id='verBar';b.type='button';b.addEventListener('click',function(){window.doUpdate()});document.body.appendChild(b)}
-        b.innerHTML='⬆ 새 버전이 나왔어요 <b>눌러서 업데이트</b>';b.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;padding:9px 16px;border:0;border-radius:999px;background:#1e3a5f;color:#fff;font:inherit;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap'}catch(e){}}}
+        /* 12/12 깨비: 새 버전 알림을 크고 눈에 띄게(카드형·빛나는 테두리), '나중에'로 닫으면 다음 새 버전 때 다시 */
+        b.className='vbar';b.removeAttribute('style');b.innerHTML='<span class="vbg"></span><img class="vow" src="img/arvis/owl/b4.webp?v=1" alt=""><span class="vtx"><b>✨ 새 버전이 나왔어요</b><small>'+VF(j.v).replace(/^\d{4}-/,'')+' · 눌러서 바로 적용</small></span><span class="vgo">업데이트</span><i class="vx" role="button" aria-label="나중에">✕</i>';
+        var x=b.querySelector('.vx');x.addEventListener('click',function(e){e.stopPropagation();b.classList.add('vout');setTimeout(function(){b.remove()},300)})}catch(e){}}}
   }).catch(function(){el.innerHTML=VF(APP_VER)+' <small style="opacity:.7">· 버전 확인 못 함</small>';el.style.color=''})}
   window.verChk=chk;chk();setInterval(chk,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
 })();
