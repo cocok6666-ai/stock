@@ -404,7 +404,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-12.5',NEED_SRV='2026-12-12.5',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-12.6',NEED_SRV='2026-12-12.5',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -425,7 +425,7 @@ function render(){
   /* 12/12 접속 중 표시: 기기별 마지막 접속(ls) — 앱이 4분마다 신호, 서버는 3분 간격 저장 → 11분 이내면 접속 중 */
   var NOW=Date.now(),ON=function(v){return v.ls&&NOW-v.ls<11*60e3},LS=function(v){if(!v.ls)return '접속 기록 없음';var t=new Date(v.ls+9*3600e3).toISOString(),dd=t.slice(5,10).replace('-','/'),hm=t.slice(11,16),td=new Date(NOW+9*3600e3).toISOString().slice(5,10).replace('-','/');return '마지막 '+(dd===td?'':dd+' ')+hm};
   var onN=0;d.items.forEach(function(x){if(x.devs.some(ON))onN++});
-  var used=d.items.filter(function(x){return x.devs.length}).length;regCount();var ns={},dup=0;d.items.forEach(function(x){if(ns[x.n])dup++;ns[x.n]=1});$('cnt').innerHTML='(<b style="color:#4ade80">🟢 지금 접속 '+onN+'명</b> · 전체 '+d.items.length+' · <b>사용 중 '+used+'</b>'+(dup?' · <span style="color:#ff8a8a">번호 겹침 '+dup+'</span>':'')+')';
+  var used=d.items.filter(function(x){return x.devs.length}).length;regCount();var ns={},dup=0;d.items.forEach(function(x){if(ns[x.n])dup++;ns[x.n]=1});$('cnt').innerHTML='(<b style="color:#4ade80">🟢 지금 접속 '+onN+'명</b> · 전체 '+d.items.length+' · <b>사용 중 '+used+'</b>'+(dup?' · <span style="color:#ff8a8a">번호 겹침 '+dup+'</span>':'')+') <span class="mut" style="font-size:11px">⟳ '+new Date(NOW+9*3600e3).toISOString().slice(11,19)+' 자동 갱신(1분)</span>';
   $('list').innerHTML=d.items.map(function(x){
     var st=x.off?'<span class="tag off">차단</span>':x.devs.length?'<span class="tag on">사용 중 '+x.devs.length+'/'+d.max+'</span>':'<span class="tag new">미사용</span>';
     return '<div class="card '+(x.off?'blk':x.devs.length?'act':'idle')+'" data-h="'+x.h+'"><div class="row"><b>#'+x.n+'</b>'+st+'<span class="mut" style="text-align:right">'+esc(x.used?'최근 '+x.used.slice(5):'')+'</span></div>'
@@ -445,6 +445,7 @@ $('kkB').onclick=function(){api('kakaourl',{redirect:kkBase()}).then(function(j)
 $('kkT').onclick=function(){KKS('보내는 중…');api('kakaotest').then(function(j){KKS(j.ok?'테스트 알림을 보냈어요':(j.e==='noconn'?'아직 연결 안 됨':j.e==='nokey'?'서버에 카카오 키가 없어요':'실패'+(j.d?' ('+j.d+')':'')))}).catch(function(){KKS('실패했어요')})};
 var kkW=setInterval(function(){if($('main')&&$('main').style.display==='block'){clearInterval(kkW);kkInit()}},500);
 /* 12/12 코드 목록 1분마다 자동 새로고침(화면이 보이고 입력 중이 아닐 때만) — '접속 중' 표시가 늦지 않게 */
+document.addEventListener('visibilitychange',function(){try{var L=$('list');if(document.visibilityState==='visible'&&L&&L.offsetParent)load().catch(function(){})}catch(e){}});
 setInterval(function(){try{var L=$('list'),ae=document.activeElement;if(document.visibilityState==='visible'&&L&&L.offsetParent&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))load().catch(function(){})}catch(e){}},60000);
 function load(){return api('list').then(function(j){if(j._s===401){return j}if(j.items){ovApply(j);DATA=j;render()}return j})}
 $('lg').onclick=function(){
