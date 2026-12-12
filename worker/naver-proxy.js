@@ -9,7 +9,7 @@ const RAW = 'https://raw.githubusercontent.com/cocok6666-ai/stock/';
 const MAIN_FILES = ['stocks.json', 'stocks_us.json', 'stats.json', 'brief.json', 'brief_status.json', 'night.json', 'ppi.json', 'close.json', 'live.json'];
 const DATA_FILES = /^(quotes|rt|q\d{1,3})\.json$/;
 const MAX_DEV = 2;
-const VER = '2026-12-12.3'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
+const VER = '2026-12-12.4'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
 const ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const enc = new TextEncoder();
 
@@ -222,6 +222,16 @@ async function listCodes(env, light) {
     for (const h of miss) {
       const rec = await env.GATE.get('c:' + h, { type: 'json' });
       if (rec) out.push({ h, n: rec.n, label: rec.label || '', off: !!rec.off, used: rec.used || '', created: rec.created || '', devs: (rec.devs || []).map((d) => ({ s: d.id.slice(0, 6), name: d.name, at: d.at, ls: d.ls || 0 })) });
+    }
+  } catch (e) {}
+  // 12/12 KV 목록의 메타데이터는 몇 분씩 늦게 갱신될 수 있어 '접속 중'이 늦게 뜬다 → 기기가 있는 코드는 원본을 직접 읽어 최신 접속 시각(ls)으로 바꾼다(20개씩 병렬)
+  try {
+    const used = out.filter((x) => x.devs && x.devs.length);
+    for (let i = 0; i < used.length; i += 20) {
+      await Promise.all(used.slice(i, i + 20).map(async (x) => {
+        const rec = await env.GATE.get('c:' + x.h, { type: 'json' });
+        if (rec) { x.off = !!rec.off; x.label = rec.label || ''; x.devs = (rec.devs || []).map((d) => ({ s: d.id.slice(0, 6), name: d.name, at: d.at, ls: d.ls || 0 })); }
+      }));
     }
   } catch (e) {}
   return out.sort((x, y) => (x.n || 0) - (y.n || 0));

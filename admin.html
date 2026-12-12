@@ -404,7 +404,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-12.3',NEED_SRV='2026-12-12.3',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-12.4',NEED_SRV='2026-12-12.4',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -444,6 +444,8 @@ function kkInit(){
 $('kkB').onclick=function(){api('kakaourl',{redirect:kkBase()}).then(function(j){if(j.url)location.href=j.url;else KKS('서버에 카카오 키가 없어요 (안내 3단계)')}).catch(function(){KKS('실패했어요')})};
 $('kkT').onclick=function(){KKS('보내는 중…');api('kakaotest').then(function(j){KKS(j.ok?'테스트 알림을 보냈어요':(j.e==='noconn'?'아직 연결 안 됨':j.e==='nokey'?'서버에 카카오 키가 없어요':'실패'+(j.d?' ('+j.d+')':'')))}).catch(function(){KKS('실패했어요')})};
 var kkW=setInterval(function(){if($('main')&&$('main').style.display==='block'){clearInterval(kkW);kkInit()}},500);
+/* 12/12 코드 목록 1분마다 자동 새로고침(화면이 보이고 입력 중이 아닐 때만) — '접속 중' 표시가 늦지 않게 */
+setInterval(function(){try{var L=$('list'),ae=document.activeElement;if(document.visibilityState==='visible'&&L&&L.offsetParent&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))load().catch(function(){})}catch(e){}},60000);
 function load(){return api('list').then(function(j){if(j._s===401){return j}if(j.items){ovApply(j);DATA=j;render()}return j})}
 $('lg').onclick=function(){
   var u=$('gu').value.trim().replace(/\/+$/,'');if(u){G=u;ls('ad_url',u)}
