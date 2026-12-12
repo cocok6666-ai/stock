@@ -2028,8 +2028,10 @@ var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
     }).catch(function(){});
   }
   document.addEventListener('visibilitychange',function(){if(!document.hidden){var l=+ls('gt_chk')||0;if(Date.now()-l>10*60*1000){ls('gt_chk',String(Date.now()));start()}}});
-  /* 12/12 관리센터 '접속 중' 표시용: 앱이 열려 있는 동안 5분마다 승인 서버에 접속 신호 */
-  setInterval(function(){if(document.hidden||!code())return;post('/g/check',{code:code(),dev:dev}).then(function(r){if(r&&r._s===401){ls('gt_code',null);lock(r.e==='off'?'사용이 중지된 코드예요. 개발자에게 문의해 주세요.':'다시 코드를 입력해 주세요.')}}).catch(function(){})},5*60*1000);
+  /* 12/12 관리센터 '접속 중' 표시용 접속 신호 — 1분마다 확인해 마지막 신호 후 4분이 지났으면 보냄, 앱으로 돌아올 때도 바로 보냄
+     (예전: 정확히 5분마다 → 서버의 5분 저장 간격과 겹쳐 한 번씩 건너뛰어 '접속 중'이 빠지던 문제) */
+  var BEAT=0;function beat(){if(document.hidden||!code()||Date.now()-BEAT<4*60*1000)return;BEAT=Date.now();post('/g/check',{code:code(),dev:dev}).then(function(r){if(r&&r._s===401){ls('gt_code',null);lock(r.e==='off'?'사용이 중지된 코드예요. 개발자에게 문의해 주세요.':'다시 코드를 입력해 주세요.')}}).catch(function(){BEAT=0})}
+  setInterval(beat,60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(beat,1500)});
   ls('gt_chk',String(Date.now()));
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
@@ -2628,7 +2630,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.7',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.8',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */

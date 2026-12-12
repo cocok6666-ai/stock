@@ -9,7 +9,7 @@ const RAW = 'https://raw.githubusercontent.com/cocok6666-ai/stock/';
 const MAIN_FILES = ['stocks.json', 'stocks_us.json', 'stats.json', 'brief.json', 'brief_status.json', 'night.json', 'ppi.json', 'close.json', 'live.json'];
 const DATA_FILES = /^(quotes|rt|q\d{1,3})\.json$/;
 const MAX_DEV = 2;
-const VER = '2026-12-12.4'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
+const VER = '2026-12-12.5'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
 const ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const enc = new TextEncoder();
 
@@ -434,7 +434,7 @@ async function gate(request, env, ctx, c, path, ip) {
       const d = rec.devs.find((x) => x.id === dev);
       let dirty = false;
       let nd = false;
-      if (d && (!d.ls || Date.now() - d.ls > 5 * 60e3)) { d.ls = Date.now(); dirty = true; nd = logHit(rec, d); }
+      if (d && (!d.ls || Date.now() - d.ls > 3 * 60e3)   /* 12/12 앱은 4분마다 신호 → 서버는 3분 간격으로 저장(건너뜀 방지) */) { d.ls = Date.now(); dirty = true; nd = logHit(rec, d); }
       if (path === '/g/login' && uname && !rec.label) { rec.label = uname; dirty = true; }
       if (dirty) await putRec(env, key, rec);
       if (nd || (d && dirty)) await markDay(env, rec.n);   /* 첫 접속이거나 5분 신호 때(이미 있으면 읽기만) — 기록 시작 전 접속자도 반영 */
