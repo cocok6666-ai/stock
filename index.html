@@ -1767,6 +1767,13 @@ html body .chfab .chtx,html body .ctfab .cttx{font-size:clamp(19px,5.6vw,23px)!i
 
 /* 12/12 설명 줄: 한 줄씩 고정(폰 폭이 좁으면 글씨만 살짝 줄임) */
 .pg1{display:block;white-space:nowrap;font-size:clamp(11.5px,3.4vw,13px)}
+
+/* 12/12 순간포착 화면: 진동 설명 숨김, 기준 그림, 세대 안내 */
+#jvHint,#jvTest{display:none!important}
+.ghero.jphero{height:auto;background:#fff;margin:4px 0 4px;border:0;border-radius:10px}.ghero.jphero img{width:100%;max-height:none}
+#jpI .jpmsg{font-size:12px;color:#6b5a3a;margin:2px 2px 0;line-height:1.4}
+#jpm .stinfo#jpI{margin:0!important;padding:0 2px!important;background:none!important;border:0!important;box-shadow:none!important}
+.jd .jgen{margin:6px 0 10px;padding:9px 11px;border-radius:12px;background:#f3eeff;border:1px solid #d9ccff;display:flex;flex-direction:column;gap:3px}.jd .jgen>b{color:#5b2fb8;font-size:13.5px}.jd .jgen span{font-size:12px;color:#3f3360;line-height:1.45}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Single+Day&display=swap">
 </head>
@@ -2689,7 +2696,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.32',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.33',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -4744,7 +4751,8 @@ function simOpen(){
   window.JPITEMS=items;window.JPLED=function(){return Q&&Q.surge&&Q.surge.led||null};window.LDLIVE=function(){return Q&&Q.surge&&Q.surge.lead||null};
   (function(){var PC=['#ffb3ba','#ffd6a5','#fff3a8','#bdf2c0','#9fe8ff','#a9c4ff','#d9b8ff'];document.getElementById('jpT').innerHTML='<img class="aic" src="img/arvis/icons/eye-pulse.png" alt=""> 실시간 순간포착'})();   /* 12/11 무지개색 빼고 단순하게 */
   /* 12/09 설명 박스도 진화 규칙(장부 학습으로 매일 바뀜)을 그대로 따라가게 — 고정 문구 대신 현재 규칙 값으로 */
-  function DESCH(){var EV=(window.JPLED&&window.JPLED()||{}).evo||{},R=EV.rule||{},T0=esc(R.t0||'09:10'),T1=esc(R.t1||'10:30'),DP=R.dp||3,RK=R.rk0?(R.rk0+'~'+(R.rk1>=9999?'전체':R.rk1+'위')):'',LO=R.lo!=null?R.lo:2,HI=R.hi!=null?R.hi:15;return '<div class="jd"><h5>📌 순간포착이란?</h5><p>평일 <b>'+T0+'~'+T1+'</b> 동안 약 1분마다 코스피·코스닥 전 종목(ETF 제외)의 등락률과 거래대금을 자동으로 살펴, 아래 기준에 걸린 종목을 이 창에 모아 보여줍니다. ('+(EV.gen?'🧬 <b>'+EV.gen+'세대 진화 규칙</b> — 평일 15:35 이후 장부를 학습해 더 나은 조건이 나오면 자동 교체'+(function(){var h=(EV.hist||[]).filter(function(x){return x.gen}).pop();return h&&h.d?' · 마지막 교체 '+esc(String(h.d).slice(5,10).replace('-','/')):''})():'2026-12-03 장부 2차 판정 기준')+')</p>'
+  function DESCH(){var EV=(window.JPLED&&window.JPLED()||{}).evo||{},R=EV.rule||{},T0=esc(R.t0||'09:10'),T1=esc(R.t1||'10:30'),DP=R.dp||3,RK=R.rk0?(R.rk0+'~'+(R.rk1>=9999?'전체':R.rk1+'위')):'',LO=R.lo!=null?R.lo:2,HI=R.hi!=null?R.hi:15;return '<div class="jd"><h5>📌 순간포착이란?</h5><p>평일 <b>'+T0+'~'+T1+'</b> 동안 약 1분마다 코스피·코스닥 전 종목(ETF 제외)의 등락률과 거래대금을 자동으로 살펴, 아래 기준에 걸린 종목을 이 창에 모아 보여줍니다.'+(EV.gen?'':' (2026-12-03 장부 2차 판정 기준)')+'</p>'
+    +(EV.gen&&R.t0?'<div class="jgen"><b>🧬 지금은 '+EV.gen+'세대 규칙으로 운영 중</b><span>운영 시간 <b>'+T0+'~'+T1+'</b> · 10~15분 <b>+'+DP+'%p↑</b>'+(RK?' · 거래대금 <b>'+RK+'</b>':'')+' · 등락률 '+LO+'~'+HI+'%'+(R.nh?' · 신고가 경신':'')+'</span>'+(function(){var h=(EV.hist||[]).filter(function(x){return x.new}).pop();return h&&h.new?'<span>장부 채점 평균 '+(h.cur?h.cur[0]+'점 → ':'')+'<b>'+h.new[0]+'점</b> (표본 '+h.new[1]+'건'+(h.d?' · '+esc(String(h.d).slice(5,10).replace('-','/'))+' 학습':'')+')</span>':''})()+'<span>장부를 매일 채점해 기존보다 확실히 좋은 조건이 나올 때만 다음 세대로 바뀌어요. 위 그림은 대표 기준이고, 실제 값은 이 줄이 기준이에요.</span></div>':'')
     +'<h5>⚡ 가속형 — 막 힘이 붙기 시작한 종목</h5><ul><li>최근 약 10~15분 사이 등락률이 <b>+'+DP+'%p 이상</b> 오르고, 현재 등락률 <b>'+LO+'~'+HI+'%</b></li><li>같은 구간의 분당 거래대금과 분당 거래량이 모두 오늘 평균의 <b>3배 이상</b>(거래대금 증가분 10억 원 이상)</li>'+(RK?'<li>거래대금 순위 <b>'+RK+'</b> 종목만</li>':'<li><b>제외</b>: 거래대금 1~20위 대형주</li>')+(R.t0?(R.ex?'<li><b>제외</b>: 포착 순간 등락률 <b>8~11%</b> 구간(장부상 손실 구간)</li>':''):'<li><b>제외</b>: 포착 순간 등락률 <b>8~11%</b> 구간(장부상 모든 매도 시점 손실)</li>')+'<li><b>📈 신고가 경신 중</b>인 종목만 — 포착 순간 최근 고점을 새로 넘고 있어야 해요(고점을 못 넘은 가속은 장부상 30분 뒤 평균 -1.8%)</li><li><b>제외</b>: 3일 연속 급등 종목(전날·전전날도 급등 신호) — 힘이 빠진 3일째 추격 방지</li>'+'<li>운영 시간 <b>'+T0+'~'+T1+'</b> (밖의 시간 신호는 장부에만 기록)</li></ul>'
     +'<h5>🔎 보는 법</h5><ul><li>포착 시각은 조건을 <b>처음 충족한 시각</b>, 등락률·거래대금·거래량은 <b>현재값</b>입니다.</li><li>거래대금·거래량은 <b>정규장(KRX) 기준</b>이라, 대체거래소(NXT) 체결분이 합쳐진 네이버 금융 숫자보다 작게(약 1.6배) 보일 수 있습니다.</li><li>이미 <b>15%를 넘게 오른 종목</b>(상한가 근접·도달)은 추격 매수 부담이 커서 제외합니다.</li><li>한 번 잡힌 종목은 기준을 마지막으로 충족한 뒤 30분간 목록에 남고, 1분마다 현재 시세로 갱신되며 <b>지금 기준을 충족 중인 종목이 위에</b> 오도록 다시 정렬되고, 가속형·상위형 각 최대 7종목까지 보입니다.</li><li>종목명을 누르면 종목분석 화면으로 이동하고, 닫으면 이 창으로 돌아옵니다.</li></ul>'
     +'<h5>⚠️ 유의</h5><ul><li>시세 수집이 늦어지면 포착도 늦어질 수 있습니다(위쪽 기준 시각 확인).</li><li>단발성 큰 거래나 상한가 근접 종목은 다음 날 시가가 크게 흔들릴 수 있어, 마감 무렵(15:20 이후)에도 유지되는지 함께 확인하세요.</li><li>참고용 정보이며 매매 권유가 아닙니다. 투자 판단과 책임은 본인에게 있습니다.</li></ul></div>'}
@@ -4765,7 +4773,9 @@ function simOpen(){
     else if(!acc.length&&!top.length){msg='아직 기준에 맞는 종목이 없어요 — 장 시작 후 약 09:10부터 게시, 포착되면 즉시 표시 · '+esc(r.t||'')+' 기준'}
     else{var EV=(window.JPLED&&window.JPLED()||{}).evo||{},RR=EV.rule||{};msg=EV.gen&&RR.t0?'🧬 '+EV.gen+'세대 규칙 · 가속형 +'+RR.dp+'%p↑ · 거래대금 '+RR.rk0+'~'+(RR.rk1>=9999?'전체':RR.rk1+'위')+' · 등락률 '+RR.lo+'~'+RR.hi+'%'+(RR.ex?'(8~11% 제외)':'')+(RR.nh?' · 신고가':'')+' · 추격 허용 '+esc(RR.t0)+'~'+esc(RR.t1)+' · '+esc(r.t||'')+' 기준':'가속형 +3%p↑·거래 3배↑ · 대형주·8~11% 제외 · 추격 허용 09:10~10:30 · '+esc(r.t||'')+' 기준'}
     var EVn=(window.JPLED&&window.JPLED()||{}).evo||{},RRn=EVn.rule||{},hl=(EVn.hist||[]).filter(function(x){return x.new}).pop();
-    I.innerHTML=evoNote('chaser',EVn.gen,'순간포착 규칙이',RRn.t0?'운영 시간 <b>'+esc(RRn.t0)+'~'+esc(RRn.t1)+'</b>'+(RRn.t1>'10:30'?' (예전 10:30 추격 금지 해제)':'')+' · 10~15분 +'+RRn.dp+'%p↑ · 거래대금 '+RRn.rk0+'~'+(RRn.rk1>=9999?'전체':RRn.rk1+'위')+' · 등락률 '+RRn.lo+'~'+RRn.hi+'%'+(hl&&hl.new?'<br>장부 채점 평균 '+(hl.cur?hl.cur[0]+'점 → ':'')+'<b>'+hl.new[0]+'점</b> (표본 '+hl.new[1]+'건)':''):'',hl&&hl.d)+msg;
+    /* 12/12 깨비: 진동 설명·'N세대 운영중' 상자 대신 포착 기준 그림, 세대 내용은 아래 '순간포착이란'으로 */
+    if(acc.length||top.length)msg='🟢 포착 중 · '+esc(r.t||'')+' 기준';
+    I.innerHTML='<div class="ghero jphero"><img src="img/jp-hero.webp?v=1" alt="순간포착 기준: 10~15분 +6%p 급등, 거래량·대금 3배(+10억), 거래대금 21~150위, 최근 고점 돌파, 3일 연속 급등 제외, 운영 09:20~15:30" decoding="async"></div><div class="jpmsg">'+msg+'</div>';void hl;
     function rows(L){var h=L.map(function(x){
       var v=+x.v||0,vs=v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString('ko-KR')+'억',k=(x.k||[]).map(function(a){return a+'형'}).join('·'),q=+x.q||0;if(q)vs+='/'+(q>=10000?(q/10000).toFixed(1)+'억':q.toLocaleString('ko-KR')+'만')+'주';
       return '<div class="jr'+(x.run?' jrun':'')+'" role="button" tabindex="0" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'"><div class="jn"><b>'+(x.run?'<span class="jkrun">▶ 진행중</span>':'')+esc(x.n)+'</b>'+(k?'<span class="jk">'+esc(k.replace(/형/g,''))+'</span>':'')+(x.e4?'<span class="jk je4">⭐초기급등</span>':'')+(x.nh?'<span class="jk jnh">📈신고</span>':'')+'<i>'+esc(x.at||'')+(x.ent?' 진입 · '+(+x.ent).toLocaleString('ko-KR')+'원':' · '+vs)+'</i></div><div class="jp"><em>'+(x.p==null?'추적':'+'+(+x.p).toFixed(1)+'%')+'</em></div></div>';
@@ -5329,5 +5339,16 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
   if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.open==='chase')openChase()});
 })();
 </script>
+<script>/* 12/12 순간포착: 목록 5칸 아래 끝을 모의투자 버튼 바로 위에 맞춤(칸 높이 똑같이 늘림, 아래 설명은 버튼 뒤로 · 스크롤로 보기) */
+(function(){var B=document.getElementById('jpB'),M=document.getElementById('jpm'),F=document.getElementById('chFab');if(!B||!M||!F)return;
+  function fit(){if(!M.classList.contains('on'))return;var bx=B.querySelector('.jcard');if(!bx)return;var L=bx.querySelectorAll('.jcl>.jr,.jcl>.sgsl');if(!L.length)return;
+    [].forEach.call(L,function(x){x.style.removeProperty('height')});var sc=B.closest('.stl')||B;if(sc.scrollTop>0)return;
+    var h0=L[0].getBoundingClientRect().height,gap=F.getBoundingClientRect().top-10-bx.getBoundingClientRect().bottom;if(gap<=1)return;
+    var h=h0+gap/L.length;[].forEach.call(L,function(x){x.style.setProperty('height',h+'px','important')})}
+  new MutationObserver(function(){requestAnimationFrame(fit)}).observe(B,{childList:true});
+  new MutationObserver(function(){setTimeout(fit,350)}).observe(M,{attributes:true,attributeFilter:['class']});
+  var I=document.getElementById('jpI');if(I)new MutationObserver(function(){requestAnimationFrame(fit)}).observe(I,{childList:true});
+  window.addEventListener('resize',fit);document.addEventListener('load',function(e){if(e.target&&e.target.closest&&e.target.closest('#jpI'))fit()},true);
+})();</script>
 </body>
 </html>
