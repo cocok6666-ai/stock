@@ -334,6 +334,9 @@ html[data-theme=light] .evr em{background:#eef1f7}html[data-theme=light] .evr.so
 /* 12/12 선택된 탭만 크게, 나머지는 작고 흐리게 — 어느 탭을 보는지 한눈에 */
 .stt button:not(.on){flex:.82;height:38px;font-size:12px;opacity:.72;border-width:1.5px}.stt button:not(.on) small{font-size:9.5px;margin-top:0}
 .stt button.on{flex:1.36;height:60px;font-size:17px;box-shadow:0 -2px 8px rgba(0,0,0,.12)}.stt button.on small{font-size:11.5px}
+/* 12/12 별표 목록 바탕도 선택 탭 색 계열로 흐리게 */
+#stL.sk1{background:#faefdc!important}#stL.sk2{background:#e2f3ef!important}#stL.sk3{background:#ede7fb!important}
+#stL.sk1 .stg>summary{background:#f6e2c2!important}#stL.sk2 .stg>summary{background:#d2ece6!important}#stL.sk3 .stg>summary{background:#e1d8f7!important}
 .stb .stinfo.c1{--tc:#b45f06;--tl:#fbefd9}.stb .stinfo.c2{--tc:#0f766e;--tl:#dcf2ee}.stb .stinfo.c3{--tc:#5b3fb5;--tl:#e9e3fa}
 .stb .stinfo{flex:none;background:var(--tl);border:2px solid var(--tc);border-radius:0 0 12px 12px;padding:9px 11px;margin:0 0 10px;font-size:12px;color:#3a3226;line-height:1.6}.stb .stinfo b{color:var(--tc)}
 .stdet{border:1.5px solid #c9a24a;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#faf1d9);margin:10px 12px;box-shadow:0 3px 10px rgba(120,84,10,.14),inset 0 0 0 3px #fffdf6,inset 0 0 0 4px rgba(201,162,74,.45)}
@@ -2633,7 +2636,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.11',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.12',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -3574,7 +3577,7 @@ function stRender(){
   if(!STD){I.innerHTML='';L.innerHTML='<div class="stg2">분석통계를 불러오지 못했습니다. 잠시 후 다시 열어 주세요. (국내는 평일 15:10경, 미국은 미국장 마감 10분 전에 자동 생성되며, 처음 설정 직후에는 아직 없을 수 있습니다.)</div>'+stWarn();return}
   var mt=(STD.meta&&STD.meta[STM])||{},ks=STKS.filter(function(a){return a[0]===STK})[0],g=stRows(STM,STK);
   var d=(mt.asof||'').slice(5).replace('-','/'),at=(mt.at||'').slice(5,16).replace('-','/').replace('T',' ');
-  I.className='stinfo c'+STK;S.className='stt c'+STK;
+  I.className='stinfo c'+STK;S.className='stt c'+STK;L.className='stl sk'+STK;
   I.innerHTML='<b>'+ks[1]+'</b> · '+ks[2]+' ('+ks[3]+')<br>'+(STM==='kr'?'코스피·코스닥 거래대금 50억↑':'나스닥·뉴욕 거래대금 상위')+' · 기준 <b>'+(d||'—')+' 종가</b> · 계산 '+(at||'—')+' · 분석 '+(mt.ok||0)+'/'+(mt.universe||0)+'종목';
   var h='',first=true;
   var atD=mt.at?new Date(mt.at):null,agoT='';
