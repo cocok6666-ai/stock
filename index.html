@@ -1576,6 +1576,10 @@ html[data-theme=light] #drw .drt.dsa .drl{color:#334155!important}
 .sgcmp-ns .ns6 b{font-size:12px!important;letter-spacing:-.5px}.sgcmp-ns .ns6 b em{font-size:9.5px!important;padding:0 4px!important}
 .sgcmp-ns .ns6 span{font-size:10.5px!important;line-height:1.4!important}
 #ptm .sgbox,#nsm .sgbox{margin:6px 6px 8px!important}
+/* 12/12 깨비: 갭상승·종가매매도 차트분석·막판수급 구도로 — 제목 아래 설명 그림, 목록 5칸 + 모의투자 버튼을 화면 아래에 */
+.ghero{margin:2px 6px 6px;height:clamp(100px,17vh,150px);border-radius:14px;background:#f6f9fc;border:1px solid #e8dcc2;overflow:hidden;display:flex;align-items:center;justify-content:center}.ghero img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+#gpm .sgbox,#ovm .sgbox{margin:6px 6px 8px!important}@media (max-height:740px){.ghero{height:84px}}
+#gpm .stinfo,#ovm .stinfo{margin:0 6px 2px!important;padding:8px 11px!important;font-size:12.5px!important;line-height:1.45!important}
 #ptm .sgrows .sgsl,#nsm .sgrows .sgsl{padding:7px 10px;margin:0 0 5px!important}
 #ptm .sgmsg,#nsm .sgmsg{margin:6px 12px 2px;font-size:12px}
 /* 12/12 턴·나이트: 기준 요약 고정 · 목록 5칸 · 아래 매수 버튼과 겹치지 않게 */
@@ -1793,6 +1797,7 @@ html body .chfab .chtx,html body .ctfab .cttx{font-size:clamp(19px,5.6vw,23px)!i
 <div class="pkm" id="gpm" role="dialog" aria-modal="true" aria-labelledby="gpT">
   <div class="pkb stb">
     <div class="sah"><h3 id="gpT">🌅 갭상승<small class="ptts">다음 날 시가 갭상승 후보 · 15:10 게시</small></h3><button class="sax" id="gpX" type="button">창닫기</button></div>
+    <div class="ghero"><img src="img/gp-hero.webp?v=1" alt="갭상승 설명 그림: 전일 종가보다 당일 시가가 뛰어올라 생기는 빈 공간(갭)" decoding="async"></div>
     <div class="stinfo" id="gpI"></div>
     <div class="stl" id="gpB"></div>
     <button type="button" class="ctfab gpfab" id="gpFab" aria-label="갭상승 모의투자 열기"><img class="ctcat" src="img/arvis/owl/b4.webp?v=1" alt=""><b class="cttx">갭상승 모의투자</b><small class="ctsm">종가에 사서 다음 날 갭상승에 팔기<br><span id="gpFabS">후보 골라 담기 · 언제든 매도</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
@@ -1807,6 +1812,7 @@ html body .chfab .chtx,html body .ctfab .cttx{font-size:clamp(19px,5.6vw,23px)!i
 <div class="pkm" id="ovm" role="dialog" aria-modal="true" aria-labelledby="ovT">
   <div class="pkb stb">
     <div class="sah"><h3 id="ovT">⭐ 종가매매<small class="ptts">단기 ★5·★4 · 종가 매수 → 익일 장중 매도</small></h3><button class="sax" id="ovX" type="button">창닫기</button></div>
+    <div class="ghero"><img src="img/ov-hero.webp?v=1" alt="종가매매 설명 그림: 장 마감 직전 매수 → 밤사이 보유 → 다음 날 장중 상승 확인 후 매도" decoding="async"></div>
     <div class="stinfo" id="ovI"></div>
     <div class="stl" id="ovB"></div>
     <button type="button" class="ctfab ovfab" id="ovFab" aria-label="종가매매 모의투자 열기"><img class="ctcat" src="img/arvis/owl/b1.webp?v=1" alt=""><b class="cttx">종가매매 모의투자</b><small class="ctsm">종가에 사서 다음 날 팔기<br><span id="ovFabS">후보 골라 담기 · 언제든 매도</span></small><span class="chwv ctwv"><i></i><i></i><i></i></span></button>
@@ -2646,7 +2652,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.22',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.23',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -5254,7 +5260,7 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
     var sl=bx.querySelectorAll('.sgrows .sgsl');[].forEach.call(sl,function(x){x.style.minHeight=''});if(!sl.length)return;
     var sc=B.closest('.stl')||B;if(sc.scrollTop>0)return;var gap=f.getBoundingClientRect().top-10-bx.getBoundingClientRect().bottom;if(gap<=1)return;
     var add=gap/sl.length;[].forEach.call(sl,function(x){x.style.boxSizing='border-box';x.style.minHeight=(x.getBoundingClientRect().height+add)+'px'})}
-  ['ptB','nsB'].forEach(function(id){var B=document.getElementById(id);if(!B)return;new MutationObserver(function(){requestAnimationFrame(function(){capFit(B)})}).observe(B,{childList:true});
+  ['ptB','nsB','gpB','ovB'].forEach(function(id){var B=document.getElementById(id);if(!B)return;new MutationObserver(function(){requestAnimationFrame(function(){capFit(B)})}).observe(B,{childList:true});
     var m=B.closest('.pkm');if(m)new MutationObserver(function(){setTimeout(function(){capFit(B)},350)}).observe(m,{attributes:true,attributeFilter:['class']})});   /* 12/12 깨비: 차트 카드·6개 박스 설명은 살리고 가로로 넓게·낮게 */
   document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.classList&&d.classList.contains('sgdet'))SGO[d.getAttribute('data-k')]=d.open},true);
 })();
