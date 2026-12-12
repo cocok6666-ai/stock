@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap">
 <script>/* 12/12 내 증권앱 바로 열기 — [키, 짧은이름, 전체이름, 안드로이드 패키지(null=스토어 검색), 앱스토어 id, 색] (패키지는 구글플레이·앱고블린 확인) */
-window.MTSA=[['k','영웅문S#','키움증권 영웅문S#','com.kiwoom.heromts','1570370057','#d6007a'],['t','한국투자','한국투자증권','com.truefriend.neosmartarenewal','1621986905','#7b5230'],['m','미래에셋','미래에셋증권 MAPS(M-STOCK)',null,'1248716281','#f37321'],['s','mPOP','삼성증권 mPOP','com.samsungpop.android.mpop','1150231646','#1428a0'],['n','나무증권','NH 나무증권','com.wooriwm.txsmart','486312400','#009a4e'],['b','M-able','KB증권 M-able','com.kbsec.mts.iplustarngm2','350742701','#a87b00'],['h','신한SOL','신한 SOL증권','com.shinhaninvest.nsmts','1168512940','#0046ff'],['o','토스증권','토스증권(토스 앱)','viva.republica.toss','839333328','#0064ff']];</script>
+window.MTSA=[['k','영웅문S#','키움증권 영웅문S#','com.kiwoom.heromts','1570370057','#d6007a'],['t','한국투자','한국투자증권','com.truefriend.neosmartarenewal','1621986905','#7b5230'],['m','미래에셋','미래에셋증권 MAPS(M-STOCK)','com.miraeasset.trade','1248716281','#f37321'],['s','mPOP','삼성증권 mPOP','com.samsungpop.android.mpop','1150231646','#1428a0'],['n','나무증권','NH 나무증권','com.wooriwm.txsmart','486312400','#009a4e'],['b','M-able','KB증권 M-able','com.kbsec.mts.iplustarngm2','350742701','#a87b00'],['h','신한SOL','신한 SOL증권','com.shinhaninvest.nsmts','1168512940','#0046ff'],['o','토스증권','토스증권(토스 앱)','viva.republica.toss','839333328','#0064ff']];</script>
 <script>try{if(localStorage.getItem('thm')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>
 :root{--bg:#0b1220;--card:#121b2e;--tile:#0e1626;--line:#1f2b44;--tx:#e8edf7;--mut:#8b98b3;--up:#ff5a62;--dn:#4d8dff;--acc:#2dd4a7}
@@ -2639,7 +2639,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.13',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.14',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -5298,20 +5298,20 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
   +'#mtsP .ft button.x{background:#3b2a10;color:#fff;border-color:#3b2a10}';
   document.head.appendChild(st);
   function ini(a){return a[1].replace(/[^가-힣A-Za-z]/g,'').slice(0,1)}
-  function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:99995;background:rgba(30,22,10,.92);color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;max-width:86%;text-align:center';document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+  function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:99995;background:rgba(30,22,10,.92);color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;max-width:86%;text-align:center';document.body.appendChild(d);setTimeout(function(){d.remove()},3600)}
   function launch(a){
     if(AND){location.href=a[3]?'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+a[3]+';end':'https://play.google.com/store/search?q='+encodeURIComponent(a[2])+'&c=apps';return}
-    if(IOS){location.href='https://apps.apple.com/kr/app/id'+a[4];return}
+    if(IOS){toast('아이폰은 바로 열기가 안 돼요 · 홈 화면에서 '+a[2]+' 앱을 직접 실행해 주세요');return}   /* 12/12 깨비: 아이폰은 스토어로 보내지 않고 안내만 */
     toast('폰에서 누르면 '+a[2]+' 앱이 열려요');
   }
   function pick(){
     var cur=g(K),old=document.getElementById('mtsP');if(old)old.remove();
     var d=document.createElement('div');d.id='mtsP';
-    d.innerHTML='<div class="sh"><h4>📲 내 증권앱 고르기</h4><p>고른 앱이 추천종목 화면 오른쪽 아래에 떠 있어요. 누르면 바로 열려요.'+(IOS?'<br>아이폰은 앱스토어 화면이 열리면 <b>열기</b>를 한 번 더 눌러 주세요.':'')+'</p><div class="gr">'
+    d.innerHTML='<div class="sh"><h4>📲 내 증권앱 고르기</h4><p>고른 앱이 추천종목 화면 오른쪽 아래에 떠 있어요. 누르면 바로 열려요.'+(IOS?'<br><b>아이폰은 바로 열기가 지원되지 않아요.</b> 증권앱은 홈 화면에서 직접 실행해 주세요.':'')+'</p><div class="gr">'
      +(window.MTSA||[]).map(function(a){return '<button type="button" data-k="'+a[0]+'" class="'+(a[0]===cur?'on':'')+'"><i style="background:'+a[5]+'">'+ini(a)+'</i>'+a[1]+'</button>'}).join('')
      +'</div><div class="ft">'+(cur?'<button type="button" data-k="">선택 해제</button>':'')+'<button type="button" class="x">닫기</button></div></div>';
     d.addEventListener('click',function(e){var b=e.target.closest('button');if(e.target===d||(b&&b.classList.contains('x'))){d.remove();return}
-      if(b&&b.hasAttribute('data-k')){var k=b.getAttribute('data-k');g(K,k||null);d.remove();paint();if(k){var a=app();if(a)toast(a[2]+' 등록됐어요 · 버튼을 누르면 바로 열려요')}}});
+      if(b&&b.hasAttribute('data-k')){var k=b.getAttribute('data-k');g(K,k||null);d.remove();paint();if(k){var a=app();if(a)toast(a[2]+(IOS?' 등록됐어요 · 아이폰은 앱을 직접 실행해 주세요':' 등록됐어요 · 버튼을 누르면 바로 열려요'))}}});
     document.body.appendChild(d);
   }
   function paint(){var a=app();FABS.forEach(function(id){var f=document.getElementById(id);if(!f||!f.parentNode)return;var b=document.getElementById('mts_'+id);
@@ -5320,7 +5320,7 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
       ['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,function(){clearTimeout(t)})});
       b.addEventListener('contextmenu',function(e){e.preventDefault()});
       b.addEventListener('click',function(e){e.stopPropagation();if(lp){lp=false;return}var x=app();if(x)launch(x);else pick()})}
-    if(a){b.className='mtsb';b.innerHTML='<i style="background:'+a[5]+'">'+ini(a)+'</i>'+a[1]+' <small>열기 ↗</small>';b.setAttribute('aria-label',a[2]+' 열기 (길게 누르면 바꾸기)')}
+    if(a){b.className='mtsb';b.innerHTML='<i style="background:'+a[5]+'">'+ini(a)+'</i>'+a[1]+' <small>'+(IOS?'직접 실행':'열기 ↗')+'</small>';b.setAttribute('aria-label',a[2]+' 열기 (길게 누르면 바꾸기)')}
     else{b.className='mtsb none';b.innerHTML='<b>＋</b>내 증권앱';b.setAttribute('aria-label','내 증권앱 등록')}
   })}
   function place(){FABS.forEach(function(id){var f=document.getElementById(id),b=document.getElementById('mts_'+id);if(!f||!b)return;
