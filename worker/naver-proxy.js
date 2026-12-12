@@ -9,7 +9,7 @@ const RAW = 'https://raw.githubusercontent.com/cocok6666-ai/stock/';
 const MAIN_FILES = ['stocks.json', 'stocks_us.json', 'stats.json', 'brief.json', 'brief_status.json', 'night.json', 'ppi.json', 'close.json', 'live.json'];
 const DATA_FILES = /^(quotes|rt|q\d{1,3})\.json$/;
 const MAX_DEV = 2;
-const VER = '2026-12-12.5'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
+const VER = '2026-12-12.6'; // 관리자 화면에서 서버 코드가 최신인지 확인하는 표시
 const ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const enc = new TextEncoder();
 
@@ -396,7 +396,18 @@ async function admin(request, env, c, path, ip) {
 
 async function gate(request, env, ctx, c, path, ip) {
   if (path === '/g/status') return J({ enforce: await enforced(env) }, 200, c);
-  if (path === '/g/today') { const L = (await env.GATE.get('day:' + kstDay(), { type: 'json' })) || []; return J({ n: L.length, d: kstDay() }, 200, c); }
+  if (path === '/g/today') {   /* 12/12 관리센터 '접속 현황'과 같은 방식(코드별 접속 기록에 오늘이 있는 코드 수)으로 센다 — 예전 날짜 목록 키는 동시 접속 때 덮어써져 숫자가 빠졌음. 2분 캐시 */
+    const d = kstDay(), ck = await env.GATE.get('cache:today', { type: 'json' }).catch(() => null);
+    if (ck && ck.d === d && Date.now() - ck.t < 120e3) return J({ n: ck.n, d }, 200, c);
+    const items = (await listCodes(env)).filter((x) => x.devs && x.devs.length);
+    let n = 0;
+    for (let i = 0; i < items.length; i += 20) {
+      const recs = await Promise.all(items.slice(i, i + 20).map((x) => env.GATE.get('c:' + x.h, { type: 'json' }).catch(() => null)));
+      for (const rec of recs) if (rec && rec.hist && rec.hist[d]) n++;
+    }
+    await env.GATE.put('cache:today', JSON.stringify({ d, n, t: Date.now() })).catch(() => {});
+    return J({ n, d }, 200, c);
+  }
   if (request.method !== 'POST') return J({ e: 'method' }, 405, c);
   if ((await fails(ip, 'lg')) >= 10) return J({ e: 'locked' }, 429, c);
   const b = await body(request);

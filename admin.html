@@ -258,6 +258,7 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(var(--g),.1
 .ntbar{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}.ntbar button{padding:4px 9px;font-size:12px;border-radius:8px;background:transparent;border:1px solid var(--line,#ccc);color:inherit;width:auto;height:auto}
 .ntpv{margin:0 0 8px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line,#ccc);font-size:14px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
 .ntc-r{color:#e0262f;font-weight:800}.ntc-y{color:#c98a00;font-weight:800}.ntc-g{color:#16a34a;font-weight:800}.ntc-big{font-size:1.25em;font-weight:900}
+#cnt b{white-space:nowrap;display:inline-block}
 </style></head><body>
 <header class="top"><div class="wrap"><div class="brand"><div class="logo" aria-hidden="true"></div><div><b>아르비스 관리 센터</b><div id="ver"></div></div></div><span class="pill" id="conn">로그인 전</span><button class="rfb" id="rfb" type="button" aria-label="새로고침"><i>↻</i><span>새로고침</span></button></div></header>
 <section class="bridge" id="bridge" aria-label="관제 센터"><div class="bg"></div><div class="scan"></div><i class="rp l"><b></b></i><i class="rp r"><b></b></i><div class="bi"><div><div class="kick"><span class="arvk"><i style="color:#ffd36a">AR</i><i style="color:#7fe9ff">VIS</i></span><span>OPERATIONS</span></div><p class="bcl"><i></i><span id="bclk">시스템 대기 중</span></p></div><div class="bst"><div><span>승인 모드</span><b id="bs1">—</b></div><div><span>사용 중 코드</span><b id="bs2">—</b></div><div><span>연결 기기</span><b id="bs3">—</b></div></div></div></section>
@@ -325,7 +326,7 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(var(--g),.1
       <div id="accTr"></div><div id="accD" style="margin:10px 0 6px;display:flex;gap:5px;overflow-x:auto;padding-bottom:4px"></div><div id="accL"></div></div></div>
     <div class="sp on" id="s-list">
       <details id="lw" class="card" style="padding:0" open>
-        <summary style="padding:12px 14px;cursor:pointer;font-weight:800;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center"><span>📋 코드 목록 <span id="cnt" class="mut"></span></span><span class="mut" id="lwT">접기 ▲</span></summary>
+        <summary style="padding:12px 14px;cursor:pointer;font-weight:800;font-size:15px;list-style:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;row-gap:6px"><span>📋 코드 목록</span><span class="mut" id="lwT" style="white-space:nowrap">접기 ▲</span><span id="cnt" class="mut" style="flex-basis:100%;font-size:13px;line-height:1.9"></span></summary>
         <div style="padding:6px 12px 0"><div class="row"><input id="fc" type="text" autocomplete="off" autocapitalize="characters" maxlength="9" placeholder="코드로 번호 찾기 (XXXX-XXXX)"><button class="s" id="fcB" type="button">찾기</button></div><div class="mut" id="fcM" style="margin-top:4px"></div></div>
         <div style="padding:0 12px 12px"><div class="mut">받은 사람 이름을 적어 두세요. 차단하면 즉시 사용이 막혀요.</div><div id="list"></div></div>
       </details>
@@ -404,7 +405,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  function tick(){var el=document.getElementById('bclk');if(!el||!f)return;try{var o={};f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});var wk={Sun:'일',Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'}[o.weekday]||'';el.textContent=o.month+'/'+o.day+' ('+wk+') '+o.hour+':'+o.minute+':'+o.second+' 한국시간'}catch(e){}}
  tick();setInterval(tick,1000)})();
 var RS={ana:'권장 시간 · 평일 16:30 이후 (장 마감 후 1회)',ops:'권장 시간 · 평일 08:30 · 10:30 · 16:30'},RL=function(k,t){return '<span class="rl"><b>'+t+'</b><small>'+RS[k]+'</small></span>'};
-var ADMIN_VER='2026-12-12.6',NEED_SRV='2026-12-12.5',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var ADMIN_VER='2026-12-12.7',NEED_SRV='2026-12-12.6',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
