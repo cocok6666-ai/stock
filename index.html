@@ -1730,6 +1730,20 @@ html[data-theme=light] .drt.dsa .drl{color:#1e293b}
 
 /* 12/12 깨비: 모의투자 버튼 5개 제목만 더 크게 */
 html body .chfab .chtx,html body .ctfab .cttx{font-size:clamp(19px,5.6vw,23px)!important;letter-spacing:-.4px!important}
+
+/* 12/12 깨비: 5개 포착 화면 목록 — 종목이 들어와도 빈 칸과 같은 크기(한 줄 이름 + 한 줄 핵심 정보만) */
+:is(#gpB,#ovB,#ptB,#nsB) .sgrows{counter-reset:sgn}
+:is(#gpB,#ovB,#ptB,#nsB) .sgrows>:is(.gsr,.ptr,.nsr){counter-increment:sgn;display:flex!important;align-items:center;gap:8px;box-sizing:border-box;margin:0 0 5px!important;padding:5px 10px!important;overflow:hidden}
+:is(#gpB,#ovB,#ptB,#nsB) .sgrows>:is(.gsr,.ptr,.nsr)::before{content:counter(sgn);flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#3b2a10;color:#fff;font-size:12px;font-weight:900}
+:is(#gpB,#ovB,#ptB,#nsB) .sgrows .ptc{flex:1;min-width:0}
+:is(#gpB,#ovB,#ptB,#nsB) .sgrows .ptc>b{display:block!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font-size:14.5px!important;line-height:1.3!important}
+:is(#gpB,#ovB,#ptB,#nsB) .sgrows .ptc>span{display:block!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font-size:11.5px!important;line-height:1.35!important;margin-top:1px!important}
+:is(#gpB,#ovB,#ptB,#nsB) .sgrows .ptc>span~span{display:none!important}
+:is(#gpB,#ovB,#ptB,#nsB) .sgrows .ptk{flex:none}
+#jpB .jcl .jr,#jpB .jcl .sgsl{height:46px!important;min-height:0!important;box-sizing:border-box}
+#jpB .jcl .jr{margin:0 0 6px;border:1px solid #eadfcb;border-radius:11px;background:#fff;box-sizing:border-box}
+#jpB .jcl{counter-reset:sgn}#jpB .jcl .jr{counter-increment:sgn;justify-content:flex-start!important}#jpB .jcl .jr::before{content:counter(sgn);flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#3b2a10;color:#fff;font-size:12px;font-weight:900}
+#jpB .jcl .jr .jn{display:block!important;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jpB .jcl .jr .jn b{display:inline!important}#jpB .jcl .jr .jn i{display:block!important;overflow:hidden;text-overflow:ellipsis;position:static!important}#jpB .jcl .jr .jp{margin-left:auto}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Single+Day&display=swap">
 </head>
@@ -2652,7 +2666,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.23',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.24',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -5257,9 +5271,11 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
   window.sgFold=function(I,k){if(!I)return;I.classList.add('sgcmp','sgcmp-'+k)};
   /* 12/12 목록 상자 아래 끝을 모의투자 버튼 바로 위에 맞춤(남는 높이는 빈 칸을 늘려 채움, 검증 장부부터는 버튼 뒤로) */
   function capFit(B){var m=B.closest('.pkm'),bx=B.querySelector('.sgbox'),f=m&&m.querySelector('.ctfab');if(!bx||!f||!m.classList.contains('on'))return;
-    var sl=bx.querySelectorAll('.sgrows .sgsl');[].forEach.call(sl,function(x){x.style.minHeight=''});if(!sl.length)return;
+    /* 12/12 종목 줄과 빈 칸을 모두 같은 높이로(종목이 들어와도 칸 크기 그대로), 남는 높이는 5칸에 똑같이 나눔 */
+    var sl=bx.querySelectorAll('.sgrows>.gsr,.sgrows>.ptr,.sgrows>.nsr,.sgrows>.sgsl');[].forEach.call(sl,function(x){x.style.minHeight='';x.style.height=''});if(!sl.length)return;
+    var h0=0;[].forEach.call(sl,function(x){x.style.boxSizing='border-box';h0=Math.max(h0,x.getBoundingClientRect().height)});[].forEach.call(sl,function(x){x.style.height=h0+'px'});
     var sc=B.closest('.stl')||B;if(sc.scrollTop>0)return;var gap=f.getBoundingClientRect().top-10-bx.getBoundingClientRect().bottom;if(gap<=1)return;
-    var add=gap/sl.length;[].forEach.call(sl,function(x){x.style.boxSizing='border-box';x.style.minHeight=(x.getBoundingClientRect().height+add)+'px'})}
+    var h=h0+gap/sl.length;[].forEach.call(sl,function(x){x.style.height=h+'px'})}
   ['ptB','nsB','gpB','ovB'].forEach(function(id){var B=document.getElementById(id);if(!B)return;new MutationObserver(function(){requestAnimationFrame(function(){capFit(B)})}).observe(B,{childList:true});
     var m=B.closest('.pkm');if(m)new MutationObserver(function(){setTimeout(function(){capFit(B)},350)}).observe(m,{attributes:true,attributeFilter:['class']})});   /* 12/12 깨비: 차트 카드·6개 박스 설명은 살리고 가로로 넓게·낮게 */
   document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.classList&&d.classList.contains('sgdet'))SGO[d.getAttribute('data-k')]=d.open},true);
