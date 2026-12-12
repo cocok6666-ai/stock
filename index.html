@@ -16,8 +16,6 @@
 <meta name="copyright" content="ⓒ 2026 아르비스 개발자. All rights reserved.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap">
-<script>/* 12/12 내 증권앱 바로 열기 — [키, 짧은이름, 전체이름, 안드로이드 패키지(null=스토어 검색), 앱스토어 id, 색] (패키지는 구글플레이·앱고블린 확인) */
-window.MTSA=[['k','영웅문S#','키움증권 영웅문S#','com.kiwoom.heromts','1570370057','#d6007a'],['t','한국투자','한국투자증권','com.truefriend.neosmartarenewal','1621986905','#7b5230'],['m','미래에셋','미래에셋증권 MAPS(M-STOCK)','com.miraeasset.trade','1248716281','#f37321'],['s','mPOP','삼성증권 mPOP','com.samsungpop.android.mpop','1150231646','#1428a0'],['n','나무증권','NH 나무증권','com.wooriwm.txsmart','486312400','#009a4e'],['b','M-able','KB증권 M-able','com.kbsec.mts.iplustarngm2','350742701','#a87b00'],['h','신한SOL','신한 SOL증권','com.shinhaninvest.nsmts','1168512940','#0046ff'],['o','토스증권','토스증권(토스 앱)','viva.republica.toss','839333328','#0064ff']];</script>
 <script>try{if(localStorage.getItem('thm')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>
 :root{--bg:#0b1220;--card:#121b2e;--tile:#0e1626;--line:#1f2b44;--tx:#e8edf7;--mut:#8b98b3;--up:#ff5a62;--dn:#4d8dff;--acc:#2dd4a7}
@@ -1977,7 +1975,6 @@ var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
     }
     var h='<div class="c"><h2><img class="aic" src="img/arvis/icons/star-shield.png" alt=""> 승인된 분만 사용할 수 있어요</h2><p>앱 사용은 <b style=\"color:#f4efe4\">무료</b>이지만, <b style=\"color:#f4efe4\">앱 개발자의 사용 승인</b>이 있어야 합니다.<br>승인 코드가 없으면 <b style=\"color:#f4efe4\">개발자에게 승인 코드를 요청</b>하신 뒤, <b style=\"color:#f4efe4\">이름과 받은 코드</b>를 입력해 주세요.<br><span style=\"font-size:12px\">(코드 1개로 기기 2대까지 사용)</span></p>'
      +'<input id="gtN" type="text" autocomplete="name" maxlength="4" placeholder="이름 (한글 4자 이내)" value="'+esc(ls('gt_name')||'')+'" style="font-size:17px;letter-spacing:0;text-transform:none;margin-bottom:10px">'
-     +'<select id="gtS" style="width:100%;box-sizing:border-box;height:46px;border-radius:14px;border:1.5px solid #6b5d48;background:#1f1a13;color:#f4efe4;font-size:15px;padding:0 12px;margin-bottom:10px"><option value="">📲 사용하는 증권앱 (선택 · 나중에 해도 돼요)</option>'+(window.MTSA||[]).map(function(a){return '<option value="'+a[0]+'"'+(ls('my_mts')===a[0]?' selected':'')+'>'+a[2]+'</option>'}).join('')+'</select>'
      +'<input id="gtI" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX" value="'+esc(tryCode||'')+'">'
      +'<button class="go" id="gtB" type="button">확인</button><div class="m" id="gtM">'+esc(msg||'')+'</div>';
     if(devs){h+='<div class="dv"><b>이 코드를 쓰는 기기 (하나를 삭제하면 이 기기를 쓸 수 있어요)</b>'+devs.map(function(d){return '<div><span>'+esc(d.name||'기기')+' · '+esc(d.at||'')+'</span><button type="button" data-s="'+esc(d.s)+'">삭제</button></div>'}).join('')+'</div>'}
@@ -1986,7 +1983,7 @@ var GATE_URL='https://kkaebi-naver.cocok6666.workers.dev';
     function go(){var nm=box.querySelector('#gtN').value.replace(/\s+/g,'').trim();if(!nm){box.querySelector('#gtM').textContent='이름을 입력해 주세요.';return}
       if(!/^[가-힣]{1,4}$/.test(nm)){box.querySelector('#gtM').textContent='이름은 한글 4글자 이내로 입력해 주세요. (예: 홍길동)';return}
       var c=fm(inp.value);if(c.length<9){box.querySelector('#gtM').textContent='코드 8자리를 입력해 주세요.';return}
-      ls('gt_name',nm);ls('user_name',nm);try{var sv=box.querySelector('#gtS');if(sv&&sv.value)ls('my_mts',sv.value)}catch(e){}box.querySelector('#gtM').textContent='확인 중…';
+      ls('gt_name',nm);ls('user_name',nm);box.querySelector('#gtM').textContent='확인 중…';
       post('/g/login',{code:c,dev:dev,name:devName(),user:nm}).then(function(j){
         if(j.ok){ls('gt_code',c.replace('-',''));ls('gt_enf','1');location.reload();return}
         if(j._s===400){box.querySelector('#gtM').textContent='이름을 입력해 주세요.';return}
@@ -2639,7 +2636,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.15',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.16',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -5072,7 +5069,6 @@ function simOpen(){
     }).observe(e,{attributes:true,attributeFilter:['class']});
   });
   window.addEventListener('popstate',function(){
-    var mn=/#mtsno=(\w)/.exec(location.hash);if(mn){ign++;clearTimeout(ignT);ignT=setTimeout(function(){ign=0},600);try{history.back()}catch(e){ign=0}if(window.mtsNo)window.mtsNo(mn[1]);return}   /* 12/12 증권앱 못 연 경우 돌아온 기록은 바로 지움 */
     if(window.__updating){var u=window.__updating;window.__updating=null;location.replace(u);return}
     if(window.__exiting){return}
     if(stale()){skip();return}
@@ -5244,8 +5240,8 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
   window.sgFold=function(I,k){if(!I)return;I.classList.add('sgcmp','sgcmp-'+k)};
   /* 12/12 목록 상자 아래 끝을 모의투자 버튼 바로 위에 맞춤(남는 높이는 빈 칸을 늘려 채움, 검증 장부부터는 버튼 뒤로) */
   function capFit(B){var m=B.closest('.pkm'),bx=B.querySelector('.sgbox'),f=m&&m.querySelector('.ctfab');if(!bx||!f||!m.classList.contains('on'))return;
-    bx.style.paddingBottom='';var sl=bx.querySelectorAll('.sgrows .sgsl');[].forEach.call(sl,function(x){x.style.minHeight=''});if(!sl.length)return;
-    var sc=B.closest('.stl')||B;if(sc.scrollTop>0)return;/* 12/12 아래 36px는 '내 증권앱' 버튼 자리(목록 상자 안쪽 여백으로 채워 뒤 내용이 비치지 않게) */var MB=36,pb=parseFloat(getComputedStyle(bx).paddingBottom)||0;bx.style.paddingBottom=(pb+MB)+'px';var gap=f.getBoundingClientRect().top-10-bx.getBoundingClientRect().bottom;if(gap<=1)return;
+    var sl=bx.querySelectorAll('.sgrows .sgsl');[].forEach.call(sl,function(x){x.style.minHeight=''});if(!sl.length)return;
+    var sc=B.closest('.stl')||B;if(sc.scrollTop>0)return;var gap=f.getBoundingClientRect().top-10-bx.getBoundingClientRect().bottom;if(gap<=1)return;
     var add=gap/sl.length;[].forEach.call(sl,function(x){x.style.boxSizing='border-box';x.style.minHeight=(x.getBoundingClientRect().height+add)+'px'})}
   ['ptB','nsB'].forEach(function(id){var B=document.getElementById(id);if(!B)return;new MutationObserver(function(){requestAnimationFrame(function(){capFit(B)})}).observe(B,{childList:true});
     var m=B.closest('.pkm');if(m)new MutationObserver(function(){setTimeout(function(){capFit(B)},350)}).observe(m,{attributes:true,attributeFilter:['class']})});   /* 12/12 깨비: 차트 카드·6개 박스 설명은 살리고 가로로 넓게·낮게 */
@@ -5274,68 +5270,5 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
   if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.open==='chase')openChase()});
 })();
 </script>
-<script>/* 12/12 내 증권앱 바로 열기 버튼 — 5개 추천종목 화면의 모의투자 버튼 위 오른쪽 끝.
-   등록 전: 점선 '＋ 내 증권앱'(누르면 고르기) · 등록 후: 앱 이름 버튼(누르면 바로 열기, 길게 누르면 바꾸기).
-   앱을 '여는 것'만 하고 종목·주문 정보는 넘기지 않음 */
-(function(){
-  var FABS=['gpFab','ovFab','nsFab','ctFab','chFab'],K='my_mts';
-  function g(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
-  function app(){var k=g(K);return (window.MTSA||[]).filter(function(a){return a[0]===k})[0]||null}
-  var UA=navigator.userAgent||'',AND=/Android/i.test(UA),IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
-  var st=document.createElement('style');st.textContent=
-   '.mtsb{position:absolute;z-index:6;height:30px;padding:0 11px 0 5px;border-radius:999px;display:none;align-items:center;gap:5px;font:800 12.5px/1 inherit;cursor:pointer;white-space:nowrap;border:1.5px solid #d9c08a;background:rgba(255,252,244,.96);color:#5b3d12;box-shadow:0 3px 10px rgba(0,0,0,.18)}'
-  +'.mtsb i{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:900}'
-  +'.mtsb small{font-size:10.5px;font-weight:700;opacity:.7}'
-  +'.mtsb.none{border:1.5px dashed #b9a271;background:rgba(255,252,244,.82);color:#8a6a2e;padding:0 11px;box-shadow:none;font-weight:700}'
-  +'.mtsb.none b{font-weight:900;font-size:14px;margin-right:1px}'
-  +'#mtsP{position:fixed;inset:0;z-index:99990;background:rgba(10,8,5,.55);display:flex;align-items:flex-end;justify-content:center}'
-  +'#mtsP .sh{width:100%;max-width:480px;background:#fffaf0;border-radius:20px 20px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);box-sizing:border-box;color:#3b2a10}'
-  +'#mtsP h4{margin:0 0 4px;font-size:16px}#mtsP p{margin:0 0 12px;font-size:12px;color:#7a6440;line-height:1.5}'
-  +'#mtsP .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}'
-  +'#mtsP .gr button{border:1.5px solid #e6d3a8;background:#fff;border-radius:14px;padding:9px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:5px;font:800 11.5px/1.15 inherit;color:#3b2a10;cursor:pointer}'
-  +'#mtsP .gr button.on{border:2.5px solid #b8893a;background:#fff4d9}'
-  +'#mtsP .gr i{font-style:normal;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:900}'
-  +'#mtsP .ft{display:flex;gap:8px;margin-top:12px}#mtsP .ft button{flex:1;height:42px;border-radius:12px;border:1.5px solid #d9c08a;background:#fff;font:800 13.5px inherit;color:#5b3d12;cursor:pointer}'
-  +'#mtsP .ft button.x{background:#3b2a10;color:#fff;border-color:#3b2a10}';
-  document.head.appendChild(st);
-  function ini(a){return a[1].replace(/[^가-힣A-Za-z]/g,'').slice(0,1)}
-  function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:99995;background:rgba(30,22,10,.92);color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;max-width:86%;text-align:center';document.body.appendChild(d);setTimeout(function(){d.remove()},3600)}
-  function launch(a){
-    /* 12/12 안드로이드: 크롬은 웹에서 열 수 있게 허용한 앱만 연다. 못 열면 스토어 대신 이 화면으로 돌아와(#mtsno) 직접 실행 안내 */
-    if(AND){var fb=encodeURIComponent(location.href.split('#')[0]+'#mtsno='+a[0]);
-      location.href=(a[0]==='o'?'intent://#Intent;scheme=supertoss;':'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;')+'package='+a[3]+';S.browser_fallback_url='+fb+';end';return}
-    if(IOS){toast('아이폰은 바로 열기가 안 돼요 · 홈 화면에서 '+a[2]+' 앱을 직접 실행해 주세요');return}   /* 12/12 깨비: 아이폰은 스토어로 보내지 않고 안내만 */
-    toast('폰에서 누르면 '+a[2]+' 앱이 열려요');
-  }
-  function pick(){
-    var cur=g(K),old=document.getElementById('mtsP');if(old)old.remove();
-    var d=document.createElement('div');d.id='mtsP';
-    d.innerHTML='<div class="sh"><h4>📲 내 증권앱 고르기</h4><p>고른 앱이 추천종목 화면 오른쪽 아래에 떠 있어요. 누르면 바로 열려요.'+(IOS?'<br><b>아이폰은 바로 열기가 지원되지 않아요.</b> 증권앱은 홈 화면에서 직접 실행해 주세요.':'')+'</p><div class="gr">'
-     +(window.MTSA||[]).map(function(a){return '<button type="button" data-k="'+a[0]+'" class="'+(a[0]===cur?'on':'')+'"><i style="background:'+a[5]+'">'+ini(a)+'</i>'+a[1]+'</button>'}).join('')
-     +'</div><div class="ft">'+(cur?'<button type="button" data-k="">선택 해제</button>':'')+'<button type="button" class="x">닫기</button></div></div>';
-    d.addEventListener('click',function(e){var b=e.target.closest('button');if(e.target===d||(b&&b.classList.contains('x'))){d.remove();return}
-      if(b&&b.hasAttribute('data-k')){var k=b.getAttribute('data-k');g(K,k||null);d.remove();paint();if(k){var a=app();if(a)toast(a[2]+(IOS?' 등록됐어요 · 아이폰은 앱을 직접 실행해 주세요':' 등록됐어요 · 버튼을 누르면 바로 열려요'))}}});
-    document.body.appendChild(d);
-  }
-  function paint(){var a=app();FABS.forEach(function(id){var f=document.getElementById(id);if(!f||!f.parentNode)return;var b=document.getElementById('mts_'+id);
-    if(!b){b=document.createElement('button');b.type='button';b.id='mts_'+id;b.className='mtsb';f.parentNode.insertBefore(b,f.nextSibling);
-      var t=0,lp=false;b.addEventListener('pointerdown',function(){lp=false;clearTimeout(t);t=setTimeout(function(){lp=true;if(app())pick()},600)});
-      ['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,function(){clearTimeout(t)})});
-      b.addEventListener('contextmenu',function(e){e.preventDefault()});
-      b.addEventListener('click',function(e){e.stopPropagation();if(lp){lp=false;return}var x=app();if(x)launch(x);else pick()})}
-    if(a){b.className='mtsb';b.innerHTML='<i style="background:'+a[5]+'">'+ini(a)+'</i>'+a[1]+' <small>'+(IOS?'직접 실행':'열기 ↗')+'</small>';b.setAttribute('aria-label',a[2]+' 열기 (길게 누르면 바꾸기)')}
-    else{b.className='mtsb none';b.innerHTML='<b>＋</b>내 증권앱';b.setAttribute('aria-label','내 증권앱 등록')}
-  })}
-  function place(){FABS.forEach(function(id){var f=document.getElementById(id),b=document.getElementById('mts_'+id);if(!f||!b)return;
-    var on=f.offsetParent&&getComputedStyle(f).display!=='none'&&f.getBoundingClientRect().height>0;b.style.display=on?'inline-flex':'none';if(!on)return;
-    var p=b.offsetParent||f.parentNode,pr=p.getBoundingClientRect(),fr=f.getBoundingClientRect();
-    b.style.top=Math.round(fr.top-pr.top-p.clientTop+p.scrollTop-b.offsetHeight-8)+'px';b.style.right=Math.round(pr.right-fr.right-p.clientLeft+4)+'px';b.style.left='auto';b.style.bottom='auto'})}
-  window.mtsPick=pick;
-  function noMsg(k){var x=(window.MTSA||[]).filter(function(q){return q[0]===k})[0];if(x)toast(x[2]+' 앱은 다른 앱에서 바로 여는 걸 막아 두었어요 · 홈 화면에서 직접 실행해 주세요')}
-  window.mtsNo=noMsg;
-  (function(){var m=/#mtsno=(\w)/.exec(location.hash);if(!m)return;try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){}setTimeout(function(){noMsg(m[1])},800)})();
-  function start(){paint();place();setInterval(function(){if(!document.hidden)place()},500);window.addEventListener('resize',place);window.addEventListener('storage',function(e){if(e.key===K)paint()})}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-})();</script>
 </body>
 </html>
