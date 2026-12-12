@@ -2628,7 +2628,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.6',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.7',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -5189,7 +5189,7 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
     ctB:{st:[['포착 종목 체크','3분마다 새 포착'],['가상매수 버튼','체크 후 눌러서 매수'],['자동·직접 매도','손절·익절·보유일']],buy:SELL},
     gpcB:{st:[['15:10 후보 체크','갭상승 후보 최대 5'],['가상매수 버튼','체크 후 눌러서 매수'],['다음 날 자동 매도','NXT 08:05·09:05']],buy:BUY2,sell:SELL},
     ovcB:{st:[['15:10 후보 체크','단기 ★5·★4'],['가상매수 버튼','체크 후 눌러서 매수'],['다음 날 매도','직접 · 자동 손절']],buy:BUY2,sell:SELL},
-    nscB:{st:[['15:10 확정 체크','14:30부터 관찰'],['가상매수 버튼','체크 후 눌러서 매수'],['다음 날 매도','직접 · 자동 손절']],buy:'정규 15:10~15:20 · 애프터 15:40~20:00',sell:SELL},
+    nscB:{st:[['15:10 확정 체크','14:30부터 관찰'],['가상매수 버튼','체크 후 눌러서 매수'],['애프터·익일 매도','직접 · 자동 손절']],buy:'정규 15:10~15:20 · 애프터 15:40~20:00',sell:'당일 애프터 20:00까지 · 다음 날 프리·정규·애프터'},
     chB:{st:[['종목 고르기','그룹별 최대 3'],['가상매수 버튼','체크 후 눌러서 매수'],['자동 정산','10분 뒤 자동 매도']],buy:'정규 09:00~15:20 (포착 종목 있을 때)'}
   };
   function guide(c){var h='<div class="sguide"><div class="sgf">';   /* 12/11 '이렇게 사용해요' 같은 제목은 뺌 */
@@ -5243,7 +5243,7 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
     return '<section class="sgbox"><div class="sghd"><b>'+title+'</b>'+(stat?'<span class="sgst">'+stat+'</span>':'')+'</div>'+(info||'')+body+'</section>'};
   /* 12/12 포착 기준은 접지 않고 두 줄 요약으로 위에 고정 */
   var SGSUM={pt:'📐 <b>4가지 차트 패턴</b>(이중바닥·역헤드앤숄더·하락쐐기·골든크로스) <b>돌파</b> + 거래량 1.5배↑<br>→ 2시간 신호 유지·-2% 밀림 없음 확인 후 <b>14:30 확정</b>',
-    ns:'🌙 <b>14:30부터</b> 장 막판 수급·큰손 매집 등 <b>6가지 점수</b>로 관찰<br>→ <b>15:10 확정</b> · 종가 매수 → 다음 날 NXT 08:05·09:05 매도'};
+    ns:'🌙 <b>14:30부터</b> 장 막판 수급·큰손 매집 등 <b>6가지 점수</b>로 관찰<br>→ <b>15:10 확정</b> · 종가 매수 → 당일 애프터 또는 다음 날 매도'};
   window.sgFold=function(I,k){if(!I)return;I.classList.add('sgcmp','sgcmp-'+k)};
   /* 12/12 목록 상자 아래 끝을 모의투자 버튼 바로 위에 맞춤(남는 높이는 빈 칸을 늘려 채움, 검증 장부부터는 버튼 뒤로) */
   function capFit(B){var m=B.closest('.pkm'),bx=B.querySelector('.sgbox'),f=m&&m.querySelector('.ctfab');if(!bx||!f||!m.classList.contains('on'))return;
