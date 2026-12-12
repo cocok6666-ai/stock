@@ -1579,6 +1579,11 @@ html[data-theme=light] #drw .drt.dsa .drl{color:#334155!important}
 /* 12/12 깨비: 갭상승·종가매매도 차트분석·막판수급 구도로 — 제목 아래 설명 그림, 목록 5칸 + 모의투자 버튼을 화면 아래에 */
 .ghero{margin:2px 6px 6px;height:clamp(100px,17vh,150px);border-radius:14px;background:#f6f9fc;border:1px solid #e8dcc2;overflow:hidden;display:flex;align-items:center;justify-content:center}.ghero img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 #gpm .sgbox,#ovm .sgbox{margin:6px 6px 8px!important}@media (max-height:740px){.ghero{height:84px}}
+/* 12/12 설명 그림 누르면 크게(가로로 돌려 화면 가득) */
+.ghero{cursor:zoom-in;position:relative}.ghero::after{content:'🔍 크게';position:absolute;right:6px;bottom:5px;font-size:10px;font-weight:800;color:#5b4a2a;background:rgba(255,255,255,.85);border-radius:8px;padding:1px 6px}
+#gzoom{position:fixed;inset:0;z-index:99990;background:rgba(15,12,8,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out}#gzoom img{max-width:94vw;max-height:94vh;border-radius:10px;background:#fff}#gzoom img{flex:none}@media (orientation:portrait){#gzoom img{width:min(94vh,210vw);max-width:none;max-height:none;height:auto;transform:rotate(90deg)}}#gzoom span{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 12px);right:14px;color:#fff;font-size:13px;font-weight:800;background:rgba(255,255,255,.15);padding:6px 12px;border-radius:12px}
+
+#nsm .stinfo.nsheroI{margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}.ghero.nshero{height:auto;background:#f5f7fa}.ghero.nshero img{width:100%;max-height:none}@media (max-height:740px){.ghero.nshero{height:auto}}
 #gpm .stinfo,#ovm .stinfo{margin:0 6px 2px!important;padding:8px 11px!important;font-size:12.5px!important;line-height:1.45!important}
 #ptm .sgrows .sgsl,#nsm .sgrows .sgsl{padding:7px 10px;margin:0 0 5px!important}
 #ptm .sgmsg,#nsm .sgmsg{margin:6px 12px 2px;font-size:12px}
@@ -2666,7 +2671,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.24',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.25',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
@@ -3912,7 +3917,8 @@ function stClose(){saEl('stm').classList.remove('on')}
   function nsRender(){var L=NSL,B=saEl('nsB'),I=saEl('nsI'),k=kst(),live=L&&L.d===k.d&&L.rows;
     var C6=[['🔥','막판 수급','30점','14:30 이후 분당 거래량 ÷ 장중(10:00~14:30)'],['📈','고가 마감','25점','오늘 저가~고가 중 현재 위치(100% = 고가)'],['💰','거래대금','20점','20일 평균 대비 오늘 거래대금(시간 환산)'],
       ['🤝','큰손 매집','15점','최근 5일 외국인·기관 동반 순매수 일수'],['⏫','막판 상승','10점','14:30 이후 상승률'],['⭐','선정 기준','75점↑ ⭐','75점을 15:10까지 유지 + 처음 포착 가격 이상이면 확정 · 15:10~ 매수 · 상한가 근처·대금 30억 미만·과열·NXT 미거래 제외']];
-    I.innerHTML='<div class="ns6">'+C6.map(function(c){return '<div><b>'+c[0]+' '+c[1]+'<em>'+c[2]+'</em></b><span>'+c[3]+'</span></div>'}).join('')+'</div>';sgFold(I,'ns');
+    /* 12/12 깨비: 6개 점수 상자 대신 설명 그림(같은 내용) */
+    I.innerHTML='<div class="ghero nshero"><img src="img/ns-hero.webp?v=1" alt="막판수급 종목 선정 조건: 막판 수급 30점·고가 마감 25점·거래대금 20점·큰손 매집 15점·막판 상승 10점, 75점 이상을 15:10까지 유지하면 매수(상한가 근처·30억 미만·과열·NXT 미거래 제외)" decoding="async"></div>';I.classList.add('nsheroI');void C6;
     var R=live?nsRows(L):[],h='',NSI=live?'<div class="ptinfo" style="margin:8px 14px">'+(nsFixed(L)?'✅ <b>15:10 확정</b> · 75점 유지 · 처음 포착 가격 이상 · <b>15:20 전 현재가 · 이후 종가</b>':'⏱ <b>관찰 중</b> · 75점↑ 종목을 15:10까지 지켜봐요 · 중간에 75점 밑으로 내려가면 탈락 · 매수는 15:10 확정 후')+p5Note('nsc')+'</div>':'',NSM=live?(R.length?'':(nsFixed(L)?(mkWeakAt('15:10')?'⚠️ 지수 약세('+esc(mkWeakAt('15:10'))+')라 오늘은 확정하지 않았어요.':'오늘은 확정 종목이 없어요.'):'아직 75점을 지키는 종목이 없어요. 3분마다 다시 훑어요.')):'';
     if(!live)NSM='오늘 판별은 평일 14:30부터 시작해요. 3분마다 다시 훑어 종가 매수 후보를 보여줘요.';
     R.forEach(function(x){var b=[];if(x[5]>=1.5)b.push('🔥막판 '+x[5].toFixed(1)+'배');if(x[4]>=85)b.push('📈고가 '+x[4]+'%');if(x[6]>=1.5)b.push('💰대금 '+x[6].toFixed(1)+'배');if(x[7]>=2)b.push('🤝매집 '+x[7]+'일');if(x[8]>=1)b.push('⏫막판 +'+x[8].toFixed(1)+'%');
@@ -5302,6 +5308,9 @@ html[data-theme=light] .drt.dnb{background:rgba(254,246,214,.88)!important}
   try{if(/[?&]open=chase/.test(location.search)){setTimeout(openChase,1500);history.replaceState(history.state,'',location.pathname+location.hash)}}catch(e){}
   if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.open==='chase')openChase()});
 })();
+</script>
+<script>/* 12/12 설명 그림(갭상승·종가매매·막판수급) 누르면 크게 보기 */
+document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('.ghero');if(!g)return;var im=g.querySelector('img');if(!im)return;var d=document.createElement('div');d.id='gzoom';d.innerHTML='<img src="'+im.getAttribute('src')+'" alt=""><span>✕ 닫기</span>';d.addEventListener('click',function(){d.remove()});document.body.appendChild(d)});
 </script>
 </body>
 </html>
