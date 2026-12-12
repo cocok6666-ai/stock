@@ -1716,6 +1716,9 @@ html[data-theme=light] .drt.dsa{background:linear-gradient(160deg,rgba(245,243,2
 html[data-theme=light] .drt.dnb{background:linear-gradient(160deg,rgba(255,251,235,.95),rgba(254,243,199,.9))}
 html[data-theme=light] .drt.dsa .drl{color:#1e293b}
 .drslide{will-change:transform}
+
+/* 12/12 깨비: 모의투자 버튼 5개 제목만 더 크게 */
+html body .chfab .chtx,html body .ctfab .cttx{font-size:clamp(19px,5.6vw,23px)!important;letter-spacing:-.4px!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Single+Day&display=swap">
 </head>
@@ -2636,7 +2639,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.17',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.18',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
