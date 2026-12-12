@@ -1157,6 +1157,8 @@ html body #gpT .ptts,html body #ovT .ptts{display:block;font-size:11.5px;font-we
 .gst{display:inline-block;margin-right:4px;padding:0 6px;border-radius:6px;font-style:normal;font-size:10.5px;font-weight:900;color:#fff;vertical-align:1px}.gst.a{background:#d97706}.gst.b{background:#7c3aed}.gst.w{background:#6b7280}.gst.s{background:#2563eb}
 html body .ctfab.gpfab{background:#fff8dc!important}html body .gpfab .cttx{color:#8a5a00!important}html body .gpfab .ctsm{color:#a0700f!important}
 html body .ctfab.ovfab{background:#eaf4ff!important}html body .ovfab .cttx{color:#1e4f8a!important}html body .ovfab .ctsm{color:#2f68a8!important}
+/* 12/12 깨비: 차트분석 모의투자 버튼도 화면 제목색(초록) 계열로 */
+html body #ctFab.ctfab{background:#ebf8f2!important}html body #ctFab .cttx{color:#0b6b4a!important}html body #ctFab .ctsm{color:#13805a!important}html body #ctFab .chwv{background:radial-gradient(circle at 35% 30%,#e6fbf1,#34c38a)!important}html body #ctFab .chwv i{border-color:rgba(16,150,100,.8)!important}
 .gsday.gp{background:#fffbea!important;border-color:#f3dfa0!important}.gsday.gp small{color:#6b4a00!important}
 .gsday.ov{background:#f2f8ff!important;border-color:#c9dcf5!important}.gsday.ov small{color:#1e3a5f!important}
 .gsgo.gp{background:#d99a00!important}.gsgo.gp:disabled{background:#f1dca0!important}.gsgo.ov{background:#3b82f6!important}.gsgo.ov:disabled{background:#bcd5f7!important}
@@ -2639,7 +2641,7 @@ function unApply(){
 
 
 /* ---------- 앱 버전 표시: 이 화면이 최신인지 ver.json 과 비교 ---------- */
-var APP_VER='2026-12-12.18',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
+var APP_VER='2026-12-12.19',VF=function(v){return String(v).replace(/\.(\d+)$/,' v$1')};
 (function(){
   /* 12/11 최신 표시 정확하게: 처음 한 번만 비교하던 것 → 1분마다·앱 복귀 때 다시 비교. '✔ 최신'은 방금 서버와 맞춰 본 시각을 함께 보여 주고,
      새 버전이 올라오면 바로 '⬆ 새 버전 · 눌러서 업데이트'로 바뀜(창이 열려 있으면 알림 한 번) */
